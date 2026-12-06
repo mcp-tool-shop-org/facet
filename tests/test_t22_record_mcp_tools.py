@@ -35,6 +35,21 @@ SPEC_SURFACE = {
     "record_claims": "readOnly",
 }
 
+# The four explicit boolean hints each kind must declare, and the only values
+# that match its behaviour (M8ven: all four hints on every tool, matching the
+# handler). READERS open the DB `mode=ro` and read the corpus - no subprocess,
+# no write, no delete (tests/test_t19 proves this with an AST walk). WRITERS
+# (record_build, record_verify) rebuild the DB and/or rewrite the certificate
+# sidecar, so readOnly is FALSE; what they write is derived and regenerable
+# (never the corpus), so destructive is False; the DB is a pure function of the
+# corpus and the certificate is overwritten in place, so idempotent is True;
+# the whole interaction is local, so openWorld is False.
+#             kind:            (readOnly, destructive, idempotent, openWorld)
+EXPECTED_HINTS = {
+    "readOnly":       (True,  False, True, False),
+    "notDestructive": (False, False, True, False),
+}
+
 
 @pytest.fixture
 def served(tmp_path, built_db, monkeypatch):
@@ -56,6 +71,19 @@ def test_t22_the_surface_is_exactly_the_specs_six_tools():
     for name, kind in SPEC_SURFACE.items():
         ann = tools[name].annotations
         assert ann is not None, "%s carries no annotations" % name
+        # ALL FOUR hints, explicit booleans, matching behaviour - the strengthened
+        # check. A hint left as None makes the client fall back to a default the
+        # behaviour may contradict, which is the finding this closes.
+        got = (ann.read_only_hint, ann.destructive_hint,
+               ann.idempotent_hint, ann.open_world_hint)
+        assert all(isinstance(v, bool) for v in got), (
+            "%s leaves a hint unset (None); all four must be explicit "
+            "booleans: %r" % (name, got))
+        assert got == EXPECTED_HINTS[kind], (
+            "%s (%s) annotations do not match behaviour: got %r, want %r"
+            % (name, kind, got, EXPECTED_HINTS[kind]))
+        # the original, narrower assertions kept verbatim, so this test is only
+        # ever strengthened by the block above, never weakened
         if kind == "readOnly":
             assert ann.read_only_hint is True, name
         else:

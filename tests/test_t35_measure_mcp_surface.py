@@ -22,15 +22,46 @@ EIGHT = ("mesh_stats", "mesh_topology", "reach_ceiling", "thin_extent_curve",
          "measure_report")
 
 
+# The four hints every tool on this surface must declare, and the only values
+# that MATCH its behaviour. Every tool runs an instrument as a subprocess
+# (run_instrument -> subprocess.run) and writes a scratch JSON / sheet PNG /
+# claim.npy, so readOnlyHint is FALSE; the asset itself is never modified, so
+# destructive is False; same args reproduce the same derived output with temps
+# cleaned up, so idempotent is True; the interaction is local, so openWorld is
+# False. (readOnly, destructive, idempotent, openWorld)
+MEASURE_HINTS = (False, False, True, False)
+
+
 def test_t35_the_surface_is_exactly_the_specs_eight_tools():
+    """Spec 2's eight names, and all four annotation hints on each - declared
+    explicitly and matching the handler (M8ven's two checks, as one test).
+
+    THE CORRECTION this pins. The spec's "read-only on every asset" is a claim
+    about the SUBJECT: no mesh, bake or recorded tree is modified. MCP's
+    `readOnlyHint` is a claim about the ENVIRONMENT, and EVERY tool here execs an
+    instrument as a subprocess and writes a derived output, so readOnlyHint is
+    FALSE. The old `readOnlyHint=True` was exactly the "annotations do not match
+    behaviour" finding; it is corrected here, and the other three hints are
+    required to be present rather than left to a client default.
+    """
     tools = {t.name: t for t in list_tools().tools}
     assert set(tools) == set(EIGHT), (
         "the tool surface drifted from spec 2's table: %s"
         % sorted(set(tools) ^ set(EIGHT)))
     for name, t in tools.items():
-        assert t.annotations is not None, "%s carries no annotations" % name
-        assert t.annotations.read_only_hint is True, (
-            "%s is not marked read-only; this server modifies no asset" % name)
+        ann = t.annotations
+        assert ann is not None, "%s carries no annotations" % name
+        got = (ann.read_only_hint, ann.destructive_hint,
+               ann.idempotent_hint, ann.open_world_hint)
+        assert all(isinstance(v, bool) for v in got), (
+            "%s leaves a hint unset (None); all four must be explicit booleans "
+            "so the client never falls back to a default the behaviour "
+            "contradicts: %r" % (name, got))
+        assert got == MEASURE_HINTS, (
+            "%s annotations do not match behaviour - this server execs a "
+            "subprocess and writes derived outputs, so it is NOT read-only. "
+            "got (readOnly, destructive, idempotent, openWorld)=%r, want %r"
+            % (name, got, MEASURE_HINTS))
 
 
 def test_t35_print_tools_runs_under_the_exit_contract():
