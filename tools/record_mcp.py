@@ -756,7 +756,46 @@ def _need(cond, code, message, hint):
         _raise(RecordError(code, message, hint))
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+# THE FOUR HINTS, DECLARED EXPLICITLY ON EVERY TOOL, in two shapes - because
+# this surface has exactly two shapes, and a hint left to the client's default
+# is a hint a reader cannot trust. Leaving readOnlyHint unset on a writer (the
+# old `destructiveHint=False`-only form) read as "unknown", which a scanner
+# correctly flags as an annotation that does not match behaviour.
+#
+# READER - record_query / record_get / record_health / record_claims: these
+# open the DB through a `mode=ro` URI (or, for claims, a connection that only
+# ever SELECTs) and read the corpus; none runs a subprocess, writes a file, or
+# deletes one. tests/test_t19 proves the read-only property with an AST walk.
+#   readOnlyHint=True      no modification of the environment at all.
+#   destructiveHint=False  a read performs no destructive update (meaningful
+#                          only when readOnly is false, but declared so the
+#                          contract is complete rather than inferred).
+#   idempotentHint=True    a read repeated changes nothing - trivially so.
+#   openWorldHint=False    local DB + corpus, never a network or external peer.
+READER_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=True, destructiveHint=False,
+    idempotentHint=True, openWorldHint=False)
+
+# WRITER - record_build / record_verify: both WRITE. record_build regenerates
+# the DB (os.remove + rebuild) and both rewrite the <db>.cert.json certificate
+# sidecar; verify additionally builds to scratch temps and removes them. So
+# readOnlyHint is FALSE - the old annotations declared only destructiveHint on
+# these and left readOnly unstated.
+#   readOnlyHint=False     they modify the environment (the DB and/or the cert).
+#   destructiveHint=False  what they write is DERIVED and regenerable; no corpus
+#                          markdown is ever written (the server's whole contract
+#                          - a build is undone by rebuilding, not by a revert).
+#   idempotentHint=True    the DB is a pure function of the corpus (leg 1 pins
+#                          byte-identity) and the certificate is overwritten in
+#                          place, so a repeat on an unchanged corpus reproduces
+#                          the same verdict without accumulating state.
+#   openWorldHint=False    local DB + corpus + certificate, no external entity.
+WRITER_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=False,
+    idempotentHint=True, openWorldHint=False)
+
+
+@srv.tool(annotations=READER_ANNOTATIONS)
 def record_query(query: str, limit: int = 8, table: str | None = None,
                  arc: str | None = None) -> dict:
     """What did we decide about X, and where is it written.
@@ -837,7 +876,7 @@ GET_DEFAULT_LINES = 120
 GET_MAX_LINES = 400
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=READER_ANNOTATIONS)
 def record_get(file: str, anchor: str | None = None, locator: str | None = None,
                max_lines: int = GET_DEFAULT_LINES) -> dict:
     """Give me the full text at this anchor.
@@ -920,7 +959,7 @@ def record_get(file: str, anchor: str | None = None, locator: str | None = None,
             **_cert_block(h)}
 
 
-@srv.tool(annotations=ToolAnnotations(destructiveHint=False))
+@srv.tool(annotations=WRITER_ANNOTATIONS)
 def record_build() -> dict:
     """Make the index current with the working tree.
 
@@ -968,7 +1007,7 @@ def record_build() -> dict:
             **_verify_result(doc, parsed)}
 
 
-@srv.tool(annotations=ToolAnnotations(destructiveHint=False))
+@srv.tool(annotations=WRITER_ANNOTATIONS)
 def record_verify() -> dict:
     """Is this index trustworthy.
 
@@ -1022,7 +1061,7 @@ def _verify_result(doc, parsed):
     }
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=READER_ANNOTATIONS)
 def record_health() -> dict:
     """What state is the index in right now.
 
@@ -1034,7 +1073,7 @@ def record_health() -> dict:
     return health(_db_path())
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=READER_ANNOTATIONS)
 def record_claims() -> dict:
     """Which current-state documents disagree with the record.
 

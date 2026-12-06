@@ -481,7 +481,34 @@ srv = MCPServer(
         "Nothing here says whether output is GOOD - the Director judges."))
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+# THE FOUR HINTS, ONE DEFINITION, every tool on this surface the same - because
+# every tool on this surface has the same shape. The spec's "read-only on every
+# asset" (What-it-does-NOT-do) is a claim about the SUBJECT: no mesh, bake or
+# recorded tree is ever modified. It is NOT the MCP `readOnlyHint`, which is a
+# claim about the TOOL's effect on its ENVIRONMENT - and EVERY tool here runs an
+# instrument as a SUBPROCESS (run_instrument -> subprocess.run) and most write a
+# scratch JSON for the instrument's --out, while measure_report writes a sheet
+# PNG and texel_provenance --render writes claim.npy. A tool that execs a
+# subprocess and writes files is NOT read-only in the protocol's sense, so
+# readOnlyHint=True was a mis-annotation (an annotation that does not match
+# behaviour) and is corrected to False here. The other three hold across the
+# surface:
+#   destructiveHint=False  outputs are DERIVED and regenerable; the asset is
+#                          never touched (the spec's compensator table - "undo =
+#                          delete the output file"), and the one write-beside-
+#                          input path refuses under the sealed trees.
+#   idempotentHint=True    same arguments -> same measurement and the same
+#                          derived output overwritten in place; scratch files
+#                          are cleaned up, so a repeat leaves the environment as
+#                          the first call left it.
+#   openWorldHint=False    the whole interaction is local - files and a child
+#                          interpreter, never a network or an external entity.
+MEASURE_ANNOTATIONS = ToolAnnotations(
+    readOnlyHint=False, destructiveHint=False,
+    idempotentHint=True, openWorldHint=False)
+
+
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def mesh_stats(glb: str, profile: str | None = None,
                crop: str | None = None, crop_res: int | None = None,
                bound: float | None = None, grid: int | None = None) -> dict:
@@ -548,7 +575,7 @@ def mesh_stats(glb: str, profile: str | None = None,
                                 nan_paths=nan_paths)}
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def mesh_topology(glb: str, slab: float | None = None,
                   face_deg: float | None = None, sections: int | None = None,
                   section_window: float | None = None,
@@ -622,7 +649,7 @@ def mesh_topology(glb: str, slab: float | None = None,
     return doc
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def reach_ceiling(prep: str, sets: str = "2,4,6,8,12",
                   facing_min: float | None = None,
                   head_facing_min: float | None = None,
@@ -710,7 +737,7 @@ def reach_ceiling(prep: str, sets: str = "2,4,6,8,12",
     return doc
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def thin_extent_curve(glb: str, aspect: str | None = None,
                       margin: float | None = None,
                       fit_axis: str | None = None, views: str | None = None,
@@ -789,7 +816,7 @@ def thin_extent_curve(glb: str, aspect: str | None = None,
     return doc
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def offsurface_rate(prep: str, aspect: str | None = None,
                     margin: float | None = None, fit_axis: str | None = None,
                     v_ext: float | None = None, sample: int | None = None,
@@ -864,7 +891,7 @@ def offsurface_rate(prep: str, aspect: str | None = None,
     return doc
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def texel_provenance(prep: str, state: str, stage1: str, order: str,
                      facing_min: float | None = None,
                      edge_dist: float | None = None,
@@ -1027,7 +1054,7 @@ def texel_provenance(prep: str, state: str, stage1: str, order: str,
                                 warnings=warning_lines(out), notes=notes)}
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def anchor_check(a: str, b: str, grid: int | None = None) -> dict:
     """Does this recorded output still reproduce from its recorded
     parameters? - the COMPARE half.
@@ -1100,7 +1127,7 @@ def anchor_check(a: str, b: str, grid: int | None = None) -> dict:
     return doc
 
 
-@srv.tool(annotations=ToolAnnotations(readOnlyHint=True))
+@srv.tool(annotations=MEASURE_ANNOTATIONS)
 def measure_report(left: dict | None = None, right: dict | None = None,
                    sheet: dict | None = None) -> dict:
     """Put the numbers on one sheet beside the reference.
