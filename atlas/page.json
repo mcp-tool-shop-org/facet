@@ -20,40 +20,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
-      "changed": 6,
+      "added": 1,
+      "assigned": 0,
+      "changed": 11,
       "moved": 0,
-      "parts": 3,
-      "removed": 0
+      "parts": 6,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "docs/experiments/E73-treatment-0-8-1-report.md is now read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/experiments/E73-treatment-0-8-1-report.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "docs/handbook/props-and-rigs.md is now also read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/handbook/props-and-rigs.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "6 files changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2026-11-11; 1 file added and 11 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8d2fa3456e3412198ed38bbb069775efebe65d86",
-      "generatedAt": "2026-09-30T20:10:05.015Z"
+      "commit": "80ff9acb93eb27bfcbd221ae15bf449e78063e90",
+      "generatedAt": "2026-11-11T22:17:01.796Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -74,7 +60,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 15,
+      "either": 17,
       "partLabels": [
         "bin",
         "tools"
@@ -84,7 +70,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 10
+      "shared": 11
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -137,9 +123,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "80ff9acb93eb27bfcbd221ae15bf449e78063e90",
+  "commit": "873b9b5d3da46a593733eb3a22b3296a953c5f5e",
   "defaultBranch": "main",
-  "derived": "10 parts, mostly Markdown (489 files); code in Python (292), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.",
+  "derived": "10 parts, mostly Markdown (490 files); code in Python (292), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.",
   "doors": [
     {
       "checks": [],
@@ -323,7 +309,7 @@
   "duplicatesLead": null,
   "duplicatesNote": [],
   "edges": [],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
     {
       "fromRoot": true,
@@ -352,7 +338,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-11-11T22:17:01.796Z",
+  "generatedAt": "2026-12-06T12:14:08.302Z",
   "limits": [
     "6 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_t25_mask_geometry.py` imports a path built at run time; `tests/test_t27_packaging_shape.py` imports a path built at run time; and 3 more.",
     "91 writes and 56 reads use paths built at run time and are not named here.",
