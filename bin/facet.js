@@ -20,8 +20,8 @@ process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({
   toolName: "facet",
   owner: "mcp-tool-shop-org",
   repo: "facet",
-  version: "0.8.1",
-  tag: "v0.8.1",
+  version: "0.8.2",
+  tag: "v0.8.2",
 });
 
 require("@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js");

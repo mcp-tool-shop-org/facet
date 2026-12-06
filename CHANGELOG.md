@@ -21,6 +21,12 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.8.2] — 2026-12-06
+
+### Fixed
+- Aligned `measure_mcp` and `record_mcp` `readOnlyHint` with behavior and declared explicit 4-hint `ToolAnnotations` across all MCP tools ([#14](https://github.com/mcp-tool-shop-org/facet/pull/14)).
+- Added M8ven Live Score badge ([#13](https://github.com/mcp-tool-shop-org/facet/pull/13)), resolved `site/` dependency advisories ([#12](https://github.com/mcp-tool-shop-org/facet/pull/12)), pinned `pypa/gh-action-pypi-publish` to `v1.14.3` ([#10](https://github.com/mcp-tool-shop-org/facet/pull/10)), updated `devalue` >= 5.9.3, and adopted Atlas 1.26.0.
+
 ## [0.8.1] — 2026-09-22
 
 **A figure gets a skeleton, a prop gets a size, and four measured instruments arrive to
