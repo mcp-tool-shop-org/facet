@@ -76,7 +76,11 @@
           "path": ".github/release-notes-v0.8.1.md"
         },
         {
-          "hash": "00197cf5c130bca6f4b397530ba0cdeeacc9e2f80f4eae5a4cae7da160177f4b",
+          "hash": "9caef490f2a728dd77098c1044626b86d60a0222e1bd050d3d4d7c3e7a16565e",
+          "path": ".github/release-notes-v0.8.2.md"
+        },
+        {
+          "hash": "627cf9ac268800e02d7966adb6fd1bdc85e8516f1e33f1f98695fcbfe76797c4",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -109,7 +113,27 @@
       "externals": 0,
       "files": [
         {
-          "hash": "e1e18efd44c16fd20af57aa53efdb8ea4f045b88661fbde2b5aca1813a02e745",
+          "hash": "db74a9851af7cbd630cffce28450cb480df71d6aef06dc96ea8e19e886ca3e0c",
+          "importNames": [
+            {
+              "form": "require",
+              "line": 27,
+              "names": [
+                {
+                  "name": "*"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
+              "specifier": "@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/%40mcptoolshop/npm-launcher"
+            }
+          ],
           "path": "bin/facet.js"
         }
       ],
@@ -2383,7 +2407,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "659a8fe6f85c25b2ae04030f1405c0456554a6bdbdb8d31a7688419842e2a6ca",
+          "hash": "c820aad5ac27c5d011f1b9d643b5549e0d403ed62b9cc701183a065e72c35e56",
           "path": "CHANGELOG.md"
         },
         {
@@ -2415,7 +2439,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "c9c29461dec817492fe078dd845e99942c4effc6e8b0bfe576f5751a60c6d0c1",
+          "hash": "cec613cb5dcbb9d9bbf86d8a845d35c8fcfb7bc8b5dde7e4bf9a39a50c7aa0fb",
           "path": "README.md"
         },
         {
@@ -2439,11 +2463,11 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "32de84d0664ea7dd1bc14406de151d38a2d55c9aaf7b3b17422bd63a06bd602d",
+          "hash": "e1241537a02dd157c94878d91e8dddc191f1f92de5eac836a1963dfa2082b716",
           "path": "package.json"
         },
         {
-          "hash": "2a3fb5732e98ece4edd7798151bce4c460d3da96fc25cfa69305982990b1ad96",
+          "hash": "e42f7ef9902ad2dfc2c8bad4efb14eab2a437316c709f2c7f19934693155947a",
           "path": "pyproject.toml"
         },
         {
@@ -2471,10 +2495,62 @@
       "files": [
         {
           "hash": "3ca32f131cbfba47cf7a01f465638c7e70bddb36f8ddce545994127bff8ed9e0",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "defineConfig"
+                }
+              ],
+              "purl": "pkg:npm/astro",
+              "specifier": "astro/config",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40tailwindcss/vite",
+              "specifier": "@tailwindcss/vite",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40tailwindcss/vite"
+            },
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/astro"
+            }
+          ],
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "0607a19c4f60b635244a906c7ad2424359b50e20c4a83bc140f202abce4a941e",
+          "hash": "c7c4430187f65ae5492eb9b95e4662ad80a1ec0e0a07c487461e14e709a3d466",
           "path": "site/package-lock.json"
         },
         {
@@ -2484,6 +2560,38 @@
         {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "docsLoader"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/loaders",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "docsSchema"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/schema",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
           "path": "site/src/content.config.ts"
         },
         {
@@ -2516,6 +2624,92 @@
         },
         {
           "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/BaseLayout.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 4,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Hero.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/Section.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 6,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/FeatureGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 7,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/DataTable.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 8,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/CodeCardGrid.astro",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 9,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme/components/ApiList.astro",
+              "typeOnly": false
+            }
+          ],
           "importOrder": [
             "site/src/styles/global.css",
             "site/src/site-config.ts"
@@ -2524,10 +2718,37 @@
             "site/src/site-config.ts",
             "site/src/styles/global.css"
           ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/pages/index.astro"
         },
         {
           "hash": "2cf307a045a11c231093a9c9783c4e24517406a8f725fa8ed7d54cea3b317f77",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "SiteConfig",
+                  "type": true
+                }
+              ],
+              "purl": "pkg:npm/%40mcptoolshop/site-theme",
+              "specifier": "@mcptoolshop/site-theme",
+              "typeOnly": true
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40mcptoolshop/site-theme"
+            }
+          ],
           "path": "site/src/site-config.ts"
         },
         {
@@ -2782,6 +3003,7 @@
             "tools/facet_index.py"
           ],
           "path": "tests/test_t01_index_verify.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2797,6 +3019,7 @@
             "tools/texpass_iter.py"
           ],
           "path": "tests/test_t02_selftest.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2811,7 +3034,8 @@
           "names": [
             "tools/texpass_iter.py"
           ],
-          "path": "tests/test_t03_emit_guard.py"
+          "path": "tests/test_t03_emit_guard.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2821,6 +3045,7 @@
           ],
           "hash": "0410db981a66d2c87facc7c255aa195cf30fb42383ae3721c440c271fd7f4683",
           "path": "tests/test_t04_discovery_guards.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2839,7 +3064,8 @@
           "names": [
             "tools/facet_index.py"
           ],
-          "path": "tests/test_t05_claims_sweep.py"
+          "path": "tests/test_t05_claims_sweep.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2853,7 +3079,8 @@
           "names": [
             "tools/facet_index.py"
           ],
-          "path": "tests/test_t06_line_endings.py"
+          "path": "tests/test_t06_line_endings.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2867,6 +3094,7 @@
             "tools/texpass_finalize.py"
           ],
           "path": "tests/test_t07_finalize_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2881,6 +3109,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t08_ceiling.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2895,6 +3124,7 @@
             "tools/diagnostics/e12_elevated.py"
           ],
           "path": "tests/test_t09_elevated.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2909,7 +3139,8 @@
           "names": [
             "tools/verify/prop_contact.py"
           ],
-          "path": "tests/test_t100_prop_contact_gate.py"
+          "path": "tests/test_t100_prop_contact_gate.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2930,7 +3161,8 @@
           "importsFiles": [
             "tools/verify/rig_report.py"
           ],
-          "path": "tests/test_t101_rig_report.py"
+          "path": "tests/test_t101_rig_report.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2945,7 +3177,8 @@
           "names": [
             "tools/prop_scale.py"
           ],
-          "path": "tests/test_t102_prop_scale.py"
+          "path": "tests/test_t102_prop_scale.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -2959,6 +3192,7 @@
             "tools/project_twins.py"
           ],
           "path": "tests/test_t10_projection.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2974,6 +3208,7 @@
             "tools/texpass_iter.py"
           ],
           "path": "tests/test_t11_edge_mode.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -2988,6 +3223,7 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t12_mesh_stats.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3002,6 +3238,7 @@
             "tools/facet_index.py"
           ],
           "path": "tests/test_t13_det_race.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3018,6 +3255,7 @@
             "tools/texpass_brush.py"
           ],
           "path": "tests/test_t16_registry_sweep.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3033,6 +3271,7 @@
             "tests/conftest.py"
           ],
           "path": "tests/test_t18_interpreter_precheck.py",
+          "pytestStyle": true,
           "spawns": [
             "tests/conftest.py",
             "tests/fixtures/make_measure_fixture.py",
@@ -3157,6 +3396,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t19_record_mcp_readonly.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3184,6 +3424,7 @@
             "tools/facet_index.py"
           ],
           "path": "tests/test_t20_record_mcp_certificate.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3214,6 +3455,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t21_record_mcp_health.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3234,7 +3476,7 @@
             "test_t22_the_refusal_is_loud_on_the_wire",
             "test_t22_the_surface_is_exactly_the_specs_six_tools"
           ],
-          "hash": "8be1b24c90ee71b696cfffeadba59290597e89483e677cfcfd15ff6903577a66",
+          "hash": "7e3dfb86e77dd9fbd0d1861504d1348d29e744c3246417fadf2cf5565e3c3373",
           "importsFiles": [
             "tests/conftest.py",
             "tests/mcp_support.py",
@@ -3244,6 +3486,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t22_record_mcp_tools.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3265,6 +3508,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t23_mount_path.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3318,6 +3562,7 @@
           ],
           "hash": "5ef1330ec1473778255567a2c54b5fdff8d3bae570401f10fed140cc2d830c3e",
           "path": "tests/test_t24_index_parsers.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3347,6 +3592,7 @@
             "tools/mask_geometry.py"
           ],
           "path": "tests/test_t25_mask_geometry.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3369,6 +3615,7 @@
             "tools/texpass_finalize.py"
           ],
           "path": "tests/test_t26_finalize_lookup.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3390,6 +3637,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t27_packaging_shape.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3409,7 +3657,8 @@
             "tools/facet_index.py",
             "tools/record_mcp.py"
           ],
-          "path": "tests/test_t28_frozen_runtime.py"
+          "path": "tests/test_t28_frozen_runtime.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -3446,6 +3695,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t29_cli_contract.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3490,6 +3740,7 @@
             "tools/texpass_iter.py"
           ],
           "path": "tests/test_t30_gates_survive_optimize.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3525,6 +3776,7 @@
             "tools/texpass_brush.py"
           ],
           "path": "tests/test_t31_route_gates.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3554,6 +3806,7 @@
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t32_installed_wheel.py",
+          "pytestStyle": true,
           "spawns": [
             "tools/diagnostics/blade_band.py",
             "tools/diagnostics/brush_reach.py",
@@ -3741,6 +3994,7 @@
             "tools/verify/gate0_sheet.py"
           ],
           "path": "tests/test_t33_diagnostics_gates.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3796,6 +4050,7 @@
             "site/src/site-config.ts"
           ],
           "path": "tests/test_t34_front_door_counts.py",
+          "pytestStyle": true,
           "spawns": [
             "tests/conftest.py",
             "tests/fixtures/make_measure_fixture.py",
@@ -3910,7 +4165,7 @@
             "test_t35_print_tools_runs_under_the_exit_contract",
             "test_t35_the_surface_is_exactly_the_specs_eight_tools"
           ],
-          "hash": "917f6a54cba057f6685bfa5229cab798c7355caba130c328bc3b4dce3d914533",
+          "hash": "aed0992912f3c9f7a49d9145d0f48a6eb0db591a567a2f23f9008cf70609b68c",
           "importsFiles": [
             "tests/conftest.py",
             "tests/measure_support.py"
@@ -3919,7 +4174,8 @@
             "tools/measure_mcp.py",
             "tools/verify/mesh_stats.py"
           ],
-          "path": "tests/test_t35_measure_mcp_surface.py"
+          "path": "tests/test_t35_measure_mcp_surface.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -3936,6 +4192,7 @@
             "tests/measure_support.py"
           ],
           "path": "tests/test_t36_measure_mesh_stats.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3957,6 +4214,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t37_measure_reach_ceiling.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3973,6 +4231,7 @@
             "tests/measure_support.py"
           ],
           "path": "tests/test_t38_measure_texel_provenance.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -3989,6 +4248,7 @@
             "tests/measure_support.py"
           ],
           "path": "tests/test_t39_measure_report.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4008,6 +4268,7 @@
             "tools/measure_mcp.py"
           ],
           "path": "tests/test_t40_measure_not_wrapped.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4062,6 +4323,7 @@
             "tools/diagnostics/e14_topology.py"
           ],
           "path": "tests/test_t41_instrument_census.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4086,6 +4348,7 @@
             "tools/diagnostics/e14_topology.py"
           ],
           "path": "tests/test_t42_topology_tie_repair.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4109,6 +4372,7 @@
             "tools/diagnostics/e14_topology.py"
           ],
           "path": "tests/test_t43_measure_mesh_topology.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4128,6 +4392,7 @@
             "tools/diagnostics/e12_thin_curve.py"
           ],
           "path": "tests/test_t44_measure_thin_curve.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4148,6 +4413,7 @@
             "tools/diagnostics/e12_offsurface.py"
           ],
           "path": "tests/test_t45_measure_offsurface.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4170,6 +4436,7 @@
             "tools/verify/anchor_compare.py"
           ],
           "path": "tests/test_t46_measure_anchor_check.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4188,6 +4455,7 @@
             "tests/measure_support.py"
           ],
           "path": "tests/test_t47_measure_texel_component.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4202,6 +4470,7 @@
             "tools/texpass_finalize.py"
           ],
           "path": "tests/test_t50_w3_finalize_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4216,6 +4485,7 @@
             "tools/texpass_finalize.py"
           ],
           "path": "tests/test_t51_galleon_finalize_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4231,6 +4501,7 @@
             "tools/texpass_finalize.py"
           ],
           "path": "tests/test_t52_dragon_finalize_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4245,6 +4516,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t53_w3_ceiling_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4259,6 +4531,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t54_galleon_ceiling_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4273,6 +4546,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t55_dragon_ceiling_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4288,6 +4562,7 @@
             "tools/diagnostics/e12_elevated.py"
           ],
           "path": "tests/test_t56_dragon_elevated_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4303,6 +4578,7 @@
             "tools/texpass_iter.py"
           ],
           "path": "tests/test_t57_galleon_commit_replay.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4324,6 +4600,7 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t58_measure_mcp_registration.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4352,6 +4629,7 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t59_measure_mcp_install_geometry.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4382,6 +4660,7 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t60_instrument_dependency_surface.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4404,7 +4683,8 @@
             "tools/measure_mcp.py",
             "tools/record_mcp.py"
           ],
-          "path": "tests/test_t61_frozen_instrument_invocation.py"
+          "path": "tests/test_t61_frozen_instrument_invocation.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -4437,6 +4717,7 @@
             "tools/verify/tree_manifest.py"
           ],
           "path": "tests/test_t62_recorded_invocation_form.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4464,6 +4745,7 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t63_the_wheel_carries_the_instruments.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4506,6 +4788,7 @@
             "tools/project_twins.py"
           ],
           "path": "tests/test_t64_plate_geometry.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4523,6 +4806,7 @@
             "tools/diagnostics/e33_register_sheet.py"
           ],
           "path": "tests/test_t65_register_sheet.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4557,6 +4841,7 @@
             "tools/twin_despeckle.py"
           ],
           "path": "tests/test_t66_twin_despeckle_census.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4583,6 +4868,7 @@
             "tools/twin_fuse.py"
           ],
           "path": "tests/test_t67_twin_fuse.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4610,6 +4896,7 @@
             "tools/twin_despeckle.py"
           ],
           "path": "tests/test_t68_twin_despeckle_clean.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4635,6 +4922,7 @@
             "tools/subject_profile.py"
           ],
           "path": "tests/test_t69_silhouette_depth.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4653,6 +4941,7 @@
             "tools/verify/tree_manifest.py"
           ],
           "path": "tests/test_t70_tree_manifest.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4693,6 +4982,7 @@
             "tools/reconstruct_mesh.py"
           ],
           "path": "tests/test_t71_reconstruct_mesh_seed.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4709,6 +4999,7 @@
             "tools/rgba_turnaround.py"
           ],
           "path": "tests/test_t72_rgba_turnaround.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4734,6 +5025,7 @@
             "tools/e37_fire_repaints.py"
           ],
           "path": "tests/test_t73_fire_repaints.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4750,7 +5042,8 @@
           "names": [
             "tools/bake_hero_prep.py"
           ],
-          "path": "tests/test_t74_bake_hero_prep_pack_levers.py"
+          "path": "tests/test_t74_bake_hero_prep_pack_levers.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -4777,6 +5070,7 @@
             "tools/diagnostics/e08_ceiling.py"
           ],
           "path": "tests/test_t75_ceiling_custom_cams.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4799,6 +5093,7 @@
             "tools/callieri_border.py"
           ],
           "path": "tests/test_t76_callieri_border.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4819,6 +5114,7 @@
             "tools/s3_composite.py"
           ],
           "path": "tests/test_t77_s3_composite.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4849,6 +5145,7 @@
             "tools/emit_view_aovs.py"
           ],
           "path": "tests/test_t78_emit_view_aovs.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4868,6 +5165,7 @@
             "tools/flow_estimate.py"
           ],
           "path": "tests/test_t79_flow_estimate.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4882,7 +5180,8 @@
           "names": [
             "tools/s3_run.py"
           ],
-          "path": "tests/test_t80_s3_run.py"
+          "path": "tests/test_t80_s3_run.py",
+          "pytestStyle": true
         },
         {
           "exports": [
@@ -4912,6 +5211,7 @@
             "tools/twin_mesh_warp.py"
           ],
           "path": "tests/test_t81_twin_mesh_warp.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4930,6 +5230,7 @@
             "tools/s3_sheet.py"
           ],
           "path": "tests/test_t82_s3_sheet.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4949,6 +5250,7 @@
             "tools/atlas_from_aovs.py"
           ],
           "path": "tests/test_t83_atlas_from_aovs.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -4974,6 +5276,7 @@
             "tools/callieri_border.py"
           ],
           "path": "tests/test_t84_callieri_border_repair.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5001,6 +5304,7 @@
             "tools/s3_sheet.py"
           ],
           "path": "tests/test_t85_region_disagreement.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5024,6 +5328,7 @@
             "tools/boundary_repair.py"
           ],
           "path": "tests/test_t86_boundary_repair.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5052,6 +5357,7 @@
             "tools/canon_gate.py"
           ],
           "path": "tests/test_t87_canon_gate.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5073,6 +5379,7 @@
             "tools/unmapped_readout.py"
           ],
           "path": "tests/test_t88_unmapped_readout.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5096,6 +5403,7 @@
             "tools/flat_trace.py"
           ],
           "path": "tests/test_t89_flat_trace.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5122,6 +5430,7 @@
             "tools/unmapped_readout.py"
           ],
           "path": "tests/test_t90_evidence.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5148,6 +5457,7 @@
             "tools/restylize_views.py"
           ],
           "path": "tests/test_t91_canon_in_path.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5179,6 +5489,7 @@
             "tools/texpass_brush.py"
           ],
           "path": "tests/test_t92_canon_router.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5203,6 +5514,7 @@
             "tools/canon_worksheet.py"
           ],
           "path": "tests/test_t93_canon_worksheet.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5231,6 +5543,7 @@
             "tools/texpass_brush.py"
           ],
           "path": "tests/test_t94_fail_closed.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5252,6 +5565,7 @@
             "tools/diagnostics/e55_prompt_elements.py"
           ],
           "path": "tests/test_t95_e55_prompt_elements.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5272,6 +5586,7 @@
             "tools/gen_record.py"
           ],
           "path": "tests/test_t96_gen_record.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5299,6 +5614,7 @@
             "tools/canon_gate.py"
           ],
           "path": "tests/test_t97_canon_bind.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5316,6 +5632,7 @@
             "tools/project_twins.py"
           ],
           "path": "tests/test_t98_bg_withhold_scope.py",
+          "pytestStyle": true,
           "testFramework": "pytest"
         },
         {
@@ -5331,7 +5648,8 @@
           "names": [
             "tools/verify/turn_render.py"
           ],
-          "path": "tests/test_t99_turn_render_film.py"
+          "path": "tests/test_t99_turn_render_film.py",
+          "pytestStyle": true
         }
       ],
       "globs": [
@@ -8902,7 +9220,7 @@
               "line": 380
             }
           ],
-          "hash": "b6285fecff4d65f0eef221b9b980f3fb4e8db9fccc4bfa2011c3c72aff53a7e8",
+          "hash": "1ece6701b2d98eb97d2c0d746be58325386db9ac531c9aa7e7cc3852e0af6958",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -9318,30 +9636,30 @@
             {
               "in": "record_get",
               "kind": "except",
-              "line": 885
+              "line": 924
             },
             {
               "in": "record_build",
               "kind": "except",
-              "line": 940
+              "line": 979
             },
             {
               "in": "record_build",
               "kind": "except",
-              "line": 942
+              "line": 981
             },
             {
               "in": "record_build",
               "kind": "except",
-              "line": 954
+              "line": 993
             },
             {
               "in": "record_verify",
               "kind": "except",
-              "line": 990
+              "line": 1029
             }
           ],
-          "hash": "6c4326f57a7c5dc8fc3988d5aa63475ee3a30e0397921e3aa6792f68e0ad5208",
+          "hash": "4ddfeec09e3af1f7957059d359564d2dbf8cdce90209bc652b37ba85a6f58890",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -9606,14 +9924,14 @@
                   "via": "_corpus_manifest"
                 },
                 {
-                  "line": 790,
+                  "line": 829,
                   "name": "query",
                   "target": {
                     "file": "tools/facet_index.py"
                   }
                 },
                 {
-                  "line": 800,
+                  "line": 839,
                   "name": "one_line",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -9659,7 +9977,7 @@
                   "via": "_corpus_manifest"
                 },
                 {
-                  "line": 884,
+                  "line": 923,
                   "name": "lines_of",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -9683,7 +10001,7 @@
                   "via": "_check_conventions"
                 },
                 {
-                  "line": 939,
+                  "line": 978,
                   "name": "build",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -9912,7 +10230,7 @@
             {
               "calls": [
                 {
-                  "line": 1109,
+                  "line": 1148,
                   "name": "run_contract",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -9927,7 +10245,7 @@
             {
               "calls": [
                 {
-                  "line": 1113,
+                  "line": 1152,
                   "name": "ContractParser",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -11805,10 +12123,10 @@
       "to": "tools"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "80ff9acb93eb27bfcbd221ae15bf449e78063e90",
-    "tracked": 909
+    "commit": "873b9b5d3da46a593733eb3a22b3296a953c5f5e",
+    "tracked": 910
   },
   "landings": [
     {
@@ -20446,7 +20764,100 @@
       "writers": []
     }
   ],
+  "manifests": [
+    {
+      "name": "@mcptoolshop/facet",
+      "path": "package.json",
+      "role": "root",
+      "roleFrom": "the root manifest",
+      "version": "0.8.2"
+    },
+    {
+      "name": "site",
+      "path": "site/package.json",
+      "private": true,
+      "role": "installed",
+      "roleFrom": "door Deploy site to GitHub Pages, job build, step Install site dependencies: npm ci in site",
+      "version": "0.0.1"
+    }
+  ],
   "overlaps": [],
+  "packageDependencies": [
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/npm-launcher",
+      "purl": "pkg:npm/%40mcptoolshop/npm-launcher",
+      "range": "^1.1.0",
+      "unknown": "no lockfile",
+      "version": null
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@astrojs/starlight",
+      "purl": "pkg:npm/%40astrojs/starlight",
+      "range": "^0.42.1",
+      "version": "0.42.1",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@mcptoolshop/site-theme",
+      "purl": "pkg:npm/%40mcptoolshop/site-theme",
+      "range": "^2.2.0",
+      "version": "2.2.0",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "@tailwindcss/vite",
+      "purl": "pkg:npm/%40tailwindcss/vite",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "astro",
+      "purl": "pkg:npm/astro",
+      "range": "^7.3.3",
+      "version": "7.4.13",
+      "versionFrom": "site/package-lock.json"
+    },
+    {
+      "field": "dependencies",
+      "kind": "registry",
+      "manifest": "site/package.json",
+      "name": "tailwindcss",
+      "purl": "pkg:npm/tailwindcss",
+      "range": "^4.2.0",
+      "version": "4.3.3",
+      "versionFrom": "site/package-lock.json"
+    }
+  ],
+  "packageFacts": 1,
+  "packagesPublished": [
+    {
+      "doors": [
+        "Release"
+      ],
+      "how": "named by the publish",
+      "manifest": "package.json",
+      "name": "@mcptoolshop/facet",
+      "purl": "pkg:npm/%40mcptoolshop/facet",
+      "repository": "https://github.com/mcp-tool-shop-org/facet",
+      "version": "0.8.2"
+    }
+  ],
   "submodules": [],
   "symlinks": [],
   "testFiles": 133,

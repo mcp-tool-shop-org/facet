@@ -1,16 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-11-11 from commit 80ff9ac by Atlas 1.26.0.
+Mapped at 2026-12-06 from commit 873b9b5 by Atlas 1.28.0.
 
 ## What this is
 
-10 parts, mostly Markdown (489 files); code in Python (292), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.
+10 parts, mostly Markdown (490 files); code in Python (292), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.
 
-## What changed since 2026-09-30 (8d2fa34)
+## What changed since 2026-11-11 (80ff9ac)
 
-- docs/experiments/E73-treatment-0-8-1-report.md is now read by docs/index/facet.db.cert.json.
-- docs/handbook/props-and-rigs.md is now also read by docs/index/facet.db.cert.json.
-- 6 files changed content, across 3 parts.
+Nothing structural changed since 2026-11-11; 1 file added and 11 changed content.
 
 ## What comes in
 
@@ -49,7 +47,7 @@ ci writes nothing this map can see.
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 8 of 9 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 10 of 15 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 11 of 17 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 6 of 10 commits, inside the tests part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 5 of 10 commits, and the tests part imports the tools part.
