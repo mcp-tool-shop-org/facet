@@ -15,6 +15,7 @@
 </p>
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
 
 <p align="center">
   <strong>A styled 2D concept goes in. A textured 3D asset comes out.</strong><br>
