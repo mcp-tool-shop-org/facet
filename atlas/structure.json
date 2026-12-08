@@ -84,7 +84,7 @@
           "path": ".github/release-notes-v0.8.2.md"
         },
         {
-          "hash": "888073f85596d10fefab9a9b091a69aacecdae881420dca339e1a786090f7b6d",
+          "hash": "9f767d8bf6d3a0cb28b08f55054acb7c9b66155b7627cb163dec47520edf3dde",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -2561,7 +2561,7 @@
           "path": "pyproject.toml"
         },
         {
-          "hash": "590847281e24a41273826f159dde4bd0e583c83ab065e52037f04e9c8cf3e887",
+          "hash": "ff3b2d2e18102b9960ec7c257926f8ec9efde6ea69c9776ce881728d3c9a369a",
           "path": "pytest.ini"
         },
         {
@@ -12364,7 +12364,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "caadab3799f1f87f132e8c50e946125119f6e44d",
+    "commit": "d834510d4bb258cd6f409a791b8091c8ecc2e90a",
     "tracked": 917
   },
   "landings": [

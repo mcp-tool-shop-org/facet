@@ -78,7 +78,7 @@ jobs:
         run: uv run --frozen --all-extras ruff check .
 
       - name: Hermetic set (strict warnings)
-        run: uv run --frozen --all-extras pytest -W error -m "not artifacts"
+        run: uv run --frozen --all-extras pytest -W error -W "ignore:Open3D was built with CUDA support:ImportWarning" -m "not artifacts"
 
       - name: Dependency scan - python (OSV)
         run: uv run --frozen --all-extras pip-audit -s osv --skip-editable

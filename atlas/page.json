@@ -24,31 +24,24 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 4,
+      "changed": 2,
       "moved": 0,
-      "parts": 3,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci's push trigger now also names `main`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "4 files changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2026-12-08; 2 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "8ea9331791eebbb1f8a585295a278e36f75e9e5a",
-      "generatedAt": "2026-12-08T09:21:37.764Z"
+      "commit": "caadab3799f1f87f132e8c50e946125119f6e44d",
+      "generatedAt": "2026-12-08T09:36:32.617Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -132,7 +125,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "caadab3799f1f87f132e8c50e946125119f6e44d",
+  "commit": "d834510d4bb258cd6f409a791b8091c8ecc2e90a",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (491 files); code in Python (294), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 7 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.",
   "doors": [
@@ -384,7 +377,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T09:36:32.617Z",
+  "generatedAt": "2026-12-08T09:46:43.202Z",
   "limits": [
     "7 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t25_mask_geometry.py` imports a path built at run time; and 4 more.",
     "92 writes and 56 reads use paths built at run time and are not named here.",
