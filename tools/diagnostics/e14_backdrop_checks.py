@@ -57,7 +57,8 @@ ap.add_argument("--l1-sweep", action="store_true",
 ap.add_argument("--out", default=None)
 args = ap.parse_args()
 
-MATS = json.load(open(args.materials, encoding="utf-8"))["materials"]
+with open(args.materials, encoding="utf-8") as _fh:
+    MATS = json.load(_fh)["materials"]
 names = [m["id"] + " " + m["name"] for m in MATS]
 C = np.array([[c / 255.0 for c in m["rgb"]] for m in MATS])
 thin = np.array([bool(m.get("thin")) for m in MATS])
@@ -242,5 +243,6 @@ print("\n[chk] scorer reproduces the key's max-channel arithmetic on 4 probe poi
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(out, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print("[chk] wrote %s" % args.out)

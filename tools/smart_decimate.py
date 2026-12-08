@@ -27,7 +27,8 @@ above the crown, so a height band protects the blade and starves the face.
           [--weld-dist 1e-5 | --no-weld]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import json
@@ -35,7 +36,6 @@ import os
 import sys
 
 import bpy
-from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ap = argparse.ArgumentParser()
@@ -236,9 +236,10 @@ bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB")
 kb = os.path.getsize(out) // 1024
 print(f"[smart] wrote {out} ({kb} KB)", flush=True)
 if args.report:
-    json.dump({"src_faces": n_before, "out_faces": n_after,
-               "protected_verts": n_protected, "kb": kb,
-               "welded": not args.no_weld, "weld_dist": args.weld_dist,
-               "shells_in": shells_before, "shells_out": shells_out},
-              open(args.report, "w"), indent=1)
+    with open(args.report, "w") as _fh:
+        json.dump({"src_faces": n_before, "out_faces": n_after,
+                   "protected_verts": n_protected, "kb": kb,
+                   "welded": not args.no_weld, "weld_dist": args.weld_dist,
+                   "shells_in": shells_before, "shells_out": shells_out},
+                  _fh, indent=1)
 print("[smart] OK", flush=True)

@@ -105,7 +105,8 @@ for dirpath, _dirs, files in os.walk(args.root):
             continue
         path = os.path.join(dirpath, fn)
         try:
-            tree = ast.parse(open(path, encoding="utf-8").read())
+            with open(path, encoding="utf-8") as _fh:
+                tree = ast.parse(_fh.read())
         except SyntaxError as e:
             rows.append({"file": path, "line": e.lineno, "status": "UNPARSEABLE",
                          "detail": str(e)})
@@ -183,6 +184,7 @@ print("\nscanned root %s | FAILS %d | UNPRINTABLE %d | SILENT %d | UNTESTABLE/UN
       % (os.path.abspath(args.root), len(fails), len(unprint), len(silent), len(other)))
 if args.json:
     os.makedirs(os.path.dirname(os.path.abspath(args.json)) or ".", exist_ok=True)
-    json.dump(rows, open(args.json, "w"), indent=1)
+    with open(args.json, "w") as _fh:
+        json.dump(rows, _fh, indent=1)
     print("wrote %s" % os.path.abspath(args.json))
 sys.exit(1 if (fails or unprint) else 0)

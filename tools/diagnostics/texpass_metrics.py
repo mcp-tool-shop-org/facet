@@ -47,7 +47,8 @@ ap.add_argument("--label", default="arm")
 ap.add_argument("--json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 styled = np.load(os.path.join(args.state, "styled_mask.npy"))
@@ -174,5 +175,6 @@ if args.render:
           f"(A0 = 2.43 / 1.18 / 0.30)")
 
 if args.json:
-    json.dump(out, open(args.json, "w"), indent=1)
+    with open(args.json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"[{args.label}] wrote {args.json}")

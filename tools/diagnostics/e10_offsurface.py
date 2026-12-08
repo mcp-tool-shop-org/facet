@@ -41,8 +41,10 @@ def main():
     J = os.path.join
     rep = {}
 
-    meta = json.load(open(J(PREP, "meta.json"), encoding="utf-8"))
-    cam = json.load(open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")))
+    with open(J(PREP, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
+    with open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")) as _fh:
+        cam = json.load(_fh)
     one_px = cam["v_ext"] / cam["H"]
     rep["one_image_px_in_canonical_units"] = one_px
 
@@ -76,7 +78,8 @@ def main():
              rep["bake"]["max_distance_px"]))
 
     # --- the control: the mesh's own vertices through anchor C's check ---------------
-    prof = json.load(open(r"E:\AI\facet\profiles\ship.json", encoding="utf-8"))
+    with open(r"E:\AI\facet\profiles\ship.json", encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     WZ = float(prof["waterline"]["z"]["value"])
     th = np.radians(cam["yaw"])
     look = -np.array([np.sin(th), -np.cos(th), 0.0])
@@ -109,7 +112,8 @@ def main():
              dd.max() if len(dd) else 0.0))
     print("          -> the check cannot be passed by the geometry it validates.")
 
-    json.dump(rep, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("\n[json] %s" % args.out)
     print("Reported, not ruled.")
     return 0

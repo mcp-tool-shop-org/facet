@@ -178,18 +178,21 @@ def _tool_without_the_floor(dst):
     """Copy the tool with the 1.. floor removed - E16-9's injected-miss method, applied
     to the source rather than to a decoy artifact in the shared tree."""
     src = tool("silhouette_masks.py")
-    body = open(src, encoding="utf-8").read()
+    with open(src, encoding="utf-8") as _fh:
+        body = _fh.read()
     needle = "near[hit] = 1 + np.rint(254.0 * (t_hi - t_in) / spread).astype(np.uint8)"
     assert needle in body, "the floor moved - this fixture is testing nothing"
     broken = body.replace(needle,
                           "near[hit] = np.rint(255.0 * (t_hi - t_in) / spread).astype(np.uint8)")
     assert broken != body
     p = os.path.join(dst, "silhouette_masks.py")
-    open(p, "w", encoding="utf-8", newline="\n").write(broken)
+    with open(p, "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(broken)
     # the tool imports subject_profile from its own directory
     sp = os.path.join(os.path.dirname(src), "subject_profile.py")
-    open(os.path.join(dst, "subject_profile.py"), "w", encoding="utf-8", newline="\n").write(
-        open(sp, encoding="utf-8").read())
+    with open(sp, encoding="utf-8") as _fhr, \
+            open(os.path.join(dst, "subject_profile.py"), "w", encoding="utf-8", newline="\n") as _fhw:
+        _fhw.write(_fhr.read())
     return p
 
 
@@ -212,7 +215,8 @@ def test_t69_this_sessions_prints_are_ascii():
     357, so a whole-file source assertion would be asserting something untrue. What is
     checked is the narrower thing that is true and that this session is responsible for:
     the depth leg's own printed strings."""
-    body = open(tool("silhouette_masks.py"), encoding="utf-8").read()
+    with open(tool("silhouette_masks.py"), encoding="utf-8") as _fh:
+        body = _fh.read()
     start = body.index("if args.depth:")
     end = body.index("if idx in anchors:", start)
     added = body[start:end]

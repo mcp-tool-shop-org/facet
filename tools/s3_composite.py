@@ -282,7 +282,7 @@ def sample_view(view, P, relative_jump=DEFAULT_RELATIVE_JUMP):
     valid = tap & z_ok
     colour = _bilinear(twin, sx, sy, cval=0.0)
     w_border = _bilinear(border, sx, sy, cval=0.0)
-    n = np.asarray(view["normal_world"], dtype=np.float64)
+    _ = np.asarray(view["normal_world"], dtype=np.float64)
     # facing at the SOURCE view's sample, from the SOURCE's stored normals
     # at the sample location -- but facing of P should use P's own normal.
     # The caller passes P from the TARGET; use target normals via a

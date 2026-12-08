@@ -25,7 +25,6 @@ Three subcommands, so each step is separately replayable and separately logged:
 import argparse
 import json
 import os
-import sys
 
 import canon_gate
 import numpy as np
@@ -204,7 +203,8 @@ def preflight(gr, P, key):
     Runs BEFORE the workflow JSON is written, so a failed pre-flight leaves no file that
     could be submitted.
     """
-    prof = json.load(open(args.profile, encoding="utf-8"))
+    with open(args.profile, encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     blk = prof.get("tools", {}).get("texpass_brush.py")
     # E23 F1 / Ruling 4: THIS GATE CANNOT FIRE ON THE CURRENT CALL GRAPH, and that is
     # recorded here so its never having fired is not read as its being untested. The only
@@ -381,8 +381,9 @@ def _canon_path_from_profile(prof, profile_path):
 
 
 if args.cmd == "graph":
-    P = json.load(open(args.prompts, encoding="utf-8"))
-    if not (args.key in P):
+    with open(args.prompts, encoding="utf-8") as _fh:
+        P = json.load(_fh)
+    if args.key not in P:
         raise AssertionError(f"ANDON: no prompt for {args.key} in {args.prompts}")
     rn = args.render_name or "render.png"
     mn = args.mask_name or "mask.png"
@@ -390,7 +391,8 @@ if args.cmd == "graph":
     # key that stops being a coincidence-of-value and becomes agreement by construction; the
     # pre-flight's (a) drops it and its (b2) asserts the structure instead. A profile with no
     # decided lora-w raises there, which is the lifecycle working.
-    _prof = json.load(open(args.profile, encoding="utf-8"))
+    with open(args.profile, encoding="utf-8") as _fh:
+        _prof = json.load(_fh)
     _blk = _prof.get("tools", {}).get("texpass_brush.py", {})
     _lwe = _blk.get("lora-w") if isinstance(_blk, dict) else None
     if not (isinstance(_lwe, dict) and "value" in _lwe):

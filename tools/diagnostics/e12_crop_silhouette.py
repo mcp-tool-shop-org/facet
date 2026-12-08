@@ -95,8 +95,9 @@ print("[csil] %.3f%% of frame  %d px  bbox %dx%d at (%d,%d)  -> %s"
          os.path.basename(args.out)), flush=True)
 
 if args.json:
-    json.dump({"glb": os.path.abspath(args.glb), "centre": c.tolist(), "yaw": args.yaw,
-               "ortho_scale": args.ortho_scale, "h_ext": h_ext, "v_ext": v_ext,
-               "res": [W, H], "pct_of_frame": round(pct, 4), "px": int(hit.sum()),
-               "bbox_xyxy": bb}, open(args.json, "w"), indent=1)
+    with open(args.json, "w") as _fh:
+        json.dump({"glb": os.path.abspath(args.glb), "centre": c.tolist(), "yaw": args.yaw,
+                   "ortho_scale": args.ortho_scale, "h_ext": h_ext, "v_ext": v_ext,
+                   "res": [W, H], "pct_of_frame": round(pct, 4), "px": int(hit.sum()),
+                   "bbox_xyxy": bb}, _fh, indent=1)
     print("[csil] wrote %s" % args.json)

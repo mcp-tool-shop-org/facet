@@ -100,7 +100,8 @@ def main():
     rep = {}
 
     # ---- 1. the beam camera, read from the render that exists -----------------------
-    cam = json.load(open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")))
+    with open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")) as _fh:
+        cam = json.load(_fh)
     V, BZ, W, H = cam["v_ext"], cam["bmid"][2], cam["W"], cam["H"]
     if abs(cam["el"]) > 1e-9:
         print("ANDON: the candidate camera must be at elevation 0; cam.json says %.3f"
@@ -168,7 +169,8 @@ def main():
     if max(abs(proj_top - sil_top), abs(proj_bot - sil_bot)) > 2.0:
         print("ANDON: the projection disagrees with the raycast silhouette by more than "
               "2 px. Every z below would be on the wrong row. HALT.")
-        json.dump(rep, open(J(args.out, "waterline_candidates.json"), "w"), indent=1)
+        with open(J(args.out, "waterline_candidates.json"), "w") as _fh:
+            json.dump(rep, _fh, indent=1)
         return 1
 
     # ---- 4. the founding exemplar's band, RE-MEASURED from the artifact --------------
@@ -348,7 +350,8 @@ def main():
     print("\n[sheet] %s" % sheet_path)
     print("[sheet] %s  (x %d-%d, rows %d-%d at %dx)" % (zoom_path, x0, x1, y0, y1, zf))
 
-    json.dump(rep, open(J(args.out, "waterline_candidates.json"), "w"), indent=1)
+    with open(J(args.out, "waterline_candidates.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("[json]  %s" % J(args.out, "waterline_candidates.json"))
     print("\nNo line is chosen here. The Director places it in one sentence.")
     return 0

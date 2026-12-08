@@ -72,7 +72,8 @@ ap.add_argument("--restrict-mask", default="",
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 lo = np.array(meta["lo"], dtype=np.float64)
@@ -308,8 +309,8 @@ for label, fb, fh in SETTINGS:
     out["settings"][label] = rows
 
 # what a camera adds on its own, in production settings — is the gain the diagonals?
-print(f"\n[ceiling] marginal gain per camera, production thresholds, added in "
-      f"turnaround order:")
+print("\n[ceiling] marginal gain per camera, production thresholds, added in "
+      "turnaround order:")
 R = np.zeros(NV, dtype=bool)
 order = [0.0, 180.0, 90.0, 270.0, 45.0, 135.0, 225.0, 315.0]
 marg = {}
@@ -350,5 +351,6 @@ else:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[ceiling] wrote {args.out_json}")

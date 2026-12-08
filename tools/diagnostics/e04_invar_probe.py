@@ -10,7 +10,6 @@ whether the same colour proxy is what fired here - measured, not assumed.
 geometry hit -> the brush painting surface it was told to paint (false ANDON)
 no geometry  -> the cloud repainting the backdrop (true ANDON)
 """
-import json
 import os
 
 import numpy as np

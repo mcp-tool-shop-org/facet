@@ -19,7 +19,7 @@ import shutil
 import numpy as np
 import pytest
 
-from conftest import REPO, ASSETS_ENV, DEFAULT_ASSETS
+from conftest import ASSETS_ENV, DEFAULT_ASSETS
 from measure_support import PREP, call, payload, refusal
 
 

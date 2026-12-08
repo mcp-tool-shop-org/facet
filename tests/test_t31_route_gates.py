@@ -216,7 +216,8 @@ def test_t31_no_route_gate_is_an_assert():
     """
     offenders = []
     for rel in ROUTE:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         offenders += ["%s:%d" % (rel, n.lineno) for n in _andon_asserts(src)]
     assert not offenders, (
         "%d ANDON gate(s) in the route tools are still bare asserts, which -O "
@@ -238,7 +239,8 @@ def test_t31_the_census_is_the_one_e23_measured():
     counts are unchanged, and the remainder outside the twelve is stated so the
     diagnostics arc has to move it on purpose."""
     for rel, n in SITES.items():
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         want = n + PRE_EXISTING_RAISES.get(rel, 0)
         assert len(_andon_raises(src)) == want, (
             "%s carries %d ANDON raises; E23 converted %d and %d already raised"
@@ -261,7 +263,8 @@ def test_t31_the_census_is_the_one_e23_measured():
             p = os.path.join(dirpath, fn)
             if os.path.dirname(p) == str(REPO / "tools") and fn in SITES:
                 continue
-            elsewhere += len(_andon_asserts(io.open(p, encoding="utf-8").read()))
+            with io.open(p, encoding="utf-8") as _fh:
+                elsewhere += len(_andon_asserts(_fh.read()))
     assert elsewhere == REMAINING_ELSEWHERE, (
         "%d ANDON asserts remain outside the twelve; after E25 the number is %d - "
         "superseded/texpass_thin_mask.py:160, which E22 Ruling 4 ruled is never "
@@ -277,7 +280,8 @@ def test_t31_the_blender_pair_cannot_run_under_this_interpreter():
     difference between a documented gap and a forgotten one.
     """
     for rel in BLENDER:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         top = [n for n in ast.parse(src).body
                if isinstance(n, (ast.Import, ast.ImportFrom))]
         names = [a.name for n in top if isinstance(n, ast.Import) for a in n.names]

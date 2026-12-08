@@ -44,8 +44,10 @@ ap.add_argument("--stage1-holes", help="holes.png from the arm's STAGE 1, so the
 args = ap.parse_args()
 
 J = os.path.join(args.state, args.job)
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
-cam = json.load(open(os.path.join(J, "cam.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
+with open(os.path.join(J, "cam.json")) as _fh:
+    cam = json.load(_fh)
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 hpath = args.stage1_holes or os.path.join(args.state, "holes.png")
 holes = np.asarray(Image.open(hpath).convert("L"), dtype=np.float32) / 255 > 0.5

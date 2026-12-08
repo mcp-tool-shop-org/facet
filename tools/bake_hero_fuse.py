@@ -29,7 +29,6 @@ Standards compliance (whole 3-script stage):
 import argparse
 import json
 import os
-import sys
 
 import numpy as np
 import open3d as o3d
@@ -53,7 +52,8 @@ ap.add_argument("--noffs", type=float, default=1.5e-3)
 ap.add_argument("--seam-sigma", type=float, default=16.0)
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 b = meta["bound"]
 CX0, CY0, CX1, CY1 = meta["crop"]

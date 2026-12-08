@@ -57,7 +57,10 @@ BINDING = record_index.bind(__file__, name="facet",
 
 #: Every name the suite and the server bind, re-exported from the binding.
 #: Explicit rather than a `dir()` sweep: this surface is a contract.
-globals().update(BINDING.exports())
+_EXPORTS = BINDING.exports()
+globals().update(_EXPORTS)
+RECORD_MARKERS = _EXPORTS["RECORD_MARKERS"]
+DB_REL = _EXPORTS["DB_REL"]
 
 RootNotFound = record_index.RootNotFound
 ContractParser = _cli.ContractParser

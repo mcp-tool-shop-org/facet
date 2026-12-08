@@ -53,6 +53,7 @@ site/.astro/
 !tests/fixtures/**
 
 # landing page + handbook build artifacts (site/.astro/ added by site-theme init)
+node_modules/
 site/dist/
 site/node_modules/
 .polyglot-cache.json

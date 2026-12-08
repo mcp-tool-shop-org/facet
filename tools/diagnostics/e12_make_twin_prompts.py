@@ -51,7 +51,8 @@ ap.add_argument("--supersedes", default="")
 ap.add_argument("--note", action="append", default=[], help="KEY=TEXT, recorded in the file")
 args = ap.parse_args()
 
-prof = json.load(open(args.profile, encoding="utf-8"))
+with open(args.profile, encoding="utf-8") as _fh:
+    prof = json.load(_fh)
 blk = prof.get("tools", {}).get(args.tool, {})
 entry = blk.get(args.key, {}).get("value")
 neg = blk.get(args.negative_key, {}).get("value")

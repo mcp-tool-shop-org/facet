@@ -225,7 +225,8 @@ def test_t87_occupancy_records_blocked_additions():
 
 def test_t87_surfaces_file_has_no_verification_field():
     """Verification is never hand-set in the canon file."""
-    raw = json.loads(open(W3, encoding="utf-8").read())
+    with open(W3, encoding="utf-8") as _fh:
+        raw = json.loads(_fh.read())
     blob = json.dumps(raw)
     assert "verification" not in blob
     assert "median_dE" not in blob
@@ -242,7 +243,8 @@ def test_t87_longsword_schema_is_a_prop():
 
 def test_t87_verify_writes_sidecar_not_canon(tmp_path):
     canon = tmp_path / "x.surfaces.json"
-    canon.write_text(open(W3, encoding="utf-8").read(), encoding="utf-8")
+    with open(W3, encoding="utf-8") as _fh:
+        canon.write_text(_fh.read(), encoding="utf-8")
     img_a = tmp_path / "a.png"
     img_b = tmp_path / "b.png"
     a = np.full((16, 16, 3), 30, dtype=np.uint8)
@@ -285,8 +287,8 @@ def test_t87_duplicate_surface_id_andon(tmp_path):
 
 
 def test_t87_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "canon_gate.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "canon_gate.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s" % bares

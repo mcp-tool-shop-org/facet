@@ -54,7 +54,8 @@ ap.add_argument("--boot-frac", type=float, default=0.85,
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-PAL = json.load(open(args.palette))
+with open(args.palette) as _fh:
+    PAL = json.load(_fh)
 MINC = float(PAL["min_chroma"])
 BANDS = [(b["name"], float(b["hue_deg"][0]), float(b["hue_deg"][1]))
          for b in PAL["allowed_bands"]]
@@ -235,5 +236,6 @@ print("The reading is the advisor's; this tool reports the two candidate identit
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[identity] wrote {args.out_json}")

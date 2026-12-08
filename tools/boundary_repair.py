@@ -143,7 +143,8 @@ def palette_gate_to_lab_source():
     cannot succeed under pytest's argv. Same extraction T64 uses on
     project_twins.fit_background.
     """
-    src = io.open(os.path.join(_TOOLS, "palette_gate.py"), encoding="utf-8").read()
+    with io.open(os.path.join(_TOOLS, "palette_gate.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     fn = [n for n in tree.body
           if isinstance(n, ast.FunctionDef) and n.name == "to_lab"]
@@ -173,7 +174,8 @@ def to_lab(rgb):
 def load_palette(path):
     if not os.path.isfile(path):
         _andon("no palette %s" % path)
-    pal = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        pal = json.load(_fh)
     if "allowed_bands" not in pal or "min_chroma" not in pal:
         _andon("palette needs allowed_bands and min_chroma: %s" % path)
     bands = []

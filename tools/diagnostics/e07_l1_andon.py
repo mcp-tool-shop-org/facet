@@ -33,7 +33,8 @@ ap.add_argument("--edge", type=float, default=0.00290, help="median triangle edg
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 holes = np.asarray(Image.open(os.path.join(args.state, "holes.png")).convert("L"),
                    dtype=np.float32) / 255.0 > 0.5
@@ -55,7 +56,7 @@ d1, j1 = tree.query(P[tgt_i], k=1, workers=-1)
 dot1 = np.einsum("ij,ij->i", N[tgt_i], N[src_i[j1]])
 
 FRONT, OBLIQUE, BACK = dot1 > 0.5, (dot1 <= 0.5) & (dot1 >= 0.0), dot1 < 0.0
-print(f"\n[andon] nearest painted texel, by how the source normal agrees:")
+print("\n[andon] nearest painted texel, by how the source normal agrees:")
 for nm, sel in (("agrees  >60deg (n.n'>0.5)", FRONT),
                 ("oblique  0..60deg", OBLIQUE),
                 ("BACK-FACING (n.n'<0)", BACK)):
@@ -110,5 +111,6 @@ print(f"[andon]   reference: the SHIPPED atlas flood sources from a median 0.177
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[andon] wrote {args.out_json}")

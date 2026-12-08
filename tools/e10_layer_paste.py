@@ -75,7 +75,8 @@ def main():
         print("ANDON: the base atlas changed. HALT.")
         return 1
     print("[guard] base byte-identical after the paste: True")
-    json.dump(rep, open(J(args.out, "w2d_paste.json"), "w"), indent=1)
+    with open(J(args.out, "w2d_paste.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     return 0
 
 

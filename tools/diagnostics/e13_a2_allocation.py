@@ -57,7 +57,8 @@ args = ap.parse_args()
 
 AW, AH = [float(x) for x in args.route_aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 lo = np.array(meta["lo"], dtype=np.float64)
 hi = np.array(meta["hi"], dtype=np.float64)
@@ -71,7 +72,8 @@ P_bl = pos_e.reshape(-1, 3)[valid].astype(np.float64) * (hi - lo) + lo
 P = P_bl / maxabs * 0.5
 NV = P.shape[0]
 
-hb = json.load(open(args.headbox))
+with open(args.headbox) as _fh:
+    hb = json.load(_fh)
 bl, bh = [np.array(v, dtype=np.float64) for v in hb["head_box_blender"]]
 d = bh - bl
 c_bl = (bl + bh) / 2
@@ -284,5 +286,6 @@ for spec in args.mask:
     }
 
 os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-json.dump(out, open(args.out, "w"), indent=1)
+with open(args.out, "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print(f"[a2] wrote {args.out} — DONE (this tool decides nothing)", flush=True)

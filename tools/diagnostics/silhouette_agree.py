@@ -43,7 +43,8 @@ ap.add_argument("--out-json")
 args = ap.parse_args()
 AW, AH = [float(x) for x in args.aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 m = trimesh.load(os.path.join(args.prep, "prep_uv.glb"), force="mesh", process=False)
 v = np.asarray(m.vertices, dtype=np.float64)
 f = np.asarray(m.faces, dtype=np.int64)
@@ -129,6 +130,7 @@ else:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump({"views": rows, "worst_differing_px": worst},
-              open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump({"views": rows, "worst_differing_px": worst},
+                  _fh, indent=1)
     print(f"[agree] wrote {args.out_json}")

@@ -111,7 +111,8 @@ def emit(surfaces_doc, source_rel=None):
 def load_binding(path, surfaces_doc=None):
     if not os.path.isfile(path):
         _andon("no binding %s" % path)
-    doc = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        doc = json.load(_fh)
     return validate(doc, surfaces_doc)
 
 
@@ -292,9 +293,8 @@ def _selftest(scratch):
     cov = coverage(doc)
     if cov["bound"] != 0 or cov["figure_fraction"] != 0.0:
         _andon("empty emit is not 0.00: %s" % cov)
-    regs = json.load(open(
-        os.path.join(_REPO, "tools", "s3_sheet_regions.json"),
-        encoding="utf-8"))
+    with open( os.path.join(_REPO, "tools", "s3_sheet_regions.json"), encoding="utf-8") as _fh:
+        regs = json.load(_fh)
     result = seed_boxes(doc, regs)
     names = {u["name"] for u in result["unmatched"]}
     if "skirt" not in names or "tunic" not in names or "boot_tops" not in names:
@@ -378,14 +378,16 @@ def main(argv=None):
             return 0
         if args.cmd == "seed":
             surf = None
-            raw = json.load(open(args.binding, encoding="utf-8"))
+            with open(args.binding, encoding="utf-8") as _fh:
+                raw = json.load(_fh)
             src = raw.get("source_surfaces")
             if src:
                 sp = os.path.join(_REPO, src.replace("/", os.sep))
                 if os.path.isfile(sp):
                     surf = C.load_canon(sp)
             bind = validate(raw, surf)
-            regs = json.load(open(args.regions, encoding="utf-8"))
+            with open(args.regions, encoding="utf-8") as _fh:
+                regs = json.load(_fh)
             result = seed_boxes(bind, regs)
             dest = args.out or args.binding
             dump(bind, dest)
@@ -404,7 +406,8 @@ def main(argv=None):
             else:
                 _andon("need --binding or --canon")
             surf = None
-            raw = json.load(open(bpath, encoding="utf-8"))
+            with open(bpath, encoding="utf-8") as _fh:
+                raw = json.load(_fh)
             src = raw.get("source_surfaces")
             if src:
                 sp = os.path.join(_REPO, src.replace("/", os.sep))

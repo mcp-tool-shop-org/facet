@@ -75,8 +75,8 @@ def test_t79_empty_sil_and_even_window_andon():
 
 
 def test_t79_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "flow_estimate.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "flow_estimate.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s; -O deletes those" % bares

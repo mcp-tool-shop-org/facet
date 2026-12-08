@@ -83,7 +83,6 @@ import argparse
 import json
 import os
 import sys
-import tempfile
 
 import numpy as np
 from PIL import Image
@@ -443,7 +442,7 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         if args.selftest:
-            rec = selftest()
+            selftest()
             sys.stdout.write(
                 "calibration fixture unmapped == 1  exact->unmapped  "
                 "interior control 0  (E50 v0 pin is 1154/146356)\n")

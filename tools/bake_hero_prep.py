@@ -19,17 +19,16 @@ Standards compliance: see bake_hero_fuse.py (one block for the 3-script stage).
           [--res 4096] [--crop 360,240,700,600] [--crop-res 1024] [--head-scale 3]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
-import hashlib
 import json
 import os
 import sys
 
 import bpy
 import numpy as np
-from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 ap = argparse.ArgumentParser()

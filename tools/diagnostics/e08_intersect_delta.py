@@ -158,7 +158,7 @@ for nm in views:
         print(f"  lost samples' R0 edge distance: median {np.median(dl):.2f}px  "
               f"p90 {np.percentile(dl, 90):.2f}px  max {dl.max():.2f}px  "
               f"(threshold was {float(np.max(ed0)):.2f}px)")
-        print(f"  losses by R0 edge distance above the threshold:")
+        print("  losses by R0 edge distance above the threshold:")
         bands = ((0.0, 0.5), (0.5, 1.0), (1.0, 2.0), (2.0, 4.0), (4.0, 1e9))
         excess = dl - ed0[lost]
         by_x = {}
@@ -172,7 +172,7 @@ for nm in views:
                                     "p90": round(float(np.percentile(dl, 90)), 2),
                                     "max": round(float(dl.max()), 2)}
         by_t = {}
-        print(f"  losses by LOCAL HALF-WIDTH (R0 field):")
+        print("  losses by LOCAL HALF-WIDTH (R0 field):")
         for a_, b_ in STRATA:
             sel = (th0[lost] >= a_) & (th0[lost] < b_)
             n = int(sel.sum())
@@ -280,11 +280,12 @@ if args.sheet and panels:
     os.makedirs(os.path.dirname(os.path.abspath(args.sheet)), exist_ok=True)
     Image.fromarray(sheet).save(args.sheet)
     print(f"\n[delta] wrote {args.sheet}")
-    print(f"[delta]   grey = silhouette · MAGENTA = keyed paint on no surface (removed) · "
-          f"blue = surface the twin never painted · YELLOW = real surface whose edge "
-          f"distance moved > 0.5px")
+    print("[delta]   grey = silhouette · MAGENTA = keyed paint on no surface (removed) · "
+          "blue = surface the twin never painted · YELLOW = real surface whose edge "
+          "distance moved > 0.5px")
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"[delta] wrote {args.out_json}")

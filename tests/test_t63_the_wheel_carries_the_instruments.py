@@ -166,7 +166,7 @@ def test_t63_the_envelope_hashes_the_file_that_ran(measure_mcp):
     """Two different path expressions for one file is how the identity
     envelope - the server's whole claim to comparability - comes to describe
     something other than what executed."""
-    m = measure_mcp
+    _ = measure_mcp
     src = (TOOLS / "measure_mcp.py").read_text(encoding="utf-8")
     assert "_sha256_file(tool_path(instrument_rel))" in src, (
         "the envelope no longer builds its path with tool_path; if it "

@@ -191,8 +191,8 @@ def test_t94_selftest_names_fail_closed():
 
 
 def test_t94_calibration_docstring_matches_measurement():
-    src = open(os.path.join(str(REPO), "tools", "canon_gate.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "canon_gate.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     assert "exactly 5 of the" in src
     assert "hit 14 of 19" in src
     assert C.ARMB_HITS == 14

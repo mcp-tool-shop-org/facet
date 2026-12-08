@@ -80,7 +80,6 @@ Standards compliance
                       independently of the parser and whose seeded key lives
                       outside this file.
 """
-import argparse
 import contextlib
 import hashlib
 import io
@@ -218,7 +217,7 @@ class RecordError(Exception):
     """A refusal with the studio's shape. Raised, never returned as a flag."""
 
     def __init__(self, code, message, hint, retryable=False):
-        if not (code in CODES):
+        if code not in CODES:
             raise AssertionError("unnamed error code: %s" % code)
         self.code = code
         self.message = message

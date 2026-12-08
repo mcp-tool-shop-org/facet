@@ -46,7 +46,8 @@ Standards compliance:
     face-centroid checksum so a consumer can prove the mask still lines up with the mesh.
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import hashlib
@@ -383,9 +384,11 @@ report = {"glb": args.glb, "faces": nf, "verts": nv,
           "face_centroids_npy": os.path.basename(cent_path)}
 np.save(args.out, seen)
 sidecar = os.path.splitext(args.out)[0] + ".json"
-json.dump(report, open(args.json or sidecar, "w"), indent=1)
+with open(args.json or sidecar, "w") as _fh:
+    json.dump(report, _fh, indent=1)
 if args.json:
-    json.dump(report, open(sidecar, "w"), indent=1)
+    with open(sidecar, "w") as _fh:
+        json.dump(report, _fh, indent=1)
 print(f"[cull] face-centroid sha1 {cksum}", flush=True)
 print(f"[cull] wrote {args.out} ({int(seen.sum()):,} visible / {int(nf-seen.sum()):,} "
       f"unseen) + {sidecar} — geometry untouched", flush=True)

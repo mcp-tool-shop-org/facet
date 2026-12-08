@@ -122,7 +122,8 @@ def main():
     print("[composite] %s  (straight-alpha over onto the opaque base, verified exact)"
           % os.path.basename(cp))
 
-    json.dump(rep, open(J(args.out, "layer_export.json"), "w"), indent=1)
+    with open(J(args.out, "layer_export.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("[json] %s" % J(args.out, "layer_export.json"))
     return 0
 

@@ -71,7 +71,8 @@ ap.add_argument("--ship-brush", type=int, default=181400)
 args = ap.parse_args()
 
 AW, AH = [float(x) for x in args.aspect.split(",")]
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 lo = np.array(meta["lo"], dtype=np.float64)
 hi = np.array(meta["hi"], dtype=np.float64)
 maxabs = float(meta["maxabs"])
@@ -236,21 +237,22 @@ worst = min(o["anchor_pct"] for o in order)
 print(f"[cams] worst painted-adjacency in the order: {worst:.2f}% "
       f"(the ship's band was 80.82-84.74%)", flush=True)
 
-json.dump({"_what": "E13 stroke cameras + spiral order. Closure is commit's acceptance rule, "
-                    "not visibility. Nothing is emitted or generated.",
-           "frame": {"aspect": [W, H], "fit_axis": args.fit_axis, "margin": args.margin,
-                     "h_ext": h_ext, "v_ext": v_ext},
-           "params": {"stroke_facing_min": args.stroke_facing_min,
-                      "edge_dist": args.edge_dist, "adjacency_px": args.adjacency_px},
-           "brush_set": int(brush0.sum()),
-           "per_candidate": {str(y): int((CLOSE[y] & brush0).sum()) for y in CAND},
-           "greedy": picks,
-           "floors": {"ship_last_pick": args.ship_last_pick,
-                      "as_pct_of_valid": floor_valid, "as_pct_of_brush": floor_brush,
-                      "n_at_valid_floor": n_valid_floor, "n_at_brush_floor": n_brush_floor},
-           "selected": SET, "order": order,
-           "residual_to_dilation": int(brush0.sum()) - picks[
-               max(n_valid_floor, n_brush_floor) - 1]["cum_closed"]},
-          open(args.out, "w"), indent=1)
+with open(args.out, "w") as _fh:
+    json.dump({"_what": "E13 stroke cameras + spiral order. Closure is commit's acceptance rule, "
+                        "not visibility. Nothing is emitted or generated.",
+               "frame": {"aspect": [W, H], "fit_axis": args.fit_axis, "margin": args.margin,
+                         "h_ext": h_ext, "v_ext": v_ext},
+               "params": {"stroke_facing_min": args.stroke_facing_min,
+                          "edge_dist": args.edge_dist, "adjacency_px": args.adjacency_px},
+               "brush_set": int(brush0.sum()),
+               "per_candidate": {str(y): int((CLOSE[y] & brush0).sum()) for y in CAND},
+               "greedy": picks,
+               "floors": {"ship_last_pick": args.ship_last_pick,
+                          "as_pct_of_valid": floor_valid, "as_pct_of_brush": floor_brush,
+                          "n_at_valid_floor": n_valid_floor, "n_at_brush_floor": n_brush_floor},
+               "selected": SET, "order": order,
+               "residual_to_dilation": int(brush0.sum()) - picks[
+                   max(n_valid_floor, n_brush_floor) - 1]["cum_closed"]},
+              _fh, indent=1)
 print(f"[cams] wrote {args.out} — DONE (this tool decides nothing; the ruling ratifies)",
       flush=True)

@@ -102,8 +102,8 @@ def test_t76_empty_silhouette_andon_fires():
 
 
 def test_t76_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "callieri_border.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "callieri_border.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = []
     for node in ast.walk(tree):

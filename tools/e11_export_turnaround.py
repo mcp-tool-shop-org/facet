@@ -137,7 +137,8 @@ class IdCaster:
         self.rs = o3d.t.geometry.RaycastingScene()
         self.rs.add_triangles(o3d.core.Tensor(self.v.astype(np.float32)),
                               o3d.core.Tensor(self.f.astype(np.uint32)))
-        meta = json.load(open(J(prep, "meta.json")))
+        with open(J(prep, "meta.json")) as _fh:
+            meta = json.load(_fh)
         self.RES = meta["res"]
 
     def texel_ids(self, cam):
@@ -231,7 +232,8 @@ def view_products(caster, cam, claim_flat, owner_flat, out_dir, view_id, palette
         adm = {"view": view_id, "figure_px": npx, "class_share_pct": shares,
                "owner_channel": "absent — this asset has no view_owner sidecar; "
                                 "nothing synthesized"}
-        json.dump(adm, open(J(out_dir, f"admission_{view_id}.json"), "w"), indent=1)
+        with open(J(out_dir, f"admission_{view_id}.json"), "w") as _fh:
+            json.dump(adm, _fh, indent=1)
         return adm
 
     own = np.full((H, W), -1, dtype=np.int8)
@@ -261,7 +263,8 @@ def view_products(caster, cam, claim_flat, owner_flat, out_dir, view_id, palette
            "owner_boundary_px": int(b.sum()),
            "loss_mask_clip_px": LOSS_CLIP_PX,
            "owner_values_present": sorted(int(x) for x in np.unique(own[ok]))}
-    json.dump(adm, open(J(out_dir, f"admission_{view_id}.json"), "w"), indent=1)
+    with open(J(out_dir, f"admission_{view_id}.json"), "w") as _fh:
+        json.dump(adm, _fh, indent=1)
     return adm
 
 
@@ -459,17 +462,19 @@ def arm_x2(args):
             if ch == "asset":
                 shutil.copyfile(J(jb, "hit.png"), J(dest, "silhouette.png"))
                 shutil.copyfile(J(jb, "cam.json"), J(dest, "cam.json"))
-        cam = json.load(open(J(dest, "cam.json")))
+        with open(J(dest, "cam.json")) as _fh:
+            cam = json.load(_fh)
         adm = view_products(caster, cam, claim, None, dest, vid, palette=W3_PALETTE)
         renders.append({"id": vid, "yaw": y, "el": e,
                         "admission": adm["class_share_pct"]})
         print(f"[X2] {vid}: reference {adm['class_share_pct']['reference']:.2f}%  "
               f"figure {adm['figure_px']:,}px", flush=True)
 
-    json.dump({"cameras": len(cams), "anchor_render_byte_identical": bool(same_r),
-               "anchor_silhouette_byte_identical": bool(same_s),
-               "renders": renders},
-              open(J(out_root, "x2_run.json"), "w"), indent=1)
+    with open(J(out_root, "x2_run.json"), "w") as _fh:
+        json.dump({"cameras": len(cams), "anchor_render_byte_identical": bool(same_r),
+                   "anchor_silhouette_byte_identical": bool(same_s),
+                   "renders": renders},
+                  _fh, indent=1)
     print(f"[X2] wrote {J(out_root, 'x2_run.json')}")
     return 0
 
@@ -521,8 +526,8 @@ def dragon_claim_from_colors():
     claim[sel["reference"]] = 0
     claim[sel["brush"]] = 1
     claim[sel["dilation"]] = 255
-    print(f"[X3] claim map from the exact 4-colour atlas; class counts reproduce "
-          f"the ruled mix to the texel")
+    print("[X3] claim map from the exact 4-colour atlas; class counts reproduce "
+          "the ruled mix to the texel")
     return claim, pa
 
 
@@ -560,8 +565,8 @@ def arm_dragon(args):
     back = np.asarray(Image.open(ipath).convert("RGB"))
     if not (np.array_equal(back, pa)):
         raise AssertionError("ANDON: indexed conversion is not lossless")
-    print(f"[X3] X-H3 lossless conversion PROVEN: indexed atlas pixel-identical "
-          f"to the truecolor source through PLTE round-trip")
+    print("[X3] X-H3 lossless conversion PROVEN: indexed atlas pixel-identical "
+          "to the truecolor source through PLTE round-trip")
 
     # fresh emit states, copied out of the read-only run tree (Ruling 28: the
     # accepted asset and everything under run/ is citable-only).
@@ -577,7 +582,8 @@ def arm_dragon(args):
     glb = J(DRAGON_PREP, "prep_uv.glb")
 
     # the camera superset, READ from the profile — never transcribed.
-    prof = json.load(open(DRAGON_PROFILE, encoding="utf-8"))
+    with open(DRAGON_PROFILE, encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     prod = prof["tools"]["cull_unseen.py"]["production"]["value"]
     cams, seen = [], set()
     for spec in prod.split(";"):
@@ -611,7 +617,8 @@ def arm_dragon(args):
                                 "recorded": os.path.basename(rec), "byte_identical": same})
                 if not same:
                     print(f"[X3] ANCHOR MISMATCH {vid} {ch} vs {os.path.basename(rec)}")
-        cam = json.load(open(J(dest, "cam.json")))
+        with open(J(dest, "cam.json")) as _fh:
+            cam = json.load(_fh)
         adm = view_products(caster, cam, claim, owner, dest, vid, palette=DRAGON_PALETTE)
         renders.append({"id": vid, "yaw": y, "el": e,
                         "admission": adm["class_share_pct"]})
@@ -638,14 +645,15 @@ def arm_dragon(args):
         print("[X3] HALT — the export is not a pure function on this subject.")
         return 1
 
-    json.dump({"cameras": len(cams), "channels": sorted(states),
-               "owner_channel": "numeric present (view_owner.npy + per-view "
-                                "owner_id/loss_mask); no display atlas exists for "
-                                "this subject and none was synthesized",
-               "recorded_anchors": anchors,
-               "purity_spot_check_byte_identical": bool(pure),
-               "renders": renders},
-              open(J(out_root, "x3_run.json"), "w"), indent=1)
+    with open(J(out_root, "x3_run.json"), "w") as _fh:
+        json.dump({"cameras": len(cams), "channels": sorted(states),
+                   "owner_channel": "numeric present (view_owner.npy + per-view "
+                                    "owner_id/loss_mask); no display atlas exists for "
+                                    "this subject and none was synthesized",
+                   "recorded_anchors": anchors,
+                   "purity_spot_check_byte_identical": bool(pure),
+                   "renders": renders},
+                  _fh, indent=1)
     print(f"[X3] wrote {J(out_root, 'x3_run.json')}")
     return 0
 
@@ -760,7 +768,8 @@ def arm_longsword(args):
     # the id -> view mapping VERIFIED against stage 1b's own committed counts,
     # never assumed: a consumer reading owner id 2 as "view 2" would read the
     # EXCLUDED view (Ruling 20).
-    legend = json.load(open(J(LS_STAGE1, "stage1b_provenance_legend.json"), encoding="utf-8"))
+    with open(J(LS_STAGE1, "stage1b_provenance_legend.json"), encoding="utf-8") as _fh:
+        legend = json.load(_fh)
     for k, view in enumerate(LS_OWNER_VIEWS):
         got = int((owner == k).sum())
         want = int(legend["committed"][str(view)])
@@ -782,8 +791,8 @@ def arm_longsword(args):
     back = np.asarray(Image.open(ipath).convert("RGB"))
     if not (np.array_equal(back, pa)):
         raise AssertionError("ANDON: indexed conversion is not lossless")
-    print(f"[X4] X-H3 lossless conversion: indexed 6-class atlas pixel-identical to "
-          f"the truecolor source through PLTE round-trip")
+    print("[X4] X-H3 lossless conversion: indexed 6-class atlas pixel-identical to "
+          "the truecolor source through PLTE round-trip")
 
     # fresh emit states, copied out of the read-only run tree (Ruling 32a: the
     # accepted asset and everything under run/final/ is citable-only).
@@ -797,7 +806,8 @@ def arm_longsword(args):
         states[ch] = st
     glb = J(LS_PREP, "prep_uv.glb")
 
-    prof = json.load(open(LS_PROFILE, encoding="utf-8"))
+    with open(LS_PROFILE, encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     prod = prof["tools"]["cull_unseen.py"]["production"]["value"]
     cams, seen = [], set()
     for spec in prod.split(";"):
@@ -816,7 +826,8 @@ def arm_longsword(args):
         os.makedirs(dest, exist_ok=True)
         for ch in states:
             jb = run_emit(states[ch], y, e, glb, prep=LS_PREP, profile=LS_PROFILE)
-            cj = json.load(open(J(jb, "cam.json")))
+            with open(J(jb, "cam.json")) as _fh:
+                cj = json.load(_fh)
             frames.add((cj["W"], cj["H"]))
             if not ((cj["W"], cj["H"]) == LS_FRAME):
                 raise AssertionError(
@@ -848,7 +859,8 @@ def arm_longsword(args):
                     else:
                         print(f"[X4] ANCHOR MISMATCH {vid} {ch}: shapes "
                               f"{a.shape} vs {b.shape}")
-        cam = json.load(open(J(dest, "cam.json")))
+        with open(J(dest, "cam.json")) as _fh:
+            cam = json.load(_fh)
         adm = view_products(caster, cam, None, owner, dest, vid,
                             palette=LS_PALETTE, class_flat=cls_flat)
         renders.append({"id": vid, "yaw": y, "el": e,
@@ -878,19 +890,20 @@ def arm_longsword(args):
         print("[X4] HALT — the export is not a pure function on this subject.")
         return 1
 
-    json.dump({"cameras": len(cams), "channels": sorted(states),
-               "frame": list(LS_FRAME),
-               "owner_channel": "numeric present (view_owner.npy = stage 1b's "
-                                "owner sidecar + per-view owner_id/loss_mask); no "
-                                "display atlas exists for this subject and none was "
-                                "synthesized",
-               "owner_id_to_view": {str(k): v for k, v in enumerate(LS_OWNER_VIEWS)},
-               "owner_sidecar_comparison": owner_report,
-               "class_palette": [{"name": n, "rgb": list(rgb)} for n, rgb in LS_PALETTE],
-               "recorded_anchors": anchors,
-               "purity_spot_check_byte_identical": bool(pure),
-               "renders": renders},
-              open(J(out_root, "x4_run.json"), "w"), indent=1)
+    with open(J(out_root, "x4_run.json"), "w") as _fh:
+        json.dump({"cameras": len(cams), "channels": sorted(states),
+                   "frame": list(LS_FRAME),
+                   "owner_channel": "numeric present (view_owner.npy = stage 1b's "
+                                    "owner sidecar + per-view owner_id/loss_mask); no "
+                                    "display atlas exists for this subject and none was "
+                                    "synthesized",
+                   "owner_id_to_view": {str(k): v for k, v in enumerate(LS_OWNER_VIEWS)},
+                   "owner_sidecar_comparison": owner_report,
+                   "class_palette": [{"name": n, "rgb": list(rgb)} for n, rgb in LS_PALETTE],
+                   "recorded_anchors": anchors,
+                   "purity_spot_check_byte_identical": bool(pure),
+                   "renders": renders},
+                  _fh, indent=1)
     print(f"[X4] wrote {J(out_root, 'x4_run.json')}")
     return 0
 
@@ -940,7 +953,8 @@ def step0(args, claim, owner, valid):
 
     # the exporter's own per-view products, on the anchored beam camera.
     caster = IdCaster()
-    cam = json.load(open(J(jobs[("a", "asset")], "cam.json")))
+    with open(J(jobs[("a", "asset")], "cam.json")) as _fh:
+        cam = json.load(_fh)
     os.makedirs(J(base, "products"), exist_ok=True)
     adm = view_products(caster, cam, claim, owner, J(base, "products"), key_of(0, 0))
     print(f"[step0] beam admission shares: {adm['class_share_pct']}  "
@@ -950,13 +964,15 @@ def step0(args, claim, owner, valid):
         print("[step0] HALT — a digit differed. Reported above; nothing proceeds.")
         return 1
     print("[step0] ALL ANCHORS PASS")
-    json.dump({"anchors": "pass", "owner_tables": tables, "beam_admission": adm},
-              open(J(base, "step0.json"), "w"), indent=1)
+    with open(J(base, "step0.json"), "w") as _fh:
+        json.dump({"anchors": "pass", "owner_tables": tables, "beam_admission": adm},
+                  _fh, indent=1)
     return 0
 
 
 def arm_x1(args, claim, owner, valid):
-    prof = json.load(open(PROFILE, encoding="utf-8"))
+    with open(PROFILE, encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     prod = prof["tools"]["cull_unseen.py"]["production"]["value"]
     cams = []
     seen = set()
@@ -981,15 +997,17 @@ def arm_x1(args, claim, owner, valid):
             if ch == "asset":
                 shutil.copyfile(J(job, "hit.png"), J(dest, "silhouette.png"))
                 shutil.copyfile(J(job, "cam.json"), J(dest, "cam.json"))
-        cam = json.load(open(J(args.out, "views", vid, "cam.json")))
+        with open(J(args.out, "views", vid, "cam.json")) as _fh:
+            cam = json.load(_fh)
         adm = view_products(caster, cam, claim, owner, J(args.out, "views", vid), vid)
         row["admission"] = adm["class_share_pct"]
         renders.append(row)
         print(f"[X1] {vid}: reference {adm['class_share_pct']['reference']:.2f}%  "
               f"figure {adm['figure_px']:,}px", flush=True)
 
-    json.dump({"cameras": len(cams), "renders": renders},
-              open(J(args.out, "x1_run.json"), "w"), indent=1)
+    with open(J(args.out, "x1_run.json"), "w") as _fh:
+        json.dump({"cameras": len(cams), "renders": renders},
+                  _fh, indent=1)
     print(f"[X1] wrote {J(args.out, 'x1_run.json')}")
     return 0
 

@@ -110,5 +110,6 @@ for p in sorted(glob.glob(os.path.join(args.renders, "%s_*.png" % args.tag)),
 
 if args.json:
     os.makedirs(os.path.dirname(os.path.abspath(args.json)), exist_ok=True)
-    json.dump(rec, open(args.json, "w"), indent=1)
+    with open(args.json, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("[nm] wrote %s" % os.path.abspath(args.json), flush=True)

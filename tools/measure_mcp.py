@@ -116,7 +116,6 @@ Standards compliance
                       ladder that must read 0 then 1024); the instruments are
                       not graded by their own wrapper.
 """
-import argparse
 import hashlib
 import json
 import locale

@@ -28,7 +28,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from conftest import assets_root, need, tool
+from conftest import need, tool
 
 REGISTER = (144, 102, 77)
 SPECK = (80, 50, 28)
@@ -79,7 +79,8 @@ def test_everything_outside_the_flagged_blobs_is_byte_identical(tmp_path):
     got = np.asarray(Image.open(out / "t.png").convert("RGB"))
     changed = (got != src).any(axis=-1)
     # every changed pixel must sit inside a flagged blob's bbox
-    rep = json.load(open(js))
+    with open(js) as _fh:
+        rep = json.load(_fh)
     boxes = [b["bbox"] for b in rep["images"][0]["blobs"]]
     allowed = np.zeros(changed.shape, bool)
     for x0, y0, x1, y1 in boxes:
@@ -104,16 +105,18 @@ def test_the_specks_are_gone_after_cleaning(tmp_path):
                          "--masks", str(tmp_path / "m.png"), "--out-json", str(js2)],
                         capture_output=True, text=True)
     assert r2.returncode == 0, r2.stderr
-    assert json.load(open(js2))["images"][0]["count"] == 0, "specks survived the clean"
+    with open(js2) as _fh:
+        assert json.load(_fh)["images"][0]["count"] == 0, "specks survived the clean"
 
 
 def test_corrected_area_is_tiny_relative_to_the_figure(tmp_path):
     img = tmp_path / "t.png"
     _twin(str(img), dots=[(20, 30, 3), (60, 90, 2)], noise=5)
-    m = _mask(str(tmp_path / "m.png"))
+    _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stderr
-    c = json.load(open(js))["images"][0]["clean"]
+    with open(js) as _fh:
+        c = json.load(_fh)["images"][0]["clean"]
     assert c["corrected_px"] <= 13 + 8, c            # 9 + 4 planted, plus slack
     assert c["corrected_pct_of_figure"] < 0.2, c
 
@@ -166,7 +169,8 @@ def test_a_realistic_speck_density_passes_the_default_bound(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stdout + r.stderr
-    c = json.load(open(js))["images"][0]["clean"]
+    with open(js) as _fh:
+        c = json.load(_fh)["images"][0]["clean"]
     assert c["blobs_corrected"] == 6, c
     assert c["corrected_pct_of_figure"] < 0.50, c
 
@@ -210,8 +214,9 @@ def test_small_blobs_use_the_boundary_median_and_large_ones_the_front(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img, extra=["--small-px2", "9"])
     assert r.returncode == 0, r.stderr
-    per = {n["area_px2"]: n["method"] for n in
-           json.load(open(js))["images"][0]["clean"]["per_blob"]}
+    with open(js, encoding="utf-8") as _fh:
+        blobs = json.load(_fh)["images"][0]["clean"]["per_blob"]
+    per = {n["area_px2"]: n["method"] for n in blobs}
     assert per.get(4) == "boundary-median", per
     assert per.get(25) == "isophote-front", per
 
@@ -256,7 +261,8 @@ def test_sidecar_records_every_corrected_blob_and_its_bounds(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stderr
-    c = json.load(open(js))["images"][0]["clean"]
+    with open(js) as _fh:
+        c = json.load(_fh)["images"][0]["clean"]
     assert len(c["per_blob"]) == 2
     for n in c["per_blob"]:
         assert n["before_mean_rgb"] != n["after_mean_rgb"]
@@ -291,7 +297,8 @@ def test_no_private_carriers_leak_into_the_report(tmp_path):
             for i, v in enumerate(o):
                 walk(v, "%s[%d]" % (path, i))
 
-    walk(json.load(open(js)))
+    with open(js) as _fh:
+        walk(json.load(_fh))
     assert not private, "private carriers serialised: %s" % private
 
 
@@ -311,6 +318,7 @@ def test_clean_does_not_write_into_the_recorded_tree(assets, tmp_path):
 
 
 def test_source_is_ascii():
-    src = open(tool("twin_despeckle.py"), "rb").read()
+    with open(tool("twin_despeckle.py"), "rb") as _fh:
+        src = _fh.read()
     bad = [(i, b) for i, b in enumerate(src) if b > 127]
     assert not bad, "non-ASCII bytes at %s" % bad[:5]

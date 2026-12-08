@@ -91,7 +91,8 @@ def kmeans(X, k, seed):
     return cen, lab_i
 
 
-MATS = json.load(open(args.materials, encoding="utf-8"))["materials"]
+with open(args.materials, encoding="utf-8") as _fh:
+    MATS = json.load(_fh)["materials"]
 SIL = np.asarray(Image.open(args.mask).convert("L")) > 127
 ys, xs = np.nonzero(SIL)
 SIL_BBOX = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
@@ -195,7 +196,8 @@ print("[G7]   median dE outside the AFTER red set  %6.2f   (E08 8-element held: 
       % np.median(notred), flush=True)
 print("[G7]   mean %5.2f   p90 %5.2f" % (inside.mean(), np.percentile(inside, 90)), flush=True)
 
-json.dump(out, open(os.path.join(args.out, "g7_landing.json"), "w"), indent=1)
+with open(os.path.join(args.out, "g7_landing.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 np.save(os.path.join(args.out, "red_mask_after.npy"), sets["after"])
 np.save(os.path.join(args.out, "red_mask_before.npy"), sets["before"])
 print("\n[G7] wrote %s" % os.path.join(args.out, "g7_landing.json"), flush=True)

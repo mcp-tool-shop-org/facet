@@ -369,7 +369,7 @@ def correct(rgb, blobs, mask, small_px2):
     """
     out = rgb.copy()
     touched = np.zeros(rgb.shape[:2], dtype=bool)
-    lab_img = _srgb_to_lab(rgb)
+    _ = _srgb_to_lab(rgb)
     notes = []
     for b in blobs:
         x0, y0, x1, y1 = b["bbox"]

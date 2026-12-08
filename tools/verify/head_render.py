@@ -9,7 +9,8 @@ turn_render.py: camera-relative STUDIO light, Standard transform, exposure 0.85.
           [--views -30,0,30] [--crop 360,240,700,600] [--res 1024] [--pad 1.25]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import subject_profile
 import math

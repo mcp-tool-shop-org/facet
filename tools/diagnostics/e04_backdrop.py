@@ -35,7 +35,8 @@ ap.add_argument("--grid", type=int, default=26)
 args = ap.parse_args()
 os.makedirs(args.out, exist_ok=True)
 
-MATS = json.load(open(args.materials, encoding="utf-8"))["materials"]
+with open(args.materials, encoding="utf-8") as _fh:
+    MATS = json.load(_fh)["materials"]
 names = [m["id"] + " " + m["name"] for m in MATS]
 C = np.array([[c / 255.0 for c in m["rgb"]] for m in MATS])
 thin = np.array([bool(m.get("thin")) for m in MATS])
@@ -104,5 +105,6 @@ for tag, (s, bg) in (("metric_optimum", best), ("best_low_saturation", best_lows
         mark = "  <== MINIMUM" if i == order[0] else ""
         print("[bg]     %-38s %.4f%s%s" % (names[i], d[i], flag, mark), flush=True)
 
-json.dump(out, open(os.path.join(args.out, "backdrop.json"), "w"), indent=1)
+with open(os.path.join(args.out, "backdrop.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("\n[bg] wrote %s" % os.path.join(args.out, "backdrop.json"), flush=True)

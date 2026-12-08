@@ -127,5 +127,6 @@ for k in [int(x) for x in args.views.split(",")]:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(rows, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(rows, _fh, indent=1)
     print(f"\n[outside] wrote {args.out_json}")

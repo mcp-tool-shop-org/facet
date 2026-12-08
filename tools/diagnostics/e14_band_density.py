@@ -233,5 +233,6 @@ if deep.sum():
                            "row_median": round(float(np.median(R[deep])), 4),
                            "row_p95": round(float(np.percentile(R[deep], 95)), 4)}
 
-json.dump(out, open(os.path.join(args.out, "band_density.json"), "w"), indent=1)
+with open(os.path.join(args.out, "band_density.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("\n[dens] wrote %s" % os.path.join(args.out, "band_density.json"))

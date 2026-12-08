@@ -21,7 +21,8 @@ is bit-identical between the two modes, but the frame is not recoverable by comp
 are in --opaque's own help, and the anchor that produced them is T39.
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import subject_profile
 import math

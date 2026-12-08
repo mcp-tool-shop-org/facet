@@ -24,7 +24,6 @@ recorded artifacts of E04/E08/E12/E14. Point --root elsewhere if they move.
 
 import argparse
 import hashlib
-import io
 import json
 import os
 import sys

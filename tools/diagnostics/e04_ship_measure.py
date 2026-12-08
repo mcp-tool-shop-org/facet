@@ -222,5 +222,6 @@ out["thin_extent"] = {"rows": th_rows,
                                       for t in (0.005, 0.010, 0.015, 0.020, 0.030, 0.040, 0.050)},
                       "character_value_for_comparison": 0.030}
 
-json.dump(out, open(os.path.join(args.out, "ship_measure.json"), "w"), indent=1)
+with open(os.path.join(args.out, "ship_measure.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("[ship] wrote %s" % os.path.join(args.out, "ship_measure.json"), flush=True)

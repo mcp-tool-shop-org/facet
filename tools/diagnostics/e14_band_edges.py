@@ -168,5 +168,6 @@ out["rim_outside_bands_px"] = int(hr[~cov].sum())
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(out, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print("[edges] wrote %s" % args.out)

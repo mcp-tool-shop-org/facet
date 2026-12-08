@@ -77,7 +77,8 @@ ap.add_argument("--blotch", type=float, default=0.10,
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 base = os.path.splitext(args.stage1)[0]
@@ -129,7 +130,8 @@ print(f"[prov] replaying {len(order)} commits from stage-1 holes "
       f"{int((h & valid.reshape(-1)).sum()):,}", flush=True)
 for si, keyname in enumerate(order, start=1):
     J = os.path.join(args.state, "job_" + keyname)
-    cam = json.load(open(os.path.join(J, "cam.json")))
+    with open(os.path.join(J, "cam.json")) as _fh:
+        cam = json.load(_fh)
     edited = np.asarray(Image.open(os.path.join(J, "inpainted.png")).convert("RGB"),
                         dtype=np.float32) / 255
     jobmask = np.asarray(Image.open(os.path.join(J, "mask.png")).convert("L"),
@@ -273,7 +275,8 @@ for spec in [s for s in args.regions.split(";") if s.strip()]:
     report[name + "_clean"] = hist(disc & hit & ~blotch, f"{name}: clean")
 
 if args.out_json:
-    json.dump(report, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(report, _fh, indent=1)
     print(f"\n[prov] wrote {args.out_json}")
 np.save(os.path.join(args.state, "claim.npy"), claim.reshape(RES, RES))
 print(f"[prov] wrote {os.path.join(args.state, 'claim.npy')}")

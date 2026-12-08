@@ -52,7 +52,8 @@ ap.add_argument("--out-json")
 args = ap.parse_args()
 AW, AH = [int(x) for x in args.aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 m = trimesh.load(os.path.join(args.prep, "prep_uv.glb"), force="mesh", process=False)
 vv = np.asarray(m.vertices, dtype=np.float64)
@@ -153,18 +154,18 @@ def stat(sel, name):
     return r
 
 
-print(f"[dE] by provenance:")
+print("[dE] by provenance:")
 out["all"] = stat(dom, "ALL figure")
 out["twins"] = stat(dom & (cl == 0), "TWINS (this reference)")
 out["brush"] = stat(dom & (cl > 0) & (cl < 255), "BRUSH (invention)")
 out["dilation"] = stat(dom & (cl == 255), "DILATION (interpolation)")
-print(f"[dE] by facing band:")
+print("[dE] by facing band:")
 out["core"] = stat(dom & (face > args.facing_min), f"core facing>{args.facing_min}")
 out["graze"] = stat(dom & (face <= args.facing_min), "grazing band")
 
 regs = {}
 if args.regions:
-    print(f"[dE] by region (the Director's named regions first):")
+    print("[dE] by region (the Director's named regions first):")
     yy, xx = np.mgrid[0:AH, 0:AW]
     for spec in [s for s in args.regions.split(";") if s.strip()]:
         nm, rest = spec.split(":")
@@ -196,4 +197,5 @@ if args.sheet:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)

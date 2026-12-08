@@ -195,15 +195,16 @@ out["worst_pct_within"] = round(worst, 3)
 out["worst_view"] = worst_nm
 out["verdict_vs_pre_registered_bound"] = "within" if worst <= args.max_pct else "OVER"
 if worst > args.max_pct:
-    print(f"\n!! OVER THE BOUND. Reporting, not proceeding — the gained texels are "
-          f"approaching the twin's background, which would implicate width-scaled erosion "
-          f"generally rather than just this view.")
+    print("\n!! OVER THE BOUND. Reporting, not proceeding — the gained texels are "
+          "approaching the twin's background, which would implicate width-scaled erosion "
+          "generally rather than just this view.")
 else:
-    print(f"\n   within the bound.")
+    print("\n   within the bound.")
 print("   The bound is the SHIPPED --bg-max-pct, reasoned in project_twins before this run.")
 print("   Whether the atlas is banked is the advisor's ruling, not this tool's.")
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[gained] wrote {args.out_json}")

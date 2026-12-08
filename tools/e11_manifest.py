@@ -147,9 +147,10 @@ def dragon_palette():
     value no connected component can reach, gating nothing, and unmistakable for
     a measured threshold (the E04 Ruling 29 pattern, third application)."""
     src = J(FACET_REPO, "canon", "E12-beast-palette.json")
-    c = json.load(open(src, encoding="utf-8"))
+    with open(src, encoding="utf-8") as _fh:
+        c = json.load(_fh)
     gate = c["gate"]
-    if not (gate["max_offpalette_blob_px"] is None):
+    if gate["max_offpalette_blob_px"] is not None:
         raise AssertionError(
             "ANDON: canon now carries a measured blob bound — the suspension "
             "translation below would silently overwrite it")
@@ -199,8 +200,9 @@ def build_tone_operands(tree, no_copy=False):
     hz = J(DRAGON_TWINS, "harmonize")
     srcs, rows = {}, {}
     for name in ("operands.json", "operands_v3r.json"):
-        srcs[name] = {"path": f"_operands_sources/{name}", "sha256": sha256(J(hz, name)),
-                      "content": json.load(open(J(hz, name), encoding="utf-8"))}
+        with open(J(hz, name), encoding="utf-8") as _fh:
+            srcs[name] = {"path": f"_operands_sources/{name}", "sha256": sha256(J(hz, name)),
+                          "content": json.load(_fh)}
     refs = {n: s["content"]["_reference"]["sha256"] for n, s in srcs.items()}
     if not (len(set(refs.values())) == 1):
         raise AssertionError(
@@ -224,7 +226,7 @@ def build_tone_operands(tree, no_copy=False):
         rows[f"view_{view}"] = dict(row, _source_file=fname, _source_key=key)
 
     ref_row = rows[f"view_{DRAGON_REF_VIEW}"]
-    if not (ref_row["is_reference"] is True):
+    if ref_row["is_reference"] is not True:
         raise AssertionError(
             f"ANDON: view {DRAGON_REF_VIEW} is not flagged is_reference in its own row")
     if not (ref_row["sha256_out"] == list(refs.values())[0]):
@@ -262,7 +264,8 @@ def build_tone_operands(tree, no_copy=False):
                     f"ANDON: {p} no longer matches its source {J(hz, name)}")
         if not (os.path.exists(path)):
             raise AssertionError(f"ANDON: --no-copy but {path} is missing")
-        have = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as _fh:
+            have = _fh.read()
         if have != json.dumps(out, indent=1):
             raise SystemExit(
                 f"ANDON: {path} differs from what this tool would assemble — "
@@ -415,7 +418,8 @@ def longsword_palette():
     report-only, no clean baseline until this subject's own twins existed). Fourth
     application of the E04 Ruling 29 pattern."""
     src = J(FACET_REPO, "canon", "E14-longsword-palette.json")
-    c = json.load(open(src, encoding="utf-8"))
+    with open(src, encoding="utf-8") as _fh:
+        c = json.load(_fh)
     gate = c["gate"]
     if not (gate["max_offpalette_blob_px"] is None and gate["max_offpalette_pct"] is None):
         raise AssertionError(
@@ -474,7 +478,8 @@ def build_ls_tone_operands(tree, no_copy=False):
     what makes `space: CIELAB` (a rotation about the achromatic axis) and
     `reversible: true` sourced statements rather than adjectives."""
     src = J(LS_GARNET, "garnet_operands_final.json")
-    ops = json.load(open(src, encoding="utf-8"))
+    with open(src, encoding="utf-8") as _fh:
+        ops = json.load(_fh)
     rot = np.load(J(LS_GARNET, "T3_rotations.npy"))
     rot_by_view = {int(v): float(d) for v, d in rot}
 
@@ -487,7 +492,7 @@ def build_ls_tone_operands(tree, no_copy=False):
                 f"ANDON: garnet_operands_final.json has no row '{key}'")
         if not (row["view"] == view):
             raise AssertionError(f"ANDON: row {key} carries view {row['view']}")
-        if not (view in rot_by_view):
+        if view not in rot_by_view:
             raise AssertionError(f"ANDON: T3_rotations.npy has no row for view {view}")
         if not (abs(row["rotation_deg"] - rot_by_view[view]) < 1e-9):
             raise AssertionError(
@@ -590,10 +595,12 @@ def build_ls_tone_operands(tree, no_copy=False):
                 raise AssertionError(f"ANDON: {p} no longer matches its source")
         if not (os.path.exists(path)):
             raise AssertionError(f"ANDON: --no-copy but {path} is missing")
-        if not (open(path, encoding="utf-8").read() == json.dumps(out, indent=1)):
+        with open(path, encoding="utf-8") as _fh:
+            cur_body = _fh.read()
+        if not (cur_body == json.dumps(out, indent=1)):
             raise AssertionError(
                 f"ANDON: {path} differs from what this tool would assemble")
-        print(f"[manifest] tone operands VERIFIED in place (read-only)")
+        print("[manifest] tone operands VERIFIED in place (read-only)")
         return "tone_transform_operands.json"
     os.makedirs(dest_dir, exist_ok=True)
     for name, p in sources.items():
@@ -738,14 +745,15 @@ def verify_ref_view(table_path, ref_view):
     instruction: a reference pointing at the wrong camera is a false provenance
     claim). Returns the verified yaw; the render id is then DERIVED from it through
     the same construction the render ids come from."""
-    t = json.load(open(table_path, encoding="utf-8"))
+    with open(table_path, encoding="utf-8") as _fh:
+        t = json.load(_fh)
     step = float(t["step"])
     views = t["views"]
     if isinstance(views, dict):
         row = views[str(ref_view)]
         yaw = float(row["yaw"] if isinstance(row, dict) else row)
     else:
-        if not (ref_view in views):
+        if ref_view not in views:
             raise AssertionError(f"ANDON: {table_path} records no view {ref_view}")
         yaw = ref_view * step
     if not (abs(yaw - ref_view * step) < 1e-9):
@@ -773,12 +781,14 @@ def main():
     # subjects with a staged 3-render manifest inherit its blocks; the dragon has
     # none and supplies them directly (its palette read from canon at runtime).
     if S["staged_manifest"]:
-        staged = json.load(open(S["staged_manifest"], encoding="utf-8"))
+        with open(S["staged_manifest"], encoding="utf-8") as _fh:
+            staged = json.load(_fh)
     else:
         b = S["blocks"]
         staged = {"asset": {"source": b["source"]}, "acceptance": b["acceptance"],
                   "palette": S["palette_fn"](), "captions": b["captions"]}
-    run = json.load(open(J(tree, S["run_json"]), encoding="utf-8"))
+    with open(J(tree, S["run_json"]), encoding="utf-8") as _fh:
+        run = json.load(_fh)
 
     ledger = {}
     for name, src in S["copies"].items():
@@ -883,7 +893,7 @@ def main():
         ref_yaw = verify_ref_view(S["ref_view_table"], S["ref_view"])
         ref_vid = f"y+{int(round(ref_yaw)):03d}_e+00"
         tt["reference"] = safe_id(ref_vid)
-        if not (tt["reference"] in {r["id"] for r in renders}):
+        if tt["reference"] not in {r["id"] for r in renders}:
             raise AssertionError(
                 f"ANDON: the tone transform's reference {tt['reference']} is not a render "
                 f"id this manifest declares — dangling provenance")

@@ -25,7 +25,8 @@ tool already derives, and the default path runs the identical expressions it alw
 E13 Gate 0 is the anchor that proves it, at zero differing pixels on a recorded projection.
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import mask_geometry
@@ -248,7 +249,8 @@ ap.add_argument("--margin", type=float, default=1.204,
 args = ap.parse_args(subject_profile.bind(ap, "project_twins.py", None))
 AW, AH = [float(x) for x in args.aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 pos_e = np.load(os.path.join(args.prep, "pos.npy"))
 nor_e = np.load(os.path.join(args.prep, "nor.npy"))

@@ -137,7 +137,8 @@ def main():
         print("[W1] coverage against %-16s %6d / %6d = %6.2f%%"
               % (name, c["covered"], c["denominator"], c["coverage_pct"]))
     print("\n[W1] PREDICTION was >=90%%, pre-registered and blind.")
-    json.dump(rep, open(J(args.out, "w1_coverage.json"), "w"), indent=1)
+    with open(J(args.out, "w1_coverage.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("[json] %s" % J(args.out, "w1_coverage.json"))
     print("Reported, not judged. The advisor rules on what it means.")
     return 0

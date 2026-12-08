@@ -196,7 +196,8 @@ def test_t92_declared_view_does_not_require_out_of_scope(tmp_path):
 
 def test_t92_w3_occupants_were_not_edited():
     """Schema 2 added keys. Ratified occupant phrases did not move."""
-    doc = json.loads(open(W3, encoding="utf-8").read())
+    with open(W3, encoding="utf-8") as _fh:
+        doc = json.loads(_fh.read())
     by_id = {s["id"]: (s.get("occupant") or {}).get("phrase")
              for s in doc["surfaces"]}
     assert by_id["scalp"] == "a bald head"

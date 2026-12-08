@@ -54,7 +54,8 @@ def test_t97_emit_w3_is_all_holes_and_zero_figure():
 def test_t97_seed_boxes_proposes_grip_and_leaves_skirt():
     surf = C.load_canon(W3)
     doc = B.emit(surf)
-    regs = json.loads(open(REGIONS, encoding="utf-8").read())
+    with open(REGIONS, encoding="utf-8") as _fh:
+        regs = json.loads(_fh.read())
     result = B.seed_boxes(doc, regs)
     names = {u["name"] for u in result["unmatched"]}
     assert "skirt" in names

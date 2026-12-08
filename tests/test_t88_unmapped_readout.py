@@ -90,8 +90,8 @@ def test_t88_cli_missing_exits_2(tmp_path):
 
 
 def test_t88_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "unmapped_readout.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "unmapped_readout.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s" % bares

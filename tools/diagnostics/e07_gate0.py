@@ -64,7 +64,8 @@ ap.add_argument("--out-json")
 args = ap.parse_args()
 
 out = {}
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 holes = np.asarray(Image.open(os.path.join(args.state, "holes.png")).convert("L")) > 127
@@ -265,7 +266,7 @@ if "A" in args.parts:
             float((arr > 5 * edge_med).mean() * 100), 1)
         out[f"A_srcdist_{nm}_gt_20edge_pct"] = round(
             float((arr > 20 * edge_med).mean() * 100), 1)
-    print(f"[g0-A]   3D distance from a dilated texel to its COLOUR SOURCE:")
+    print("[g0-A]   3D distance from a dilated texel to its COLOUR SOURCE:")
     print(f"[g0-A]     all dilated   median {np.median(d3):.5f}  p95 "
           f"{np.percentile(d3,95):.5f}  >5 edges {(d3>5*edge_med).mean()*100:.1f}%  "
           f">20 edges {(d3>20*edge_med).mean()*100:.1f}%")
@@ -283,7 +284,7 @@ if "A" in args.parts:
     out["A_L1_nearest_p95"] = round(float(np.percentile(dq, 95)), 6)
     out["A_L1_improves_pct"] = round(float((dq < d3 - 1e-9).mean() * 100), 1)
     out["A_L1_median_shrink_x"] = round(float(np.median(d3) / max(np.median(dq), 1e-12)), 2)
-    print(f"[g0-A]   L1 BOUND — nearest painted texel in 3D for the same set:")
+    print("[g0-A]   L1 BOUND — nearest painted texel in 3D for the same set:")
     print(f"[g0-A]     median {np.median(dq):.5f}  p95 {np.percentile(dq,95):.5f}  "
           f"closer for {(dq < d3-1e-9).mean()*100:.1f}% of them  "
           f"(median shrinks {np.median(d3)/max(np.median(dq),1e-12):.1f}x)")
@@ -429,7 +430,7 @@ if "B" in args.parts and args.render:
     lo_p = np.minimum(p1, p2)
     hi_p = np.maximum(p1, p2)
     key = lo_p.astype(np.int64) * 256 + hi_p.astype(np.int64)
-    print(f"[g0-B]   per boundary type (>=2,000 pairs), ratio vs within-median:")
+    print("[g0-B]   per boundary type (>=2,000 pairs), ratio vs within-median:")
     bt = {}
     for k in np.unique(key[~same_p]):
         sel = (key == k) & ~same_p
@@ -476,12 +477,13 @@ if "C" in args.parts:
     out["C_frac_above_half"] = round(float((fr > 0.5).mean()), 4)
     print(f"\n[g0-C] stage-1 levelling kernel sigma={args.sigma}, "
           f"{len(fr):,} styled texels sampled")
-    print(f"[g0-C]   foreign-island share of covered Gaussian weight:")
+    print("[g0-C]   foreign-island share of covered Gaussian weight:")
     print(f"[g0-C]     median {np.median(fr)*100:.1f}%   mean {fr.mean()*100:.1f}%   "
           f"IQR {np.percentile(fr,25)*100:.1f}-{np.percentile(fr,75)*100:.1f}%")
     print(f"[g0-C]     texels drawing MOST of their correction off-island: "
           f"{(fr>0.5).mean()*100:.1f}%")
 
 if args.out_json:
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[g0] wrote {args.out_json}")

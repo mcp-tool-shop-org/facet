@@ -157,8 +157,8 @@ def test_t90_cli_missing_exits_2(tmp_path):
 
 def test_t90_does_not_reroll_surfid_or_crop():
     """The layer imports the instruments. A third decode is the waste."""
-    src = open(os.path.join(str(REPO), "tools", "evidence.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "evidence.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     names = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
     assert "decode_surfid" not in names
@@ -169,8 +169,8 @@ def test_t90_does_not_reroll_surfid_or_crop():
 
 
 def test_t90_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "evidence.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "evidence.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s" % bares

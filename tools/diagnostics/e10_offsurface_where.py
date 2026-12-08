@@ -66,7 +66,8 @@ def main():
     rep = {"predictions_sha256": PRED_SHA, "prep": os.path.abspath(args.prep),
            "one_image_px_in_canonical_units": one_px}
 
-    meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
+    with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
     RES = meta["res"]
     mask2d = np.load(J(args.prep, "mask.npy"))[..., 0] > 0.5
     vidx = np.flatnonzero(mask2d.reshape(-1))
@@ -373,7 +374,8 @@ def main():
 
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-        json.dump(rep, open(args.out, "w"), indent=1)
+        with open(args.out, "w") as _fh:
+            json.dump(rep, _fh, indent=1)
         print("\n[json] %s" % os.path.abspath(args.out), flush=True)
     print("Reported, not ruled.", flush=True)
     return 0

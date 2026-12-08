@@ -22,7 +22,6 @@ import json
 import os
 import sys
 
-import pytest
 
 from conftest import REPO, run_py
 
@@ -121,7 +120,8 @@ def test_t93_scope_slots_exist_and_empty_lists_do_not_write():
 def test_t93_bind_matches_surface_ids_and_leaves_skirt_unmatched():
     src = C.load_canon(W3)
     ws = W.from_surfaces(src)
-    regs = json.loads(open(REGIONS, encoding="utf-8").read())
+    with open(REGIONS, encoding="utf-8") as _fh:
+        regs = json.loads(_fh.read())
     before = W.occupant_phrases(ws)
     result = W.bind_regions(ws, regs)
     assert W.occupant_phrases(ws) == before

@@ -46,7 +46,8 @@ ap.add_argument("--blotch", type=float, default=0.10)
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 m = trimesh.load(os.path.join(args.prep, "prep_uv.glb"), force="mesh", process=False)
 v = np.asarray(m.vertices, dtype=np.float64)
@@ -164,5 +165,6 @@ print(f"[{args.label}]   head speckle >0.10 {out['speckle_gt_0.10_pct']}%  "
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"[{args.label}] wrote {args.out_json}")

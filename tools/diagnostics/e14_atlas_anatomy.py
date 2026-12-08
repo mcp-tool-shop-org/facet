@@ -68,7 +68,8 @@ ap.add_argument("--out", default=None)
 args = ap.parse_args()
 
 J = os.path.join
-meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
+with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 mask2d = np.load(J(args.prep, "mask.npy"))[..., 0] > 0.5
 lo = np.array(meta["lo"], dtype=np.float64)
@@ -192,7 +193,8 @@ out["reachable"] = int(reach_all.sum())
 out["reachable_pct"] = round(float(reach_all.mean() * 100), 4)
 
 if args.ceiling_json and os.path.exists(args.ceiling_json):
-    cj = json.load(open(args.ceiling_json, encoding="utf-8"))
+    with open(args.ceiling_json, encoding="utf-8") as _fh:
+        cj = json.load(_fh)
     # Select e08_ceiling's block by the FLOORS IT RAN, not by its caption. This
     # line used to read cj["settings"]["uniform 0.45"] — a hardcoded string that
     # is only correct while this tool's --facing-min happens to be 0.45, which is
@@ -205,7 +207,7 @@ if args.ceiling_json and os.path.exists(args.ceiling_json):
                  if (s["facing_min"], s["head_facing_min"]) == _want), None)
     if _lbl is None:
         _lbl = "uniform %g" % args.facing_min      # pre-E16-6 ceiling JSON
-    if not (_lbl in cj["settings"]):
+    if _lbl not in cj["settings"]:
         raise AssertionError(
             f"ANDON: {os.path.basename(args.ceiling_json)} has no block run at floors "
             f"{_want} - blocks present: {sorted(cj['settings'])}. A cross-check against "
@@ -280,5 +282,6 @@ if args.px_unit:
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(out, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print("\n[anat] wrote %s" % args.out)

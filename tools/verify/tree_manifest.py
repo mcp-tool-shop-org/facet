@@ -69,7 +69,8 @@ def normalise(m):
 
 
 def verify(manifest_path, quiet=False):
-    m = json.load(open(manifest_path, encoding="utf-8"))
+    with open(manifest_path, encoding="utf-8") as _fh:
+        m = json.load(_fh)
     root, declared = normalise(m)
     me = os.path.basename(manifest_path).replace(os.sep, "/")
     excl = set()
@@ -146,26 +147,40 @@ def selftest():
         for n, body in (("a.txt", b"alpha"), ("sub/b.bin", b"\x00\x01\x02")):
             p = os.path.join(root, n.replace("/", os.sep))
             os.makedirs(os.path.dirname(p), exist_ok=True)
-            open(p, "wb").write(body)
+            with open(p, "wb") as _fh:
+                _fh.write(body)
         mpath = os.path.join(root, "M_manifest.json")
         emit(root, mpath, "selftest")
         cases = []
         held, _ = verify(mpath, quiet=True)
         cases.append(("clean tree, manifest self-excluded", held, True))
-        p = os.path.join(root, "intruder.txt"); open(p, "wb").write(b"x")
+        p = os.path.join(root, "intruder.txt")
+        with open(p, "wb") as _fh:
+            _fh.write(b"x")
         held, _ = verify(mpath, quiet=True); os.remove(p)
         cases.append(("an intruder file", held, False))
-        p = os.path.join(root, "a.txt"); old = open(p, "rb").read()
-        open(p, "wb").write(b"alphb")
-        held, _ = verify(mpath, quiet=True); open(p, "wb").write(old)
+        p = os.path.join(root, "a.txt")
+        with open(p, "rb") as _fh:
+            old = _fh.read()
+        with open(p, "wb") as _fh:
+            _fh.write(b"alphb")
+        held, _ = verify(mpath, quiet=True)
+        with open(p, "wb") as _fh:
+            _fh.write(old)
         cases.append(("one changed byte", held, False))
-        p = os.path.join(root, "sub", "b.bin"); old = open(p, "rb").read(); os.remove(p)
-        held, _ = verify(mpath, quiet=True); open(p, "wb").write(old)
+        p = os.path.join(root, "sub", "b.bin")
+        with open(p, "rb") as _fh:
+            old = _fh.read()
+        os.remove(p)
+        held, _ = verify(mpath, quiet=True)
+        with open(p, "wb") as _fh:
+            _fh.write(old)
         cases.append(("a removed file", held, False))
         held, _ = verify(mpath, quiet=True)
         cases.append(("restored tree", held, True))
         # the E33 encoding: _root, files as a LIST, manifest listed with a stale hash
-        e33 = json.load(open(mpath, encoding="utf-8"))
+        with open(mpath, encoding="utf-8") as _fh:
+            e33 = json.load(_fh)
         lst = [{"path": k, "bytes": v["bytes"], "sha256": v["sha256"]}
                for k, v in e33["files"].items()]
         lst.append({"path": "M33_manifest.json", "bytes": 1,
@@ -182,7 +197,9 @@ def selftest():
         cases.append(("E33 form: self-listed, hash stale", held, True))
         cases.append(("  ... and the staleness is REPORTED",
                       row["self_reference_stale"] == "M33_manifest.json", True))
-        pi = os.path.join(root, "intruder2.txt"); open(pi, "wb").write(b"y")
+        pi = os.path.join(root, "intruder2.txt")
+        with open(pi, "wb") as _fh:
+            _fh.write(b"y")
         held, _ = verify(p33, quiet=True); os.remove(pi)
         cases.append(("E33 form still catches an intruder", held, False))
         os.remove(p33)
@@ -224,6 +241,7 @@ if __name__ == "__main__":
     if a.verify:
         print("MANIFEST GATE: %s" % ("HELD" if all_held else "FIRED"))
         if a.out_json:
-            json.dump(rows, open(a.out_json, "w"), indent=1)
+            with open(a.out_json, "w") as _fh:
+                json.dump(rows, _fh, indent=1)
         if not all_held:
             raise SystemExit("ANDON: a protected tree has changed - halt and report")

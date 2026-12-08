@@ -239,5 +239,6 @@ rec = {"glb": os.path.abspath(args.glb), "aspect": [W, H], "margin": args.margin
                          "proper loses, never an overstatement.")}
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    json.dump(rec, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("\n[thin] wrote %s" % os.path.abspath(args.out))

@@ -1,28 +1,28 @@
 # facet: how it works
 
-Mapped at 2026-12-06 from commit 873b9b5 by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit d834510 by Atlas 1.28.0.
 
 ## What this is
 
-10 parts, mostly Markdown (490 files); code in Python (292), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 6 doors; the busiest is ci, which reaches 2 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.
+11 parts, mostly Markdown (491 files); code in Python (294), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 7 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.
 
-## What changed since 2026-11-11 (80ff9ac)
+## What changed since 2026-12-08 (caadab3)
 
-Nothing structural changed since 2026-11-11; 1 file added and 11 changed content.
+Nothing structural changed since 2026-12-08; 2 files changed content.
 
 ## What comes in
 
-1. **ci.** On a push touching 10 paths; or by hand. Runs tests/.
+1. **ci.** On a pull request; on a push to main touching 14 paths; or by hand. Runs tests/; checks docs/, fuzz/ and tools/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
-3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tools/facet_index.py and tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
-4. **facet** (a command people run). Runs bin/facet.js.
-5. **facet-index** (a command people run). Runs tools/facet_index.py.
-6. **facet-mcp** (a command people run). Runs tools/record_mcp.py.
+3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
+4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 9 * * 5`), Friday at 09:41 UTC; or by hand. Runs no file this map can see.
+5. **facet** (a command people run). Runs bin/facet.js.
+6. **facet-index** (a command people run). Runs tools/facet_index.py.
+7. **facet-mcp** (a command people run). Runs tools/record_mcp.py.
 
 ## What happens through ci
 
-1. The workflow runs tests/ in tests.
-2. That reaches tools (30 files).
+1. The workflow runs tests/ in tests; it checks docs/ in docs, fuzz/ in fuzz and tools/ in tools.
 
 ## Who reads the results
 
@@ -32,7 +32,9 @@ ci writes nothing this map can see.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
-**Release** runs tools/facet_index.py and tools/record_mcp.py, checks tools/diagnostics/ and tools/verify/, publishes to npm and PyPI, and creates a GitHub release.
+**Release** runs tools/record_mcp.py, checks tools/diagnostics/ and tools/verify/, publishes to npm and PyPI, and creates a GitHub release.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 **facet** (a command people run) runs bin/facet.js.
 
@@ -42,7 +44,7 @@ ci writes nothing this map can see.
 
 ## What breaks what
 
-- **tools** is imported only from tests, by 1 part (tests), and sits on the path of 4 doors.
+- **tools** is imported by 1 part (fuzz), and by 1 more only from tests; it sits on the path of 4 doors.
 
 ## What tends to change together
 
@@ -79,20 +81,20 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .claude/, .github/, canon/, profiles/ and the repository root; 91 writes with paths built at run time may land here.
+People write .claude/, .github/, canon/, profiles/ and the repository root; 92 writes with paths built at run time may land here.
 
 ## Where to start
 
 tools/record_mcp.py → tools/facet_index.py
 
-Read those in order to follow one run of facet-mcp end to end. This path follows facet-mcp (a command people run) from its entry, since ci runs only tests.
+Read those in order to follow one run of facet-mcp end to end. This path follows facet-mcp (a command people run) from its entry, since ci runs only tests and checks.
 
 ## What this map cannot see
 
-- 6 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_t25_mask_geometry.py` imports a path built at run time; `tests/test_t27_packaging_shape.py` imports a path built at run time; and 3 more.
-- 91 writes and 56 reads use paths built at run time and are not named here.
+- 7 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t25_mask_geometry.py` imports a path built at run time; and 4 more.
+- 92 writes and 56 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 455 writes and 135 reads go to a path their caller passes, not to this repository.
+- 456 writes and 135 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 2 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

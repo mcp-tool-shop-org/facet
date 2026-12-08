@@ -70,7 +70,8 @@ def kmeans(X, k, seed):
     return cen, li
 
 
-MATS = json.load(open(args.materials, encoding="utf-8"))["materials"]
+with open(args.materials, encoding="utf-8") as _fh:
+    MATS = json.load(_fh)["materials"]
 VIEWS = [int(v) for v in args.views.split(",")]
 out = {"views": {}}
 
@@ -173,5 +174,6 @@ for v in VIEWS:
     print("  %d    %-16s %6.2f   %s" % (v, str(r["pale_neutral"]), r["pale_neutral_pct"],
                                         r.get("pale_neutral_dist_to_bg")))
 
-json.dump(out, open(os.path.join(args.out, "twin_baseline.json"), "w"), indent=1)
+with open(os.path.join(args.out, "twin_baseline.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("\nwrote %s" % os.path.join(args.out, "twin_baseline.json"))

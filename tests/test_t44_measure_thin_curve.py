@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-from conftest import REPO, ASSETS_ENV, DEFAULT_ASSETS
+from conftest import ASSETS_ENV, DEFAULT_ASSETS
 from measure_support import MESHES, call, payload, refusal
 
 # small grid for the hermetic legs: the instrument's arithmetic is per-pixel

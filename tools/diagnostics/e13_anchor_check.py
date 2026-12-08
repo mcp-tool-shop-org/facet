@@ -104,4 +104,4 @@ if not (adj >= args.min):
         f"ANDON: painted-adjacency {adj*100:.2f}% is below the {args.min*100:.0f}% floor. This "
         f"frame is hole-dominated and the brush at full denoise composes a NEW subject on one. "
         f"Do not open this stroke; report it.")
-print(f"[anchor] PASS - the brush opens on paint.", flush=True)
+print("[anchor] PASS - the brush opens on paint.", flush=True)

@@ -55,7 +55,8 @@ args = ap.parse_args()
 
 J = os.path.join
 W, H = (int(x) for x in args.aspect.split(","))
-meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
+with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+    meta = json.load(_fh)
 s = 0.5 / meta["maxabs"]
 
 m = trimesh.load(J(args.prep, "prep_uv.glb"), force="mesh", process=False)
@@ -110,5 +111,6 @@ print("[off] OFF-SURFACE (>1 px): %.4f%%   (>5 px): %.4f%%   max %.1f px"
          rec["max_distance_px"]), flush=True)
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    json.dump(rec, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("[off] wrote %s" % os.path.abspath(args.out), flush=True)

@@ -87,7 +87,8 @@ def _find_flag(calls, flag_name):
 
 def test_t74_both_new_flags_are_declared():
     """--margin-method and --shape-method exist as real add_argument() calls."""
-    src = io.open(tool(REL), encoding="utf-8").read()
+    with io.open(tool(REL), encoding="utf-8") as _fh:
+        src = _fh.read()
     calls = _add_argument_calls(src)
     assert _find_flag(calls, "--margin-method") is not None, (
         "--margin-method is not declared in %s" % REL)
@@ -102,7 +103,8 @@ def test_t74_both_new_flags_default_to_none():
     own behaviour the next time someone reruns the reconstructed command without either
     flag, which is exactly the failure this test exists to catch before it reaches Blender.
     """
-    src = io.open(tool(REL), encoding="utf-8").read()
+    with io.open(tool(REL), encoding="utf-8") as _fh:
+        src = _fh.read()
     calls = _add_argument_calls(src)
     for flag in ("--margin-method", "--shape-method"):
         call = _find_flag(calls, flag)
@@ -119,7 +121,8 @@ def test_t74_choices_match_the_rna_confirmed_legal_values():
     Blender would refuse to interpret) and not a subset (which would need no test, but a
     silently-narrowed set is still worth catching if it happens by accident).
     """
-    src = io.open(tool(REL), encoding="utf-8").read()
+    with io.open(tool(REL), encoding="utf-8") as _fh:
+        src = _fh.read()
     calls = _add_argument_calls(src)
 
     mm = _find_flag(calls, "--margin-method")
@@ -148,7 +151,8 @@ def test_t74_pack_islands_call_site_builds_kwargs_conditionally():
     new levers must arrive via a **kwargs-style Starred/dict expansion instead, which is
     what makes them absent from the call unless a flag was explicitly passed.
     """
-    src = io.open(tool(REL), encoding="utf-8").read()
+    with io.open(tool(REL), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     pack_calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)
                   and isinstance(n.func, ast.Attribute) and n.func.attr == "pack_islands"]

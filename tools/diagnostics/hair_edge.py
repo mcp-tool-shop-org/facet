@@ -19,7 +19,7 @@ generated image would carry the same disagreement we are trying to remove.
 """
 import argparse
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 import cv2
 
 ap = argparse.ArgumentParser()

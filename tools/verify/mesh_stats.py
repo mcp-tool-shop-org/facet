@@ -34,7 +34,8 @@ Conventions, all deliberate:
                 [--crop 360,240,700,600] [--crop-res 1024] [--bound 0.55]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import subject_profile
 import json
@@ -242,5 +243,6 @@ blob = {"meshes": rows, "params": {"crop": args.crop, "crop_res": args.crop_res,
 print(json.dumps(blob, indent=1))
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(blob, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(blob, _fh, indent=1)
     print(f"[stats] wrote {os.path.abspath(args.out)}", flush=True)

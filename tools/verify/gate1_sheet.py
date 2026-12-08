@@ -15,7 +15,7 @@ import json
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -126,16 +126,17 @@ if not args.no_error:
     cols.append("ERROR (dE heat)")
 print(f"[sheet] wrote {args.out}  {sheet.shape[1]}x{sheet.shape[0]}")
 print(f"[sheet] columns: {' | '.join(cols)}")
-print(f"[sheet] provenance: GREEN = reference/stage1 · BLUE = brush · ORANGE = dilation")
+print("[sheet] provenance: GREEN = reference/stage1 · BLUE = brush · ORANGE = dilation")
 if args.owner:
-    print(f"[sheet] owner: one colour per camera, GREY = dilation (no owner)")
+    print("[sheet] owner: one colour per camera, GREY = dilation (no owner)")
 if args.no_error:
-    print(f"[sheet] NO ERROR COLUMN — these cameras have no per-pixel reference, and a dE "
-          f"against a different camera is not an error")
+    print("[sheet] NO ERROR COLUMN — these cameras have no per-pixel reference, and a dE "
+          "against a different camera is not an error")
 print(f"[sheet] rows: views {', '.join(str(v) for v in VIEWS)}")
 for k, s in stats.items():
     print(f"[sheet]   view {k}: dE median {s['dE_median']:>5}  mean {s['dE_mean']:>5}  "
           f"p90 {s['dE_p90']:>5}  over-10 {s['pct_over_10']:>5}%  over-23 {s['pct_over_23']:>4}%")
 if args.out_json:
-    json.dump(stats, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(stats, _fh, indent=1)
     print(f"[sheet] wrote {args.out_json}")

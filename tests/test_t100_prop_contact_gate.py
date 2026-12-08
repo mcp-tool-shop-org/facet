@@ -26,7 +26,6 @@ import subprocess
 import sys
 import tempfile
 
-import numpy as np
 import trimesh
 
 TOOL = pathlib.Path(__file__).resolve().parents[1] / "tools" / "verify" / "prop_contact.py"

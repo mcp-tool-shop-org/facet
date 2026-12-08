@@ -242,5 +242,6 @@ if args.overlay:
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(rec, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("[head] wrote %s" % os.path.abspath(args.out), flush=True)

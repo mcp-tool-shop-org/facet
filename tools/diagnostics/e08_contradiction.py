@@ -60,7 +60,8 @@ ap.add_argument("--label-arm", default="ARM")
 ap.add_argument("--overlay-only", help="draw the boxes on --base and exit; no arm needed")
 args = ap.parse_args()
 
-REG = json.load(open(args.regions, encoding="utf-8"))["regions"]
+with open(args.regions, encoding="utf-8") as _fh:
+    REG = json.load(_fh)["regions"]
 CLS_COL = {"contra": (255, 90, 70), "coloc": (250, 200, 60), "held": (90, 190, 255)}
 
 
@@ -147,8 +148,8 @@ print(f"[contra] WHOLE FIGURE {args.label_base} -> {args.label_arm}: median dE "
       f"{out['whole_figure']['median']:.2f}  mean {out['whole_figure']['mean']:.2f}  "
       f">2.3 {out['whole_figure']['pct_over_2_3']:.1f}%  "
       f">10 {out['whole_figure']['pct_over_10']:.1f}%")
-print(f"[contra]   N11's whole-figure median was 1.07 — 'the model did not respond to the "
-       f"phrase at all'. Read this number against that one FIRST.")
+print("[contra]   N11's whole-figure median was 1.07 — 'the model did not respond to the "
+       "phrase at all'. Read this number against that one FIRST.")
 
 yy, xx = np.mgrid[0:H, 0:W]
 rows = []
@@ -204,7 +205,7 @@ for c in ("contra", "coloc", "held"):
         grp[c] = {"n": len(ds), "median_of_region_dE": round(float(np.median(ds)), 2),
                   "min": round(min(ds), 2), "max": round(max(ds), 2)}
 out["by_class"] = grp
-print(f"\n[contra] region dE by class (the internal control is 'held'):")
+print("\n[contra] region dE by class (the internal control is 'held'):")
 for c, g in grp.items():
     print(f"[contra]   {c:<7s} n={g['n']:<3d} median {g['median_of_region_dE']:6.2f}   "
           f"range {g['min']:.2f}-{g['max']:.2f}")
@@ -257,5 +258,6 @@ if args.sheet:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)) or ".", exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"[contra] wrote {args.out_json}")

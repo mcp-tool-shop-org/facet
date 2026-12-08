@@ -37,7 +37,7 @@ import numpy as np
 import open3d as o3d
 import trimesh
 from PIL import Image
-from scipy.ndimage import (binary_dilation, distance_transform_edt, minimum_filter)
+from scipy.ndimage import (distance_transform_edt, minimum_filter)
 
 Image.MAX_IMAGE_PIXELS = None
 ap = argparse.ArgumentParser()
@@ -67,7 +67,8 @@ args = ap.parse_args()
 D = 2.0
 os.makedirs(args.out, exist_ok=True)
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 base = os.path.splitext(args.stage1)[0]
@@ -164,10 +165,10 @@ def level(render, inpainted, dom, out_ok, hit, depth):
         acc += np.roll(render, (dy, dx), axis=(0, 1)) * w[..., None]
         cnt += w
     bnd = dom & (cnt > 0)
-    O = np.zeros(render.shape, np.float64)
+    off = np.zeros(render.shape, np.float64)
     with np.errstate(invalid="ignore", divide="ignore"):
-        O[bnd] = acc[bnd] / cnt[bnd][..., None] - inpainted[bnd]
-    O = np.clip(O, -args.cap, args.cap)
+        off[bnd] = acc[bnd] / cnt[bnd][..., None] - inpainted[bnd]
+    off = np.clip(off, -args.cap, args.cap)
     st["boundary_px"] = int(bnd.sum())
     interior = dom & ~bnd
     for _ in range(args.iters):
@@ -175,17 +176,17 @@ def level(render, inpainted, dom, out_ok, hit, depth):
         c2 = np.zeros(render.shape[:2], np.float64)
         for k, (dy, dx) in enumerate(DIRS):
             w = nb_dom[k]
-            a2 += np.roll(O, (dy, dx), axis=(0, 1)) * w[..., None]
+            a2 += np.roll(off, (dy, dx), axis=(0, 1)) * w[..., None]
             c2 += w
-        upd = np.zeros_like(O)
+        upd = np.zeros_like(off)
         nz = c2 > 0
         upd[nz] = a2[nz] / c2[nz][..., None]
-        O = np.where(interior[..., None], upd, O)
-    hitcap = dom & (np.abs(O).max(-1) >= args.cap - 1e-6)
+        off = np.where(interior[..., None], upd, off)
+    hitcap = dom & (np.abs(off).max(-1) >= args.cap - 1e-6)
     st["cap_hit_pct"] = round(float(hitcap.sum() / max(int(dom.sum()), 1) * 100), 2)
     st["anchored_pct"] = round(float(bnd.sum() / max(int(dom.sum()), 1) * 100), 2)
-    st["O_lum_median"] = round(float(np.median(np.abs(O[dom].mean(-1)))), 5)
-    st["O_lum_p95"] = round(float(np.percentile(np.abs(O[dom].mean(-1)), 95)), 5)
+    st["O_lum_median"] = round(float(np.median(np.abs(off[dom].mean(-1)))), 5)
+    st["O_lum_p95"] = round(float(np.percentile(np.abs(off[dom].mean(-1)), 95)), 5)
     # commit samples at sub-pixel (px, py), so bilinear taps can reach one pixel outside
     # the domain. Smear O outward two pixels so the sample does not straddle a step of
     # the correction field itself.
@@ -195,13 +196,13 @@ def level(render, inpainted, dom, out_ok, hit, depth):
         c3 = np.zeros(render.shape[:2], np.float64)
         for dy, dx in DIRS:
             w = np.roll(grown, (dy, dx), axis=(0, 1))
-            a3 += np.roll(O, (dy, dx), axis=(0, 1)) * w[..., None]
+            a3 += np.roll(off, (dy, dx), axis=(0, 1)) * w[..., None]
             c3 += w
         add = (~grown) & (c3 > 0)
-        O[add] = a3[add] / c3[add][..., None]
+        off[add] = a3[add] / c3[add][..., None]
         grown |= add
     corr = inpainted.copy()
-    corr[grown] = np.clip(inpainted[grown] + O[grown], 0.0, 1.0)
+    corr[grown] = np.clip(inpainted[grown] + off[grown], 0.0, 1.0)
     return corr.astype(np.float32), st
 
 
@@ -219,7 +220,8 @@ claim = np.full(RES * RES, 255, dtype=np.uint8)
 claim[np.where(styled.reshape(-1))[0]] = 0
 for si, keyname in enumerate(order, start=1):
     J = os.path.join(args.state, "job_" + keyname)
-    cam = json.load(open(os.path.join(J, "cam.json")))
+    with open(os.path.join(J, "cam.json")) as _fh:
+        cam = json.load(_fh)
     edited = np.asarray(Image.open(os.path.join(J, "inpainted.png")).convert("RGB"),
                         dtype=np.float32) / 255
     render = np.asarray(Image.open(os.path.join(J, "render.png")).convert("RGB"),
@@ -297,5 +299,6 @@ Image.fromarray((holes * 255).astype(np.uint8)).save(os.path.join(args.out, "hol
 np.save(os.path.join(args.out, "styled_mask.npy"), styled)
 np.save(os.path.join(args.out, "claim.npy"), claim.reshape(RES, RES))
 report["holes_left"] = int((holes & valid).sum())
-json.dump(report, open(os.path.join(args.out, "l2_bound.json"), "w"), indent=1)
+with open(os.path.join(args.out, "l2_bound.json"), "w") as _fh:
+    json.dump(report, _fh, indent=1)
 print(f"[l2] holes left {int((holes & valid).sum()):,}; wrote {args.out}", flush=True)

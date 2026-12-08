@@ -260,7 +260,7 @@ La disciplina è tanto importante quanto il processo, ed esiste per un motivo: u
 - **Le correzioni vengono applicate al loro posto, accanto alla misurazione che le ha confutate**, mai come semplici eliminazioni. Sei affermazioni ereditate sono state falsificate nella sessione iniziale, e tutte e sei sono ancora leggibili accanto a ciò che le ha sostituite.
 - **I fallimenti rimangono nel repository con la loro motivazione.** [`tools/superseded/`](docs/tools.md) non è un archivio: chiunque può eseguire questi strumenti e osservare il loro fallimento nello stesso modo.
 - **Un risultato negativo è un successo completo**, segnalato e chiuso piuttosto che modificato per raggiungere un valore specifico.
-- **I test sono collegati al commit che tocca il codice** — 1376 superati da due persone, con CI basato sui percorsi per i 1319 elementi ermetici.
+- **I test sono collegati al commit che tocca il codice** — 1380 superati da due persone, con CI basato sui percorsi per i 1323 elementi ermetici.
 - **La documentazione è consultabile.** Un indice SQLite + FTS5 sull'intero percorso, verificato su quattro elementi. Ha trovato un numero di valutazioni che il testo aveva indicato in modo errato in tre punti, contando la documentazione stessa.
 
 ## Dove si trova tutto
@@ -310,7 +310,7 @@ Blender 5.x, Python 3.11+ con `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, `
 
 **Due interpreti e la divisione è intenzionale.** La suite, gli strumenti MCP serviti e ogni misurazione vengono eseguiti nell'ambiente che contiene i pin CI (3.12). La fase di ricostruzione viene eseguita in un secondo interprete fissato a **3.10**, perché le ruote TRELLIS di cui ha bisogno sono compilate per esso. Uno strumento che non riesce a importare di solito viene richiesto dall'altro.
 
-CI esegue il sottoinsieme ermetico della suite su **ubuntu-latest / Python 3.12** con installazioni fissate (`.github/workflows/ci.yml`); la fase degli artefatti richiede gli alberi registrati in `E:\AI\training`, che non sono in git, quindi CI li esclude intenzionalmente. Localmente, `python -m pytest` esegue tutti i **1376** test e `python -m pytest -m "not artifacts"` esegue i **1319** test riprodotti da CI.
+CI esegue il sottoinsieme ermetico della suite su **ubuntu-latest / Python 3.12** con installazioni fissate (`.github/workflows/ci.yml`); la fase degli artefatti richiede gli alberi registrati in `E:\AI\training`, che non sono in git, quindi CI li esclude intenzionalmente. Localmente, `python -m pytest` esegue tutti i **1380** test e `python -m pytest -m "not artifacts"` esegue i **1323** test riprodotti da CI.
 
 ---
 

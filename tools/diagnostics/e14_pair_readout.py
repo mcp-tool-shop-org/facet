@@ -183,5 +183,6 @@ out["deltas_vs_estimate"] = {"L": round(g["L_median"] - 86.9, 2),
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(out, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print("\n[pair] wrote %s" % args.out)

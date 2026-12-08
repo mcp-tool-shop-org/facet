@@ -77,7 +77,8 @@ ap.add_argument("--out-json")
 args = ap.parse_args()
 AW, AH = [float(x) for x in args.aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 lo = np.array(meta["lo"], dtype=np.float64)
@@ -331,7 +332,7 @@ else:
           f"({args.expect_styled:,})")
 
 # ---- counterfactual: drop one test at a time, production floors
-print(f"\n[acc] counterfactual coverage, production floors, one test removed at a time")
+print("\n[acc] counterfactual coverage, production floors, one test removed at a time")
 combos = {"as shipped": ("edge", "mask"), "no EDGE test": ("mask",),
           "no MASK test": ("edge",), "neither test": ()}
 cf = {}
@@ -365,9 +366,9 @@ for t in [float(x) for x in args.floors.split(",")]:
 out["floor_ladder"] = lad
 
 # ---- the reorder premise, tested by construction
-print(f"\n[acc] REORDER premise: does comparative ownership differ from the absolute gate?")
-print(f"[acc]   comparative = assign each texel to the view with the highest facing")
-print(f"[acc]                 among views that see it and pass edge+mask, floor applied last")
+print("\n[acc] REORDER premise: does comparative ownership differ from the absolute gate?")
+print("[acc]   comparative = assign each texel to the view with the highest facing")
+print("[acc]                 among views that see it and pass edge+mask, floor applied last")
 same_all = True
 for t in [0.45, 0.25, 0.10]:
     absU = np.zeros(NV, dtype=bool)
@@ -418,14 +419,14 @@ if args.sheet:
     os.makedirs(os.path.dirname(os.path.abspath(args.sheet)), exist_ok=True)
     Image.fromarray(sheet).save(args.sheet)
     print(f"\n[acc] wrote {args.sheet}")
-    print(f"[acc]   per view: twin | mask (grey=kept, RED=lost to the opening, "
-          f"blue=restored) | rejections (green=accepted, blue=EDGE, RED=MASK)")
+    print("[acc]   per view: twin | mask (grey=kept, RED=lost to the opening, "
+          "blue=restored) | rejections (green=accepted, blue=EDGE, RED=MASK)")
     # The MASK test's premise is that the saved mask IS the mesh silhouette. That is
     # checkable against the silhouette itself, which the raycasting scene already
     # built. (An earlier version of this check compared the saved mask against its own
     # dilation, which cannot lose a pixel by construction and always returned 0 — a
     # guard that could not see its own failure.)
-    print(f"\n[acc] is the saved mask actually the mesh silhouette?")
+    print("\n[acc] is the saved mask actually the mesh silhouette?")
     for view in VIEWS:
         n = view["name"]
         s = st[n]
@@ -455,5 +456,6 @@ if args.sheet:
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[acc] wrote {args.out_json}")

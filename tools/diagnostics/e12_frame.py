@@ -127,5 +127,6 @@ rec = {"label": lab, "glb": os.path.abspath(args.glb),
        "horizontal_margin_at_worst_view": round(cover_w / worst, 6)}
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(rec, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("[frame] wrote %s" % os.path.abspath(args.out), flush=True)

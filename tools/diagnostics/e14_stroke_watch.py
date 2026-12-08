@@ -80,14 +80,17 @@ def inband(H, lo, hi):
     return (H >= lo) & (H <= hi) if lo <= hi else ((H >= lo) | (H <= hi))
 
 
-pal = json.load(open(args.palette, encoding="utf-8"))
+with open(args.palette, encoding="utf-8") as _fh:
+    pal = json.load(_fh)
 CMIN = pal["min_chroma"]
 BANDS = {b["name"]: tuple(b["hue_deg"]) for b in pal["allowed_bands"]}
 WINE, GOLD = BANDS["wine"], BANDS["gold"]
 FORB = (104.0, 290.0)
 
-ST = json.load(open(args.structures, encoding="utf-8"))
-cam = json.load(open(J(args.job, "cam.json"), encoding="utf-8"))
+with open(args.structures, encoding="utf-8") as _fh:
+    ST = json.load(_fh)
+with open(J(args.job, "cam.json"), encoding="utf-8") as _fh:
+    cam = json.load(_fh)
 W, H = int(cam["W"]), int(cam["H"])
 
 # ---- the job's own camera, rebuilt: emit's basis(), unmodified ----
@@ -142,7 +145,7 @@ rep = {"job": os.path.abspath(args.job), "yaw": cam["yaw"], "el": cam["el"],
 
 print(f"[watch] yaw {cam['yaw']:.0f}  job mask {int(mk.sum()):,} px of {int(hit.sum()):,} "
       f"figure px  ({rep['painted_pct_of_figure']:.1f}% of the figure already painted)")
-print(f"[watch] structure labels on the job mask:")
+print("[watch] structure labels on the job mask:")
 for nm in LABELS:
     n = int((mk & (lab_img == nm)).sum())
     if n:
@@ -199,5 +202,6 @@ print(f"[watch]   the fill is at or below the context's share at {nclean} of {le
       + ("" if nclean == len(grid) else f"; worst excess {worst:+.1f} points"))
 
 if args.out:
-    json.dump(rep, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print(f"[watch] wrote {args.out}")

@@ -126,6 +126,7 @@ out["change_components"] = rows
 out["change_px_over_threshold"] = int((D > args.dE).sum())
 out["change_components_n"] = int(n)
 
-json.dump(out, open(os.path.join(args.out, "g7_where.json"), "w"), indent=1)
+with open(os.path.join(args.out, "g7_where.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 np.save(os.path.join(args.out, "g7_change_dE.npy"), D.astype(np.float32))
 print("\n[where] wrote %s" % os.path.join(args.out, "g7_where.json"), flush=True)

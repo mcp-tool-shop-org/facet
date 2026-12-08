@@ -78,7 +78,8 @@ for i, im in enumerate(views):
 
 cy = TOP + rows * vh + (rows - 1) * PAD + 8
 if args.stats and os.path.exists(args.stats):
-    blob = json.load(open(args.stats))
+    with open(args.stats) as _fh:
+        blob = json.load(_fh)
     r = blob[0] if isinstance(blob, list) else (blob.get("meshes", [blob])[0]
                                                if isinstance(blob, dict) else blob)
     line = ("faces %s | verts %s | shells(welded) %s (largest %.4f) | shells(unwelded) %s"

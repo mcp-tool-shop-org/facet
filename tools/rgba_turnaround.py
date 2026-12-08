@@ -96,7 +96,8 @@ def main():
                              "defect this tool exists to fix" % st["view"])
     print("[rgba] %d frames written; none is flat-255" % len(rows))
     if a.json:
-        json.dump({"rows": rows}, open(a.json, "w", encoding="utf-8"), indent=1)
+        with open(a.json, "w", encoding="utf-8") as _fh:
+            json.dump({"rows": rows}, _fh, indent=1)
         print("[rgba] wrote %s" % a.json)
 
 

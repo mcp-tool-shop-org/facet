@@ -99,7 +99,8 @@ def test_t23_every_declared_server_names_the_same_interpreter(mount):
 
 
 def test_t23_mount_file_is_ascii():
-    raw = open(str(MOUNT), "rb").read()
+    with open(str(MOUNT), "rb") as _fh:
+        raw = _fh.read()
     raw.decode("ascii")
     assert b"\r\n" not in raw, ".mcp.json carries CRLF"
 

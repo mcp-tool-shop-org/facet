@@ -57,7 +57,9 @@ def _read(path):
         return _LOADED[path]
     with open(path, encoding="utf-8") as fh:
         prof = json.load(fh)
-    if not ("name" in prof and "tools" in prof):
+    if not (isinstance(prof, dict) and "name" in prof and "tools" in prof
+            and isinstance(prof["tools"], dict)
+            and all(isinstance(v, dict) for v in prof["tools"].values())):
         raise AssertionError(
             "ANDON: %s is not a subject profile - it needs 'name' and 'tools'" % path)
     _LOADED[path] = prof
@@ -112,7 +114,7 @@ def bind(ap, tool, argv=None):
         if key.startswith("_"):
             continue
         dest = key.replace("-", "_")
-        if not (dest in known):
+        if dest not in known:
             raise AssertionError(
                 "ANDON: profile %s names '%s' for %s, which has no such argument. A profile "
                 "value that does not reach its tool reads as configuration and does nothing - "

@@ -44,7 +44,8 @@ ap.add_argument("--out-json")
 args = ap.parse_args()
 AW, AH = [float(x) for x in args.aspect.split(",")]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 lo = np.array(meta["lo"], dtype=np.float64)
@@ -181,5 +182,6 @@ out["B_twin_camera_composition"] = rowsB
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[probe] wrote {args.out_json}")

@@ -105,8 +105,9 @@ print("\n[deep] READ IT THIS WAY (17c): a deep, CONCENTRATED population is the f
       "0.160%% order are the baseline class, not a defect.")
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump({"floor": args.floor, "band": [LO, HI], "deep_threshold": args.deep,
-               "baseline_class": {"px": 144, "pct": 0.160, "rows": [0.13, 0.91],
-                                  "source": "the accepted pair, E14 Ruling 17c"},
-               "views": rows}, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump({"floor": args.floor, "band": [LO, HI], "deep_threshold": args.deep,
+                   "baseline_class": {"px": 144, "pct": 0.160, "rows": [0.13, 0.91],
+                                      "source": "the accepted pair, E14 Ruling 17c"},
+                   "views": rows}, _fh, indent=1)
     print("[deep] wrote %s" % args.out)

@@ -18,10 +18,8 @@ T33's `test_t33_no_instrument_gate_is_an_assert`-style discipline, applied to
 a gate that test cannot see because it predates this commit).
 """
 import json
-import os
 
 import numpy as np
-import pytest
 
 from conftest import run_py
 from measure_support import PREP, call, payload, refusal

@@ -126,10 +126,10 @@ def skeleton_summary(g):
         # contains "hand", so a naive two-pass count reports every finger as a hand joint
         # too and inflates the number a reader uses to judge whether a grip is riggable.
         # T101 caught this: the hint lists are not disjoint and the names are nested.
-        "hand_joints": [n for n, l in zip(names, low)
-                        if any(h in l for h in HAND_HINTS)
-                        and not any(f in l for f in FINGER_HINTS)],
-        "finger_joints": [n for n, l in zip(names, low) if any(f in l for f in FINGER_HINTS)],
+        "hand_joints": [n for n, ln in zip(names, low)
+                        if any(h in ln for h in HAND_HINTS)
+                        and not any(f in ln for f in FINGER_HINTS)],
+        "finger_joints": [n for n, ln in zip(names, low) if any(f in ln for f in FINGER_HINTS)],
         "animations": len(g.get("animations", [])),
     }
 
