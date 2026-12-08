@@ -44,13 +44,15 @@ ap.add_argument("--allow-differ", action="append", default=[],
                      "one must be argued in the E04 report")
 args = ap.parse_args()
 
-prof = json.load(open(args.profile, encoding="utf-8"))
+with open(args.profile, encoding="utf-8") as _fh:
+    prof = json.load(_fh)
 allow = set(args.allow_differ)
 
 
 def defaults_of(path):
     """{flag: default-source-text} for one tool, by brace-matching each add_argument."""
-    src = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as _fh:
+        src = _fh.read()
     out = {}
     for m in re.finditer(r"\b\w+\.add_argument\(", src):
         i = m.end() - 1
@@ -169,7 +171,8 @@ if bad:
 #                                          the correct one arrives from the job context
 #   _tools_not_on_route: {"tool": "why"}   at profile top level, for a whole tool
 if args.coverage:
-    ref = json.load(open(args.coverage, encoding="utf-8"))
+    with open(args.coverage, encoding="utf-8") as _fh:
+        ref = json.load(_fh)
     tools_skip = prof.get("_tools_not_on_route", {})
     undecided, decided = [], 0
     for tool, rblock in ref["tools"].items():

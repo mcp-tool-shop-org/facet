@@ -71,7 +71,8 @@ if not (len(args.images) == len(args.masks)):
         f"ANDON: {len(args.masks)} masks for {len(args.images)} images — --masks is parallel "
         f"to --images")
 
-PAL = json.load(open(args.palette, encoding="utf-8"))
+with open(args.palette, encoding="utf-8") as _fh:
+    PAL = json.load(_fh)
 BANDS = [(b["name"], float(b["hue_deg"][0]), float(b["hue_deg"][1])) for b in PAL["allowed_bands"]]
 CMIN = float(PAL["min_chroma"])
 # max_offpalette_pct may be null: WITHDRAWN 2026-08-04 because its stated derivation did not
@@ -197,10 +198,11 @@ for img_path, mask_path in zip(args.images, args.masks):
 
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)) or ".", exist_ok=True)
-    json.dump({"palette": os.path.abspath(args.palette), "min_chroma": CMIN,
-               "bands": [{"name": n, "lo": lo, "hi": hi} for n, lo, hi in BANDS],
-               "gate": {"max_pct": MAXPCT, "max_blob_px": MAXBLOB},
-               "results": rows}, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump({"palette": os.path.abspath(args.palette), "min_chroma": CMIN,
+                   "bands": [{"name": n, "lo": lo, "hi": hi} for n, lo, hi in BANDS],
+                   "gate": {"max_pct": MAXPCT, "max_blob_px": MAXBLOB},
+                   "results": rows}, _fh, indent=1)
     print(f"\n[palette] wrote {args.out_json}")
 
 if failed:

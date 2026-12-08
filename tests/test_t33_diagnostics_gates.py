@@ -212,7 +212,8 @@ def test_t33_no_instrument_gate_is_an_assert():
     deletes an `assert` silently."""
     offenders = []
     for rel in SCOPE:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         offenders += ["%s:%d" % (rel, n.lineno) for n in _andon_asserts(src)]
     assert not offenders, (
         "%d ANDON gate(s) in the instruments are still bare asserts, which -O "
@@ -238,7 +239,8 @@ def test_t33_the_census_is_the_one_e25_measured():
     134, one over E25's own historical 133 (module docstring, line 3, left
     alone - it describes what E25 converted, which did not change)."""
     for rel, n in SITES.items():
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         got = len(_andon_raises(src))
         assert got == n, "%s carries %d ANDON raises; E25 converted %d" % (rel, got, n)
     assert sum(SITES.values()) == 134
@@ -263,7 +265,9 @@ def test_t33_the_only_andon_assert_left_is_the_superseded_one():
                 continue
             p = os.path.join(dirpath, fn)
             rel = os.path.relpath(p, str(REPO / "tools")).replace("\\", "/")
-            for n in _andon_asserts(io.open(p, encoding="utf-8").read()):
+            with io.open(p, encoding="utf-8") as _fh:
+                src_text = _fh.read()
+            for n in _andon_asserts(src_text):
                 found.append((rel, n.lineno))
     assert len(found) == REMAINING_ELSEWHERE, (
         "%d ANDON asserts remain under tools/; E25 left exactly %d (superseded/'s, "
@@ -284,7 +288,8 @@ def test_t33_the_systemexit_collision_is_unchanged():
     files = set()
     for sub in ("diagnostics", "verify"):
         for p in sorted((REPO / "tools" / sub).glob("*.py")):
-            src = io.open(str(p), encoding="utf-8").read()
+            with io.open(str(p), encoding="utf-8") as _fh:
+                src = _fh.read()
             for node in ast.walk(ast.parse(src)):
                 if (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)
                         and isinstance(node.exc.func, ast.Name)
@@ -302,7 +307,8 @@ def test_t33_the_blender_file_cannot_run_under_this_interpreter():
     ever became importable here, this fails and the exclusion should be revisited
     rather than silently kept - the difference between a documented gap and a
     forgotten one."""
-    src = io.open(tool(BLENDER), encoding="utf-8").read()
+    with io.open(tool(BLENDER), encoding="utf-8") as _fh:
+        src = _fh.read()
     top = [n for n in ast.parse(src).body if isinstance(n, (ast.Import, ast.ImportFrom))]
     names = [a.name for n in top if isinstance(n, ast.Import) for a in n.names]
     names += [n.module for n in top if isinstance(n, ast.ImportFrom) and n.module]

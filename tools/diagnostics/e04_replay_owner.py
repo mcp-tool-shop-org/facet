@@ -42,13 +42,15 @@ for i, key in enumerate(ORDER, start=1):
     if r.returncode:
         print("ANDON: replay commit %d failed\n%s" % (i, r.stderr[-600:]))
         sys.exit(1)
-    line = [l for l in r.stdout.splitlines() if "wrote" in l]
+    line = [ln for ln in r.stdout.splitlines() if "wrote" in ln]
     print("  stroke %d %-12s %s" % (i, key, line[0] if line else ""))
     snaps.append(np.load(os.path.join(SCR, "styled_mask.npy")).copy())
 
 # ANDON: the replay must land on the same asset, byte for byte
-a_live = open(os.path.join(LIVE, "atlas.png"), "rb").read()
-a_scr = open(os.path.join(SCR, "atlas.png"), "rb").read()
+with open(os.path.join(LIVE, "atlas.png"), "rb") as _fh:
+    a_live = _fh.read()
+with open(os.path.join(SCR, "atlas.png"), "rb") as _fh:
+    a_scr = _fh.read()
 same_bytes = a_live == a_scr
 same_px = np.array_equal(
     np.asarray(Image.open(os.path.join(LIVE, "atlas.png")).convert("RGB")),
@@ -96,7 +98,8 @@ summary = {"valid": valid, "stage1": int((stage1 & mask).sum()),
            "replay_bytes_identical": bool(same_bytes)}
 summary["mix_pct"] = {k: round(100 * summary[k] / valid, 2)
                       for k in ("stage1", "brush", "dilation")}
-json.dump(summary, open(os.path.join(OUT, "provenance.json"), "w"), indent=1)
+with open(os.path.join(OUT, "provenance.json"), "w") as _fh:
+    json.dump(summary, _fh, indent=1)
 print("[replay] mix  reference %.2f%%  brush %.2f%%  dilation %.2f%%"
       % (summary["mix_pct"]["stage1"], summary["mix_pct"]["brush"],
          summary["mix_pct"]["dilation"]))

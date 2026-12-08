@@ -8,7 +8,8 @@ outside the job mask never reach the atlas even if the model drifts them).
                    [--lora-w 0.75] [--prompt ...] [--host 127.0.0.1:8188]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import canon_gate

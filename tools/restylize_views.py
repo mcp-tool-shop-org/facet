@@ -35,7 +35,8 @@ background never reaches the output.
                      [--seed 770700] [--prompt ...]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import canon_gate
@@ -223,7 +224,8 @@ if args.masks:
         raise AssertionError(
             f"ANDON: {len(args.masks)} masks for {len(args.inputs)} inputs — --masks is "
             f"parallel to --inputs")
-PROMPTS = json.load(open(args.prompts, encoding="utf-8")) if args.prompts else {}
+with open(args.prompts, encoding="utf-8") as _fh:
+    PROMPTS = json.load(_fh) if args.prompts else {}
 for _i, path in enumerate(args.inputs):
     stem = os.path.splitext(os.path.basename(path))[0]
     pos = PROMPTS.get(stem, args.prompt)
@@ -295,25 +297,26 @@ for _i, path in enumerate(args.inputs):
                 # (E08 director ruling). write_generation refuses to leave
                 # an image without a sibling _gen.json (the SPEC/ hole).
                 import hashlib
-                side = {
-                    "output": os.path.basename(dst),
-                    "output_sha256": hashlib.sha256(raw).hexdigest(),
-                    "input": os.path.abspath(path),
-                    "input_sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
-                    "mask": os.path.abspath(args.masks[_i]) if args.masks else None,
-                    "mask_source": "file" if args.masks else "keyed from the render",
-                    "prompt": pos, "negative": neg,
-                    "prompts_file": os.path.abspath(args.prompts) if args.prompts else None,
-                    "prompt_from_file": bool(args.prompts and stem in PROMPTS),
-                    "seed": args.seed, "steps": args.steps, "cfg": args.cfg,
-                    "denoise": args.denoise, "lora_w": args.lora_w,
-                    "cn_strength": args.cn_strength,
-                    "canny_low": args.canny_low, "canny_high": args.canny_high,
-                    "bg": args.bg, "contour_width": args.contour_width,
-                    "tol": args.tol, "erode": args.erode,
-                    "control_px": {"total": n_ctrl, "canny": n_edge, "contour": n_contour},
-                    "figure_mask_pct_of_frame": round(float((fm > 0.5).mean() * 100), 3),
-                }
+                with open(path, "rb") as _fh:
+                    side = {
+                        "output": os.path.basename(dst),
+                        "output_sha256": hashlib.sha256(raw).hexdigest(),
+                        "input": os.path.abspath(path),
+                        "input_sha256": hashlib.sha256(_fh.read()).hexdigest(),
+                        "mask": os.path.abspath(args.masks[_i]) if args.masks else None,
+                        "mask_source": "file" if args.masks else "keyed from the render",
+                        "prompt": pos, "negative": neg,
+                        "prompts_file": os.path.abspath(args.prompts) if args.prompts else None,
+                        "prompt_from_file": bool(args.prompts and stem in PROMPTS),
+                        "seed": args.seed, "steps": args.steps, "cfg": args.cfg,
+                        "denoise": args.denoise, "lora_w": args.lora_w,
+                        "cn_strength": args.cn_strength,
+                        "canny_low": args.canny_low, "canny_high": args.canny_high,
+                        "bg": args.bg, "contour_width": args.contour_width,
+                        "tol": args.tol, "erode": args.erode,
+                        "control_px": {"total": n_ctrl, "canny": n_edge, "contour": n_contour},
+                        "figure_mask_pct_of_frame": round(float((fm > 0.5).mean() * 100), 3),
+                    }
                 rec = gen_record.build_record(side, canon_verdict=_canon)
                 gen_record.write_generation(args.outdir, stem, raw, rec)
                 print(f"[restyle] {stem}: provenance -> {stem}_gen.json", flush=True)

@@ -249,5 +249,6 @@ print("\n[elev] E06 superset check on round 1's winner (%s): %s"
               % outside)), flush=True)
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    json.dump(rec, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print("[elev] wrote %s" % os.path.abspath(args.out), flush=True)

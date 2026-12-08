@@ -68,9 +68,11 @@ ap.add_argument("--allow-new-stem", action="append", default=[], metavar="KEY",
                      "shared stem is still asserted byte-equal and no key may vanish.")
 args = ap.parse_args()
 
-O = json.load(open(args.old, encoding="utf-8"))
-N = json.load(open(args.new, encoding="utf-8"))
-print("[delta] %s  ->  %s" % (O.get("_version"), N.get("_version")), flush=True)
+with open(args.old, encoding="utf-8") as _fh:
+    OLD = json.load(_fh)
+with open(args.new, encoding="utf-8") as _fh:
+    N = json.load(_fh)
+print("[delta] %s  ->  %s" % (OLD.get("_version"), N.get("_version")), flush=True)
 
 bad = []
 
@@ -80,7 +82,7 @@ def stems(d):
             if not k.startswith("_") and isinstance(v, str)}
 
 
-so, sn = stems(O), stems(N)
+so, sn = stems(OLD), stems(N)
 _gone = sorted(set(so) - set(sn))
 _new = sorted(set(sn) - set(so))
 _declared = sorted(set(args.allow_new_stem))
@@ -97,7 +99,7 @@ if _undeclared:
 elif _new:
     print("[delta] NEW stem key(s), declared: %s" % _new, flush=True)
 
-eo = [t.strip() for t in O["_entry_verbatim"].split(",")]
+eo = [t.strip() for t in OLD["_entry_verbatim"].split(",")]
 en = [t.strip() for t in N["_entry_verbatim"].split(",")]
 SUB = {}
 for spec in args.substituted:
@@ -135,7 +137,7 @@ print("[delta] entry %d -> %d terms; inserted %s; substituted %s"
       % (len(eo), len(en), ", ".join(repr(t) for t in args.inserted) or "NOTHING",
          "; ".join("%r -> %r" % (o, n) for n, o in SUB.items()) or "NOTHING"), flush=True)
 
-do, dn = O.get("_drop_map", {}), N.get("_drop_map", {})
+do, dn = OLD.get("_drop_map", {}), N.get("_drop_map", {})
 if do != dn:
     msg = ("drop map CHANGED:\n      only-old %s\n      only-new %s\n      differing %s"
            % (sorted(set(do) - set(dn)), sorted(set(dn) - set(do)),

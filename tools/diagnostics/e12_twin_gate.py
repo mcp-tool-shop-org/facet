@@ -65,7 +65,8 @@ args = ap.parse_args()
 if len(args.images) != len(args.masks):
     raise SystemExit("ANDON: %d masks for %d images" % (len(args.masks), len(args.images)))
 
-PAL = json.load(open(args.palette, encoding="utf-8"))
+with open(args.palette, encoding="utf-8") as _fh:
+    PAL = json.load(_fh)
 BANDS = [(b["name"], float(b["hue_deg"][0]), float(b["hue_deg"][1])) for b in PAL["allowed_bands"]]
 CMIN = float(PAL["min_chroma"])
 SUSP = PAL.get("_suspended_stratum_allowance_NOT_APPLIED_BY_THIS_FILE", [])
@@ -189,15 +190,16 @@ for img_path, mask_path in zip(args.images, args.masks):
             os.path.join(args.crops, os.path.splitext(stem)[0] + "_residual_%dx.png" % s))
 
 os.makedirs(os.path.dirname(os.path.abspath(args.out_json)) or ".", exist_ok=True)
-json.dump({"palette": os.path.abspath(args.palette), "min_chroma": CMIN,
-           "armed_bands": [{"name": n, "lo": lo, "hi": hi} for n, lo, hi in BANDS],
-           "named_populations": {"membrane_stratum_hue": list(ALLOW) if ALLOW else None,
-                                 "seam_family_hue": list(SEAM)},
-           "bounds": {"max_pct": None, "max_blob_px": None,
-                      "_why": "Ruling 16e - report-structured, no bound armed. The trigger is "
-                              "the E07-class signature in the RESIDUAL, ruled at the "
-                              "advisor's eye."},
-           "e07_precedents_px": list(E07), "results": rows},
-          open(args.out_json, "w"), indent=1)
+with open(args.out_json, "w") as _fh:
+    json.dump({"palette": os.path.abspath(args.palette), "min_chroma": CMIN,
+               "armed_bands": [{"name": n, "lo": lo, "hi": hi} for n, lo, hi in BANDS],
+               "named_populations": {"membrane_stratum_hue": list(ALLOW) if ALLOW else None,
+                                     "seam_family_hue": list(SEAM)},
+               "bounds": {"max_pct": None, "max_blob_px": None,
+                          "_why": "Ruling 16e - report-structured, no bound armed. The trigger is "
+                                  "the E07-class signature in the RESIDUAL, ruled at the "
+                                  "advisor's eye."},
+               "e07_precedents_px": list(E07), "results": rows},
+              _fh, indent=1)
 print("\n[16e] wrote %s" % args.out_json)
 print("[16e] %d image(s) measured. NOTHING PASSED OR FAILED - no bound is armed." % len(rows))

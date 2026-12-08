@@ -333,7 +333,8 @@ def _inventory_from_identity(identity_path):
         return []
     if not os.path.isfile(identity_path):
         _andon("no identity %s" % identity_path)
-    text = open(identity_path, encoding="utf-8").read()
+    with open(identity_path, encoding="utf-8") as _fh:
+        text = _fh.read()
     named = C.parse_named_table(text)
     if not named:
         _andon("no NAMED rows in %s" % identity_path)
@@ -384,7 +385,8 @@ def emit(kind, subject=None, identity_path=None):
 def load_worksheet(path):
     if not os.path.isfile(path):
         _andon("no worksheet %s" % path)
-    doc = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        doc = json.load(_fh)
     if not isinstance(doc, dict) or doc.get("type") != WS_TYPE:
         _andon("not a worksheet (type=%r)" % (
             doc.get("type") if isinstance(doc, dict) else type(doc).__name__))
@@ -500,10 +502,15 @@ def to_surfaces(ws):
     if not isinstance(ws, dict) or ws.get("type") != WS_TYPE:
         _andon("to_surfaces needs a worksheet")
     kind = ws.get("kind") or "prop"
+    if not isinstance(kind, str):
+        _andon("worksheet kind must be a string")
+    raw_surfaces = ws.get("surfaces")
+    if raw_surfaces is not None and not isinstance(raw_surfaces, list):
+        _andon("worksheet surfaces must be a list")
     surfaces = []
     ids = []
-    for s in ws.get("surfaces") or []:
-        if not isinstance(s, dict) or "id" not in s:
+    for s in raw_surfaces or []:
+        if not isinstance(s, dict) or not isinstance(s.get("id"), str) or not s["id"]:
             _andon("worksheet surface needs id")
         if s["id"] in ids:
             _andon("duplicate surface id %s" % s["id"])
@@ -511,26 +518,44 @@ def to_surfaces(ws):
         rec = {"id": s["id"], "name": s.get("name", s["id"]),
                "occupant": _copy_human_occupant(s)}
         surfaces.append(rec)
+    raw_joints = ws.get("joints")
+    if raw_joints is not None and not isinstance(raw_joints, list):
+        _andon("worksheet joints must be a list")
     joints = []
-    for j in ws.get("joints") or []:
+    for j in raw_joints or []:
+        if not isinstance(j, dict):
+            _andon("worksheet joint must be an object")
         rec = {k: j[k] for k in ("id", "a", "b") if k in j}
         if j.get("phrase"):
             rec["phrase"] = j["phrase"]
         elif "phrase" in j:
             rec["phrase"] = j["phrase"]
         joints.append(rec)
+    raw_scopes = ws.get("scopes")
+    if raw_scopes is not None and not isinstance(raw_scopes, dict):
+        _andon("worksheet scopes must be an object")
+    raw_views = (raw_scopes or {}).get("views")
+    if raw_views is not None and not isinstance(raw_views, dict):
+        _andon("worksheet scopes.views must be an object")
     views = {}
-    for name, rec in ((ws.get("scopes") or {}).get("views") or {}).items():
+    for name, rec in (raw_views or {}).items():
         if not isinstance(rec, dict):
             continue
         surfs = rec.get("surfaces") or []
+        if not isinstance(surfs, list):
+            _andon("worksheet view surfaces must be a list")
         if surfs:
             views[str(name)] = {"surfaces": list(surfs)}
+    raw_strokes = (raw_scopes or {}).get("strokes")
+    if raw_strokes is not None and not isinstance(raw_strokes, dict):
+        _andon("worksheet scopes.strokes must be an object")
     strokes = {}
-    for name, rec in ((ws.get("scopes") or {}).get("strokes") or {}).items():
+    for name, rec in (raw_strokes or {}).items():
         if not isinstance(rec, dict):
             continue
         surfs = rec.get("surfaces") or []
+        if not isinstance(surfs, list):
+            _andon("worksheet stroke surfaces must be a list")
         if surfs:
             strokes[str(name)] = {"surfaces": list(surfs)}
     out = {
@@ -671,7 +696,6 @@ def density(obj, encode=None, tokenizer_name=None):
     """Authoring-time budget. Three counts, plus tokens if we can tokenize."""
     doc = _surfaces_for_density(obj)
     # load_canon validates; a just-emitted all-hole doc is valid schema 2.
-    tmp = None
     try:
         cov = C.coverage(doc)
     except C.Andon:
@@ -923,7 +947,8 @@ def main(argv=None):
             return 0
         if args.cmd == "bind":
             ws = load_worksheet(args.worksheet)
-            regs = json.load(open(args.regions, encoding="utf-8"))
+            with open(args.regions, encoding="utf-8") as _fh:
+                regs = json.load(_fh)
             result = bind_regions(ws, regs)
             dest = args.out or args.worksheet
             dump(ws, dest)

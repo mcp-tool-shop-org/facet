@@ -206,7 +206,7 @@ La rigueur est aussi importante que le processus, et elle existe pour une raison
 - **Les corrections sont appliquées en place, à côté de la mesure qui les a invalidées**, et non sous forme de suppressions discrètes. Six affirmations initiales ont été falsifiées lors de la première session, et les six sont toujours lisibles à côté de ce qui les a remplacées.
 - **Les échecs restent dans le dépôt avec leur raison.** [`tools/superseded/`](docs/tools.md) n’est pas une archive — n’importe qui peut exécuter ces outils et les voir échouer de la même manière.
 - **Un résultat négatif est un succès total**, rapporté et clôturé plutôt que modifié pour atteindre un nombre.
-- **Les tests sont liés au commit qui modifie le code** — 1 376 tests réussis sur deux postes, avec une intégration continue basée sur les chemins sur les 1 319 tests hermétiques.
+- **Les tests sont liés au commit qui modifie le code** — 1 380 tests réussis sur deux postes, avec une intégration continue basée sur les chemins sur les 1 323 tests hermétiques.
 - **Les archives sont consultables.** Un index SQLite + FTS5 sur l’ensemble du parcours, vérifié sur quatre systèmes. Il a trouvé une erreur dans le nombre de décisions que le texte avait mal indiqué à trois endroits, en comptant les archives elles-mêmes.
 
 ## Où tout se trouve
@@ -268,7 +268,7 @@ Blender 5.x, Python 3.11+ avec `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, 
 
 **Deux interpréteurs, et la séparation est intentionnelle.** La suite, les outils MCP servis et chaque mesure sont exécutés sous l’environnement qui contient les paramètres CI (3.12). L’étape de reconstruction est exécutée sous un deuxième interpréteur, dont la version est fixée à **3.10**, car les roues TRELLIS dont il a besoin sont compilées pour cette version. Un outil qui échoue à l’importation est généralement exécuté avec l’autre interpréteur.
 
-CI exécute le sous-ensemble hermétique de la suite sur **ubuntu-latest / Python 3.12** avec des installations fixes (`.github/workflows/ci.yml`) ; la couche des artefacts a besoin des arbres enregistrés sous `E:\AI\training`, qui ne sont pas dans git, de sorte que CI les désélectionne par conception. Localement, `python -m pytest` exécute les **1376** tests et `python -m pytest -m "not artifacts"` exécute les **1319** tests reproduits par CI.
+CI exécute le sous-ensemble hermétique de la suite sur **ubuntu-latest / Python 3.12** avec des installations fixes (`.github/workflows/ci.yml`) ; la couche des artefacts a besoin des arbres enregistrés sous `E:\AI\training`, qui ne sont pas dans git, de sorte que CI les désélectionne par conception. Localement, `python -m pytest` exécute les **1380** tests et `python -m pytest -m "not artifacts"` exécute les **1323** tests reproduits par CI.
 
 ---
 

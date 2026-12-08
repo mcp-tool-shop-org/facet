@@ -125,13 +125,15 @@ def main():
     rep = {}
 
     # ---- the ruled value, read from the profile -------------------------------------
-    prof = json.load(open(J(REPO, "profiles", "ship.json"), encoding="utf-8"))
+    with open(J(REPO, "profiles", "ship.json"), encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     WZ = float(prof["waterline"]["z"]["value"])
     rep["waterline_z"] = {"value": WZ, "from": "profiles/ship.json waterline.z",
                           "frame": prof["waterline"]["z"]["frame"][:60] + "..."}
     print("[line] waterline_z = %+.5f (profiles/ship.json, canonical mesh frame)" % WZ)
 
-    meta = json.load(open(J(PREP, "meta.json"), encoding="utf-8"))
+    with open(J(PREP, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
     uv_valid = np.asarray(np.load(J(PREP, "mask.npy"), mmap_mode="r")[..., 0]) > 0.5
     n_valid = int(uv_valid.sum())
 
@@ -151,7 +153,8 @@ def main():
         return 1
 
     # ---- the mask, with Ruling 4's on-surface intersection ---------------------------
-    cam0 = json.load(open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")))
+    with open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")) as _fh:
+        cam0 = json.load(_fh)
     one_px = cam0["v_ext"] / cam0["H"]
     scene = o3d.t.geometry.RaycastingScene()
     Vc = canonical_vertices(J(PREP, "prep_uv.glb"))
@@ -256,7 +259,8 @@ def main():
 
     # ---- ANCHOR D: render the mask through the raycast ------------------------------
     if args.no_render:
-        json.dump(rep, open(J(args.out, "contact_mask.json"), "w"), indent=1)
+        with open(J(args.out, "contact_mask.json"), "w") as _fh:
+            json.dump(rep, _fh, indent=1)
         print("[skip] --no-render: anchor D not run")
         return 0
     st = J(args.out, "state")
@@ -303,7 +307,8 @@ def main():
                       "HALT.")
                 return 1
 
-    json.dump(rep, open(J(args.out, "contact_mask.json"), "w"), indent=1)
+    with open(J(args.out, "contact_mask.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("\n[json] %s" % J(args.out, "contact_mask.json"))
     print("The mask is built and anchored. It is NOT graded here - Arm W1 does that, and "
           "W-H1's prediction stays blind until it runs.")

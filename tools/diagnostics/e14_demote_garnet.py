@@ -68,7 +68,8 @@ def sha(p):
 
 
 # ---------------- the mask, re-derived from ownership and geometry ----------------
-meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
+with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+    meta = json.load(_fh)
 mask2d = np.load(J(args.prep, "mask.npy"))[..., 0] > 0.5
 valid = mask2d.reshape(-1)
 lo, hi = np.array(meta["lo"]), np.array(meta["hi"])
@@ -180,8 +181,10 @@ if args.verify_undo:
           "BYTE-IDENTICAL. The compensator is exercised, not merely declared.")
 elif args.undo:
     rep = apply_undo(args.state, args.state0)
-    json.dump(rep, open(J(args.state, "demotion_undo.json"), "w"), indent=1)
+    with open(J(args.state, "demotion_undo.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
 else:
     rep = apply_demotion(args.state)
-    json.dump(rep, open(J(args.state, "demotion.json"), "w"), indent=1)
+    with open(J(args.state, "demotion.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print(f"[demote] wrote {J(args.state, 'demotion.json')}")

@@ -74,7 +74,8 @@ def lch(L):
     return L[..., 0], C, h
 
 
-MATS = json.load(open(args.materials, encoding="utf-8"))["materials"]
+with open(args.materials, encoding="utf-8") as _fh:
+    MATS = json.load(_fh)["materials"]
 px_all, bg_all = [], []
 for spec in args.views.split(","):
     k, tag = spec.split("=")
@@ -195,5 +196,6 @@ out["backdrop_check"] = {
               "min_dist_measured": round(mind(ASKED, meas), 4)},
     "w3_grey": {"min_dist_measured": round(mind(np.array([106, 106, 107]) / 255.0, meas), 4)}}
 
-json.dump(out, open(os.path.join(args.out, "bands.json"), "w"), indent=1)
+with open(os.path.join(args.out, "bands.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("\n[4d] wrote %s" % os.path.join(args.out, "bands.json"), flush=True)

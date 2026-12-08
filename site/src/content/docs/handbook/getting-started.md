@@ -29,10 +29,10 @@ under the first. A tool that fails to import on one is usually being asked from 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet
 cd facet
-python -m pytest -m "not artifacts"   # the 1319 hermetic tests CI reproduces.
+python -m pytest -m "not artifacts"   # the 1323 hermetic tests CI reproduces.
 ```
 
-The full suite is 1376 tests. The 57 it deselects are the *artifacts* tier — they replay
+The full suite is 1380 tests. The 57 it deselects are the *artifacts* tier — they replay
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 

@@ -2,11 +2,11 @@
  "andon": [],
  "corpus": {
   "files": 452,
-  "id": "4315b42a2f13b7e7d75783d06bb6def22f453d50b1227e4c63d278a66d13fd71",
+  "id": "6f20f069edbdf05747abe0d1b91bf64c833dc3873ba2f3a3e292fb41cc7b7915",
   "manifest": {
    "CLAUDE.md": "b9eb2e9ea94ec7f6f6519c25e4c69167eea4810061268d9a7d5094a0620b4217",
-   "README.md": "c9c29461dec817492fe078dd845e99942c4effc6e8b0bfe576f5751a60c6d0c1",
-   "docs/advisor-kickoff.md": "39dac8eb01f4d50afa3c6496f5c26cb2ef14d48b5ea5e3b2fdb3cfa7a1b85fe8",
+   "README.md": "300b1772645f83efc5b86c33b596c1ecc6e08c7e1b2f17218f93961b5ba5f8c2",
+   "docs/advisor-kickoff.md": "a0453e9b8fbf6faa474dcc61e09b2bf847d8c8808457f3fe91c48b43c2a2023e",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "81f425b6a101135b43463b35468f08a2db37af39c856c01f7fbdb6ce66598226",
    "docs/comfy-consult-1-brief.md": "3ffe0b6744a757c27bf2c8d30c02829e36ce257672c011cffee353c09536a6c2",
@@ -458,11 +458,21 @@
    "profiles/ship.json": "88043e4e680befb7e9ab2e18fd4ea332ba04fa0670a83b7c3f3cc91a85a2aafd"
   }
  },
- "counts": null,
+ "counts": {
+  "artifacts": 1349,
+  "decisions": 230,
+  "experiments": 73,
+  "fts": 6722,
+  "handoffs": 31,
+  "laws": 118,
+  "phenomena": 28,
+  "prose_sections": 4125,
+  "rulings": 768
+ },
  "db": {
   "bytes": 17010688,
   "path": "docs/index/facet.db",
-  "sha256": "187b8dcd2c8248de4d37555a14bc6990402d3008f67556fb328286723da4fa49"
+  "sha256": "d795066352097fbf7ec9122a0b8017f870c48adcd2c7fa36792b4a495d62e881"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -474,7 +484,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.8.1",
+ "server_version": "0.8.2",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -678,8 +688,8 @@
   "VERIFY PASSED - all four legs"
  ],
  "unattributed_failures": [],
- "verb": "record_verify",
- "verified_utc": "2026-10-01T01:39:59Z",
+ "verb": "record_build",
+ "verified_utc": "2026-12-08T09:21:04Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

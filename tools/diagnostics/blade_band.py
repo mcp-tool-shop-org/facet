@@ -65,9 +65,9 @@ print(f"\n  summed over views (texels counted once per view they are candidates 
       f"{tot_c:,} candidates, {tot_a:,} accepted = {tot_a/max(tot_c,1)*100:.2f}%")
 # ASCII in prints. U+26A0 is not in cp1252 and raises on a Windows console; third time this
 # session, so it is written down here as well as in the two files that hit it first.
-print(f"  !! that sum double-counts texels visible from several cameras. The question a "
-      f"summed rate CANNOT answer is whether the blade is painted on the FINISHED atlas — "
-      f"for that, ask whether any view accepted a given texel.")
+print("  !! that sum double-counts texels visible from several cameras. The question a "
+      "summed rate CANNOT answer is whether the blade is painted on the FINISHED atlas — "
+      "for that, ask whether any view accepted a given texel.")
 
 # The union question, which the per-view rates cannot answer: is a texel that lands in SOME
 # view's excluded band accepted by ANY view? A texel excluded head-on may be picked up by a
@@ -102,5 +102,6 @@ out = {"per_view": rows, "trust_intersect": bool(Z["__trust_intersect__"]),
        "union_no_reference": n_band - n_saved}
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[blade] wrote {args.out_json}")

@@ -30,7 +30,8 @@ ap.add_argument("--dense-atlas", required=True)
 ap.add_argument("--out", required=True)
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 pos_e = np.load(os.path.join(args.prep, "pos.npy"))
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5

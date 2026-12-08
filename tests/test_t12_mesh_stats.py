@@ -40,7 +40,7 @@ SUBJECTS = {
 @pytest.mark.slow
 def test_t12_honest_warning_condition(assets, tmp_path):
     labels = list(SUBJECTS)
-    glbs = [need(assets, SUBJECTS[l][0]) for l in labels]
+    glbs = [need(assets, SUBJECTS[lbl][0]) for lbl in labels]
     out_json = tmp_path / "mesh_stats.json"
     rc, out, err = run_py(
         "verify/mesh_stats.py",

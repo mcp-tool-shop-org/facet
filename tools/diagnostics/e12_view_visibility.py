@@ -81,7 +81,8 @@ else:
     v_ext = h_ext * (H / W)
 
 # the Gate 0 head box, carried into the same frame by the same uniform scale
-hb = json.load(open(args.head_box, encoding="utf-8"))
+with open(args.head_box, encoding="utf-8") as _fh:
+    hb = json.load(_fh)
 box = np.asarray(hb["head_box_blender"], dtype=np.float64) * SCALE
 print("[vis] head box (source frame): %s .. %s" % (np.round(box[0], 6).tolist(),
                                                    np.round(box[1], 6).tolist()), flush=True)

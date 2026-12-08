@@ -101,7 +101,7 @@ print(f"\n[bg] DERIVED background rgb {tuple(int(round(x*255)) for x in best)}  
       f"minimum dE to the subject gamut {exact:.2f}")
 print(f"[bg] current  background rgb {tuple(int(round(x*255)) for x in cur)}  "
       f"minimum dE to the subject gamut {cur_exact:.2f}")
-print(f"[bg] top candidates (grid separation):")
+print("[bg] top candidates (grid separation):")
 seen = []
 for o in order[:400]:
     c = cand[o]
@@ -120,5 +120,6 @@ out = {"views": per_view, "gamut_samples": int(len(G)),
        "current_min_dE": round(cur_exact, 2)}
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[bg] wrote {args.out_json}")

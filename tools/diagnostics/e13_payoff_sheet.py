@@ -49,7 +49,8 @@ ap.add_argument("--margin", type=float, default=1.204)
 args = ap.parse_args()
 
 AW, AH = [float(x) for x in args.aspect.split(",")]
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 maxabs = float(meta["maxabs"])
 lo = np.array(meta["lo"], dtype=np.float64) / maxabs * 0.5
 hi = np.array(meta["hi"], dtype=np.float64) / maxabs * 0.5
@@ -57,7 +58,8 @@ bmid = (lo + hi) / 2
 h_ext = float(max(hi[0] - lo[0], hi[1] - lo[1])) * args.margin       # --fit-axis width
 v_ext = h_ext * (AH / AW)
 
-hb = json.load(open(args.headbox))
+with open(args.headbox) as _fh:
+    hb = json.load(_fh)
 bl, bh = [np.array(v, dtype=np.float64) / maxabs * 0.5 for v in hb["head_box_blender"]]
 
 th = np.radians(args.yaw)

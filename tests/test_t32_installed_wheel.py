@@ -51,7 +51,6 @@ the exact missing thing.
 
 import importlib.util
 import os
-import pathlib
 import re
 import shutil
 import subprocess

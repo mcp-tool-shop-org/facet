@@ -104,7 +104,8 @@ def verify(args):
     if not os.path.exists(side):
         raise SystemExit("ANDON: %s has no sidecar at %s - a prop without a declared size "
                          "is exactly the thing this contract forbids" % (args.verify, side))
-    meta = json.load(open(side, encoding="utf-8"))
+    with open(side, encoding="utf-8") as _fh:
+        meta = json.load(_fh)
     g = load(args.verify)
     size = g.bounds[1] - g.bounds[0]
     idx = AXES[meta["real_axis"]] if meta["real_axis"] in AXES else int(np.argmax(size))

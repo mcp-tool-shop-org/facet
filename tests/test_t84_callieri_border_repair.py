@@ -254,7 +254,8 @@ def test_t84_repair_diff_applies_to_the_v100_blob(tmp_path):
     work = tmp_path / "apply"
     (work / "tools").mkdir(parents=True)
     (work / "tools" / "callieri_border.py").write_bytes(src)
-    diff = open(DIFF_PATH, "rb").read()
+    with open(DIFF_PATH, "rb") as _fh:
+        diff = _fh.read()
     (work / "repair.diff").write_bytes(diff)
     p = subprocess.run(
         ["git", "apply", "--check", "repair.diff"],

@@ -40,7 +40,8 @@ Standards compliance:
                       [--anchor 0=path/w3clay_0.png --anchor 4=path/w3clay_4.png]
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import json

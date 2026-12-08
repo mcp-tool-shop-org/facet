@@ -98,6 +98,22 @@
       "cohesionDropped": false,
       "confidence": "low",
       "highWater": null,
+      "name": "fuzz",
+      "qualifyingSourceCommits": 0,
+      "rebaseline": null
+    },
+    {
+      "breakage": {
+        "coChangesOnly": [],
+        "collapsed": false,
+        "confidence": "low",
+        "importsAndCoChanges": [],
+        "importsOnly": []
+      },
+      "cohesion": null,
+      "cohesionDropped": false,
+      "confidence": "low",
+      "highWater": null,
       "name": "profiles",
       "qualifyingSourceCommits": 0,
       "rebaseline": null
@@ -162,7 +178,9 @@
         "importsAndCoChanges": [
           "tests"
         ],
-        "importsOnly": []
+        "importsOnly": [
+          "fuzz"
+        ]
       },
       "cohesion": 0,
       "cohesionDropped": false,
@@ -247,8 +265,8 @@
         "path": ".github/release-notes-v0.8.2.md"
       },
       {
-        "commits": 15,
-        "lines": 207,
+        "commits": 16,
+        "lines": 209,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -260,6 +278,11 @@
         "commits": 5,
         "lines": 337,
         "path": ".github/workflows/release.yml"
+      },
+      {
+        "commits": 1,
+        "lines": 57,
+        "path": ".github/workflows/scorecard.yml"
       },
       {
         "commits": 5,
@@ -342,8 +365,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 5,
-        "lines": 310,
+        "commits": 6,
+        "lines": 322,
         "path": "atlas/README.md"
       },
       {
@@ -352,18 +375,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 5,
-        "lines": 1114,
+        "commits": 6,
+        "lines": 1160,
         "path": "atlas/page.json"
       },
       {
-        "commits": 5,
-        "lines": 10500,
+        "commits": 6,
+        "lines": 10625,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 5,
-        "lines": 43568,
+        "commits": 6,
+        "lines": 44053,
         "path": "atlas/structure.json"
       },
       {
@@ -4767,9 +4790,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-06T12:14:08.302Z",
+  "generatedAt": "2026-12-08T09:21:37.764Z",
   "generatedFrom": {
-    "commit": "873b9b5d3da46a593733eb3a22b3296a953c5f5e"
+    "commit": "8ea9331791eebbb1f8a585295a278e36f75e9e5a"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5183,16 +5206,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-06T02:45:33-05:00",
-    "inScopeFiles": 915,
+    "headDate": "2026-12-07T09:18:50-05:00",
+    "inScopeFiles": 922,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 920,
+    "qualifyingCommits": 922,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-09T07:45:33.000Z",
+    "since": "2026-06-10T14:18:50.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

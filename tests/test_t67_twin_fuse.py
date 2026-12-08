@@ -121,7 +121,8 @@ def test_identical_inputs_fuse_to_themselves(tmp_path):
     assert r.returncode == 0, r.stderr
     src = np.asarray(Image.open(ps[0]).convert("RGB"))
     assert (np.asarray(Image.open(out).convert("RGB")) == src).all()
-    m = json.load(open(js))["metrics"]
+    with open(js) as _fh:
+        m = json.load(_fh)["metrics"]
     assert m["disagreement_px"] == 0, m
     assert m["largest_disagreement_px2"] == 0
 
@@ -137,7 +138,8 @@ def test_scattered_speck_disagreement_is_reported_and_passes(tmp_path):
     _twin(str(c), dots=[(45, 110, 3)])
     r, out, js = _fuse(tmp_path, [a, b, c])
     assert r.returncode == 0, r.stdout + r.stderr
-    m = json.load(open(js))["metrics"]
+    with open(js) as _fh:
+        m = json.load(_fh)["metrics"]
     assert m["disagreement_px"] > 0, "five planted disagreements read as zero"
     assert m["disagreement_components"] >= 3, m
     assert m["largest_disagreement_px2"] <= 200, m
@@ -168,7 +170,8 @@ def test_report_only_downgrades_the_structural_halt(tmp_path):
     r, _, js = _fuse(tmp_path, [a, b, c], extra=["--report-only"])
     assert r.returncode == 0, r.stderr
     assert "REPORT-ONLY, would have halted" in r.stdout
-    assert json.load(open(js))["metrics"]["largest_disagreement_px2"] > 200
+    with open(js) as _fh:
+        assert json.load(_fh)["metrics"]["largest_disagreement_px2"] > 200
 
 
 # --- leg 3: input guards -------------------------------------------------------------
@@ -213,7 +216,8 @@ def test_report_pins_inputs_and_params(tmp_path):
         ps.append(p)
     r, _, js = _fuse(tmp_path, ps)
     assert r.returncode == 0
-    rep = json.load(open(js))
+    with open(js) as _fh:
+        rep = json.load(_fh)
     assert len(rep["inputs"]) == 3
     assert all(len(i["sha256"]) == 64 for i in rep["inputs"])
     assert rep["mask"]["sha256"] and len(rep["tool_sha256"]) == 64
@@ -233,7 +237,8 @@ def test_inter_seed_iou_falls_when_a_seed_paints_a_different_figure(tmp_path):
     _twin(str(c), region=(10, 10, 60, 80, (150, 150, 150)))
     r, _, js = _fuse(tmp_path, [a, b, c], extra=["--report-only"])
     assert r.returncode == 0, r.stderr
-    m = json.load(open(js))["metrics"]
+    with open(js) as _fh:
+        m = json.load(_fh)["metrics"]
     assert m["inter_seed_iou_min"] < 0.95, m
     assert m["inter_seed_iou_mean"] < 1.0
 
@@ -262,6 +267,7 @@ def test_andon_survives_optimize(tmp_path, mode):
 
 
 def test_source_is_ascii():
-    src = open(tool("twin_fuse.py"), "rb").read()
+    with open(tool("twin_fuse.py"), "rb") as _fh:
+        src = _fh.read()
     bad = [(i, b) for i, b in enumerate(src) if b > 127]
     assert not bad, "non-ASCII bytes at %s" % bad[:5]

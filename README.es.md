@@ -284,7 +284,7 @@ La disciplina es tan importante como el producto y el flujo de trabajo, y existe
 - **Las correcciones se aplican en su lugar, junto a la medición que las refutó**, nunca como eliminaciones discretas. Seis afirmaciones heredadas se falsificaron en la sesión fundacional, y las seis aún son legibles junto a lo que las reemplazó.
 - **Los fallos permanecen en el repositorio con su razón.** [`tools/superseded/`](docs/tools.md) no es un archivo; cualquiera puede ejecutar esas herramientas y observar cómo fallan de la misma manera.
 - **Un resultado negativo es un éxito total**, que se informa y se cierra en lugar de ajustarse a un número.
-- **Las pruebas se ejecutan con el commit que modifica el código**, 1376 aprobadas en dos entornos, con CI con restricciones de ruta en las 1319 herméticas.
+- **Las pruebas se ejecutan con el commit que modifica el código**, 1380 aprobadas en dos entornos, con CI con restricciones de ruta en las 1323 herméticas.
 - **El registro se puede consultar.** Un índice SQLite + FTS5 sobre todo el historial, verificado en cuatro puntos. Encontró un recuento de decisiones que el texto tenía incorrecto en tres sitios, contando el propio registro.
 
 ## Dónde está todo
@@ -371,8 +371,8 @@ etapa de reconstrucción se ejecuta con un segundo intérprete con la versión *
 
 CI ejecuta el subconjunto hermético de la suite en **ubuntu-latest / Python 3.12** con
 instalaciones fijas (`.github/workflows/ci.yml`); la capa de artefactos necesita los árboles registrados bajo `E:\AI\training`, que no están en git, por lo que CI los deselecciona por diseño.
-Localmente, `python -m pytest` ejecuta las **1376** pruebas y `python -m pytest -m "not artifacts"`
-ejecuta las **1319** que reproduce CI.
+Localmente, `python -m pytest` ejecuta las **1380** pruebas y `python -m pytest -m "not artifacts"`
+ejecuta las **1323** que reproduce CI.
 
 ---
 

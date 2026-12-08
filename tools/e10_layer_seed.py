@@ -130,7 +130,8 @@ def main():
         "base_invariance": "STRUCTURAL. commit writes only inside --state; the base atlas "
                            "is never opened for writing. --base-guard proves it.",
     }
-    json.dump(meta, open(J(args.out, "layer_state.json"), "w"), indent=1)
+    with open(J(args.out, "layer_state.json"), "w") as _fh:
+        json.dump(meta, _fh, indent=1)
     print("[seed] %s" % st)
     print("       atlas.png (base copy for context) | holes.png (%d contact texels) | "
           "styled_mask.npy" % contact.sum())

@@ -85,12 +85,14 @@ def main():
     args = ap.parse_args()
     J = os.path.join
     W, H = (int(x) for x in args.aspect.split(","))
-    REC = json.load(open(args.anchors, encoding="utf-8"))
+    with open(args.anchors, encoding="utf-8") as _fh:
+        REC = json.load(_fh)
     rep = {"anchors_fixture": os.path.abspath(args.anchors),
            "label": REC.get("label"), "prep": os.path.abspath(args.prep)}
 
-    meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
-    RES = meta["res"]
+    with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
+    _ = meta["res"]
     one_px = args.v_ext / H
     rep["one_image_px_in_canonical_units"] = one_px
     print("[cons] %s" % REC.get("label"), flush=True)
@@ -316,7 +318,8 @@ def main():
 
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-        json.dump(rep, open(args.out, "w"), indent=1)
+        with open(args.out, "w") as _fh:
+            json.dump(rep, _fh, indent=1)
         print("\n[json] %s" % os.path.abspath(args.out), flush=True)
     print("Reported, not ruled.", flush=True)
     return 0

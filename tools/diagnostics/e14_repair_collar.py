@@ -136,7 +136,8 @@ if not (sha_a0.startswith(args.stage1b_sha)):
         f"{args.stage1b_sha}. The source of the restored values is not the paint the ruling "
         f"calls correct. HALT.")
 
-meta = json.load(open(J(args.prep, "meta.json"), encoding="utf-8"))
+with open(J(args.prep, "meta.json"), encoding="utf-8") as _fh:
+    meta = json.load(_fh)
 mask2d = np.load(J(args.prep, "mask.npy"))[..., 0] > 0.5
 valid = mask2d.reshape(-1)
 vidx = np.where(valid)[0]
@@ -224,8 +225,8 @@ if not (np.array_equal(clause_o, clause_o_live)):
     raise AssertionError(
         "ANDON: clause O computed on the LIVE atlas differs from clause O on the "
         "post-re-projection atlas - a stroke has touched the repair territory. HALT.")
-print(f"[repair] ASSERTED: clause O is identical on the LIVE atlas - no committed stroke "
-      f"touches this repair's texels")
+print("[repair] ASSERTED: clause O is identical on the LIVE atlas - no committed stroke "
+      "touches this repair's texels")
 print(f"[repair] the union's stage-1b hue: median {np.median(H0[union]):.1f}  "
       f"C* median {np.median(C0[union]):.1f}   "
       f"z range {P[union, 2].min():.4f}-{P[union, 2].max():.4f}")
@@ -327,8 +328,10 @@ if args.verify_undo:
           "BYTE-IDENTICAL. The compensator is exercised, not merely declared.")
 elif args.undo:
     rep = apply_undo(args.state)
-    json.dump(rep, open(J(args.state, "collar_repair_undo.json"), "w"), indent=1)
+    with open(J(args.state, "collar_repair_undo.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
 else:
     rep = apply_repair(args.state)
-    json.dump(rep, open(J(args.state, "collar_repair.json"), "w"), indent=1)
+    with open(J(args.state, "collar_repair.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print(f"[repair] wrote {J(args.state, 'collar_repair.json')}")

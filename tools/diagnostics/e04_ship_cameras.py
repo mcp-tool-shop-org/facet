@@ -163,9 +163,10 @@ for j in range(1, len(tail) - 1):
 print("\n[cam] thin peak bin %.4f-%.4f (n=%d).  antimode after it: %s"
       % (hb[i_pk], hb[i_pk + 1], h[i_pk], ("%.4f" % anti) if anti else "NONE FOUND"),
       flush=True)
-json.dump({"sets": rows, "deck_area_frac_of_total": round(deck_area / tot_area, 5),
-           "thin_density": dens, "thin_peak_bin": [round(float(hb[i_pk]), 5),
-                                                   round(float(hb[i_pk + 1]), 5)],
-           "antimode": anti, "n_px": int(len(E))},
-          open(os.path.join(args.out, "ship_cameras.json"), "w"), indent=1)
+with open(os.path.join(args.out, "ship_cameras.json"), "w") as _fh:
+    json.dump({"sets": rows, "deck_area_frac_of_total": round(deck_area / tot_area, 5),
+               "thin_density": dens, "thin_peak_bin": [round(float(hb[i_pk]), 5),
+                                                       round(float(hb[i_pk + 1]), 5)],
+               "antimode": anti, "n_px": int(len(E))},
+              _fh, indent=1)
 print("[cam] wrote %s" % os.path.join(args.out, "ship_cameras.json"), flush=True)

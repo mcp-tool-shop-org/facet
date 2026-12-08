@@ -14,14 +14,11 @@ before any test uses it, so a regenerated fixture that lost the property
 fails loudly instead of making the class untestable.
 """
 import io
-import json
 import os
 import shutil
 
 import numpy as np
-import pytest
 
-from conftest import REPO
 from measure_support import FIXTURE, call, payload, refusal
 
 ANCHOR = os.path.join(FIXTURE, "anchor")

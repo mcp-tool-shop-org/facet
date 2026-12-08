@@ -67,7 +67,8 @@ def _project_twins_fit_background():
     against a second transcription of it - a transcription would make this leg a
     check of my own typing.
     """
-    src = io.open(os.path.join(TOOLS, "project_twins.py"), encoding="utf-8").read()
+    with io.open(os.path.join(TOOLS, "project_twins.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     fn = [n for n in tree.body
           if isinstance(n, ast.FunctionDef) and n.name == "fit_background"]

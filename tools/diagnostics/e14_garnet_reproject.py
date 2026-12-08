@@ -124,7 +124,8 @@ rep = {"op": "garnet_reprojection_restricted_write", "ruling": "E14 Ruling 26c/5
                       "every texel outside the territory byte-identical"],
        "compensator": "e14_demote_garnet.py --undo (restores the territory's channels from "
                       "state0/); the demotion's own inverse, exercised at Task 2"}
-json.dump(rep, open(J(args.state, "garnet_reprojection.json"), "w"), indent=1)
+with open(J(args.state, "garnet_reprojection.json"), "w") as _fh:
+    json.dump(rep, _fh, indent=1)
 print(f"[reproj] styled {int(s_f.sum()):,}   holes {int((h_f > 127).sum()):,}")
 print(f"[reproj] atlas sha256  {sha_a0[:24]}  ->  {sha_a1[:24]}")
 print(f"[reproj] source sha256 {sha(args.source)[:24]}")

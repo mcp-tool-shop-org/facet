@@ -40,7 +40,8 @@ sys.path.insert(0, str(REPO / "tools"))
 import reconstruct_mesh as RM          # noqa: E402
 
 REL = "reconstruct_mesh.py"
-SRC = io.open(tool(REL), encoding="utf-8").read()
+with io.open(tool(REL), encoding="utf-8") as _fh:
+    SRC = _fh.read()
 
 MODES = [("normal", [], {}),
          ("dash-O", ["-O"], {}),

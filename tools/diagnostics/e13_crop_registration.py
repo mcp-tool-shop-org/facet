@@ -150,5 +150,6 @@ for k in sorted(IM):
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(res, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(res, _fh, indent=1)
     print(f"[creg] wrote {args.out} — DONE (this tool decides nothing)", flush=True)

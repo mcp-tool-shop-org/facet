@@ -22,7 +22,8 @@ Standards compliance: see bake_hero_fuse.py (same stage family).
 --state holds: atlas.png, holes.png, styled_mask.npy (project_twins output copied in).
 """
 import argparse
-import sys as _sys, os as _os
+import sys as _sys
+import os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import subject_profile
 import mask_geometry
@@ -149,7 +150,8 @@ holes = np.asarray(Image.open(os.path.join(S, "holes.png")).convert("L"),
 styled = np.load(os.path.join(S, "styled_mask.npy"))
 RES = atlas.shape[0]
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 mask_np = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 
 
@@ -261,9 +263,10 @@ def emit(yaw, el, tag="job"):
     if args.thin_extent > 0.0:
         Image.fromarray((thin * 255).astype(np.uint8)).save(
             os.path.join(outdir, "thin.png"))
-    json.dump({"yaw": yaw, "el": el, "v_ext": v_ext, "h_ext": h_ext,
-               "bmid": bmid.tolist(), "W": W, "H": H},
-              open(os.path.join(outdir, "cam.json"), "w"))
+    with open(os.path.join(outdir, "cam.json"), "w") as _fh:
+        json.dump({"yaw": yaw, "el": el, "v_ext": v_ext, "h_ext": h_ext,
+                   "bmid": bmid.tolist(), "W": W, "H": H},
+                  _fh)
     print(f"[emit] {outdir}: {int(hit.sum()):,} figure px, "
           f"{int(hm.sum()):,} hole px to inpaint", flush=True)
     return outdir
@@ -297,7 +300,8 @@ def assert_base_guards():
 
 def commit(edited_path, cam_path):
     assert_base_guards()
-    cam = json.load(open(cam_path))
+    with open(cam_path) as _fh:
+        cam = json.load(_fh)
     edited = np.asarray(Image.open(edited_path).convert("RGB"),
                         dtype=np.float32) / 255.0
     jobmask = np.asarray(Image.open(

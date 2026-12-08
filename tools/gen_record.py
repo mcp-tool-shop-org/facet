@@ -149,7 +149,8 @@ def _canon_block(verdict):
     schema = None
     if path and os.path.isfile(path):
         try:
-            schema = json.load(open(path, encoding="utf-8")).get("schema")
+            with open(path, encoding="utf-8") as _fh:
+                schema = json.load(_fh).get("schema")
         except (OSError, ValueError, TypeError):
             schema = None
     return {
@@ -264,7 +265,8 @@ def validate(rec):
 def load_record(path):
     if not os.path.isfile(path):
         _andon("no record %s" % path)
-    rec = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        rec = json.load(_fh)
     return validate(rec)
 
 

@@ -56,7 +56,6 @@ import argparse
 import json
 import os
 import sys
-import tempfile
 
 import numpy as np
 from PIL import Image
@@ -384,8 +383,10 @@ def main(argv=None):
         surfid = np.load(args.surfid)
         owner = np.load(args.owner)
         pos = np.load(args.pos)
-        meta = json.load(open(args.meta, encoding="utf-8"))
-        cams = json.load(open(args.cams, encoding="utf-8"))
+        with open(args.meta, encoding="utf-8") as _fh:
+            meta = json.load(_fh)
+        with open(args.cams, encoding="utf-8") as _fh:
+            cams = json.load(_fh)
         twins = load_twins(args.twin_dir)
         P = A.decode_pos(pos, meta)
         box = parse_box(args.box) or CALIBRATION_BOX

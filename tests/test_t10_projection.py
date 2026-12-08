@@ -35,7 +35,7 @@ def _sha(p):
 @pytest.mark.slow
 def test_t10_projection_reproduces_stage1b(assets, tmp_path):
     prep = need(assets, "facet_next/E14_prep")
-    twins = need(assets, "facet_next/E14_prep/twins/out")
+    need(assets, "facet_next/E14_prep/twins/out")
     recorded = {n: need(assets, "facet_next/E14_prep/stage1/" + n) for n in OUTPUTS}
 
     args = ["--profile", "profiles/prop.json", "--prep", prep]

@@ -123,6 +123,7 @@ for a, b in ((0, 4), (1, 5), (2, 6), (3, 7)):
 
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump({"ring": args.ring, "tolerances": TOLS, "views": rows},
-              open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump({"ring": args.ring, "tolerances": TOLS, "views": rows},
+                  _fh, indent=1)
     print("\n[reg] wrote %s" % args.out)

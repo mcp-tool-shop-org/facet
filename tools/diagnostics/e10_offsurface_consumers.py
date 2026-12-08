@@ -64,9 +64,11 @@ def main():
     rep = {"predictions_sha256":
            "cf16bb5552981d44228d95bda9d9d5ca9312b8d0fed94c579856137de35813ee"}
 
-    meta = json.load(open(J(PREP, "meta.json"), encoding="utf-8"))
+    with open(J(PREP, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
     RES = meta["res"]
-    cam = json.load(open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")))
+    with open(J(STROKE, "sheet", "asset", "job_y+000_e+00", "cam.json")) as _fh:
+        cam = json.load(_fh)
     one_px = cam["v_ext"] / cam["H"]
     rep["one_image_px_in_canonical_units"] = one_px
 
@@ -270,7 +272,8 @@ def main():
     rep["off_surface_composition"] = comp
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    json.dump(rep, open(args.out, "w"), indent=1)
+    with open(args.out, "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print(f"\n[json] {args.out}")
     print("Reported, not ruled.")
     return 0

@@ -72,7 +72,8 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--save-masks", help="dir for brush.npy / reach.npy, for later tasks")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 lo = np.array(meta["lo"], dtype=np.float64)
 hi = np.array(meta["hi"], dtype=np.float64)
@@ -172,12 +173,14 @@ out["orientation"] = orient
 # ---- regions ----
 REG = {}
 if args.headbox:
-    hb = json.load(open(args.headbox))
+    with open(args.headbox) as _fh:
+        hb = json.load(_fh)
     b0, b1 = [np.array(x, dtype=np.float64) / maxabs * 0.5 for x in hb["head_box_blender"]]
     REG["head"] = (b0, b1)
 for spec in args.region:
     k, _, p = spec.partition("=")
-    d = json.load(open(p))
+    with open(p) as _fh:
+        d = json.load(_fh)
     b0, b1 = [np.array(x, dtype=np.float64) for x in d["region_box_canonical"]]
     REG[k] = (b0, b1)
 print("\n[holes] BRUSH set by region (spatial boxes; a box is a region of space, not a "
@@ -379,5 +382,6 @@ if args.save_masks:
     print(f"\n[holes] saved brush/reach texel masks to {args.save_masks}", flush=True)
 
 os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-json.dump(out, open(args.out, "w"), indent=1)
+with open(args.out, "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print(f"[holes] wrote {args.out} — DONE (this tool decides nothing)", flush=True)

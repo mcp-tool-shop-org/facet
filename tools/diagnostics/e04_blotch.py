@@ -88,7 +88,8 @@ ap.add_argument("--out", required=True)
 args = ap.parse_args()
 
 os.makedirs(args.out, exist_ok=True)
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 vflat = valid.reshape(-1)
@@ -566,5 +567,6 @@ for spec in args.views.split(","):
     res_all[tag] = r
 
 out["views"] = res_all
-json.dump(out, open(os.path.join(args.out, "e04_blotch.json"), "w"), indent=1)
+with open(os.path.join(args.out, "e04_blotch.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("[e04] wrote %s" % os.path.join(args.out, "e04_blotch.json"), flush=True)

@@ -87,7 +87,8 @@ def test_t91_unratified_phrases_are_not_required():
     the property is tested independently of whatever W3's ratification state
     happens to be on any given day.
     """
-    doc = json.loads(open(W3, encoding="utf-8").read())
+    with open(W3, encoding="utf-8") as _fh:
+        doc = json.loads(_fh.read())
     for s in doc["surfaces"]:
         if s["id"] == "hand_L":
             s["occupant"].pop("ratified", None)
@@ -271,8 +272,8 @@ def test_t91_restylize_has_one_andon_raise():
     the masks ANDON. The wrap is gone; Andon keeps its type inside
     require_canon. The masks AssertionError is the one raise left.
     """
-    src = open(os.path.join(str(REPO), "tools", "restylize_views.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "restylize_views.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     n = 0
     for node in ast.walk(tree):
@@ -288,8 +289,8 @@ def test_t91_restylize_has_one_andon_raise():
 
 
 def test_t91_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "canon_gate.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "canon_gate.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s" % bares

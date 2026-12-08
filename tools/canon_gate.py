@@ -347,7 +347,8 @@ def to_lab(rgb):
 def load_canon(path):
     if not os.path.isfile(path):
         _andon("no canon %s" % path)
-    doc = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
     if not isinstance(doc, dict):
         _andon("canon must be an object")
     try:
@@ -362,17 +363,48 @@ def load_canon(path):
         _andon("canon needs a surfaces list")
     ids = []
     for i, s in enumerate(doc["surfaces"]):
-        if not isinstance(s, dict) or "id" not in s:
+        if not isinstance(s, dict) or not isinstance(s.get("id"), str) or not s["id"]:
             _andon("surface %d needs id" % i)
         if s["id"] in ids:
             _andon("duplicate surface id %s" % s["id"])
         ids.append(s["id"])
         occ = s.get("occupant")
-        if occ is not None and not isinstance(occ, dict):
-            _andon("surface %s occupant must be object or null" % s["id"])
-    for j in doc.get("joints") or []:
-        if j.get("a") not in ids or j.get("b") not in ids:
-            _andon("joint %s names unknown surfaces" % j.get("id"))
+        if occ is not None:
+            if not isinstance(occ, dict):
+                _andon("surface %s occupant must be object or null" % s["id"])
+            if occ.get("id") is not None and (
+                    not isinstance(occ["id"], str) or not occ["id"]):
+                _andon("surface %s occupant id must be a non-empty string" % s["id"])
+            if occ.get("phrase") is not None and not isinstance(occ["phrase"], str):
+                _andon("surface %s occupant phrase must be string or null" % s["id"])
+            forb = occ.get("forbidden")
+            if forb is not None:
+                if (not isinstance(forb, list)
+                        or any(not isinstance(w, str) or not w.strip() for w in forb)):
+                    _andon("surface %s occupant forbidden must be a list of non-empty strings"
+                           % s["id"])
+    joints = doc.get("joints")
+    if joints is not None:
+        if not isinstance(joints, list):
+            _andon("joints must be a list")
+        for i, j in enumerate(joints):
+            if not isinstance(j, dict):
+                _andon("joint %d must be an object" % i)
+            if j.get("phrase") is not None and not isinstance(j["phrase"], str):
+                _andon("joint %s phrase must be string or null" % j.get("id"))
+            if j.get("a") not in ids or j.get("b") not in ids:
+                _andon("joint %s names unknown surfaces" % j.get("id"))
+    blocked = doc.get("blocked_additions")
+    if blocked is not None:
+        if not isinstance(blocked, list):
+            _andon("blocked_additions must be a list")
+        for i, b in enumerate(blocked):
+            if not isinstance(b, dict):
+                _andon("blocked_addition %d must be an object" % i)
+            if b.get("id") is not None and not isinstance(b["id"], str):
+                _andon("blocked_addition %d id must be a string" % i)
+            if b.get("phrase") is not None and not isinstance(b["phrase"], str):
+                _andon("blocked_addition %d phrase must be string or null" % i)
     _validate_router_fields(doc, ids)
     # E62: depends_on (schema) and protected_tokens (Branch D schema) are
     # validated structurally first, then collision_hits() runs both branches
@@ -395,7 +427,9 @@ def _validate_router_fields(doc, ids):
             _andon("legal_clauses must be a list")
         cids = []
         for i, c in enumerate(doc["legal_clauses"]):
-            if not isinstance(c, dict) or "id" not in c or "phrase" not in c:
+            if (not isinstance(c, dict)
+                    or not isinstance(c.get("id"), str) or not c["id"]
+                    or not isinstance(c.get("phrase"), str)):
                 _andon("legal_clause %d needs id and phrase" % i)
             if c["id"] in cids:
                 _andon("duplicate legal_clause id %s" % c["id"])
@@ -895,7 +929,7 @@ def unlicensed_residue(doc, prompt):
     """
     if "legal_clauses" not in doc:
         return []
-    if prompt is None:
+    if not isinstance(prompt, str):
         _andon("need a prompt")
     work = prompt.lower()
     phrases = sorted({p.lower() for p in licensed_phrases(doc) if p},
@@ -935,7 +969,7 @@ def check_prompt(doc, prompt, scope="subject"):
     — see out_of_scope_hits()'s own docstring. subject scope is unaffected
     (scope_ids is None there, so this is always []).
     """
-    if prompt is None:
+    if not isinstance(prompt, str):
         _andon("need a prompt")
     scope_ids = scope_surface_ids(doc, scope)
     unrat_ids = _unratified_ids(doc)
@@ -1211,7 +1245,8 @@ def parse_named_table(text):
 def pin_identity(doc, identity_path):
     if not os.path.isfile(identity_path):
         _andon("no identity %s" % identity_path)
-    text = open(identity_path, encoding="utf-8").read()
+    with open(identity_path, encoding="utf-8") as _fh:
+        text = _fh.read()
     named = parse_named_table(text)
     if not named:
         _andon("no NAMED rows in %s" % identity_path)
@@ -1307,13 +1342,15 @@ def phrase_hits_in_text(text, phrases):
 
 def w3_named_phrases():
     path = os.path.join(_REPO, "canon", "W3-IDENTITY.md")
-    text = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as _fh:
+        text = _fh.read()
     return parse_named_table(text)
 
 
 def profile_default_prompt():
     path = os.path.join(_REPO, "profiles", "character.json")
-    doc = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        doc = json.load(_fh)
     return doc["tools"]["restylize_views.py"]["prompt"]["value"]
 
 
@@ -1342,7 +1379,8 @@ def _profile_restylize_prompt(rel):
     path = os.path.join(_REPO, rel.replace("/", os.sep))
     if not os.path.isfile(path):
         return None
-    doc = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as _fh:
+        doc = json.load(_fh)
     block = (doc.get("tools") or {}).get("restylize_views.py") or {}
     ent = block.get("prompt") or {}
     return ent.get("value")
@@ -1355,7 +1393,8 @@ def census():
         ident_path = os.path.join(_REPO, ident_rel.replace("/", os.sep))
         named = []
         if os.path.isfile(ident_path):
-            named = parse_named_table(open(ident_path, encoding="utf-8").read())
+            with open(ident_path, encoding="utf-8") as _fh:
+                named = parse_named_table(_fh.read())
         rec = {
             "subject": subject,
             "identity": ident_rel,
@@ -1462,7 +1501,8 @@ def _selftest_gates(scratch):
         "joints": [{"id": "j1", "a": "blade", "b": "grip", "phrase": "cut"}],
     }
     path = os.path.join(scratch, "fixt.surfaces.json")
-    json.dump(fixture, open(path, "w", encoding="utf-8"))
+    with open(path, "w", encoding="utf-8") as _fh:
+        json.dump(fixture, _fh)
     doc = load_canon(path)
     cov = coverage(doc)
     # prompt surfaces: blade, grip, pommel (hole), arm (bare) = 4
@@ -1542,7 +1582,8 @@ def _selftest_router(scratch):
         "joints": [],
     }
     path = os.path.join(scratch, "r2.surfaces.json")
-    json.dump(fixture, open(path, "w", encoding="utf-8"))
+    with open(path, "w", encoding="utf-8") as _fh:
+        json.dump(fixture, _fh)
     doc = load_canon(path)
     covering = "a steel blade, a leather grip, a gold pommel, plain grey background"
     chk = check_prompt(doc, covering)
@@ -1578,7 +1619,8 @@ def _selftest_router(scratch):
     stale = dict(fixture)
     stale["schema"] = 3
     stale_path = os.path.join(scratch, "stale.surfaces.json")
-    json.dump(stale, open(stale_path, "w", encoding="utf-8"))
+    with open(stale_path, "w", encoding="utf-8") as _fh:
+        json.dump(stale, _fh)
     try:
         load_canon(stale_path)
         _andon("schema 3 loaded on a schema-2 consumer")
@@ -1643,7 +1685,8 @@ def _selftest_required_clause(scratch):
         "joints": [],
     }
     path = os.path.join(scratch, "r3.surfaces.json")
-    json.dump(fixture, open(path, "w", encoding="utf-8"))
+    with open(path, "w", encoding="utf-8") as _fh:
+        json.dump(fixture, _fh)
     doc = load_canon(path)
     full = "a steel blade, plain grey background, head facing straight ahead"
     chk_full = check_prompt(doc, full)
@@ -1670,7 +1713,8 @@ def _selftest_required_clause(scratch):
                             {"id": "pose", "phrase": "x", "class": "staging",
                              "required": "yes"}]
     bad_path = os.path.join(scratch, "r3bad.surfaces.json")
-    json.dump(bad, open(bad_path, "w", encoding="utf-8"))
+    with open(bad_path, "w", encoding="utf-8") as _fh:
+        json.dump(bad, _fh)
     try:
         load_canon(bad_path)
         _andon("required: \"yes\" (a string, not a bool) loaded without refusing")
@@ -1728,7 +1772,8 @@ def _selftest_collision(scratch):
         ],
     }
     synth_path = os.path.join(scratch, "colfix.surfaces.json")
-    json.dump(synth, open(synth_path, "w", encoding="utf-8"))
+    with open(synth_path, "w", encoding="utf-8") as _fh:
+        json.dump(synth, _fh)
     try:
         load_canon(synth_path)
         _andon("synthetic subject with a true sleeve token in a licensed "
@@ -1740,12 +1785,14 @@ def _selftest_collision(scratch):
     synth_clean = json.loads(json.dumps(synth))
     synth_clean["surfaces"][1]["occupant"]["forbidden"] = []
     clean_path = os.path.join(scratch, "colfix_clean.surfaces.json")
-    json.dump(synth_clean, open(clean_path, "w", encoding="utf-8"))
+    with open(clean_path, "w", encoding="utf-8") as _fh:
+        json.dump(synth_clean, _fh)
     load_canon(clean_path)  # must NOT raise - proves the refusal above was real
 
     # (c) A1 - Branch D
     a1_path = resolve_subject("A1")
-    a1_doc_raw = json.load(open(a1_path, encoding="utf-8"))
+    with open(a1_path, encoding="utf-8") as _fh:
+        a1_doc_raw = json.load(_fh)
     if "sleeve" not in (a1_doc_raw.get("protected_tokens") or {}):
         _andon("canon/a1.surfaces.json is missing the E62 protected_tokens "
                "'sleeve' declaration this leg depends on")
@@ -1765,7 +1812,8 @@ def _selftest_collision(scratch):
     if not found_shirt:
         _andon("A1 fixture: shirt_collar surface not found to inject onto")
     inj_path = os.path.join(scratch, "a1_injected.surfaces.json")
-    json.dump(injected, open(inj_path, "w", encoding="utf-8"))
+    with open(inj_path, "w", encoding="utf-8") as _fh:
+        json.dump(injected, _fh)
     try:
         load_canon(inj_path)
         _andon("A1 + forbidden:['sleeve'] on shirt_collar did NOT refuse - "
@@ -1780,7 +1828,8 @@ def _selftest_collision(scratch):
     injected_no_decl = json.loads(json.dumps(injected))
     injected_no_decl.pop("protected_tokens", None)
     no_decl_path = os.path.join(scratch, "a1_injected_no_decl.surfaces.json")
-    json.dump(injected_no_decl, open(no_decl_path, "w", encoding="utf-8"))
+    with open(no_decl_path, "w", encoding="utf-8") as _fh:
+        json.dump(injected_no_decl, _fh)
     load_canon(no_decl_path)  # must NOT raise
 
 
@@ -1822,7 +1871,8 @@ def _selftest_out_of_scope(scratch):
         "joints": [],
     }
     path = os.path.join(scratch, "oos.surfaces.json")
-    json.dump(fixture, open(path, "w", encoding="utf-8"))
+    with open(path, "w", encoding="utf-8") as _fh:
+        json.dump(fixture, _fh)
     doc = load_canon(path)
 
     # (a) an in-scope phrase, present, is fine
@@ -1846,7 +1896,8 @@ def _selftest_out_of_scope(scratch):
     bad = json.loads(json.dumps(fixture))
     bad["scopes"]["views"]["0"]["surfaces"] = ["blade", "no-such-surface"]
     bad_path = os.path.join(scratch, "oos_bad.surfaces.json")
-    json.dump(bad, open(bad_path, "w", encoding="utf-8"))
+    with open(bad_path, "w", encoding="utf-8") as _fh:
+        json.dump(bad, _fh)
     try:
         load_canon(bad_path)
         _andon("a scopes.views entry naming an unknown surface id did not "
@@ -1977,7 +2028,8 @@ def main(argv=None):
         if args.cmd == "verify":
             twin = np.asarray(Image.open(args.twin).convert("RGB"))
             ref = np.asarray(Image.open(args.reference).convert("RGB"))
-            regs = json.load(open(args.regions, encoding="utf-8"))
+            with open(args.regions, encoding="utf-8") as _fh:
+                regs = json.load(_fh)
             if isinstance(regs, dict):
                 regs = regs.get("regions") or regs.get("views", {}).get("0") or []
             rows = verify_regions(twin, ref, regs)

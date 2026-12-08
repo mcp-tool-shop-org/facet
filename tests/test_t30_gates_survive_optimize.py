@@ -356,7 +356,8 @@ def test_t30_no_converted_file_still_gates_with_an_assert():
     """
     offenders = []
     for rel in CONVERTED:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         for n in _andon_asserts(src):
             offenders.append("%s:%d" % (rel, n.lineno))
     assert not offenders, (
@@ -414,7 +415,8 @@ def test_t30_the_andon_exception_types_are_the_ones_e22_measured():
     """
     got = {}
     for rel in CONVERTED:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         tree = ast.parse(src)
         per = {}
         for n in ast.walk(tree):
@@ -490,7 +492,8 @@ def test_t30_the_conversion_left_no_orphan_message():
     """
     got = {}
     for rel in CONVERTED:
-        src = io.open(tool(rel), encoding="utf-8").read()
+        with io.open(tool(rel), encoding="utf-8") as _fh:
+            src = _fh.read()
         tree = ast.parse(src)
         msgs = []
         for n in ast.walk(tree):

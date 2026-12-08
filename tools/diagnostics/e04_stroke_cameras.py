@@ -99,7 +99,8 @@ D = 2.0                                   # texpass_iter's emit plane distance
 # retyped, so the column cannot drift from the file it claims to describe.
 SUPERSET = set()
 try:
-    _pf = json.load(open(args.profile, encoding="utf-8"))
+    with open(args.profile, encoding="utf-8") as _fh:
+        _pf = json.load(_fh)
     for _s in _pf["tools"]["cull_unseen.py"]["production"]["value"].split(";"):
         _y, _e = _s.split(",")
         SUPERSET.add((float(_y), float(_e)))
@@ -111,7 +112,8 @@ except Exception as exc:                                   # reported, never sil
     SUPERSET = None
 
 # ------------------------------------------------------------------ the prep, as loaded
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 valid = mask.reshape(-1)
@@ -661,5 +663,6 @@ out = {"inherited_check": [{"name": n, "measured": g, "reported": w, "ok": g == 
        "deck_holes_closed_by_pair": dk_got,
        "side_standalone": stand, "greedy": ladder,
        "diagnostics": diag, "spiral": spiral}
-json.dump(out, open(os.path.join(args.out, "stroke_cameras.json"), "w"), indent=1)
+with open(os.path.join(args.out, "stroke_cameras.json"), "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("\n[stroke] wrote %s" % os.path.join(args.out, "stroke_cameras.json"), flush=True)

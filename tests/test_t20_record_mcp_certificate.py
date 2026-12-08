@@ -149,9 +149,11 @@ def test_t20_certificate_is_a_sidecar_and_leaves_the_db_untouched(tmp_path, buil
 
     db = os.path.join(str(tmp_path), "facet.db")
     shutil.copyfile(str(built_db), db)
-    before = hashlib.sha256(open(db, "rb").read()).hexdigest()
+    with open(db, "rb") as _fh:
+        before = hashlib.sha256(_fh.read()).hexdigest()
     record_mcp.write_certificate(db, "test", PASSED_PARSE, SYNTHETIC_TRANSCRIPT)
-    after = hashlib.sha256(open(db, "rb").read()).hexdigest()
+    with open(db, "rb") as _fh:
+        after = hashlib.sha256(_fh.read()).hexdigest()
     assert before == after, "writing the certificate changed the DB's bytes"
 
     assert os.path.exists(record_mcp.cert_path(db))
@@ -168,7 +170,8 @@ def test_t20_certificate_is_ascii_bytes(tmp_path, built_db):
     """The record carries characters cp1252 cannot encode; a certificate that
     cannot be read back on the platform that wrote it is not a certificate."""
     db = certify(tmp_path, built_db)
-    raw = open(record_mcp.cert_path(db), "rb").read()
+    with open(record_mcp.cert_path(db), "rb") as _fh:
+        raw = _fh.read()
     raw.decode("ascii")                              # raises if it is not
     assert b"\r\n" not in raw, "the certificate carries CRLF"
     doc = json.loads(raw.decode("ascii"))

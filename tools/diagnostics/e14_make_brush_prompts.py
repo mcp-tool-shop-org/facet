@@ -36,10 +36,12 @@ ap.add_argument("--out", default="docs/experiments/E14-brush-prompts.json")
 ap.add_argument("--twins", default="docs/experiments/E14-twin-prompts.json")
 args = ap.parse_args()
 
-prof = json.load(open(args.profile, encoding="utf-8"))
+with open(args.profile, encoding="utf-8") as _fh:
+    prof = json.load(_fh)
 ENTRY = prof["tools"]["restylize_views.py"]["prompt"]["value"]
 NEG = prof["tools"]["restylize_views.py"]["negative"]["value"]
-twins = json.load(open(args.twins, encoding="utf-8"))
+with open(args.twins, encoding="utf-8") as _fh:
+    twins = json.load(_fh)
 
 # ---- the one ruled substitution, bounded ----
 OLD_TERM = "a dark garnet gem pommel"
@@ -119,7 +121,7 @@ for key in ORDER:
             raise AssertionError(
                 f"ANDON: {key} has no drops but is not byte-equal to the entry")
         full_keys.append(key)
-    if not (NEW_TERM in stem):
+    if NEW_TERM not in stem:
         raise AssertionError(f"ANDON: {key} lost L5's ruled term")
     if not (OLD_TERM not in stem):
         raise AssertionError(f"ANDON: {key} still carries the superseded L5 term")

@@ -35,7 +35,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from conftest import assets_root, need, tool
+from conftest import need, tool
 
 REGISTER = (144, 102, 77)      # the performer's measured terracotta register
 SPECK = (80, 50, 28)           # a measured speck core, ~23 L* below the register
@@ -77,7 +77,8 @@ def _census(tmp_path, args):
     out = tmp_path / "c.json"
     r = _run(["--mode", "census", "--out-json", str(out)] + args)
     assert r.returncode == 0, "census failed:\n%s\n%s" % (r.stdout, r.stderr)
-    return json.load(open(out))
+    with open(out, encoding="utf-8") as _fh:
+        return json.load(_fh)
 
 
 # --- leg 1: exact censuses on planted fixtures ------------------------------------------
@@ -362,6 +363,7 @@ def test_recorded_trees_are_not_written(assets):
 
 
 def test_source_is_ascii():
-    src = open(tool("twin_despeckle.py"), "rb").read()
+    with open(tool("twin_despeckle.py"), "rb") as _fh:
+        src = _fh.read()
     bad = [(i, b) for i, b in enumerate(src) if b > 127]
     assert not bad, "non-ASCII bytes at %s" % bad[:5]

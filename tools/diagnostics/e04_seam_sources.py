@@ -27,7 +27,6 @@ import json
 import os
 
 import numpy as np
-import open3d as o3d
 import trimesh
 from PIL import Image
 
@@ -46,7 +45,8 @@ ap.add_argument("--facing-floor", type=float, default=0.45,
 ap.add_argument("--out", required=True)
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 RES = meta["res"]
 valid = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 vflat = valid.reshape(-1)
@@ -244,5 +244,6 @@ if well.sum() > 100:
               "twin_%d moves %.2f  (n %d / %d)"
               % (ka, da_, kb, db_, int(wa.sum()), int(wb.sum())), flush=True)
 
-json.dump(out, open(args.out, "w"), indent=1)
+with open(args.out, "w") as _fh:
+    json.dump(out, _fh, indent=1)
 print("[seam] wrote %s" % args.out, flush=True)

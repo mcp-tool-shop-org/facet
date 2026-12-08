@@ -60,7 +60,7 @@ def test_t77_vi_agrees_at_every_shared_surfid_vd_differs():
     shared = (set(sid0[sid0 >= 0].tolist()) & set(sid1[sid1 >= 0].tolist())
               & set(r0["assignment"]["surfid"].tolist()))
     assert len(shared) >= 16
-    all_s = r0["assignment"]["surfid"]
+    _ = r0["assignment"]["surfid"]
     n_checked = 0
     for s in shared:
         p0 = np.argwhere((sid0 == s) & r0["coverage"])
@@ -113,8 +113,8 @@ def test_t77_out_of_range_target_andon():
 
 
 def test_t77_no_andon_is_a_bare_assert():
-    src = open(os.path.join(str(REPO), "tools", "s3_composite.py"),
-               encoding="utf-8").read()
+    with open(os.path.join(str(REPO), "tools", "s3_composite.py"), encoding="utf-8") as _fh:
+        src = _fh.read()
     tree = ast.parse(src)
     bares = [n.lineno for n in ast.walk(tree) if isinstance(n, ast.Assert)]
     assert bares == [], "bare assert at lines %s; -O deletes those" % bares

@@ -16,7 +16,6 @@ Hermetic: synthetic trees in tmp, no recorded tree is read.
 """
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -61,12 +60,14 @@ def test_t70_the_selftest_fails_when_the_walk_is_broken(tmp_path, break_it, why)
     this the two tests above could both be green on a walk that agrees with everything."""
     dst = str(tmp_path / "broken")
     os.makedirs(dst)
-    body = open(TOOL, encoding="utf-8").read()
+    with open(TOOL, encoding="utf-8") as _fh:
+        body = _fh.read()
     assert break_it in body, "the breakage target moved; this fixture is testing nothing"
     broken = body.replace(break_it, why, 1)
     assert broken != body
     p = os.path.join(dst, "tree_manifest.py")
-    open(p, "w", encoding="utf-8", newline="\n").write(broken)
+    with open(p, "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(broken)
     r = _run(["--selftest"], script=p)
     assert r.returncode != 0 or "SELFTEST PASSED" not in r.stdout, (
         "a broken walk still reported SELFTEST PASSED:\n%s" % r.stdout)
@@ -82,7 +83,8 @@ def test_t70_the_andon_is_a_raise_not_an_assert():
     """`python -O` deletes asserts; a gate that decides whether a halt happens must raise
     (E21 Ruling 2). The tool's failure paths are SystemExit, which -O cannot remove -
     checked in the source and then demonstrated by running the broken walk under -O."""
-    body = open(TOOL, encoding="utf-8").read()
+    with open(TOOL, encoding="utf-8") as _fh:
+        body = _fh.read()
     assert "raise SystemExit" in body
     for m in re.finditer(r"^\s*assert\b", body, re.M):
         line = body[m.start():body.index("\n", m.start())]

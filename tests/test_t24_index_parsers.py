@@ -549,10 +549,10 @@ def test_t24_no_law_citing_an_arc_is_left_unattributed(facet_index_mod):
     m = facet_index_mod
     laws = m.parse_laws()
     assert laws, "the law corpus is empty; this leg would pass on nothing"
-    orphans = [(l["file"], l["statement"][:60],
-                ",".join(sorted(set(re.findall(r"\bE\d\d\b", l["body"])))))
-               for l in laws
-               if re.search(r"\bE\d\d\b", l["body"]) and not l["paid_for_by"]]
+    orphans = [(law["file"], law["statement"][:60],
+                ",".join(sorted(set(re.findall(r"\bE\d\d\b", law["body"])))))
+               for law in laws
+               if re.search(r"\bE\d\d\b", law["body"]) and not law["paid_for_by"]]
     assert not orphans, (
         "%d law(s) cite an experiment that laws.paid_for_by cannot read, so "
         "their attribution is silently null:\n  %s"

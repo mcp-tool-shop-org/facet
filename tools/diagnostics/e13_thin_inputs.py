@@ -54,14 +54,16 @@ ap.add_argument("--crops", help="dir for 2x crops of what each value forbids")
 ap.add_argument("--crop-values", default="0.005,0.0075,0.01")
 args = ap.parse_args()
 
-CAMJ = json.load(open(args.cams))
+with open(args.cams) as _fh:
+    CAMJ = json.load(_fh)
 W, H = CAMJ["frame"]["aspect"]
 h_ext, v_ext = CAMJ["frame"]["h_ext"], CAMJ["frame"]["v_ext"]
 SET = CAMJ["selected"]
 print(f"[thin] emit frame {W}x{H}  h_ext {h_ext:.6f} v_ext {v_ext:.6f}; selected stroke "
       f"cameras {SET}", flush=True)
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 lo = np.array(meta["lo"], dtype=np.float64)
 hi = np.array(meta["hi"], dtype=np.float64)
 maxabs = float(meta["maxabs"])
@@ -92,7 +94,8 @@ D = 2.0
 REG = {}
 for spec in args.region:
     k, _, p = spec.partition("=")
-    d = json.load(open(p))
+    with open(p) as _fh:
+        d = json.load(_fh)
     b0, b1 = [np.array(x, dtype=np.float64) for x in d["region_box_canonical"]]
     REG[k] = ((P >= b0).all(axis=1) & (P <= b1).all(axis=1))
 wing = np.zeros(NV, dtype=bool)
@@ -229,12 +232,13 @@ if args.crops:
               f"{int(hit.sum()):,} figure ({thin.sum()/hit.sum()*100:.1f}%) -> {p}",
               flush=True)
 
-json.dump({"_what": "thin_extent decision inputs at the BRUSH's level. Assembled for the "
-                    "stroke-lane ruling per Ruling 7c. No value is proposed.",
-           "selected_cameras": SET, "brush_set": int(brush.sum()),
-           "closable_by_selected": base,
-           "wing_brush": int((brush & wing).sum()),
-           "nonwing_brush": int((brush & ~wing).sum()),
-           "rows": rows}, open(args.out, "w"), indent=1)
+with open(args.out, "w") as _fh:
+    json.dump({"_what": "thin_extent decision inputs at the BRUSH's level. Assembled for the "
+                        "stroke-lane ruling per Ruling 7c. No value is proposed.",
+               "selected_cameras": SET, "brush_set": int(brush.sum()),
+               "closable_by_selected": base,
+               "wing_brush": int((brush & wing).sum()),
+               "nonwing_brush": int((brush & ~wing).sum()),
+               "rows": rows}, _fh, indent=1)
 print(f"\n[thin] wrote {args.out} — DONE. Nothing is proposed; Ruling 7c reserved the value.",
       flush=True)

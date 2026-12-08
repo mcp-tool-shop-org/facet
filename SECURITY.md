@@ -23,7 +23,8 @@ for what it marks and what it deliberately does not.
 
 ## Reporting a vulnerability
 
-Email: **64996768+mcp-tool-shop@users.noreply.github.com**
+Report privately via [GitHub Security Advisories](https://github.com/mcp-tool-shop-org/facet/security/advisories/new)
+or email **64996768+mcp-tool-shop@users.noreply.github.com**.
 
 Include:
 

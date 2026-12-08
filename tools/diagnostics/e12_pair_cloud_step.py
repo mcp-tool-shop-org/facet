@@ -77,7 +77,8 @@ if _TOOLS not in sys.path:
     sys.path.insert(0, _TOOLS)
 import canon_gate  # noqa: E402
 
-prof = json.load(open(args.profile, encoding="utf-8"))
+with open(args.profile, encoding="utf-8") as _fh:
+    prof = json.load(_fh)
 blk = prof.get("tools", {}).get("restylize_views.py")
 if not isinstance(blk, dict):
     raise SystemExit("ANDON: %s has no tools['restylize_views.py'] block, so there is nothing "
@@ -92,7 +93,8 @@ def pv(k):
     return e["value"]
 
 
-P = json.load(open(args.prompts, encoding="utf-8"))
+with open(args.prompts, encoding="utf-8") as _fh:
+    P = json.load(_fh)
 if args.key not in P:
     raise SystemExit("ANDON: no prompt for %s in %s" % (args.key, args.prompts))
 pos, neg = P[args.key], P["_negative"]

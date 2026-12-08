@@ -178,7 +178,8 @@ def main():
     plte = write_indexed_png(prov_dst, idx, [c["rgb"] for c in PROV_CLASSES])
 
     # ANDON: the PLTE must round-trip against the declaration, and the pixels must not move
-    chunks = dict(png_chunks(open(prov_dst, "rb").read()))
+    with open(prov_dst, "rb") as _fh:
+        chunks = dict(png_chunks(_fh.read()))
     w, h, depth, ctype = struct.unpack(">IIBB", chunks[b"IHDR"][:10])
     if ctype != 3 or depth != 8:
         print("ANDON: wrote color type %d depth %d, expected indexed 8-bit" % (ctype, depth))
@@ -231,8 +232,10 @@ def main():
     sm_dtype, sm_shape = npy_header(J(STROKE, "state", "styled_mask.npy"))
 
     # ---- 5. the manifest ------------------------------------------------------------
-    pal = json.load(open(J(REPO, "canon", "E04-galleon-palette.json"), encoding="utf-8"))
-    prov_counts = json.load(open(J(STROKE, "out", "provenance.json"), encoding="utf-8"))
+    with open(J(REPO, "canon", "E04-galleon-palette.json"), encoding="utf-8") as _fh:
+        pal = json.load(_fh)
+    with open(J(STROKE, "out", "provenance.json"), encoding="utf-8") as _fh:
+        prov_counts = json.load(_fh)
 
     # ---- the suspension, TRANSLATED at the boundary (E04 Ruling 29) ------------------
     # canon declares max_offpalette_blob_px: null - a SUSPENSION, not a missing value

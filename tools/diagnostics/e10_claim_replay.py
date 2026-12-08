@@ -66,7 +66,8 @@ def main():
     args = ap.parse_args()
     J = os.path.join
 
-    meta = json.load(open(J(PREP, "meta.json"), encoding="utf-8"))
+    with open(J(PREP, "meta.json"), encoding="utf-8") as _fh:
+        meta = json.load(_fh)
     RES = meta["res"]
     valid = np.load(J(PREP, "mask.npy"))[..., 0] > 0.5
     holes = np.asarray(Image.open(J(STAGE1, "stage1_8cam_holes.png")).convert("L"),
@@ -95,7 +96,8 @@ def main():
     all_ok = True
     for si, keyname in enumerate(ORDER, start=1):
         Jd = J(STROKE, "state", "job_" + keyname)
-        cam = json.load(open(J(Jd, "cam.json")))
+        with open(J(Jd, "cam.json")) as _fh:
+            cam = json.load(_fh)
         edited = np.asarray(Image.open(J(Jd, "inpainted.png")).convert("RGB"),
                             dtype=np.float32) / 255
         jobmask = np.asarray(Image.open(J(Jd, "mask.png")).convert("L"),

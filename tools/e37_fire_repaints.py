@@ -104,7 +104,8 @@ def cmd_prep(args):
     dst = os.path.join(FIRE, "masks_fire")
     os.makedirs(dst, exist_ok=True)
     src = os.path.join(PHASE2, "masks_v2")
-    rec = json.load(open(os.path.join(src, "masks_v2.json")))
+    with open(os.path.join(src, "masks_v2.json")) as _fh:
+        rec = json.load(_fh)
 
     def load(fn):
         return np.asarray(Image.open(os.path.join(src, fn)).convert("L")).astype(np.float64) / 255.0
@@ -167,7 +168,8 @@ def cmd_prep(args):
         print(f"[prep] {tag:11s} v{view}  poly {after['poly_or_full_px']:6d}  half {after['half_px']:6d}  "
               f"supp {after['supp_px']:6d}" + ("  (held rect hardened to CLOSED)" if tag in HELD_RECTS else ""))
 
-    json.dump(out_rec, open(os.path.join(dst, "masks_fire.json"), "w"), indent=1)
+    with open(os.path.join(dst, "masks_fire.json"), "w") as _fh:
+        json.dump(out_rec, _fh, indent=1)
     for k, v in out_rec["held"].items():
         print(f"[held] {k}: closed-rect max {v['closed_max_before_hardening']:.6f} -> "
               f"{v['closed_max_after_hardening']:.6f}  ({v['px_zeroed']} px zeroed); "
@@ -188,7 +190,8 @@ def cmd_payload(args):
       2. ColorMatchV2 leaves the job entirely -- it runs locally, post-composite, scoped
          to the masked region against its surround (see cmd_colormatch).
     """
-    base = json.load(open(os.path.join(PHASE1, "payloads", f"set2026081511_v{args.view}.json")))
+    with open(os.path.join(PHASE1, "payloads", f"set2026081511_v{args.view}.json")) as _fh:
+        base = json.load(_fh)
     before = json.dumps(base, sort_keys=True)
 
     for nid in ("9", "12", "13", "14", "15"):
@@ -236,7 +239,8 @@ def cmd_payload(args):
 
     os.makedirs(os.path.join(FIRE, "payloads"), exist_ok=True)
     out = os.path.join(FIRE, "payloads", f"repaint_{args.tag}.json")
-    json.dump(base, open(out, "w"), indent=1)
+    with open(out, "w") as _fh:
+        json.dump(base, _fh, indent=1)
     print(f"[payload] {out}  seed {base['13']['inputs']['seed']}  mask {args.mask_name[:12]}...  "
           f"init {args.init_name[:12]}... (was clay {clay_init[:12]}...)  no ColorMatch in job")
 
@@ -293,7 +297,8 @@ def cmd_composite(args):
             "mean": float(de_raw.mean()), "median": float(np.median(de_raw)),
         },
     }
-    json.dump(proof, open(args.out.replace(".png", "_proof.json"), "w"), indent=1)
+    with open(args.out.replace(".png", "_proof.json"), "w") as _fh:
+        json.dump(proof, _fh, indent=1)
     c = proof["dE_core"]
     print(f"[composite] {os.path.basename(args.out)}  core {proof['core_px']} px  "
           f"dE mean {c['mean']:.2f} median {c['median']:.2f} p90 {c['p90']:.2f} max {c['max']:.2f}  "
@@ -373,7 +378,8 @@ def cmd_colormatch(args):
         "dE_region_to_surround_after": float(delta_e76(lab_a[core].mean(0), lab_r.mean(0))),
         "dE_moved_in_region_mean": float(delta_e76(lab_b, lab_a)[core].mean()),
     }
-    json.dump(rec, open(args.out.replace(".png", "_colormatch.json"), "w"), indent=1)
+    with open(args.out.replace(".png", "_colormatch.json"), "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print(f"[colormatch] {os.path.basename(args.out)}  core {rec['core_px']} ring {rec['ring_px']}  "
           f"region-to-surround dE {rec['dE_region_to_surround_before']:.2f} -> "
           f"{rec['dE_region_to_surround_after']:.2f}  (moved {rec['dE_moved_in_region_mean']:.2f} in region)")
@@ -418,7 +424,8 @@ def cmd_harmonize(args):
            "figure_Lab_before": [float(lb[fig][:, i].mean()) for i in range(3)],
            "figure_Lab_after": [float(la[fig][:, i].mean()) for i in range(3)],
            "dE_moved_on_figure_mean": float(delta_e76(lb, la)[fig].mean())}
-    json.dump(rec, open(args.out.replace(".png", "_harmonize.json"), "w"), indent=1)
+    with open(args.out.replace(".png", "_harmonize.json"), "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print(f"[harmonize] {os.path.basename(args.out):16s} figure {rec['figure_px']:6d} px  "
           f"moved {rec['dE_moved_on_figure_mean']:6.2f} dE  "
           f"L*a*b* {np.round(rec['figure_Lab_before'],2)} -> {np.round(rec['figure_Lab_after'],2)}")
@@ -456,7 +463,8 @@ def cmd_liftmask(args):
     Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), mode="L").save(args.out)
     rec = {"before": before, "after": after,
            "off_figure_support_before": off_before, "off_figure_support_after": off_after}
-    json.dump(rec, open(args.out.replace(".png", "_liftmask.json"), "w"), indent=1)
+    with open(args.out.replace(".png", "_liftmask.json"), "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print(f"[liftmask] support {before['supp_px']} -> {after['supp_px']}  "
           f"off-figure {off_before} -> {off_after} (zero by construction)")
 
@@ -502,7 +510,8 @@ def cmd_locality(args):
         "pct_of_hottest_0p5pct_inside_mask": hot_in,
     }
     if args.out:
-        json.dump(rec, open(args.out, "w"), indent=1)
+        with open(args.out, "w") as _fh:
+            json.dump(rec, _fh, indent=1)
     print(f"[locality] {rec['mask']}  dE in {ins_mean:.3f} / out {out_mean:.3f} = {ratio:.1f}x  "
           f"| hottest 0.5% inside mask: {hot_in:.1f}%  "
           f"| mask bbox {rec['mask_bbox_xyxy']}  hot bbox {rec['hot_bbox_xyxy']}")
@@ -550,7 +559,8 @@ def cmd_lift(args):
         "p10_before": float(np.percentile(L0[core], 10)),
         "p90_before": float(np.percentile(L0[core], 90)),
     }
-    json.dump(rec, open(args.out.replace(".png", "_lift.json"), "w"), indent=1)
+    with open(args.out.replace(".png", "_lift.json"), "w") as _fh:
+        json.dump(rec, _fh, indent=1)
     print(f"[lift] +{args.dL} L*  core {rec['core_px']} px  "
           f"L* median {rec['L_median_before']:.2f} -> {rec['L_median_after']:.2f} "
           f"(measured {rec['measured_delta']:+.2f})")

@@ -174,10 +174,11 @@ p = os.path.join(args.out, "MOUTH_SECTIONS.png")
 sheet.save(p)
 print("[mouth] wrote %s" % p, flush=True)
 
-json.dump({"glb": os.path.abspath(args.glb), "box": b, "sections_x": XS, "dirs": args.dirs,
-           "tris_in_box": n_in, "tris_reachable": n_reach,
-           "area_in_box": float(area.sum()), "area_reachable": float(area[reach].sum()),
-           "reach_frac_by_count": round(float(n_reach) / n_in, 6),
-           "reach_frac_by_area": round(float(area[reach].sum() / max(area.sum(), 1e-12)), 6)},
-          open(os.path.join(args.out, "mouth_geometry.json"), "w"), indent=1)
+with open(os.path.join(args.out, "mouth_geometry.json"), "w") as _fh:
+    json.dump({"glb": os.path.abspath(args.glb), "box": b, "sections_x": XS, "dirs": args.dirs,
+               "tris_in_box": n_in, "tris_reachable": n_reach,
+               "area_in_box": float(area.sum()), "area_reachable": float(area[reach].sum()),
+               "reach_frac_by_count": round(float(n_reach) / n_in, 6),
+               "reach_frac_by_area": round(float(area[reach].sum() / max(area.sum(), 1e-12)), 6)},
+              _fh, indent=1)
 print("[mouth] wrote %s" % os.path.join(args.out, "mouth_geometry.json"))

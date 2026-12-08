@@ -33,7 +33,7 @@ import sys
 
 import pytest
 
-from conftest import REPO, TOOLS
+from conftest import REPO
 
 MCP_JSON = REPO / ".mcp.json"
 MEASURE_SERVER = "facet-measure"

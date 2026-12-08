@@ -17,8 +17,10 @@ SHIP = "profiles/ship.json"
 TWINS = "docs/experiments/E04-twin-prompts.json"
 OUT = "docs/experiments/E04-brush-prompts.json"
 
-ship = json.load(open(SHIP, encoding="utf-8"))
-twin = json.load(open(TWINS, encoding="utf-8"))
+with open(SHIP, encoding="utf-8") as _fh:
+    ship = json.load(_fh)
+with open(TWINS, encoding="utf-8") as _fh:
+    twin = json.load(_fh)
 
 # the constant identity string: all eight twin stems must be byte-identical or the
 # "one constant string" ruling does not describe this file's source
@@ -54,7 +56,7 @@ def key(y, e):
 # the ten-stroke run: 80.8 / 76.7 / 76.3 / 83.8 / 71.7 / 76.1, MIN 71.72%, mean 77.57%.
 ORDER = [(300, 0), (30, 0), (150, 0), (240, 0), (0, 40), (180, 40)]
 for c in ORDER:
-    if not (c in cams):
+    if c not in cams:
         raise AssertionError(
             "ANDON: proposed stroke %s is outside the production superset" % (c,))
 

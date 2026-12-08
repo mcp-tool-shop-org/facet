@@ -134,14 +134,16 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--profile", required=True)
 ap.add_argument("--tools", default="tools")
 args = ap.parse_args()
-prof = json.load(open(args.profile, encoding="utf-8"))
+with open(args.profile, encoding="utf-8") as _fh:
+    prof = json.load(_fh)
 tools_skip = prof.get("_tools_not_on_route", {})
 
 
 def defaults_of(path):
     """{flag: default-source-text or None} - the same brace-matching walker
     e04_profile_check.py uses, so both instruments read the source the same way."""
-    src = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as _fh:
+        src = _fh.read()
     out = {}
     for m in re.finditer(r"\b\w+\.add_argument\(", src):
         i = m.end() - 1

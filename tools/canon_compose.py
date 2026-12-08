@@ -958,7 +958,8 @@ def selftest():
     # numbers (those are reported, never pinned - charter: "not a byte
     # match ... must not be tuned toward one")
     recipe_path = os.path.join(_REPO, "canon", "A1-RECIPE.json")
-    recipe = json.load(open(recipe_path, encoding="utf-8"))
+    with open(recipe_path, encoding="utf-8") as _fh:
+        recipe = json.load(_fh)
     diff = anchor_diff(doc, recipe["positive_text"])
     if not diff["in_both"]:
         _andon("anchor diff found nothing in common with the recipe - the "
@@ -1173,7 +1174,8 @@ def main(argv=None):
         if args.cmd == "anchor":
             prompt = compose(doc, view=args.view, form="grouped")
             chk = check_composed(doc, prompt)
-            recipe = json.load(open(args.recipe, encoding="utf-8"))
+            with open(args.recipe, encoding="utf-8") as _fh:
+                recipe = json.load(_fh)
             diff = anchor_diff(doc, recipe["positive_text"])
             sys.stdout.write("composed: %s\n" % prompt)
             sys.stdout.write(

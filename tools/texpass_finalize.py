@@ -78,7 +78,8 @@ if args.surface_aware:
     if not (have.any()):
         raise AssertionError(
             "ANDON: nothing is painted — nowhere to source colour from")
-    meta = json.load(open(os.path.join(args.prep, "meta.json")))
+    with open(os.path.join(args.prep, "meta.json")) as _fh:
+        meta = json.load(_fh)
     lo = np.array(meta["lo"])
     hi = np.array(meta["hi"])
     P = (np.load(os.path.join(args.prep, "pos.npy")).astype(np.float64)
@@ -182,5 +183,6 @@ if not (var > 0.001):
 os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
 Image.fromarray((img * 255).round().astype(np.uint8)).save(args.out)
 if args.json:
-    json.dump(rep, open(args.json, "w"), indent=1)
+    with open(args.json, "w") as _fh:
+        json.dump(rep, _fh, indent=1)
 print(f"[finalize] wrote {args.out}  var {var:.5f}", flush=True)

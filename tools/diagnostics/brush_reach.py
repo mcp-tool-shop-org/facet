@@ -32,7 +32,8 @@ ap.add_argument("--cameras", default="90:0,270:0,45:0,135:0,225:0,315:0,0:55,180
 ap.add_argument("--out-json")
 args = ap.parse_args()
 
-meta = json.load(open(os.path.join(args.prep, "meta.json")))
+with open(os.path.join(args.prep, "meta.json")) as _fh:
+    meta = json.load(_fh)
 mask = np.load(os.path.join(args.prep, "mask.npy"))[..., 0] > 0.5
 valid = mask.reshape(-1)
 lo = np.array(meta["lo"], dtype=np.float64)
@@ -98,13 +99,14 @@ nh = int(hole.sum())
 print(f"\n{'='*54}")
 print(f"  holes the eight stroke cameras can reach: {nu:,} of {nh:,} = {nu/max(nh,1)*100:.1f}%")
 print(f"  holes NO stroke camera can reach:         {nh-nu:,} = {(nh-nu)/max(nh,1)*100:.1f}%")
-print(f"  those go to finalize's dilation, which is the interpolation the route is trying")
-print(f"  to reduce — so this is the ceiling on what eight strokes can convert.")
+print("  those go to finalize's dilation, which is the interpolation the route is trying")
+print("  to reduce — so this is the ceiling on what eight strokes can convert.")
 out = {"valid": NV, "styled": int(styled_v.sum()), "holes": nh,
        "reachable_by_strokes": nu,
        "pct_of_holes_reachable": round(nu / max(nh, 1) * 100, 2),
        "unreachable": nh - nu, "per_camera": rows, "facing_min": args.facing_min}
 if args.out_json:
     os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
-    json.dump(out, open(args.out_json, "w"), indent=1)
+    with open(args.out_json, "w") as _fh:
+        json.dump(out, _fh, indent=1)
     print(f"\n[reach] wrote {args.out_json}")

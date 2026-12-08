@@ -204,15 +204,18 @@ def main():
     rep = {}
 
     # ---- everything READ, nothing typed ---------------------------------------------
-    prof = json.load(open(J(REPO, "profiles", "ship.json"), encoding="utf-8"))
+    with open(J(REPO, "profiles", "ship.json"), encoding="utf-8") as _fh:
+        prof = json.load(_fh)
     WZ = float(prof["waterline"]["z"]["value"])
-    contact = json.load(open(J(STROKE, "e10_contact", "contact_mask.json"),
-                             encoding="utf-8"))
+    with open(J(STROKE, "e10_contact", "contact_mask.json"), encoding="utf-8") as _fh:
+        contact = json.load(_fh)
     recorded_row = float(contact["anchor_C_projection"]["placed_line_row"])
     recorded_band = int(contact["anchor_D_render"]["beam_y000_e00"]["band_px"])
-    state = json.load(open(J(LAYER, "layer_state.json"), encoding="utf-8"))
+    with open(J(LAYER, "layer_state.json"), encoding="utf-8") as _fh:
+        state = json.load(_fh)
     base_anchor = state["base_atlas_sha256"]
-    palette = json.load(open(J(REPO, "canon", "E04-galleon-palette.json"), encoding="utf-8"))
+    with open(J(REPO, "canon", "E04-galleon-palette.json"), encoding="utf-8") as _fh:
+        palette = json.load(_fh)
     print("[line] waterline_z = %+.5f (profiles/ship.json, canonical mesh frame)" % WZ)
     print("[rec ] Step 0.2 recorded placed_line_row %.4f | rendered beam band %d px"
           % (recorded_row, recorded_band))
@@ -243,8 +246,10 @@ def main():
     del a1, a2
 
     # ---- the camera, and ANCHORS A2 + A1 --------------------------------------------
-    cam = json.load(open(J(off_dir, "cam.json"), encoding="utf-8"))
-    cam_on = json.load(open(J(on_dir, "cam.json"), encoding="utf-8"))
+    with open(J(off_dir, "cam.json"), encoding="utf-8") as _fh:
+        cam = json.load(_fh)
+    with open(J(on_dir, "cam.json"), encoding="utf-8") as _fh:
+        cam_on = json.load(_fh)
     if cam != cam_on:
         print("ANDON: the layer-off and layer-on beam renders do not share a camera. The "
               "panels would differ by more than the layer. HALT.")
@@ -310,7 +315,6 @@ def main():
 
     dry = Image.open(J(off_dir, "render.png")).convert("RGB")
     wet, occ, wet_path = flood(J(off_dir, "render.png"), "beam_floating")
-    dry_layer = Image.open(J(on_dir, "render.png")).convert("RGB")
     wet_layer, _, wet_layer_path = flood(J(on_dir, "render.png"), "beam_floating_layer_on")
     rep["occlusion"] = {"hull_px_hidden_by_the_water": occ,
                         "pct_of_figure": 100.0 * occ / max(1, int(hit.sum()))}
@@ -383,7 +387,8 @@ def main():
         print("ANDON A3: the base asset changed during this run. HALT.")
         return 1
 
-    json.dump(rep, open(J(args.out, "sea_composite.json"), "w"), indent=1)
+    with open(J(args.out, "sea_composite.json"), "w") as _fh:
+        json.dump(rep, _fh, indent=1)
     print("\n[json] %s" % J(args.out, "sea_composite.json"))
     print("Nothing here grades the picture. The advisor looks, then the Director rules.")
     return 0
