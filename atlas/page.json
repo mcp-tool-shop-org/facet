@@ -22,98 +22,31 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 7,
+      "added": 0,
       "assigned": 0,
-      "changed": 191,
+      "changed": 4,
       "moved": 0,
-      "parts": 7,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "import-added",
-        "sentence": "fuzz now imports tools.",
-        "subjects": [
-          "fuzz",
-          "tools"
-        ]
-      },
-      {
         "kind": "door",
-        "sentence": "ci's push trigger now also names `CONTRIBUTING.md`, `fuzz/**`, `package-lock.json` and `uv.lock`.",
+        "sentence": "ci's push trigger now also names `main`.",
         "subjects": [
           ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also starts on a pull request.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci now also checks docs/, fuzz/ and tools/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "docs/",
-          "fuzz/",
-          "tools/"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "And 2 more changes to doors.",
-        "subjects": []
-      },
-      {
-        "kind": "landing",
-        "sentence": "CLAUDE.md is now also read by tests/test_fuzz_corpus.py.",
-        "subjects": [
-          "CLAUDE.md",
-          "tests/test_fuzz_corpus.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "README.md is now also read by fuzz/fuzz_facet.py and tests/test_fuzz_corpus.py.",
-        "subjects": [
-          "README.md",
-          "fuzz/fuzz_facet.py",
-          "tests/test_fuzz_corpus.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "bin/facet.js is now also read by package-lock.json.",
-        "subjects": [
-          "bin/facet.js",
-          "package-lock.json"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "And 3 more new writers and readers of places.",
-        "subjects": []
-      },
-      {
-        "kind": "part",
-        "sentence": "fuzz is a new part, drawn from `fuzz/**`.",
-        "subjects": [
-          "fuzz"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "7 files added and 191 changed content, across 7 parts.",
+        "sentence": "4 files changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "873b9b5d3da46a593733eb3a22b3296a953c5f5e",
-      "generatedAt": "2026-12-06T12:14:08.302Z"
+      "commit": "8ea9331791eebbb1f8a585295a278e36f75e9e5a",
+      "generatedAt": "2026-12-08T09:21:37.764Z"
     },
     "unchanged": false
   },
@@ -199,7 +132,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "8ea9331791eebbb1f8a585295a278e36f75e9e5a",
+  "commit": "caadab3799f1f87f132e8c50e946125119f6e44d",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (491 files); code in Python (294), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 7 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.",
   "doors": [
@@ -247,7 +180,7 @@
       "stages": [],
       "triggers": [
         "on a pull request",
-        "on a push touching 14 paths",
+        "on a push to main touching 14 paths",
         "or by hand"
       ]
     },
@@ -451,7 +384,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-08T09:21:37.764Z",
+  "generatedAt": "2026-12-08T09:36:32.617Z",
   "limits": [
     "7 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t25_mask_geometry.py` imports a path built at run time; and 4 more.",
     "92 writes and 56 reads use paths built at run time and are not named here.",

@@ -1,28 +1,19 @@
 # facet: how it works
 
-Mapped at 2026-12-08 from commit 8ea9331 by Atlas 1.28.0.
+Mapped at 2026-12-08 from commit caadab3 by Atlas 1.28.0.
 
 ## What this is
 
 11 parts, mostly Markdown (491 files); code in Python (294), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 7 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index and facet-mcp.
 
-## What changed since 2026-12-06 (873b9b5)
+## What changed since 2026-12-08 (8ea9331)
 
-- fuzz now imports tools.
-- ci's push trigger now also names `CONTRIBUTING.md`, `fuzz/**`, `package-lock.json` and `uv.lock`.
-- ci now also starts on a pull request.
-- ci now also checks docs/, fuzz/ and tools/.
-- And 2 more changes to doors.
-- CLAUDE.md is now also read by tests/test_fuzz_corpus.py.
-- README.md is now also read by fuzz/fuzz_facet.py and tests/test_fuzz_corpus.py.
-- bin/facet.js is now also read by package-lock.json.
-- And 3 more new writers and readers of places.
-- fuzz is a new part, drawn from `fuzz/**`.
-- 7 files added and 191 changed content, across 7 parts.
+- ci's push trigger now also names `main`.
+- 4 files changed content, across 3 parts.
 
 ## What comes in
 
-1. **ci.** On a pull request; on a push touching 14 paths; or by hand. Runs tests/; checks docs/, fuzz/ and tools/.
+1. **ci.** On a pull request; on a push to main touching 14 paths; or by hand. Runs tests/; checks docs/, fuzz/ and tools/.
 2. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 3. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 9 * * 5`), Friday at 09:41 UTC; or by hand. Runs no file this map can see.

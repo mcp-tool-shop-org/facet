@@ -84,7 +84,7 @@
           "path": ".github/release-notes-v0.8.2.md"
         },
         {
-          "hash": "7f67a26c8d7728d8bcb54e16d3859a6755e14674c7e00fdd2fd6342f5f4cd773",
+          "hash": "888073f85596d10fefab9a9b091a69aacecdae881420dca339e1a786090f7b6d",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -2557,7 +2557,7 @@
           "path": "package.json"
         },
         {
-          "hash": "d81e688235eeab6b169d10e49b5ea8d18836c3b76d3884efe8fcb2757f777433",
+          "hash": "00960fe18e78fd01d52c08aab5e156d389efe1502ddd064ca892847fc447b0b4",
           "path": "pyproject.toml"
         },
         {
@@ -2565,7 +2565,7 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "1422ed61ed8462d6c78a79c04fccd5cd55764730e33b8b4a5ed63dc8fca5e4b0",
+          "hash": "0263251466c0fa05867d1642c1f063b756cf2c3e4d81343b09d353d76bcfc999",
           "path": "uv.lock"
         }
       ],
@@ -4943,7 +4943,7 @@
             "test_specks_outside_the_mask_are_not_censused",
             "test_the_same_call_succeeds_with_a_legal_window"
           ],
-          "hash": "ab7435e1637f1419b0387197508b35be6733c2375153fb8db9ea523b033b3a4b",
+          "hash": "1c8ab5ae727eb9e5e39a1f6dd814e6d1c27c731adbfb20ade54b264466ee1a45",
           "importsFiles": [
             "tests/conftest.py"
           ],
@@ -11661,6 +11661,9 @@
           "event": "pull_request"
         },
         {
+          "branches": [
+            "main"
+          ],
           "event": "push",
           "paths": [
             ".github/workflows/**",
@@ -12361,7 +12364,7 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8ea9331791eebbb1f8a585295a278e36f75e9e5a",
+    "commit": "caadab3799f1f87f132e8c50e946125119f6e44d",
     "tracked": 917
   },
   "landings": [
