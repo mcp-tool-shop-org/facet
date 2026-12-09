@@ -21,6 +21,13 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-08
+
+### Security & CI
+- Added OpenSSF Scorecard workflow (`scorecard.yml`), OpenSSF Best Practices passing badge, `CONTRIBUTING.md`, and Dependabot configuration ([#18](https://github.com/mcp-tool-shop-org/facet/pull/18), [#19](https://github.com/mcp-tool-shop-org/facet/pull/19), [#20](https://github.com/mcp-tool-shop-org/facet/pull/20)).
+- Hardened supply chain with SHA-pinned GitHub Actions, frozen `uv.lock` and `package-lock.json` installs, keyless Cosign OIDC signing, build provenance attestations, and immutable draft-then-publish GitHub Releases ([#19](https://github.com/mcp-tool-shop-org/facet/pull/19)).
+- Added Atheris fuzzing harness (`fuzz/fuzz_facet.py`) with regression corpus tests (`tests/test_fuzz_corpus.py`), `pip-audit` and `npm audit` CI checks, Atlas 1.28.0 pin, and CI `open3d` headless warning filter ([#17](https://github.com/mcp-tool-shop-org/facet/pull/17), [#19](https://github.com/mcp-tool-shop-org/facet/pull/19)).
+
 ## [0.8.2] — 2026-12-06
 
 ### Fixed
