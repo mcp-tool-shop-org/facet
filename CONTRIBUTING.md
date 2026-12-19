@@ -7,12 +7,14 @@ gate rules, and experiment workflow.
 ## Development Setup
 
 `facet` uses [uv](https://docs.astral.sh/uv/) with a committed `uv.lock` for
-deterministic Python 3.12 environments (3.11 and 3.12 support the full
-`open3d` measurement suite from PyPI):
+deterministic Python 3.12 environments (Python 3.11 through 3.14 support the
+full 8-tool `open3d>=0.20.0` measurement suite from PyPI):
 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet.git
 cd facet
+# On minimal headless Ubuntu/Debian containers, open3d 0.20.0 links these shared libs:
+#   sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
 uv sync --frozen --python 3.12 --all-extras --dev
 ```
 
@@ -36,8 +38,8 @@ If you add, rename, or remove tracked directories or files, update and verify
 the committed Atlas repository map:
 
 ```bash
-npx --yes @dogfood-lab/atlas@1.28.0 map
-npx --yes @dogfood-lab/atlas@1.28.0 check
+npx --yes @dogfood-lab/atlas@1.29.0 map
+npx --yes @dogfood-lab/atlas@1.29.0 check
 ```
 
 All tracked text files use LF line endings (`.gitattributes`), and tool/CLI
@@ -78,9 +80,12 @@ seed and edge-case corpus runs deterministically under `pytest` via
 1. Create a feature or fix branch from `main`.
 2. Keep changes focused and ensure all gates (`ANDON:` raises, never bare
    `assert`) remain intact under `-O` and `PYTHONOPTIMIZE=1`.
-3. Verify `uv run --frozen ruff check .`, `npx --yes @dogfood-lab/atlas@1.28.0 check`,
+3. Verify `uv run --frozen ruff check .`, `npx --yes @dogfood-lab/atlas@1.29.0 check`,
    and `uv run --frozen pytest -W error -m "not artifacts"` pass cleanly.
-4. Open a pull request against `main` describing what was measured and why.
+4. Sign off commits under the [Developer Certificate of Origin (DCO)](https://developercertificate.org/)
+   (`git commit -s` -> `Signed-off-by:`), follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+   and [GOVERNANCE.md](GOVERNANCE.md), and open a pull request against `main`
+   describing what was measured and why.
 
 For security vulnerabilities, please do **not** open a public issue; follow the
 private disclosure instructions in [SECURITY.md](SECURITY.md).

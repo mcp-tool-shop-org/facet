@@ -55,16 +55,31 @@ RECORDED = {
 RECORDED_SEED = 42
 RECORDED_ATTN = "sdpa"
 
+def _anchor_image_path(filename):
+    base = os.environ.get("FACET_ANCHOR_DIR")
+    if base:
+        return os.path.join(base, filename)
+    assets = os.environ.get("FACET_ASSETS")
+    if assets:
+        return os.path.join(assets, "facet_scratch", "clay_arm", filename)
+    return os.path.join(os.path.expanduser("~"), ".facet", "facet_scratch", "clay_arm", filename)
+
+
+def _default_models_subpath(rel):
+    root = os.environ.get("FACET_MODELS")
+    return os.path.join(root, rel) if root else None
+
+
 # E29's inputs and the raw counts they produced, for --anchor. These are the numbers
 # E29 Ruling 5 measured bit-identical across three runs through pipe.run().
 ANCHORS = {
     "concept": {
-        "image": r"E:\AI\facet_scratch\clay_arm\minotaur_concept.png",
+        "image": _anchor_image_path("minotaur_concept.png"),
         "sha256": "29fc8b87bf9d759541d418ad94d9004499115ced23f3134af754e3b0ab8962d2",
         "raw_vertices": 2081716, "raw_faces": 4229386,
     },
     "clay": {
-        "image": r"E:\AI\facet_scratch\clay_arm\minotaur_clay.png",
+        "image": _anchor_image_path("minotaur_clay.png"),
         "sha256": "95f519351b31757c2bc6e1c0e67230c05ae92e865fbf569f14b86632e5ef885a",
         "raw_vertices": 2208416, "raw_faces": 4430096,
     },
@@ -197,10 +212,13 @@ def build_argparser():
     ap.add_argument("--remesh", type=int, default=RECORDED["remesh"])
     ap.add_argument("--remesh-project", dest="remesh_project", type=int,
                     default=RECORDED["remesh_project"])
-    ap.add_argument("--trellis-repo", default=r"E:\AI-Models\TRELLIS.2-repo",
-                    help="prepended to sys.path so the recipe is in the command, not in "
-                         "an env var the caller has to remember")
-    ap.add_argument("--hf-home", default=r"E:\AI-Models\hf-cache")
+    ap.add_argument("--trellis-repo", default=_default_models_subpath("TRELLIS.2-repo"),
+                    help="prepended to sys.path (defaults to $FACET_MODELS/TRELLIS.2-repo; "
+                         "refuses with exit 4 REFUSED when unset or missing)")
+    ap.add_argument("--hf-home",
+                    default=os.environ.get("HF_HOME") or _default_models_subpath("hf-cache"),
+                    help="Hugging Face cache directory (defaults to $HF_HOME or "
+                         "$FACET_MODELS/hf-cache)")
     ap.add_argument("--anchor", choices=sorted(ANCHORS),
                     help="reproduce E29's recorded RAW counts for this input and refuse "
                          "on a mismatch; implies --image and --seed %d" % RECORDED_SEED)
@@ -253,6 +271,23 @@ def check_anchor_input(anchor, image_path):
     return True
 
 
+def check_model_env(args):
+    """ANDON: refuse with exit 4 (REFUSED) when TRELLIS.2-repo is unset or absent."""
+    if not args.trellis_repo:
+        sys.stderr.write(
+            "ANDON: --trellis-repo was not supplied and FACET_MODELS is unset; "
+            "refusing with exit 4 (REFUSED). Set FACET_MODELS=/path/to/models or "
+            "pass --trellis-repo DIR.\n"
+        )
+        raise SystemExit(4)
+    if not os.path.isdir(args.trellis_repo):
+        sys.stderr.write(
+            "ANDON: --trellis-repo directory does not exist: %s\n" % args.trellis_repo
+        )
+        raise SystemExit(4)
+    return True
+
+
 def main(argv=None):
     args = build_argparser().parse_args(argv)
     args.image, args.seed = resolve_input(args)
@@ -265,6 +300,7 @@ def main(argv=None):
                          "one; this arc's candidates are the record." % args.out)
     if args.anchor:
         check_anchor_input(args.anchor, args.image)
+    check_model_env(args)
 
     # Scripts must create their own output directories - two runs in this repo died here.
     outdir = os.path.dirname(os.path.abspath(args.out))
@@ -278,7 +314,8 @@ def main(argv=None):
     os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
     os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     os.environ.setdefault("ATTN_BACKEND", RECORDED_ATTN)
-    os.environ.setdefault("HF_HOME", args.hf_home)
+    if args.hf_home:
+        os.environ.setdefault("HF_HOME", args.hf_home)
     if args.trellis_repo not in sys.path:
         sys.path.insert(0, args.trellis_repo)
 

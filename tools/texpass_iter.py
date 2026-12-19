@@ -35,8 +35,8 @@ import numpy as np
 import open3d as o3d
 import trimesh
 from PIL import Image
-from scipy.ndimage import (distance_transform_edt, gaussian_filter, maximum_filter,
-                           minimum_filter)
+from scipy.ndimage import (distance_transform_edt, gaussian_filter, label,
+                           maximum_filter, minimum_filter)
 
 Image.MAX_IMAGE_PIXELS = None
 # FRAME FROM THE PROFILE (E04 Step 0 item 3). This was `W, H = 752, 1024` — one subject's
@@ -115,6 +115,14 @@ ap.add_argument("--thin-extent", type=float, default=0.0,
                      "seam-split (293,099 verts for 287,170 faces) so signed "
                      "distance at the figure's own bbox centre comes back POSITIVE. "
                      "Camera rays need neither a normal nor an interior.")
+ap.add_argument("--seam-sigma", type=float, default=None,
+                help="commit (opt-in, DEF-02): smooth low-frequency boundary "
+                     "tonal-offset levelling sigma in UV texels (> 0). Smooths "
+                     "newly committed colour steps across 4-connected seam "
+                     "contacts with already-styled texels on the same valid UV "
+                     "island while preserving 0.000000 delta on already-styled "
+                     "texels. Omitted (None) preserves historical byte-identical "
+                     "commits.")
 _argv = subject_profile.bind(ap, "texpass_iter.py", None)
 args = ap.parse_args(_argv)
 
@@ -298,7 +306,92 @@ def assert_base_guards():
               flush=True)
 
 
+def _level_seam_offsets(col, hidx, atlas_img, styled_mask, valid_mask, sigma):
+    """Smooth low-frequency tonal-offset levelling on newly committed texels (DEF-02).
+
+    Evaluated per 4-connected valid UV island so seam corrections never bleed
+    across UV gutters into adjacent islands, and applied strictly to `col` (newly
+    committed `hidx` texels) so already-styled texels remain 0.000000 byte-identical.
+    """
+    if len(hidx) == 0 or not styled_mask.any():
+        return col, 0
+    new_mask = np.zeros((RES, RES), dtype=bool)
+    new_mask.reshape(-1)[hidx] = True
+    raw_grid = np.zeros((RES, RES, 3), dtype=np.float32)
+    raw_grid.reshape(-1, 3)[hidx] = col
+
+    styled_valid = styled_mask & valid_mask
+    if not styled_valid.any():
+        return col, 0
+
+    island_lbl, n_islands = label(valid_mask)
+    if n_islands == 0:
+        return col, 0
+
+    corr_grid = np.zeros((RES, RES, 3), dtype=np.float32)
+    total_contacts = 0
+
+    # Non-wrapping 4-neighbour accumulation of adjacent already-styled valid texels.
+    nb_sum = np.zeros((RES, RES, 3), dtype=np.float32)
+    nb_cnt = np.zeros((RES, RES), dtype=np.float32)
+    sv_f = styled_valid.astype(np.float32)
+    nb_sum[1:, :] += atlas_img[:-1, :] * sv_f[:-1, :, None]
+    nb_cnt[1:, :] += sv_f[:-1, :]
+    nb_sum[:-1, :] += atlas_img[1:, :] * sv_f[1:, :, None]
+    nb_cnt[:-1, :] += sv_f[1:, :]
+    nb_sum[:, 1:] += atlas_img[:, :-1] * sv_f[:, :-1, None]
+    nb_cnt[:, 1:] += sv_f[:, :-1]
+    nb_sum[:, :-1] += atlas_img[:, 1:] * sv_f[:, 1:, None]
+    nb_cnt[:, :-1] += sv_f[:, 1:]
+
+    seam_mask = new_mask & valid_mask & (nb_cnt > 0.0)
+    if not seam_mask.any():
+        return col, 0
+
+    touched_ids = np.unique(island_lbl[seam_mask])
+    for isl_id in touched_ids:
+        if isl_id == 0:
+            continue
+        isl_seam = seam_mask & (island_lbl == isl_id)
+        n_c = int(isl_seam.sum())
+        if n_c == 0:
+            continue
+        total_contacts += n_c
+        isl_new = new_mask & (island_lbl == isl_id)
+        ys, xs = np.where(island_lbl == isl_id)
+        y0, y1 = int(ys.min()), int(ys.max()) + 1
+        x0, x1 = int(xs.min()), int(xs.max()) + 1
+
+        sub_seam = isl_seam[y0:y1, x0:x1]
+        sub_new = isl_new[y0:y1, x0:x1]
+        w = sub_seam.astype(np.float32)
+        target_nb = np.zeros_like(nb_sum[y0:y1, x0:x1])
+        target_nb[sub_seam] = (
+            nb_sum[y0:y1, x0:x1][sub_seam]
+            / nb_cnt[y0:y1, x0:x1][sub_seam, None]
+        )
+        err = np.zeros_like(target_nb)
+        err[sub_seam] = target_nb[sub_seam] - raw_grid[y0:y1, x0:x1][sub_seam]
+        prior = err[sub_seam].mean(axis=0)
+
+        denom = gaussian_filter(w, float(sigma), mode="constant", cval=0.0)
+        eps = 1e-4
+        sub_corr = np.zeros_like(err)
+        for ch in range(3):
+            num = gaussian_filter(
+                w * err[..., ch], float(sigma), mode="constant", cval=0.0
+            )
+            sub_corr[..., ch] = (num + eps * float(prior[ch])) / (denom + eps)
+        corr_grid[y0:y1, x0:x1][sub_new] = sub_corr[sub_new]
+
+    leveled = np.clip(col + corr_grid.reshape(-1, 3)[hidx], 0.0, 1.0)
+    return leveled.astype(np.float32), total_contacts
+
+
 def commit(edited_path, cam_path):
+    if args.seam_sigma is not None and not (args.seam_sigma > 0.0):
+        raise AssertionError(
+            f"ANDON: --seam-sigma must be > 0 when supplied, got {args.seam_sigma!r}")
     assert_base_guards()
     with open(cam_path) as _fh:
         cam = json.load(_fh)
@@ -485,6 +578,13 @@ def commit(edited_path, cam_path):
         ok = d_s >= args.edge_dist
     hidx, px, py = hidx[ok], px[ok], py[ok]
     col = bilin(edited, px, py).astype(np.float32)
+    if args.seam_sigma is not None:
+        col, _seam_contacts = _level_seam_offsets(
+            col, hidx, atlas, styled, mask_np, args.seam_sigma
+        )
+        print(f"[commit] seam-sigma {args.seam_sigma:.2f}: levelled "
+              f"{len(hidx):,} texels across {_seam_contacts:,} island seam contacts",
+              flush=True)
     before = int((holes > 0.5).sum())
     a2 = atlas.reshape(-1, 3).copy()
     a2[hidx] = col
@@ -514,20 +614,31 @@ if args.mode == "emit":
 elif args.mode == "commit":
     commit(args.edited, args.cam)
 else:
-    job = emit(args.yaw, args.el, tag="selftest")
-    r = np.asarray(Image.open(os.path.join(job, "render.png")).convert("RGB"),
-                   dtype=np.float32) / 255.0
-    jm = np.asarray(Image.open(os.path.join(job, "mask.png")).convert("L"),
-                    dtype=np.float32) / 255.0
-    fake = np.stack([gaussian_filter(r[..., k], 12.0) for k in range(3)], axis=-1)
-    edited = np.where(jm[..., None] > 0.5, fake, r)
-    ep = os.path.join(job, "fake_inpaint.png")
-    Image.fromarray((edited * 255).round().astype(np.uint8)).save(ep)
-    pre_styled = styled.copy()
-    pre_atlas = atlas.copy()
-    n = commit(ep, os.path.join(job, "cam.json"))
-    a_new = np.asarray(Image.open(os.path.join(S, "atlas.png")).convert("RGB"),
-                       dtype=np.float32) / 255.0
+    import tempfile
+    _orig_s = S
+    with tempfile.TemporaryDirectory(prefix="texpass_selftest_") as _scratch_s:
+        for _fn in ("atlas.png", "holes.png", "styled_mask.npy", "atlas.prev.png"):
+            _src = os.path.join(_orig_s, _fn)
+            if os.path.isfile(_src):
+                shutil.copy2(_src, os.path.join(_scratch_s, _fn))
+        S = _scratch_s
+        try:
+            job = emit(args.yaw, args.el, tag="selftest")
+            r = np.asarray(Image.open(os.path.join(job, "render.png")).convert("RGB"),
+                           dtype=np.float32) / 255.0
+            jm = np.asarray(Image.open(os.path.join(job, "mask.png")).convert("L"),
+                            dtype=np.float32) / 255.0
+            fake = np.stack([gaussian_filter(r[..., k], 12.0) for k in range(3)], axis=-1)
+            edited = np.where(jm[..., None] > 0.5, fake, r)
+            ep = os.path.join(job, "fake_inpaint.png")
+            Image.fromarray((edited * 255).round().astype(np.uint8)).save(ep)
+            pre_styled = styled.copy()
+            pre_atlas = atlas.copy()
+            n = commit(ep, os.path.join(job, "cam.json"))
+            a_new = np.asarray(Image.open(os.path.join(S, "atlas.png")).convert("RGB"),
+                               dtype=np.float32) / 255.0
+        finally:
+            S = _orig_s
     diff = np.abs(a_new - pre_atlas)[pre_styled].max() if pre_styled.any() else 0
     print(f"[selftest] styled-texel max delta {diff:.6f} (must be ~0), "
           f"committed {n:,}", flush=True)

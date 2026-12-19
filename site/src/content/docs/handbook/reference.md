@@ -12,6 +12,40 @@ runnable code can be checked in minutes instead of trusted.
 The authoritative version of this page, with the full evidence column, is
 [docs/tools.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/tools.md).
 
+## Published MCP servers & CLI (`facet-mcp` / `@mcptoolshop/facet`)
+
+Installed via `pip install "facet-mcp[measure-full]"` (exposing `facet-mcp`, `facet-index`,
+and `facet-measure`) or zero-Python `npx @mcptoolshop/facet`. Every MCP tool declares
+explicit 4-hint `ToolAnnotations` and per-field JSON Schema `description` strings (`T103`).
+
+### `facet-mcp` — 6 decision-record tools (`tools/record_mcp.py`)
+
+| tool | parameters | what it does |
+|---|---|---|
+| `record_health` | *(none)* | read-only certificate check (`SERVING` / `SERVING_STALE` / `REFUSING`), four-leg status, and corpus staleness delta |
+| `record_query` | `q: str`, `limit: int = 10` (`1..50`), `table: str = "all"` | BM25-ranked SQLite FTS5 search across `"all"` or any of the 8 tables (`experiments`, `rulings`, `handoffs`, `claims`, `laws`, `phenomena`, `profile_decisions`, `artifacts`) |
+| `record_get` | `table: str`, `key: str` | read-only point lookup of one indexed row by primary key or `id` |
+| `record_claims` | *(none)* | read-only sweep of current-state prose claims against indexed counts and rulings |
+| `record_verify` | *(none)* | runs the four verification legs (`determinism`, `independent-count`, `no-dangling-pointers`, `seeded-questions`) and writes `<db>.cert.json` |
+| `record_build` | *(none)* | rebuilds `docs/index/facet.db` from the markdown corpus, verifies all four legs, and writes `<db>.cert.json` |
+
+### `facet-measure` — 8 numeric 3D comparators (`tools/measure_mcp.py`)
+
+All 8 tools resolve from PyPI on **Python 3.11–3.14** via `pip install "facet-mcp[measure-full]"`
+(`open3d>=0.20.0`). On Python 3.15+ or under `facet-mcp[measure]`, the 4 `[measure]` tools
+run and the 4 `[measure-full]` Open3D tools exit `4 = REFUSED` naming `open3d`.
+
+| tool | tier | parameters | wrapped instrument & measurement |
+|---|---|---|---|
+| `mesh_stats` | `[measure]` | `glb`, `head_band="0.78,1.00"`, `grid=256`, `curv_samples=4000`, `profile=None` | `verify/mesh_stats.py` — vertex/face counts, orthogonal silhouette areas, head-band density, curvature |
+| `mesh_topology` | `[measure]` | `mesh: list[str]` | `diagnostics/e14_topology.py` — connected components, boundary/non-manifold edges, watertightness, Euler characteristic |
+| `anchor_check` | `[measure]` | `left`, `right`, `label="anchor"` | `verify/anchor_compare.py` — byte, pixel, `.npy`, or JSON equivalence across files or state directories |
+| `measure_report` | `[measure]` | `left=None`, `right=None`, `sheet=None` | hash-guarded payload diff (`left` + `right`, no subprocess required) or `verify/gate1_sheet.py` comparison PNG (`sheet`) |
+| `reach_ceiling` | `[measure-full]` | `prep`, `cameras=None`, `elevated=None`, `facing_min=0.20`, `margin=1.204`, `aspect="752,1024"`, `fit_axis="height"` | `diagnostics/e08_ceiling.py` — Open3D raycast upper bound of valid UV texels reachable by a camera ring |
+| `thin_extent_curve` | `[measure-full]` | `glb`, `aspect="752,1024"`, `fit_axis="height"`, `margin=1.204`, `yaws="0..315"`, `elevations="0..0"` | `diagnostics/e12_thin_curve.py` — front/back raycast view-ray thickness percentiles for `--thin-extent` |
+| `offsurface_rate` | `[measure-full]` | `prep`, `stage1` | `diagnostics/e12_offsurface.py` — share of projected stage-1 paint landing on invalid/off-surface UV texels |
+| `texel_provenance` | `[measure-full]` | `prep`, `stage1`, `final_atlas`, `final_holes=None`, `glb=None` | `diagnostics/texel_provenance.py` — `reference` / `brush` / `dilation` valid-texel attribution shares (+ component breakdown) |
+
 ## The route
 
 | tool | what it does |
@@ -23,9 +57,9 @@ The authoritative version of this page, with the full evidence column, is
 | `cull_unseen.py` | classifies faces by exterior visibility so the atlas can skip them; gated on first-hit **depth**, never on silhouette |
 | `restylize_views.py` | generates a mesh's own twins — builds the control image, saves the exact figure mask beside each twin |
 | `project_twins.py` | projects the styled twins onto the atlas and emits a hole map; trust mask ∧ exact silhouette, with a registration halt at IoU < 0.80 |
-| `texpass_iter.py` | the emit/commit write-head for progressive texture fill — styled texels are byte-identical across a commit, holes strictly shrink |
+| `texpass_iter.py` | the emit/commit/selftest write-head for progressive texture fill — styled texels are byte-identical across a commit, holes strictly shrink, `selftest` runs in a sandboxed scratch copy (`v0.9.0`), and opt-in `--seam-sigma` levels per-island stroke boundary offsets |
 | `texpass_brush.py` | drives local ComfyUI for the masked inpainting stroke, ~45 s per stroke |
-| `texpass_finalize.py` | surface-aware dilation fill for residual holes |
+| `texpass_finalize.py` | residual hole fill — `--surface-aware` 3D nearest-painted cKDTree lookup or `--island-bounded` non-wrapping valid-island flood + 16-step mip-gutter dilation (`v0.9.0`) |
 | `bake_hero_{prep,fuse,pack}.py` | multi-view baker — depth-tested visibility, per-texel ownership, seam levelling |
 | `e11_export_turnaround.py` | the dense-turnaround export: flat renders, exact silhouettes, class maps and owner slices as a sha-linked tree |
 | `facet_index.py` | the record's own index — `build` / `verify` / `q` / `claims` |
@@ -166,5 +200,5 @@ same way.
 
 ```bash
 python tools/facet_index.py q "<anything>"   # ask the record
-python -m pytest -m "not artifacts"          # the 1323 hermetic tests CI runs
+python -m pytest -m "not artifacts"          # the 1348 hermetic tests CI runs
 ```

@@ -62,6 +62,10 @@ def _launch_config():
     return json.loads(body)
 
 
+def _server_json():
+    return json.loads(_read("server.json"))
+
+
 def _server_version():
     m = re.search(r'^SERVER_VERSION = "([^"]+)"', _read("tools/record_mcp.py"), re.M)
     assert m, "record_mcp.py does not declare SERVER_VERSION"
@@ -72,16 +76,41 @@ def _server_version():
 
 
 def test_t27_all_four_version_declarations_agree():
-    """The load-bearing one. Four sites, one number."""
+    """The load-bearing one. Five sites (including server.json at v0.9.0), one number."""
+    srv = _server_json()
+    pkg_vers = {p["identifier"]: p["version"] for p in srv.get("packages", [])}
     versions = {
         "pyproject.toml": _pyproject()["project"]["version"],
         "package.json": _package_json()["version"],
         "bin/facet.js": _launch_config()["version"],
         "tools/record_mcp.py": _server_version(),
+        "server.json": srv["version"],
     }
+    for ident, pv in pkg_vers.items():
+        versions["server.json::%s" % ident] = pv
     assert len(set(versions.values())) == 1, (
-        "version drift across the four declarations: %s" % versions
+        "version drift across the version declarations: %s" % versions
     )
+
+
+def test_t27_release_notes_file_exists_for_declared_version():
+    """E73 release-notes guard: release.yml passes --notes-file .github/release-notes-v<ver>.md."""
+    ver = _pyproject()["project"]["version"]
+    notes = REPO / ".github" / ("release-notes-v%s.md" % ver)
+    assert notes.is_file(), (
+        "missing %s - release.yml passes --notes-file .github/release-notes-v%s.md"
+        % (notes, ver)
+    )
+
+
+def test_t27_official_mcp_registry_metadata_agrees():
+    """Official MCP Registry requires package.json mcpName + README mcp-name marker."""
+    srv = _server_json()
+    pkg = _package_json()
+    assert srv["name"] == "io.github.mcp-tool-shop-org/facet"
+    assert pkg.get("mcpName") == srv["name"]
+    assert len(srv.get("description", "")) <= 100
+    assert "mcp-name: io.github.mcp-tool-shop-org/facet" in _read("README.md")
 
 
 def test_t27_the_agreement_check_can_fail():

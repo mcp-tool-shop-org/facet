@@ -145,9 +145,10 @@ jobs:
             exit 1
           fi
           SERVER=$(python -c "import re,pathlib;print(re.search(r'SERVER_VERSION = \"([^\"]+)\"', pathlib.Path('tools/record_mcp.py').read_text()).group(1))")
-          echo "tag=$TAG pyproject=$PYPROJECT package.json=$PKGJSON bin/facet.js=$BINJS record_mcp=$SERVER"
+          SRVJSON=$(node -p "require('./server.json').version")
+          echo "tag=$TAG pyproject=$PYPROJECT package.json=$PKGJSON bin/facet.js=$BINJS record_mcp=$SERVER server.json=$SRVJSON"
           fail=0
-          for pair in "pyproject:$PYPROJECT" "package.json:$PKGJSON" "bin/facet.js:$BINJS" "record_mcp.py:$SERVER"; do
+          for pair in "pyproject:$PYPROJECT" "package.json:$PKGJSON" "bin/facet.js:$BINJS" "record_mcp.py:$SERVER" "server.json:$SRVJSON"; do
             name="${pair%%:*}"; val="${pair#*:}"
             if [ "$val" != "$TAG" ]; then echo "::error::$name declares $val but the tag is $TAG"; fail=1; fi
           done
@@ -176,6 +177,7 @@ jobs:
 
           uv run --isolated --no-project --with "$WHEEL" facet-index --help > /dev/null
           uv run --isolated --no-project --with "$WHEEL" facet-mcp --print-tools > /dev/null
+          uv run --isolated --no-project --with "$WHEEL" facet-measure --print-tools > /dev/null
           uv run --isolated --no-project --with "$WHEEL" facet-index build --db /tmp/verify-index.db > /dev/null
           uv run --isolated --no-project --with "$WHEEL" facet-index q erosion > /dev/null
 
@@ -230,6 +232,29 @@ jobs:
 
       - name: Publish to npm with provenance (OIDC trusted publisher)
         run: npm publish --provenance --access public
+
+      - name: Publish to Official MCP Registry (OIDC)
+        run: |
+          set -euo pipefail
+          MCP_PUBLISHER_VERSION="v1.8.23"
+          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
+          chmod +x "${TMP_DIR}/mcp-publisher"
+          "${TMP_DIR}/mcp-publisher" validate server.json
+          "${TMP_DIR}/mcp-publisher" login github-oidc
+          if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
+            echo "$OUTPUT"
+          elif echo "$OUTPUT" | grep -Eqi 'already exists|409|duplicate'; then
+            echo "::notice::Official MCP Registry already lists this version - treating rerun as idempotent"
+            echo "$OUTPUT"
+          else
+            echo "$OUTPUT" >&2
+            exit 1
+          fi
 
       - name: Publish immutable GitHub Release
         env:

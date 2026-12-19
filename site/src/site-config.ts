@@ -113,7 +113,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1380 tests passing at two seats’ hands, with paths-gated CI on the 1323 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1405 tests passing at two seats’ hands, with paths-gated CI on the 1348 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },
@@ -131,14 +131,14 @@ export const config: SiteConfig = {
           'A global 0.06 cut governing a local low-contrast feature',
         ],
         [
-          'Stroke seams are not levelled',
-          'A provenance boundary steps 5.5× ordinary texture variation; the region the Director named steps 9.5×.',
-          'texpass_iter.py — commit writes colour with no levelling term',
+          'Stroke seams are unlevelled by default',
+          'Historical commits step 5.5× ordinary texture variation (9.5× on the forehead). v0.9.0 adds opt-in --seam-sigma per-island Shepard levelling (>75% step cut in T105 while keeping styled texels at 0.000000 delta); unlevelled remains default for replay parity.',
+          'texpass_iter.py — opt-in --seam-sigma added in v0.9.0, awaiting live-subject ruling',
         ],
         [
-          'Dilation bleeds between unrelated islands',
-          '74.9% of 813,773 dilated texels take colour from another island, from a median 0.177 away on a figure 1.0 tall.',
-          'texpass_finalize.py — the flood predicate has no & valid',
+          'Legacy default dilation bleeds across gutters',
+          'Under legacy flood, 74.9% of 813,773 dilated texels source from another island (median 0.177 away). v0.9.0 adds --island-bounded valid-island flood alongside --surface-aware 3D fill; legacy default kept for historical byte-replay.',
+          'texpass_finalize.py — --island-bounded & --surface-aware close gutter bleed',
         ],
         [
           'Reconstructions are hollow double-walled shells',

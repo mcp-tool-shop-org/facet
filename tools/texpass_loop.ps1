@@ -1,4 +1,4 @@
-# TEXTURE-SPACE PASS — the loop: seed state -> N guarded strokes -> finalize -> renders.
+﻿# TEXTURE-SPACE PASS — the loop: seed state -> N guarded strokes -> finalize -> renders.
 #
 # Parameterised, because the previous version hardcoded one character's paths AND one
 # character's blade rectangle. Two things changed and both matter:
@@ -36,7 +36,7 @@
 #     re-run. Owner: the session running the loop.
 #   EXTERNAL_VERIFIER — this script grades nothing. It emits renders for a human.
 #
-#   texpass_loop.ps1 -Tools E:\AI\facet\tools -Prep DIR -StateDir DIR -Glb packed.glb
+#   texpass_loop.ps1 -Tools ./tools -Prep DIR -StateDir DIR -Glb packed.glb
 #                    -Stage1Atlas styled.png -OutDir DIR -PromptsJson prompts.json
 #                    [-Profile profiles/character.json] [-Canon canon/w3.surfaces.json]
 #                    [-ThinExtent 0.03] [-Seed 770700] [-From 1] [-To 8]
@@ -68,10 +68,18 @@ param(
   [switch]$SkipFinalize,
   [string]$Profile = '',
   [string]$Canon = '',
-  [string]$Python  = 'E:\AI-Models\trellis2-env\Scripts\python.exe',
-  [string]$Blender = 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe'
+  [string]$Python  = $(if ($env:FACET_PYTHON) { $env:FACET_PYTHON } elseif ($env:FACET_MODELS) { Join-Path $env:FACET_MODELS 'trellis2-env\Scripts\python.exe' } else { '' }),
+  [string]$Blender = $(if ($env:BLENDER) { $env:BLENDER } elseif (Get-Command blender -ErrorAction SilentlyContinue) { (Get-Command blender).Source } else { '' })
 )
 $ErrorActionPreference = 'Stop'
+if (-not $Python -or -not (Test-Path -LiteralPath $Python)) {
+  [Console]::Error.WriteLine("ANDON: Python interpreter missing ('$Python'); set FACET_PYTHON or FACET_MODELS or pass -Python")
+  exit 4
+}
+if (-not $StopBeforeCommit -and -not $SkipFinalize -and (-not $Blender -or -not (Test-Path -LiteralPath $Blender))) {
+  [Console]::Error.WriteLine("ANDON: Blender executable missing ('$Blender'); set BLENDER or pass -Blender")
+  exit 4
+}
 
 # The eight cameras. Six yaws at eye level plus two at +55 elevation, which are the only
 # cameras that can see the crown, the tops of the pauldrons and the tops of the boots.

@@ -32,6 +32,9 @@ on:
       - "docs/index/conventions.json"
       - "atlas/**"
       - "CONTRIBUTING.md"
+      - "CODE_OF_CONDUCT.md"
+      - "GOVERNANCE.md"
+      - "server.json"
   pull_request:
   workflow_dispatch:
 
@@ -64,15 +67,23 @@ jobs:
       - name: Set up Node for the Atlas and npm checks
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
           cache-dependency-path: package-lock.json
 
       - name: Atlas check
-        run: npx --yes @dogfood-lab/atlas@1.28.0 check
+        run: npx --yes @dogfood-lab/atlas@1.29.0 check
 
       - name: Sync locked Python dependencies
         run: uv sync --frozen --all-extras --dev
+
+      # open3d 0.20.0's Linux manylinux_2_35 wheel dynamically links libusb-1.0.so.0,
+      # libEGL.so.1, libGL.so.1, libX11.so.6, libidn2.so.0, and libudev.so.1.
+      - name: Install headless Linux runtime libraries for Open3D 0.20.0
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
+          uv run --frozen --all-extras python -c "import open3d; print('open3d', open3d.__version__)"
 
       - name: Ruff lint
         run: uv run --frozen --all-extras ruff check .

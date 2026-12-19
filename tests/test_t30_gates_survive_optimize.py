@@ -439,8 +439,8 @@ def test_t30_the_andon_exception_types_are_the_ones_e22_measured():
     # RE-MEASURED 2026-08-11 after S02: facet_index's guard moved to
     # record_index/parse.py, so this file's row is now empty - see the docstring.
     want = {
-        "texpass_iter.py": {"AssertionError": 8},
-        "texpass_finalize.py": {"AssertionError": 4},
+        "texpass_iter.py": {"AssertionError": 9},
+        "texpass_finalize.py": {"AssertionError": 6},
         "project_twins.py": {"AssertionError": 15, "SystemExit": 1},
         "e11_manifest.py": {"AssertionError": 35, "SystemExit": 1},
         "e11_export_turnaround.py": {"AssertionError": 24, "SystemExit": 1},
@@ -520,7 +520,7 @@ def test_t30_the_conversion_left_no_orphan_message():
     # having been deleted. Its message went with it and is still the one that
     # reaches an operator - the three subprocess legs above read it out of a
     # real refusal in all three interpreter modes.
-    want = {"texpass_iter.py": 8, "texpass_finalize.py": 4,
+    want = {"texpass_iter.py": 9, "texpass_finalize.py": 6,
             "project_twins.py": 16, "e11_manifest.py": 36,
             "e11_export_turnaround.py": 25, "facet_index.py": 0,
             "record_mcp.py": 0}
