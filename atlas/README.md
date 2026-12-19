@@ -1,15 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-19 from commit b3b71ed by Atlas 1.29.0.
+Mapped at 2026-12-19 from commit 687a248 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (495 files); code in Python (297), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (495 files); code in Python (303), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-19 (703e106)
+## What changed since 2026-12-19 (b3b71ed)
 
-- tests/test_t104_selftest_sandbox_and_env_paths.py is now read by docs/instrument-census.json.
-- 6 files changed content, across 3 parts.
+Nothing structural changed since 2026-12-19; 6 files added and 20 changed content.
 
 ## What comes in
 
@@ -53,7 +52,7 @@ ci writes nothing this map can see.
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 8 of 9 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 13 of 19 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 12 of 18 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 6 of 10 commits, inside the tests part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 5 of 10 commits, and the tests part imports the tools part.
@@ -95,10 +94,10 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 
 ## What this map cannot see
 
-- 8 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 5 more.
-- 93 writes and 56 reads use paths built at run time and are not named here.
+- 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
+- 93 writes and 57 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 456 writes and 135 reads go to a path their caller passes, not to this repository.
+- 464 writes and 139 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

@@ -138,7 +138,9 @@ not selected, `tools/texpass_finalize.py --island-bounded` now executes a non-wr
 border wrap-around across separated UV islands, routing completely unpainted isolated islands
 to `mean_fallback`, and then running Phase 2's 16-step mip-gutter dilation into `~valid` only;
 verified in `T105`). Legacy default mode remains unchanged for byte-identical `E02..E06`
-replays.
+replays. (Phase 1 `--island-bounded` executes via active-frontier 4-neighbor BFS so
+`4096×4096` character atlases complete in `~21 s` bit-identically with `max_diff == 0`;
+`T107`.)
 
 **⚠ `bake_hero_fuse.py:257` carries the identical unconstrained flood.** Not on the current
 route — the E06 recipe invokes `bake_hero_prep`, `project_twins`, the loop, `finalize` and
@@ -228,6 +230,22 @@ rewrite styled skin**, which no stage in this route may currently do.
 produced the approved `atlas_widescope.png`. Whether it reads better is a look question and it
 is free to render. That is not a claim that it fixes the banding; it is a claim that the
 artifact exists and nobody has put it in front of the Director.
+
+⚑ **UPDATED IN PLACE 2026-12-19 (`project_twins.py` opt-in view harmonization, 3D surface seam
+levelling, and head front-bias/blend):** Measured on A1's `E69` head region (`3,497` UV
+islands), 3D-adjacent texel pairs (`<0.003` model units) step `3.00 dRGB` within the same view
+owner versus `51.05 dRGB` across different owners on the same UV island and `48.18 dRGB`
+across different UV islands (front `v0` mean skin RGB `92.4, 64.7, 50.1` vs quarter `v1`
+`100.7, 69.9, 58.7` and `v7` `106.8, 76.5, 61.2`). `tools/project_twins.py` now provides
+opt-in `--harmonize-views` (`--harmonize-anchor 0`, separate `headband` vs `body` Lab median
+alignment over shared 3D visibility), `--seam-level surface3d` (`--seam-sigma-3d`, `224`-grid
+3D voxel Gaussian tonal-offset levelling across UV chart boundaries),
+`--head-front-bias <float>`, and `--head-blend` (`--blend-power <float>`). On A1's `E69`
+inputs (`--harmonize-views --seam-level surface3d --head-front-bias 2.5 --head-blend
+--blend-power 3.0`), same-island cross-owner steps drop `66.2%` (`51.05 -> 17.23 dRGB`) and
+all-boundary cross-owner steps drop `50.9%` (`49.26 -> 24.18 dRGB`). Omitting the new flags
+preserves the default `atlas_widescope.png` output byte-for-byte (`SHA-256
+66b8602b...dad7f240`, `T107`).
 
 ## Tooling defects
 

@@ -39,6 +39,7 @@ import trimesh
 from PIL import Image
 from scipy.ndimage import (distance_transform_edt, gaussian_filter, label,
                            maximum_filter, minimum_filter)
+from scipy.spatial import cKDTree
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -246,6 +247,35 @@ ap.add_argument("--margin", type=float, default=1.204,
                 help="framing margin on the fitted axis. Was a literal in the frame "
                      "derivation; exposed so the framing family can be pinned per subject "
                      "the way it is on the other three consumers.")
+# ── CROSS-CHART FACE-BANDING MITIGATIONS (opt-in; OFF by default) ─────────────────────
+ap.add_argument("--harmonize-views", action="store_true",
+                help="Align non-anchor views' Lab tone to the anchor view on shared 3D "
+                     "visible overlap texels (separately for headband vs body) before "
+                     "compositing, removing per-view skin/tone spread. OFF by default.")
+ap.add_argument("--harmonize-anchor", type=int, default=0,
+                help="View index in VIEWS used as the tonal reference for "
+                     "--harmonize-views and --head-front-bias (default 0 = front).")
+ap.add_argument("--seam-level", default="atlas2d", choices=["atlas2d", "surface3d"],
+                help="Low-frequency multi-band seam levelling domain. 'atlas2d' (default) "
+                     "is the historical 2D Gaussian filter in atlas space. 'surface3d' "
+                     "smooths (B_soft - M) over 3D kNN surface positions P so tonal "
+                     "levelling crosses UV chart boundaries without ghosting.")
+ap.add_argument("--blend-power", type=float, default=2.0,
+                help="Facing exponent for soft consensus B_soft under --seam-level "
+                     "surface3d (default 2.0; does not alter ownership or legacy atlas2d).")
+ap.add_argument("--seam-sigma-3d", type=float, default=0.018,
+                help="3D Gaussian bandwidth in normalized mesh units for --seam-level "
+                     "surface3d (default 0.018, ~3.2 cm on a 1.8 m figure).")
+ap.add_argument("--head-front-bias", type=float, default=1.0,
+                help="Ownership weight multiplier (>1.0, e.g. 2.5) for the anchor view "
+                     "on well-facing frontal head-band texels (facing >= 0.40), keeping "
+                     "the central face under one view and pushing ownership handovers to "
+                     "the temples/jawline. Default 1.0 (disabled).")
+ap.add_argument("--head-blend", action="store_true",
+                help="On harmonized head-band texels, use smooth facing-weighted "
+                     "consensus B_soft (with --head-front-bias applied) instead of "
+                     "winner-take-all M, eliminating hard cross-chart ownership steps "
+                     "at facial boundaries. OFF by default.")
 args = ap.parse_args(subject_profile.bind(ap, "project_twins.py", None))
 AW, AH = [float(x) for x in args.aspect.split(",")]
 
@@ -420,6 +450,24 @@ def srgb_to_lab(rgb):
                      200 * (fx[..., 1] - fx[..., 2])], axis=-1)
 
 
+def lab_to_srgb(lab):
+    fy = (lab[..., 0] + 16.0) / 116.0
+    fx = fy + lab[..., 1] / 500.0
+    fz = fy - lab[..., 2] / 200.0
+    e, k = 216.0 / 24389.0, 24389.0 / 27.0
+    xyz = np.stack([
+        np.where(fx ** 3 > e, fx ** 3, (116.0 * fx - 16.0) / k),
+        np.where(lab[..., 0] > k * e, ((lab[..., 0] + 16.0) / 116.0) ** 3, lab[..., 0] / k),
+        np.where(fz ** 3 > e, fz ** 3, (116.0 * fz - 16.0) / k),
+    ], axis=-1) * np.array([0.95047, 1.0, 1.08883])
+    M_inv = np.array([[ 3.2404542, -1.5371385, -0.4985314],
+                      [-0.9692660,  1.8760108,  0.0415560],
+                      [ 0.0556434, -0.2040259,  1.0572252]])
+    lin = np.clip(xyz @ M_inv.T, 0.0, 1.0)
+    return np.where(lin <= 0.0031308, 12.92 * lin,
+                    1.055 * np.power(np.maximum(lin, 1e-12), 1.0 / 2.4) - 0.055).astype(np.float32)
+
+
 # local_thickness moved to tools/mask_geometry.py for E16-10, so texpass_iter's
 # A3 port uses THIS model rather than a second copy of it. Body unchanged; the
 # twin-projection anchor was re-run across the extraction and did not move.
@@ -516,6 +564,9 @@ owner_c = np.zeros((NV, 3), dtype=np.float32)
 owner_i = np.full(NV, -1, dtype=np.int8)
 sumW = np.zeros(NV, dtype=np.float32)
 sumWC = np.zeros((NV, 3), dtype=np.float32)
+_use_enhanced = (args.harmonize_views or args.seam_level == "surface3d"
+                 or args.head_front_bias != 1.0 or args.head_blend)
+_collected_views = [] if _use_enhanced else None
 
 reachable = np.zeros(NV, dtype=bool)
 DIAG = {}
@@ -932,14 +983,76 @@ for _view_i, view in enumerate(VIEWS):
         print(f"[twins] {view['name']}: background probe — no relaxation to test "
               f"(already-trusted texels within dE {args.bg_de:.0f} of background: "
               f"{p_tr:.2f}%)", flush=True)
-    w = np.power(facing[idx], args.power)
-    sumW[idx] += w
-    sumWC[idx] += col * w[:, None]
-    take = w > best_w[idx]
-    best_w[idx[take]] = w[take]
-    owner_c[idx[take]] = col[take]
-    owner_i[idx[take]] = _view_i
-    print(f"[twins] {view['name']}: styled {len(idx):,} texels", flush=True)
+    if _use_enhanced:
+        _collected_views.append((_view_i, view["name"], idx, col.copy(), facing[idx].copy()))
+        print(f"[twins] {view['name']}: collected {len(idx):,} texels (enhanced mode)", flush=True)
+    else:
+        w = np.power(facing[idx], args.power)
+        sumW[idx] += w
+        sumWC[idx] += col * w[:, None]
+        take = w > best_w[idx]
+        best_w[idx[take]] = w[take]
+        owner_c[idx[take]] = col[take]
+        owner_i[idx[take]] = _view_i
+        print(f"[twins] {view['name']}: styled {len(idx):,} texels", flush=True)
+
+if _use_enhanced:
+    anchor_i = max(0, min(args.harmonize_anchor, len(VIEWS) - 1))
+    # Optional 3D-overlap Lab view harmonization (anchored ring propagation)
+    if args.harmonize_views and len(_collected_views) > 1:
+        # Order views by angular proximity to anchor_i around ring
+        n_v = len(_collected_views)
+        order = sorted(range(n_v), key=lambda i: min(abs(i - anchor_i), n_v - abs(i - anchor_i)))
+        ref_lab_sum = np.zeros((NV, 3), dtype=np.float64)
+        ref_w_sum = np.zeros(NV, dtype=np.float64)
+        harmonized = {}
+        for pos_k, slot in enumerate(order):
+            vi, vname, idx, col, fac = _collected_views[slot]
+            lab = srgb_to_lab(col)
+            if pos_k > 0:
+                have_ref = ref_w_sum[idx] > 0
+                for reg_name, reg_mask in [("head", headband[idx]), ("body", ~headband[idx])]:
+                    ov = have_ref & reg_mask
+                    n_ov = int(ov.sum())
+                    if n_ov >= 50:
+                        ref_ov = ref_lab_sum[idx[ov]] / ref_w_sum[idx[ov], None]
+                        delta = np.median(ref_ov - lab[ov], axis=0)
+                        delta[0] = float(np.clip(delta[0], -20.0, 20.0))
+                        delta[1] = float(np.clip(delta[1], -15.0, 15.0))
+                        delta[2] = float(np.clip(delta[2], -15.0, 15.0))
+                        lab[reg_mask] += delta[None, :]
+                        print(f"[twins] harmonize {vname} ({reg_name}, overlap={n_ov:,}): "
+                              f"dLab=({delta[0]:+.2f},{delta[1]:+.2f},{delta[2]:+.2f})", flush=True)
+                col = np.clip(lab_to_srgb(lab), 0.0, 1.0)
+            harmonized[slot] = (vi, vname, idx, col, fac)
+            # Add this harmonized view to running reference pool
+            rw = np.power(np.maximum(fac, 1e-4), 2.0).astype(np.float64)
+            ref_lab_sum[idx] += lab * rw[:, None]
+            ref_w_sum[idx] += rw
+        _collected_views = [harmonized[s] for s in range(n_v)]
+
+    sumW_soft = np.zeros(NV, dtype=np.float32) if (args.seam_level == "surface3d" or args.head_blend) else None
+    sumWC_soft = np.zeros((NV, 3), dtype=np.float32) if (args.seam_level == "surface3d" or args.head_blend) else None
+    for vi, vname, idx, col, fac in _collected_views:
+        w = np.power(fac, args.power)
+        sumW[idx] += w
+        sumWC[idx] += col * w[:, None]
+        w_own = w.copy()
+        if args.head_front_bias != 1.0 and vi == anchor_i:
+            front_hb = headband[idx] & (fac >= 0.40)
+            w_own[front_hb] *= float(args.head_front_bias)
+        if sumW_soft is not None:
+            ws = np.power(fac, args.blend_power)
+            if args.head_front_bias != 1.0 and vi == anchor_i:
+                front_hb = headband[idx] & (fac >= 0.40)
+                ws[front_hb] *= float(args.head_front_bias)
+            sumW_soft[idx] += ws
+            sumWC_soft[idx] += col * ws[:, None]
+        take = w_own > best_w[idx]
+        best_w[idx[take]] = w_own[take]
+        owner_c[idx[take]] = col[take]
+        owner_i[idx[take]] = vi
+        print(f"[twins] {vname}: styled {len(idx):,} texels", flush=True)
 
 seen = best_w > 0
 print(f"[twins] styled/valid    {seen.sum():,}/{NV:,} = {seen.mean()*100:.1f}% "
@@ -969,10 +1082,58 @@ def scatter(vals, dim):
 M = scatter(owner_c, 3)
 B = scatter(sumWC, 3) / np.maximum(scatter(sumW[:, None], 1), 1e-6)
 covA = scatter(seen[:, None].astype(np.float32), 1)[..., 0]
-blur_c = np.stack([gaussian_filter((B[..., k] - M[..., k]) * covA, 16.0)
-                   for k in range(3)], axis=-1)
-blur_m = gaussian_filter(covA, 16.0)[..., None]
-styled = np.clip(M + blur_c / np.maximum(blur_m, 1e-4) * covA[..., None], 0, 1)
+if args.seam_level == "surface3d":
+    seen_idx = np.where(seen)[0]
+    B_soft_v = sumWC_soft[seen_idx] / np.maximum(sumW_soft[seen_idx, None], 1e-6)
+    base_v = owner_c[seen_idx].copy()
+    if args.head_blend:
+        hb_s = headband[seen_idx]
+        base_v[hb_s] = B_soft_v[hb_s]
+    diff_v = (B_soft_v - base_v).astype(np.float32)
+    pts_seen = P[seen_idx].astype(np.float32)
+    sigma3 = float(args.seam_sigma_3d)
+    # True 3D voxel-grid Gaussian splatting so sigma3 spans real world centimetres across
+    # all UV charts (independent of texel density where fixed-k kNN stalls at ~1 mm).
+    p_lo = pts_seen.min(axis=0) - sigma3 * 2.0
+    p_hi = pts_seen.max(axis=0) + sigma3 * 2.0
+    span = np.maximum(p_hi - p_lo, 1e-4)
+    grid_n = 224
+    vox_size = float(span.max()) / (grid_n - 1)
+    dims = np.clip(np.ceil(span / vox_size).astype(np.int32) + 1, 4, grid_n)
+    sigma_vox = max(sigma3 / vox_size, 0.75)
+    print(f"[twins] surface3d voxel-grid seam levelling over {len(seen_idx):,} styled texels "
+          f"(grid={tuple(int(d) for d in dims)}, vox={vox_size:.4f}, sigma={sigma3:.4f} "
+          f"({sigma_vox:.2f} vox), blend_power={args.blend_power:.1f}, "
+          f"head_blend={args.head_blend})...", flush=True)
+    fcoords = (pts_seen - p_lo[None, :]) / vox_size
+    icoords = np.clip(np.rint(fcoords).astype(np.int32), 0, dims[None, :] - 1)
+    g_cnt = np.zeros(tuple(int(d) for d in dims), dtype=np.float32)
+    np.add.at(g_cnt, (icoords[:, 0], icoords[:, 1], icoords[:, 2]), 1.0)
+    g_cnt_b = gaussian_filter(g_cnt, sigma=sigma_vox)
+    from scipy.ndimage import map_coordinates
+    q_coords = np.vstack([fcoords[:, 0], fcoords[:, 1], fcoords[:, 2]])
+    den = np.maximum(map_coordinates(g_cnt_b, q_coords, order=1, mode="nearest"), 1e-6)
+    delta3 = np.zeros_like(diff_v)
+    for ch in range(3):
+        g_val = np.zeros(tuple(int(d) for d in dims), dtype=np.float32)
+        np.add.at(g_val, (icoords[:, 0], icoords[:, 1], icoords[:, 2]), diff_v[:, ch])
+        g_val_b = gaussian_filter(g_val, sigma=sigma_vox)
+        delta3[:, ch] = map_coordinates(g_val_b, q_coords, order=1, mode="nearest") / den
+    styled_v = np.zeros((NV, 3), dtype=np.float32)
+    styled_v[seen_idx] = np.clip(base_v + delta3, 0.0, 1.0)
+    styled = scatter(styled_v, 3)
+else:
+    if args.head_blend:
+        seen_idx = np.where(seen)[0]
+        hb_s = headband[seen_idx]
+        B_soft_v = sumWC_soft[seen_idx] / np.maximum(sumW_soft[seen_idx, None], 1e-6)
+        base_v = owner_c.copy()
+        base_v[seen_idx[hb_s]] = B_soft_v[hb_s]
+        M = scatter(base_v, 3)
+    blur_c = np.stack([gaussian_filter((B[..., k] - M[..., k]) * covA, 16.0)
+                       for k in range(3)], axis=-1)
+    blur_m = gaussian_filter(covA, 16.0)[..., None]
+    styled = np.clip(M + blur_c / np.maximum(blur_m, 1e-4) * covA[..., None], 0, 1)
 
 validA = valid.reshape(RES, RES)
 hole = validA & (covA < 0.5)
