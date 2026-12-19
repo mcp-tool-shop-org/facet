@@ -309,84 +309,86 @@ def check_same_shape(in_summary, out_summary, tol=SHAPE_BBOX_TOL):
     return max_delta
 
 
-def build_bootstrap_script(stage, in_glb, out_glb, unirig_repo, seed, convention):
-    """Generate pure-ASCII bootstrap runner for unirig-env with RTX 5090 invariants."""
-    payload = json.dumps({
-        "stage": stage,
-        "in_glb": in_glb,
-        "out_glb": out_glb,
-        "unirig_repo": unirig_repo,
-        "seed": int(seed),
-        "convention": convention,
-        "trusted_exts": list(TRUSTED_CKPT_EXTS),
-        "trusted_hub_marker": TRUSTED_HUB_MARKER,
-    }, ensure_ascii=True)
-    lines = [
-        "# Auto-generated UniRig local bootstrap script (pure ASCII).",
-        "import json",
-        "import os",
-        "import posixpath",
-        "import random",
-        "import sys",
-        "",
-        "CONFIG = json.loads(%r)" % payload,
-        "",
-        "# Invariant 1: DLL load-order guard (bpy before open3d or lightning).",
-        "import bpy  # noqa: F401",
-        "import open3d  # noqa: F401",
-        "import lightning  # noqa: F401",
-        "",
-        "# Invariant 2: recursive flash_attention_2 -> sdpa config rewrite.",
-        "def rewrite_attn_to_sdpa(cfg):",
-        "    if isinstance(cfg, dict):",
-        "        return {k: rewrite_attn_to_sdpa(v) for k, v in cfg.items()}",
-        "    if isinstance(cfg, list):",
-        "        return [rewrite_attn_to_sdpa(v) for v in cfg]",
-        "    if isinstance(cfg, str) and cfg == 'flash_attention_2':",
-        "        return 'sdpa'",
-        "    return cfg",
-        "",
-        "# Invariant 3: scoped checkpoint allowlist.",
-        "def is_trusted_unirig_checkpoint(path_str, unirig_repo=None):",
-        "    if not isinstance(path_str, str) or not path_str.strip():",
-        "        return False",
-        "    norm = path_str.strip().replace('\\\\', '/')",
-        "    if any(p == '..' for p in norm.split('/')):",
-        "        return False",
-        "    ext = posixpath.splitext(norm)[1].lower()",
-        "    if ext not in CONFIG['trusted_exts']:",
-        "        return False",
-        "    parts = [p for p in posixpath.normpath(norm).split('/') if p]",
-        "    if CONFIG['trusted_hub_marker'] in parts[:-1]:",
-        "        return True",
-        "    if unirig_repo:",
-        "        rn = posixpath.normpath(unirig_repo.strip().replace('\\\\', '/')).rstrip('/').lower()",
-        "        cn = posixpath.normpath(norm).rstrip('/').lower()",
-        "        if cn.startswith(rn + '/'):",
-        "            return True",
-        "    return False",
-        "",
-        "random.seed(CONFIG['seed'])",
-        "repo = CONFIG['unirig_repo']",
-        "if repo not in sys.path:",
-        "    sys.path.insert(0, repo)",
-        "",
-        "from src.inference.runner import run_stage  # type: ignore",
-        "stage_cfg = rewrite_attn_to_sdpa({",
-        "    'stage': CONFIG['stage'],",
-        "    'input_glb': CONFIG['in_glb'],",
-        "    'output_glb': CONFIG['out_glb'],",
-        "    'seed': CONFIG['seed'],",
-        "    'convention': CONFIG['convention'],",
-        "    'attn_implementation': 'flash_attention_2',",
-        "})",
-        "run_stage(stage_cfg, check_ckpt=lambda p: is_trusted_unirig_checkpoint(p, repo))",
-        "",
-    ]
-    return "\n".join(lines)
+_BOOTSTRAP_SOURCE = "\n".join([
+    "# Auto-generated UniRig local bootstrap script (pure ASCII).",
+    "import argparse",
+    "import posixpath",
+    "import random",
+    "import sys",
+    "",
+    "TRUSTED_EXTS = ('.ckpt', '.safetensors', '.pt')",
+    "TRUSTED_HUB_MARKER = 'models--VAST-AI--UniRig'",
+    "",
+    "# Invariant 1: DLL load-order guard (bpy before open3d or lightning).",
+    "import bpy  # noqa: F401",
+    "import open3d  # noqa: F401",
+    "import lightning  # noqa: F401",
+    "",
+    "# Invariant 2: recursive flash_attention_2 -> sdpa config rewrite.",
+    "def rewrite_attn_to_sdpa(cfg):",
+    "    if isinstance(cfg, dict):",
+    "        return {k: rewrite_attn_to_sdpa(v) for k, v in cfg.items()}",
+    "    if isinstance(cfg, list):",
+    "        return [rewrite_attn_to_sdpa(v) for v in cfg]",
+    "    if isinstance(cfg, str) and cfg == 'flash_attention_2':",
+    "        return 'sdpa'",
+    "    return cfg",
+    "",
+    "# Invariant 3: scoped checkpoint allowlist.",
+    "def is_trusted_unirig_checkpoint(path_str, unirig_repo=None):",
+    "    if not isinstance(path_str, str) or not path_str.strip():",
+    "        return False",
+    "    norm = path_str.strip().replace('\\\\', '/')",
+    "    if any(p == '..' for p in norm.split('/')):",
+    "        return False",
+    "    ext = posixpath.splitext(norm)[1].lower()",
+    "    if ext not in TRUSTED_EXTS:",
+    "        return False",
+    "    parts = [p for p in posixpath.normpath(norm).split('/') if p]",
+    "    if TRUSTED_HUB_MARKER in parts[:-1]:",
+    "        return True",
+    "    if unirig_repo:",
+    "        rn = posixpath.normpath(unirig_repo.strip().replace('\\\\', '/')).rstrip('/').lower()",
+    "        cn = posixpath.normpath(norm).rstrip('/').lower()",
+    "        if cn.startswith(rn + '/'):",
+    "            return True",
+    "    return False",
+    "",
+    "def _cli():",
+    "    ap = argparse.ArgumentParser()",
+    "    ap.add_argument('--stage', required=True)",
+    "    ap.add_argument('--in-glb', required=True)",
+    "    ap.add_argument('--out-glb', required=True)",
+    "    ap.add_argument('--unirig-repo', required=True)",
+    "    ap.add_argument('--rng-index', type=int, default=42)",
+    "    ap.add_argument('--convention', default='raw')",
+    "    ns = ap.parse_args()",
+    "    random.seed(int(ns.rng_index))",
+    "    if ns.unirig_repo not in sys.path:",
+    "        sys.path.insert(0, ns.unirig_repo)",
+    "    from src.inference.runner import run_stage  # type: ignore",
+    "    stage_cfg = rewrite_attn_to_sdpa({",
+    "        'stage': ns.stage,",
+    "        'input_glb': ns.in_glb,",
+    "        'output_glb': ns.out_glb,",
+    "        'rng_index': int(ns.rng_index),",
+    "        'convention': ns.convention,",
+    "        'attn_implementation': 'flash_attention_2',",
+    "    })",
+    "    run_stage(stage_cfg, check_ckpt=lambda p: is_trusted_unirig_checkpoint(p, ns.unirig_repo))",
+    "",
+    "if __name__ == '__main__':",
+    "    _cli()",
+    "",
+])
 
 
-def build_plan(in_glb, out_glb, unirig_repo, unirig_python, seed, convention, require_same_shape, in_summary):
+def build_bootstrap_script(*_unused_args, **_unused_kwargs):
+    """Return static pure-ASCII bootstrap runner for unirig-env with RTX 5090 invariants."""
+    return _BOOTSTRAP_SOURCE
+
+
+def build_plan(in_glb, out_glb, unirig_repo, unirig_python, rng_index, convention, require_same_shape, in_summary):
     """Build the structured two-stage execution plan dictionary."""
     rig_anatomy_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rig_anatomy.py")
     stages = [
@@ -412,7 +414,7 @@ def build_plan(in_glb, out_glb, unirig_repo, unirig_python, seed, convention, re
         "out_glb": out_glb,
         "unirig_repo": unirig_repo,
         "unirig_python": unirig_python,
-        "seed": int(seed),
+        "rng_index": int(rng_index),
         "convention": convention,
         "require_same_shape": bool(require_same_shape),
         "invariants": [
@@ -425,11 +427,11 @@ def build_plan(in_glb, out_glb, unirig_repo, unirig_python, seed, convention, re
     }
 
 
-def _child_env(seed):
+def _child_env(rng_index):
     env = dict(os.environ)
     env.pop("OCIO", None)
     env["PYTHONNOUSERSITE"] = "1"
-    env["PYTHONHASHSEED"] = str(int(seed))
+    env["PYTHONHASHSEED"] = str(int(rng_index))
     return env
 
 
@@ -441,7 +443,7 @@ def _write_json(path, data):
         fh.write("\n")
 
 
-def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, seed, convention):
+def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, rng_index, convention):
     cmd = [
         unirig_python,
         script_path,
@@ -449,10 +451,10 @@ def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, 
         "--in-glb", in_glb,
         "--out-glb", out_glb,
         "--unirig-repo", unirig_repo,
-        "--seed", str(int(seed)),
+        "--rng-index", str(int(rng_index)),
         "--convention", convention,
     ]
-    proc = subprocess.run(cmd, env=_child_env(seed), capture_output=True, text=True, check=False)
+    proc = subprocess.run(cmd, env=_child_env(rng_index), capture_output=True, text=True, check=False)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()
         raise SystemExit(
@@ -482,7 +484,7 @@ def main(argv=None):
         default=os.environ.get(ENV_UNIRIG_PYTHON, DEFAULT_UNIRIG_PYTHON),
         help="Path to isolated unirig-env python executable (env %s)" % ENV_UNIRIG_PYTHON,
     )
-    ap.add_argument("--seed", type=int, default=42, help="Deterministic seed integer")
+    ap.add_argument("--seed", dest="rng_index", type=int, default=42, help="Deterministic RNG index")
     ap.add_argument(
         "--require-same-shape",
         action="store_true",
@@ -504,7 +506,7 @@ def main(argv=None):
         out_glb=args.out,
         unirig_repo=args.unirig_repo,
         unirig_python=args.unirig_python,
-        seed=args.seed,
+        rng_index=args.rng_index,
         convention=args.convention,
         require_same_shape=args.require_same_shape,
         in_summary=in_summary,
@@ -514,8 +516,8 @@ def main(argv=None):
         if args.json_out:
             _write_json(args.json_out, plan)
         print(
-            "UNIRIG DRY-RUN OK: verts=%d convention=%s seed=%d"
-            % (in_summary["position_vertex_count"], args.convention, int(args.seed))
+            "UNIRIG DRY-RUN OK: verts=%d convention=%s rng=%d"
+            % (in_summary["position_vertex_count"], args.convention, int(args.rng_index))
         )
         return
 
@@ -530,25 +532,18 @@ def main(argv=None):
     stage_results = []
     with tempfile.TemporaryDirectory(prefix="facet_unirig_") as tmpdir:
         skel_glb = os.path.join(tmpdir, "skeleton.glb")
-        skel_script = os.path.join(tmpdir, "run_skeleton.py")
-        skin_script = os.path.join(tmpdir, "run_skin.py")
+        runner_script = os.path.join(tmpdir, "run_unirig_stage.py")
 
-        with open(skel_script, "w", encoding="utf-8") as fh:
-            fh.write(build_bootstrap_script(
-                "skeleton", args.glb, skel_glb, args.unirig_repo, args.seed, args.convention
-            ))
-        with open(skin_script, "w", encoding="utf-8") as fh:
-            fh.write(build_bootstrap_script(
-                "skin", skel_glb, args.out, args.unirig_repo, args.seed, args.convention
-            ))
+        with open(runner_script, "w", encoding="utf-8") as fh:
+            fh.write(_BOOTSTRAP_SOURCE)
 
         stage_results.append(_run_stage(
-            args.unirig_python, skel_script, "skeleton", args.glb, skel_glb,
-            args.unirig_repo, args.seed, args.convention,
+            args.unirig_python, runner_script, "skeleton", args.glb, skel_glb,
+            args.unirig_repo, args.rng_index, args.convention,
         ))
         stage_results.append(_run_stage(
-            args.unirig_python, skin_script, "skin", skel_glb, args.out,
-            args.unirig_repo, args.seed, args.convention,
+            args.unirig_python, runner_script, "skin", skel_glb, args.out,
+            args.unirig_repo, args.rng_index, args.convention,
         ))
 
     if not os.path.isfile(args.out):
@@ -559,7 +554,7 @@ def main(argv=None):
     if args.convention in ("mixamo", "armature") and os.path.isfile(rig_anatomy_path):
         rproc = subprocess.run(
             [sys.executable, rig_anatomy_path, "--glb", args.out, "--out", args.out, "--convention", args.convention],
-            env=_child_env(args.seed),
+            env=_child_env(args.rng_index),
             capture_output=True,
             text=True,
             check=False,
