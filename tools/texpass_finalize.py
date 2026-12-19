@@ -171,22 +171,30 @@ elif args.island_bounded:
         if m.any():
             y1, x1 = fy[m] - 1, fx[m]
             ok = target_mask[y1, x1]
-            if ok.any(): ys_l.append(y1[ok]); xs_l.append(x1[ok])
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
         m = fy < RES - 1
         if m.any():
             y1, x1 = fy[m] + 1, fx[m]
             ok = target_mask[y1, x1]
-            if ok.any(): ys_l.append(y1[ok]); xs_l.append(x1[ok])
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
         m = fx > 0
         if m.any():
             y1, x1 = fy[m], fx[m] - 1
             ok = target_mask[y1, x1]
-            if ok.any(): ys_l.append(y1[ok]); xs_l.append(x1[ok])
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
         m = fx < RES - 1
         if m.any():
             y1, x1 = fy[m], fx[m] + 1
             ok = target_mask[y1, x1]
-            if ok.any(): ys_l.append(y1[ok]); xs_l.append(x1[ok])
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
         if not ys_l:
             return None, None
         cy = np.concatenate(ys_l)

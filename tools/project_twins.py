@@ -39,7 +39,6 @@ import trimesh
 from PIL import Image
 from scipy.ndimage import (distance_transform_edt, gaussian_filter, label,
                            maximum_filter, minimum_filter)
-from scipy.spatial import cKDTree
 
 Image.MAX_IMAGE_PIXELS = None
 

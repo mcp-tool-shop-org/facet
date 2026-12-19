@@ -5,7 +5,6 @@ Pure ASCII. Hermetic (runs in CI with facet-env / open3d>=0.20.0, zero network,
 zero GPU, zero recorded external trees).
 """
 import json
-import os
 import subprocess
 import sys
 
