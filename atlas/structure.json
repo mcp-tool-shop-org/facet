@@ -44,6 +44,10 @@
           "path": ".github/release-notes-v0.1.1.md"
         },
         {
+          "hash": "35945f7d5abf5ce0858b33c67eb9b1d06b9c3e8ebc972c1c17ee057d32c263a2",
+          "path": ".github/release-notes-v0.10.0.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -129,7 +133,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "4031c2b9bb01965b04f77fa1a0c44cbaf6c4493cb30dcced52287559c20a8224",
+          "hash": "c8bf8e066d7abae475b7ba168468d3d48c7c99fb25a62c278c3776214b495e41",
           "importNames": [
             {
               "form": "require",
@@ -2497,7 +2501,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "e4f767753064b418e8a475f7b8fb4e43c4cc7d4da9d00c2c055099fb255b8396",
+          "hash": "5aaf0ea4197ec519a5deaf3ae64e3fff406aa26cd5f13eea60e51de84250c31e",
           "path": "CHANGELOG.md"
         },
         {
@@ -2561,19 +2565,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "221fb8166455c6d7c5291b47c5bb2f1535e3599c957c030f4d8ea7723538334c",
+          "hash": "a7565c22cb1db903541bb7dd09b5fc7ac2e3c5c72c2df72911fd97f88b302e8f",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "8dafb5425ef21400cabf2eb9b04d6f88113aa53661a00a8a7a5dbfddff6578b8",
+          "hash": "d261295868d1756e8b82e3722e5ac1d39e69c3f0ba7d8148b2298b280f19d7f2",
           "path": "package-lock.json"
         },
         {
-          "hash": "34996c6a40bf9b9baf57f235ac0efd10319a067d8299a5decc6fb2c6ed902a1c",
+          "hash": "50b3214432ead14408c22824067dd96c6eb105de356b674ea4aab83ff3baaa79",
           "path": "package.json"
         },
         {
-          "hash": "4b042c17f99926ca74ac13d8c7184c91a42c0b3e5d44073fa0cf4e2c1018d6ef",
+          "hash": "c0882d9938e7169b9753ca2dc73ec6cceab5abc3ac20d0a501c25d8c25be5ccf",
           "path": "pyproject.toml"
         },
         {
@@ -2581,11 +2585,11 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "660784be419777ea16e0efe488497a3628780f8b34e371f1d176202a00ff6d25",
+          "hash": "ca3c1f372dd5a8faefe22d8536e1aa168dec55130fc0a2ca292c7874a54dcb8f",
           "path": "server.json"
         },
         {
-          "hash": "e402b646102ae491cc66c16c39b1c7b20454ab0617a9cfa35c6c76be4989a25e",
+          "hash": "05feb8c616909f05865637df8500a2f7abdb10992f6121117787a657bf76e23b",
           "path": "uv.lock"
         }
       ],
@@ -10734,7 +10738,7 @@
               "line": 1047
             }
           ],
-          "hash": "3517af4b8d3e7f3539e79135b2eaeb63e5f9fcd6dcf6c1a62522542511a4c909",
+          "hash": "7d0604c1e220045b468d5a52946ee0fd6e89c4495aebd70d6700a2a418d84a74",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -13967,8 +13971,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "90396fcaf3042080951531e5e4c4692170f82d44",
-    "tracked": 937
+    "commit": "d82aed3f8ad8402bd3da5ff425b87ff8d7e4de70",
+    "tracked": 938
   },
   "landings": [
     {
@@ -22648,7 +22652,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.9.0"
+      "version": "0.10.0"
     },
     {
       "name": "site",
@@ -22733,7 +22737,7 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.9.0"
+      "version": "0.10.0"
     }
   ],
   "submodules": [],
