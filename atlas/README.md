@@ -1,14 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-19 from commit 2ea5eec by Atlas 1.29.0.
+Mapped at 2026-12-19 from commit 90396fc by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (495 files); code in Python (307), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (495 files); code in Python (309), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-19 (9c8e5fb)
+## What changed since 2026-12-19 (2ea5eec)
 
-Nothing structural changed since 2026-12-19; 2 files added and 20 changed content.
+Nothing structural changed since 2026-12-19; 2 files added and 14 changed content.
 
 ## What comes in
 
@@ -97,7 +97,7 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
 - 93 writes and 57 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 469 writes and 141 reads go to a path their caller passes, not to this repository.
+- 470 writes and 143 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

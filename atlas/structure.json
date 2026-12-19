@@ -299,7 +299,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "23daad5040f6af7ee293d6e25925fcfc904ab95866d972f0a4bdd57692ed9045",
+          "hash": "a3c2f52e5f59d9267ed1b792c79575f5a7b5da7fab0889b70b12d75cc4ba3b79",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2238,7 +2238,7 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "a70cb66e683d3985852b38ed9618463f2d607a9e29064acd70b88cdd09e80d02",
+          "hash": "9b3a2b9c0fedc90b58a6576befef0866448463e22dc49e5a64293d3b0994b017",
           "path": "docs/index/facet.db"
         },
         {
@@ -2521,35 +2521,35 @@
           "path": "LICENSE"
         },
         {
-          "hash": "2d5fb6b80a2064fa40a98d7246e7efc642e625ce2d9ceaaff07dbe358c74763a",
+          "hash": "f2fde8427e99a2b19025916c98eb71c859984e5169da43cec19ec8650656bfd5",
           "path": "README.es.md"
         },
         {
-          "hash": "1cfb2a505f588191f76ea6bf65883ce099d6c6281676d31ff4700fea4f679d2b",
+          "hash": "c9e674b1a3d1bc3bf19aaf702c8816d55192fa56d49519d17a3ed3d4baae12fc",
           "path": "README.fr.md"
         },
         {
-          "hash": "f0d493a3cc2a5d94d9239ea6e90837738b9c1e0419e8c67ba819e091cc43a984",
+          "hash": "98e44c25ddc522e9b040afaaa81b9a2dba27dd04419ac60e8ae73e35ab31838a",
           "path": "README.hi.md"
         },
         {
-          "hash": "d7f48a7c3a4feacb5817aa09a09e07a61687508294f3663b0250aa0544439c1d",
+          "hash": "9f2627c42b011cb08970234edf887e39ac7bd5f7cb91c08f2fc18018548c6741",
           "path": "README.it.md"
         },
         {
-          "hash": "b02804a64187e951ead6fa1e65f3c69ef2da057effa14ca72d9e3800b7fa5957",
+          "hash": "730f2374231f86082a7ab1785f49e276ff7d6c06fcfaa7c79036cf57bc563c5f",
           "path": "README.ja.md"
         },
         {
-          "hash": "b45e89a3d898c628f3d3d46969ef029946005b9b61a15736ec81dfc0d84cfdf8",
+          "hash": "5e7deea88a0a5c411f75c04dc513c4cda8b05ae6f04d40f6fb51834a42317e16",
           "path": "README.md"
         },
         {
-          "hash": "3e39c32008ebcae6670a02036940a5951748e8b91f5896a808c03246620b3753",
+          "hash": "0ff22f945fcfc010f5c320d87c9097642e2cf6a6ceab2382f45c00743570266f",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "1445aa8741f9201c41c6c7b811e29129336a04247983a44ba00007038829c11a",
+          "hash": "25412b290d120c5a4a829a6deb825876d219efbe3de2a572a64f1baacc17cb56",
           "path": "README.zh.md"
         },
         {
@@ -2561,7 +2561,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "31e244f7a6221f2f0c697d3f6a6c990065b0ef5a5573e1ee839083635a5b8ab1",
+          "hash": "221fb8166455c6d7c5291b47c5bb2f1535e3599c957c030f4d8ea7723538334c",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2709,7 +2709,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "a6857feda3bfbb607f7c3413412e6a45aecf6e46fdaeaff79d732faa4c7709e0",
+          "hash": "f4cb5726c3b7e3aac1daf04a241f7b9b6f010319b6cdd4f47838c5ce374eb7f1",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2729,7 +2729,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "f8c351949cd3f91c7977e5bbe5bf41b0e333b15b5cbc3cf86513e24d78717f9a",
+          "hash": "60b528bb08f641ff702b887065849625b73831ef5097b2d2bb5f370fe677379b",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2841,7 +2841,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "27002eff728772a3825d939e79ca079cf2c764a412aec17e2472f283d2e18dfb",
+          "hash": "af620f922fc732c3d1dd5738a3e7303abacf0dd787844a78b66eb46acc2cbe0a",
           "importNames": [
             {
               "form": "import",
@@ -3472,6 +3472,27 @@
         },
         {
           "exports": [
+            "test_passing_biped_armored_with_uv",
+            "test_passing_prop_with_sidecar",
+            "test_passing_winged_beast",
+            "test_refuses_dead_zero_weight_skinning_under_python_O",
+            "test_refuses_fused_biped_armored_under_python_O",
+            "test_refuses_generic_bone_names_under_python_O",
+            "test_refuses_prop_unscaled_and_missing_sidecar_under_python_O",
+            "test_refuses_winged_beast_missing_wings_under_python_O",
+            "test_source_ascii_compile_and_ast_hygiene"
+          ],
+          "hash": "5da933654d2338b26e0cad8bd17ad55f0a30a6d28d0313092cb4b7913d2039ba",
+          "names": [
+            "tools/charter_preflight.py",
+            "tools/rig_anatomy.py",
+            "tools/wing_rig_append.py"
+          ],
+          "path": "tests/test_t111_charter_preflight.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_t11_default_reproduces_stroke1",
             "test_t11_local_mode_parses_and_runs"
           ],
@@ -3575,6 +3596,7 @@
             "tests/test_t109_unirig_local.py",
             "tests/test_t10_projection.py",
             "tests/test_t110_wing_rig_append.py",
+            "tests/test_t111_charter_preflight.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -4365,6 +4387,7 @@
             "tests/test_t109_unirig_local.py",
             "tests/test_t10_projection.py",
             "tests/test_t110_wing_rig_append.py",
+            "tests/test_t111_charter_preflight.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -6666,6 +6689,303 @@
             "tools/canon_gate.py"
           ],
           "path": "tools/canon_worksheet.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
+            "main",
+            "read_accessor",
+            "read_glb",
+            "run_preflight"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 57
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 60
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 63
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 65
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 67
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 76
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 85
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 88
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 89
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 91
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 100
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 104
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 109
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 111
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 118
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 124
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 138
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 145
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 154
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 158
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 163
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 165
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 172
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 178
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 183
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 197
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 207
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "except",
+              "line": 213
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 214
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 216
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 218
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 222
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 227
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 229
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 239
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 261
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 264
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 269
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 276
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 287
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 295
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 299
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 316
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 318
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 323
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 328
+            },
+            {
+              "in": "_measure_axilla_clearance",
+              "kind": "raise",
+              "line": 373
+            },
+            {
+              "in": "_measure_axilla_clearance",
+              "kind": "raise",
+              "line": 384
+            },
+            {
+              "in": "_measure_axilla_clearance",
+              "kind": "raise",
+              "line": 407
+            },
+            {
+              "in": "_check_quadruped_anatomy",
+              "kind": "raise",
+              "line": 423
+            },
+            {
+              "in": "_check_quadruped_anatomy",
+              "kind": "raise",
+              "line": 446
+            },
+            {
+              "in": "_check_anatomy",
+              "kind": "raise",
+              "line": 458
+            },
+            {
+              "in": "_check_anatomy",
+              "kind": "raise",
+              "line": 483
+            },
+            {
+              "in": "_check_anatomy",
+              "kind": "raise",
+              "line": 500
+            },
+            {
+              "in": "_check_anatomy",
+              "kind": "raise",
+              "line": 511
+            },
+            {
+              "in": "run_preflight",
+              "kind": "raise",
+              "line": 517
+            },
+            {
+              "kind": "raise",
+              "line": 597
+            }
+          ],
+          "hash": "a1fad4b6e83689818d1419df3afa6d0b5d778a835234ab025651caaf0448a5cd",
+          "path": "tools/charter_preflight.py"
         },
         {
           "exports": [
@@ -12508,11 +12828,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 141,
+          "reads": 143,
           "where": [
             "caller"
           ],
-          "writes": 467
+          "writes": 468
         },
         {
           "reads": 2,
@@ -12608,8 +12928,8 @@
           "writes": 0
         }
       ],
-      "outsideReads": 163,
-      "outsideWrites": 472,
+      "outsideReads": 165,
+      "outsideWrites": 473,
       "role": "code",
       "testRunners": [
         "pytest"
@@ -12752,12 +13072,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 111
+          "files": 112
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 193
+          "files": 194
         }
       ],
       "readers": [],
@@ -12811,7 +13131,7 @@
       "tests": [
         {
           "config": "pytest.ini",
-          "files": 111,
+          "files": 112,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -13647,8 +13967,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "2ea5eec88f01db2eb276fa8455ce4d9fb292527d",
-    "tracked": 935
+    "commit": "90396fcaf3042080951531e5e4c4692170f82d44",
+    "tracked": 937
   },
   "landings": [
     {
@@ -22418,6 +22738,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 142,
+  "testFiles": 143,
   "unassigned": []
 }
