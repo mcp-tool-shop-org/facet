@@ -299,7 +299,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "21a6e1ba36f61d7926f12e442a68a4a8de2ae9ab57b2c3005eea03657b7cc022",
+          "hash": "23daad5040f6af7ee293d6e25925fcfc904ab95866d972f0a4bdd57692ed9045",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2238,7 +2238,7 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "0bd06b6d3423eff9b62750367e6afc37c6a8bf2b580a0473aceb1a3ca1ab16be",
+          "hash": "a70cb66e683d3985852b38ed9618463f2d607a9e29064acd70b88cdd09e80d02",
           "path": "docs/index/facet.db"
         },
         {
@@ -2450,19 +2450,19 @@
           "path": "profiles/a1.json"
         },
         {
-          "hash": "bd353ec610c20b720f91a322a35968d6fb8997e7fc72583707087222977fc531",
+          "hash": "dfdac8d7643a3115be871d376edf458d6df0782757b808502a3fd61c3fb8dc6e",
           "path": "profiles/beast.json"
         },
         {
-          "hash": "0faeec237e22865546147fa102a082dd4687a50677fe938a23af33e6f7a5f9ec",
+          "hash": "eec52164323741ac8538b4d25f87aff7b1425be3fd9a7ada48c42e4611f21fab",
           "path": "profiles/character.json"
         },
         {
-          "hash": "46c053c0008e8f471d3605a62f070a6b621b088618c563904a3ddd230632a7fe",
+          "hash": "9defc4dfdaefeae292aa968a09de694fcb0537a48960c3cd96fcd2bd7888d71d",
           "path": "profiles/prop.json"
         },
         {
-          "hash": "88043e4e680befb7e9ab2e18fd4ea332ba04fa0670a83b7c3f3cc91a85a2aafd",
+          "hash": "2b0bed857158a199e83501f327ba14f648559a3a490bf38aa9127a6115d8f7d9",
           "path": "profiles/ship.json"
         }
       ],
@@ -2521,35 +2521,35 @@
           "path": "LICENSE"
         },
         {
-          "hash": "ceaa8359d77169b41d3e047c7f56600df58706ef464ddea8dc79af9b1a26e233",
+          "hash": "2d5fb6b80a2064fa40a98d7246e7efc642e625ce2d9ceaaff07dbe358c74763a",
           "path": "README.es.md"
         },
         {
-          "hash": "35c9493635821dbd5affb724891bf33ac6fc30566270d6d04cffe39a3b142098",
+          "hash": "1cfb2a505f588191f76ea6bf65883ce099d6c6281676d31ff4700fea4f679d2b",
           "path": "README.fr.md"
         },
         {
-          "hash": "1d1f439c2f7d663ee47cacd3f2a6e2ef2e73f4c0fb23e3b624a6b54074f68b29",
+          "hash": "f0d493a3cc2a5d94d9239ea6e90837738b9c1e0419e8c67ba819e091cc43a984",
           "path": "README.hi.md"
         },
         {
-          "hash": "33f711fb916ae1747e26cdb88222301cc9499e5a214beac596232ca39b7ba380",
+          "hash": "d7f48a7c3a4feacb5817aa09a09e07a61687508294f3663b0250aa0544439c1d",
           "path": "README.it.md"
         },
         {
-          "hash": "152fa75a73d04833a92ed88852e98deeec211b644bf3309c5ad70ec7872dd508",
+          "hash": "b02804a64187e951ead6fa1e65f3c69ef2da057effa14ca72d9e3800b7fa5957",
           "path": "README.ja.md"
         },
         {
-          "hash": "f280621d16c135f7cd1c44070fe55a70519debad99f711e16d25a7d6a29b4a12",
+          "hash": "b45e89a3d898c628f3d3d46969ef029946005b9b61a15736ec81dfc0d84cfdf8",
           "path": "README.md"
         },
         {
-          "hash": "141afab1de5653847b3ea9242add541a0566e39ce3af332befb683569c762403",
+          "hash": "3e39c32008ebcae6670a02036940a5951748e8b91f5896a808c03246620b3753",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "dd78c149dc0db2fa2fa39d7a5edfbac5925c7f337458b0f50067c2012eebdb0c",
+          "hash": "1445aa8741f9201c41c6c7b811e29129336a04247983a44ba00007038829c11a",
           "path": "README.zh.md"
         },
         {
@@ -2561,7 +2561,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "2668e6a085e35483082051deba3d47e20d1b006bf69996059f6ea1b3080b753a",
+          "hash": "31e244f7a6221f2f0c697d3f6a6c990065b0ef5a5573e1ee839083635a5b8ab1",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2709,7 +2709,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "0699b5903a234a17ae831e44049d00b5ed898d46ff3ea28ba3cd017078b3dfd9",
+          "hash": "a6857feda3bfbb607f7c3413412e6a45aecf6e46fdaeaff79d732faa4c7709e0",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2729,7 +2729,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "ea609b90ca29937aa7c0da04cd42fb5d033de8e2942c577e41af5095153644f5",
+          "hash": "f8c351949cd3f91c7977e5bbe5bf41b0e333b15b5cbc3cf86513e24d78717f9a",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2841,7 +2841,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "af30c8b56c55ea0986f300e95af3178e7ff2d6deccb49b4c210c8e76fdc2af1c",
+          "hash": "27002eff728772a3825d939e79ca079cf2c764a412aec17e2472f283d2e18dfb",
           "importNames": [
             {
               "form": "import",
@@ -3455,6 +3455,23 @@
         },
         {
           "exports": [
+            "test_dry_run_exits_zero_and_skips_out",
+            "test_fail_closed_under_python_O_skinless_and_wingless",
+            "test_live_append_weights_ibm_and_rig_report",
+            "test_source_ascii_compile_and_ast_hygiene"
+          ],
+          "hash": "a6b50a7fe89530611a21504f7a3c6642f47e0f5237aaf37b04ef6d10f074ffe1",
+          "importsFiles": [
+            "tools/wing_rig_append.py"
+          ],
+          "names": [
+            "tools/verify/rig_report.py"
+          ],
+          "path": "tests/test_t110_wing_rig_append.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_t11_default_reproduces_stroke1",
             "test_t11_local_mode_parses_and_runs"
           ],
@@ -3504,7 +3521,7 @@
             "test_t12_prop_remainder_is_the_preexisting_one",
             "test_t12_sweep_end_state"
           ],
-          "hash": "ac1b60877f23deaaf3e85ff9a07a4aadf93b28e19aad8d605fa424761f84d329",
+          "hash": "fe0cdaade003e1f1cd7d34d30284f88984ddec910abaf899dff523da83bd0176",
           "importsFiles": [
             "tests/conftest.py"
           ],
@@ -3557,6 +3574,7 @@
             "tests/test_t108_prop_mount_and_base_pose.py",
             "tests/test_t109_unirig_local.py",
             "tests/test_t10_projection.py",
+            "tests/test_t110_wing_rig_append.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -4346,6 +4364,7 @@
             "tests/test_t108_prop_mount_and_base_pose.py",
             "tests/test_t109_unirig_local.py",
             "tests/test_t10_projection.py",
+            "tests/test_t110_wing_rig_append.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -11997,12 +12016,7 @@
             {
               "in": "_run_stage",
               "kind": "raise",
-              "line": 458
-            },
-            {
-              "in": "main",
-              "kind": "raise",
-              "line": 523
+              "line": 460
             },
             {
               "in": "main",
@@ -12012,15 +12026,20 @@
             {
               "in": "main",
               "kind": "raise",
-              "line": 555
+              "line": 527
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 568
+              "line": 550
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 563
             }
           ],
-          "hash": "c6bc3fd36b8758a28c1f364b675b43fada185dc8192498db0b237c954d3cc0fc",
+          "hash": "d325ca98c7cd03b33b8e89db2d097678d13f4b718c51fef74f861875bce501f5",
           "path": "tools/unirig_local.py"
         },
         {
@@ -12245,6 +12264,237 @@
             "tools/subject_profile.py"
           ],
           "path": "tools/verify/turn_render.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
+            "compute_world_matrices",
+            "locate_chest_joint",
+            "main",
+            "process_wing_rig",
+            "read_accessor",
+            "read_glb",
+            "write_accessor_inplace",
+            "write_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 69
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 72
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 75
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 77
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 79
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 88
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 97
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 100
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 101
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 103
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 132
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 136
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 141
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 143
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 150
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 162
+            },
+            {
+              "in": "write_accessor_inplace",
+              "kind": "raise",
+              "line": 178
+            },
+            {
+              "in": "write_accessor_inplace",
+              "kind": "raise",
+              "line": 185
+            },
+            {
+              "in": "_node_local_matrix",
+              "kind": "raise",
+              "line": 198
+            },
+            {
+              "in": "visit",
+              "kind": "raise",
+              "line": 255
+            },
+            {
+              "in": "visit",
+              "kind": "raise",
+              "line": 261
+            },
+            {
+              "in": "compute_world_matrices",
+              "kind": "raise",
+              "line": 269
+            },
+            {
+              "in": "locate_chest_joint",
+              "kind": "raise",
+              "line": 276
+            },
+            {
+              "in": "locate_chest_joint",
+              "kind": "raise",
+              "line": 285
+            },
+            {
+              "in": "locate_chest_joint",
+              "kind": "raise",
+              "line": 292
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 322
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 328
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 330
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 332
+            },
+            {
+              "in": "_collect_primitives",
+              "kind": "raise",
+              "line": 335
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 398
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 400
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 402
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 406
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 410
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 414
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 432
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 447
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 452
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 499
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 547
+            },
+            {
+              "in": "process_wing_rig",
+              "kind": "raise",
+              "line": 587
+            },
+            {
+              "kind": "raise",
+              "line": 725
+            }
+          ],
+          "hash": "e15d29a6873292efec836e67a5d616268353f93acaaf7af18f37a555225747b2",
+          "path": "tools/wing_rig_append.py"
         }
       ],
       "frameworks": [
@@ -12258,11 +12508,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 140,
+          "reads": 141,
           "where": [
             "caller"
           ],
-          "writes": 465
+          "writes": 467
         },
         {
           "reads": 2,
@@ -12358,13 +12608,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 162,
-      "outsideWrites": 470,
+      "outsideReads": 163,
+      "outsideWrites": 472,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 57,
+      "testedBy": 58,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -12502,12 +12752,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 110
+          "files": 111
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 192
+          "files": 193
         }
       ],
       "readers": [],
@@ -12561,7 +12811,7 @@
       "tests": [
         {
           "config": "pytest.ini",
-          "files": 110,
+          "files": 111,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -13397,8 +13647,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "9c8e5fbe0d18f81c0feaa48886f991625ef26794",
-    "tracked": 933
+    "commit": "2ea5eec88f01db2eb276fa8455ce4d9fb292527d",
+    "tracked": 935
   },
   "landings": [
     {
@@ -22168,6 +22418,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 141,
+  "testFiles": 142,
   "unassigned": []
 }

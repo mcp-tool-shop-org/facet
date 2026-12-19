@@ -473,8 +473,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1424 passing at two seats' hands, with
-  paths-gated CI on the 1367 hermetic ones.
+- **Tests ride the commit that touches the code** — 1428 passing at two seats' hands, with
+  paths-gated CI on the 1371 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -598,8 +598,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1424** tests and `python -m pytest -m "not artifacts"`
-runs the **1367** CI reproduces.
+Locally, `python -m pytest` runs all **1428** tests and `python -m pytest -m "not artifacts"`
+runs the **1371** CI reproduces.
 
 ---
 

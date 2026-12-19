@@ -122,7 +122,12 @@
   },
   "project_twins.py": {
    "_per_invocation": {
-     "bg-withhold-scope": "SUPPLIED PER INVOCATION, never from this profile - the flag is INERT unless the store_true --headband-bg-withhold is passed (project_twins.py:884-896: with the switch off, every line from `p_tr` onward is byte-identical to the pre-E68 tool). It selects which experiment is running rather than a fact about this subject: E68 ran it at 'headband' and E69 at 'all' on the SAME subject in the same week, so no single value is correct for this route. Added in the commit that moves T16's pins, per the tests-ride-the-commit law - the flag landed at E68/E69 without this entry and T16 has been red since."
+    "bg-withhold-scope": "SUPPLIED PER INVOCATION, never from this profile - the flag is INERT unless the store_true --headband-bg-withhold is passed (project_twins.py:884-896: with the switch off, every line from `p_tr` onward is byte-identical to the pre-E68 tool). It selects which experiment is running rather than a fact about this subject: E68 ran it at 'headband' and E69 at 'all' on the SAME subject in the same week, so no single value is correct for this route. Added in the commit that moves T16's pins, per the tests-ride-the-commit law - the flag landed at E68/E69 without this entry and T16 has been red since.",
+    "blend-power": "SUPPLIED PER INVOCATION, never from this profile - inert unless --head-blend is passed (default route runs winner-take-all byte-identically; T107).",
+    "harmonize-anchor": "SUPPLIED PER INVOCATION, never from this profile - inert unless --harmonize-views is passed (default route runs unharmonized byte-identically; T107).",
+    "head-front-bias": "SUPPLIED PER INVOCATION, never from this profile - default 1.0 multiplies front weight by 1.0 (byte-identical no-op unless overridden per invocation; T107).",
+    "seam-level": "SUPPLIED PER INVOCATION, never from this profile - default atlas2d preserves the stage-1 2D Gaussian levelling path byte-identically unless surface3d is requested (T107).",
+    "seam-sigma-3d": "SUPPLIED PER INVOCATION, never from this profile - inert unless --seam-level surface3d is passed (T107)."
    },
    "fit-axis": {
     "value": "width",
@@ -370,7 +375,7 @@
     "from": "handoff 4 Task 1 report; E12 Rulings 10c/11a"
    },
    "canny-high": {
-    "value": 0.10,
+    "value": 0.1,
     "why": "MEASURED AND RULED with canny-low - the structure lever on this subject; see canny-low's entry.",
     "from": "handoff 4 Task 1 report; E12 Ruling 11a"
    },
@@ -412,7 +417,16 @@
  "cameras": {
   "_stage_assignment": "The eye-level eight are STAGE 1 - the twin cameras, eye-level by construction on every subject (no route tool can render, mask or project an elevated twin; that capability would be a Step-0-class arm, recorded as available and NOT opened - the ship's ruling, inherited).",
   "eye_level": {
-   "value": [0, 45, 90, 135, 180, 225, 270, 315],
+   "value": [
+    0,
+    45,
+    90,
+    135,
+    180,
+    225,
+    270,
+    315
+   ],
    "why": "Eight yaws at elevation 0, the Gate 0 render set. What fraction of this subject's surface they reach is measured by the dispatch's ceiling pass, not assumed.",
    "from": "E12 Gate 0"
   },

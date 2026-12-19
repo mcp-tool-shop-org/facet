@@ -24,32 +24,24 @@
     "fileCounts": {
       "added": 2,
       "assigned": 0,
-      "changed": 19,
+      "changed": 20,
       "moved": 0,
-      "parts": 5,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "tools/rig_anatomy.py is now read by tools/unirig_local.py.",
-        "subjects": [
-          "tools/rig_anatomy.py",
-          "tools/unirig_local.py"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "2 files added and 19 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-19; 2 files added and 20 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "687a248a5fcca51d29e326783dd7fa64382eb434",
-      "generatedAt": "2026-12-19T21:47:18.125Z"
+      "commit": "9c8e5fbe0d18f81c0feaa48886f991625ef26794",
+      "generatedAt": "2026-12-19T21:56:07.543Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -133,9 +125,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "9c8e5fbe0d18f81c0feaa48886f991625ef26794",
+  "commit": "2ea5eec88f01db2eb276fa8455ce4d9fb292527d",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (495 files); code in Python (305), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (495 files); code in Python (307), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -164,12 +156,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 110
+          "files": 111
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 192
+          "files": 193
         }
       ],
       "runs": [
@@ -417,12 +409,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-19T21:56:07.543Z",
+  "generatedAt": "2026-12-19T22:13:49.101Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "93 writes and 57 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "467 writes and 140 reads go to a path their caller passes, not to this repository.",
+    "469 writes and 141 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -453,10 +445,10 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 141,
+  "testFiles": 142,
   "testedBy": {
     "bin": 0,
-    "tools": 57
+    "tools": 58
   },
   "testedCodeParts": 2,
   "unnamedWrites": 93,
