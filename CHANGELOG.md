@@ -21,6 +21,21 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-19
+
+### Added
+- **Local MIT UniRig driver (`tools/unirig_local.py`, `T109`)**: Windows-safe local wrapper around MIT `VAST-AI/UniRig` with `bpy`-first DLL guard, `flash_attention_2` to `sdpa` fallback, scoped checkpoint allowlist, static bootstrap script, `--require-same-shape`, and `OCIO` strip ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+- **Rig anatomy classification and renaming (`tools/rig_anatomy.py`, `T106`)**: Classifies `bone_0..bone_N` glTF 2.0 skeletons (`biped`, `quadruped`, `winged_beast`, `multi_limb`) and renames joints into `mixamo` or `armature` conventions without altering `BIN` bytes ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+- **Dorsal wing bone and weight grafter (`tools/wing_rig_append.py`, `T110`)**: Pure-Python bilateral dorsal wing chain grafter (`wing_l_0..N`, `wing_r_0..N`) with C1 smoothstep weight blending ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+- **Base-pose bridge-risk check and prop mount (`tools/base_pose_check.py`, `tools/prop_mount.py`, `T108`)**: X-slice hip/axilla gap diagnostics distinguishing `HIP_AND_AXILLA_BRIDGE_RISK`, `AXILLA_BRIDGE_RISK`, and `OPEN_T_OR_WIDE`, plus palm-socket prop mounting with negative-coordinate argv normalization ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+- **Pre-handoff GLB gate (`tools/charter_preflight.py`, `T111`)**: Pure-Python glTF 2.0 gate checking geometry finiteness, scale bounds and `.prop.json` sidecars, optional `TEXCOORD_0` UVs, skinning/weight row sums (including normalized integer weights), generic `bone_N` refusal, and archetype anatomy/axilla clearance across `biped_cloth`, `biped_armored`, `quadruped`, `winged_beast`, and `prop` ([#25](https://github.com/mcp-tool-shop-org/facet/pull/25)).
+- **Opt-in shoulder deformation and cross-view face seam flags (`tools/pose_rig.py`, `tools/project_twins.py`, `T106`, `T107`)**: Added `--rotate`, `--dqs`, `--clavicle-split`, `--knn-smooth` (with pure-NumPy 3D cell-list fallback), and `--keep-rig` to `pose_rig.py`; added `--harmonize-views`, `--harmonize-anchor`, `--seam-level surface3d`, `--seam-sigma-3d`, `--head-front-bias`, `--head-blend`, and `--blend-power` to `project_twins.py` (registered under `_per_invocation` in `profiles/*.json`, leaving default output unchanged) ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+
+### Changed
+- **Active-frontier BFS `--island-bounded` dilation (`tools/texpass_finalize.py`)**: Replaced repeated full-image flood passes with an active-frontier 4-neighbor BFS producing identical output (`max_diff == 0`) in ~21 s at 4096x4096 ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24)).
+- **Release workflow CDN wait and `mcp_registry_only` dispatch (`.github/workflows/release.yml`)**: Polls PyPI and npm CDN visibility before `mcp-publisher` runs and adds `mcp_registry_only` dispatch input ([#23](https://github.com/mcp-tool-shop-org/facet/pull/23)).
+- **Suite counts and docs**: Updated `T34` count pins to 1437 total / 1380 hermetic tests across front-door surfaces, `docs/index/facet.db`, `canon/BASE-FIGURE.md`, and `docs/known-defects.md` ([#24](https://github.com/mcp-tool-shop-org/facet/pull/24), [#25](https://github.com/mcp-tool-shop-org/facet/pull/25)).
+
 ## [0.9.0] - 2026-12-19
 
 ### Added
