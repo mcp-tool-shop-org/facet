@@ -13,6 +13,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      mcp_registry_only:
+        description: "Publish server.json to Official MCP Registry only (skips build/PyPI/npm)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +34,7 @@ jobs:
   # ---------------------------------------------------------------------------
   binaries:
     name: Build ${{ matrix.label }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -99,6 +105,7 @@ jobs:
   release:
     name: Publish PyPI + npm, cut the Release
     needs: binaries
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -236,6 +243,28 @@ jobs:
       - name: Publish to Official MCP Registry (OIDC)
         run: |
           set -euo pipefail
+          VERSION="$(node -p "require('./server.json').version")"
+          echo "Waiting for PyPI facet-mcp==${VERSION} and npm @mcptoolshop/facet@${VERSION} CDN visibility..."
+          pypi_ok=0
+          npm_ok=0
+          for attempt in $(seq 1 30); do
+            if [ "$pypi_ok" -eq 0 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/facet-mcp/${VERSION}/json")" = "200" ]; then
+              pypi_ok=1
+            fi
+            if [ "$npm_ok" -eq 0 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@mcptoolshop%2Ffacet/${VERSION}")" = "200" ]; then
+              npm_ok=1
+            fi
+            if [ "$pypi_ok" -eq 1 ] && [ "$npm_ok" -eq 1 ]; then
+              echo "Both registries serving ${VERSION} (attempt ${attempt}/30)."
+              break
+            fi
+            echo "Attempt ${attempt}/30: pypi_ok=${pypi_ok} npm_ok=${npm_ok}; sleeping 10s..."
+            sleep 10
+          done
+          if [ "$pypi_ok" -ne 1 ] || [ "$npm_ok" -ne 1 ]; then
+            echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
+            exit 1
+          fi
           MCP_PUBLISHER_VERSION="v1.8.23"
           MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
           TMP_DIR="$(mktemp -d)"
@@ -246,13 +275,28 @@ jobs:
           chmod +x "${TMP_DIR}/mcp-publisher"
           "${TMP_DIR}/mcp-publisher" validate server.json
           "${TMP_DIR}/mcp-publisher" login github-oidc
-          if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
-            echo "$OUTPUT"
-          elif echo "$OUTPUT" | grep -Eqi 'already exists|409|duplicate'; then
-            echo "::notice::Official MCP Registry already lists this version - treating rerun as idempotent"
-            echo "$OUTPUT"
-          else
-            echo "$OUTPUT" >&2
+          published=0
+          for retry in $(seq 1 5); do
+            if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
+              echo "$OUTPUT"
+              published=1
+              break
+            elif echo "$OUTPUT" | grep -Eqi 'already exists|409|duplicate'; then
+              echo "::notice::Official MCP Registry already lists this version - treating rerun as idempotent"
+              echo "$OUTPUT"
+              published=1
+              break
+            elif echo "$OUTPUT" | grep -Eqi 'package_version_not_found'; then
+              echo "::warning::MCP Registry validation hit package_version_not_found (retry ${retry}/5); sleeping 15s..."
+              echo "$OUTPUT"
+              sleep 15
+            else
+              echo "$OUTPUT" >&2
+              exit 1
+            fi
+          done
+          if [ "$published" -ne 1 ]; then
+            echo "::error::Failed to publish server.json after 5 retries"
             exit 1
           fi
 
@@ -262,3 +306,77 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           gh release edit "$TAG" --draft=false
+
+  mcp-registry-dispatch:
+    name: Publish to Official MCP Registry (dispatch)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wait for PyPI + npm visibility and publish server.json (OIDC)
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 -c "import json, pathlib; print(json.loads(pathlib.Path('server.json').read_text())['version'])")"
+          echo "Waiting for PyPI facet-mcp==${VERSION} and npm @mcptoolshop/facet@${VERSION} CDN visibility..."
+          pypi_ok=0
+          npm_ok=0
+          for attempt in $(seq 1 30); do
+            if [ "$pypi_ok" -eq 0 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/facet-mcp/${VERSION}/json")" = "200" ]; then
+              pypi_ok=1
+            fi
+            if [ "$npm_ok" -eq 0 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@mcptoolshop%2Ffacet/${VERSION}")" = "200" ]; then
+              npm_ok=1
+            fi
+            if [ "$pypi_ok" -eq 1 ] && [ "$npm_ok" -eq 1 ]; then
+              echo "Both registries serving ${VERSION} (attempt ${attempt}/30)."
+              break
+            fi
+            echo "Attempt ${attempt}/30: pypi_ok=${pypi_ok} npm_ok=${npm_ok}; sleeping 10s..."
+            sleep 10
+          done
+          if [ "$pypi_ok" -ne 1 ] || [ "$npm_ok" -ne 1 ]; then
+            echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
+            exit 1
+          fi
+          MCP_PUBLISHER_VERSION="v1.8.23"
+          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
+          chmod +x "${TMP_DIR}/mcp-publisher"
+          "${TMP_DIR}/mcp-publisher" validate server.json
+          "${TMP_DIR}/mcp-publisher" login github-oidc
+          published=0
+          for retry in $(seq 1 5); do
+            if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
+              echo "$OUTPUT"
+              published=1
+              break
+            elif echo "$OUTPUT" | grep -Eqi 'already exists|409|duplicate'; then
+              echo "::notice::Official MCP Registry already lists this version - treating rerun as idempotent"
+              echo "$OUTPUT"
+              published=1
+              break
+            elif echo "$OUTPUT" | grep -Eqi 'package_version_not_found'; then
+              echo "::warning::MCP Registry validation hit package_version_not_found (retry ${retry}/5); sleeping 15s..."
+              echo "$OUTPUT"
+              sleep 15
+            else
+              echo "$OUTPUT" >&2
+              exit 1
+            fi
+          done
+          if [ "$published" -ne 1 ]; then
+            echo "::error::Failed to publish server.json after 5 retries"
+            exit 1
+          fi
