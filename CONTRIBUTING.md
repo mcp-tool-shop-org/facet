@@ -13,6 +13,8 @@ full 8-tool `open3d>=0.20.0` measurement suite from PyPI):
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet.git
 cd facet
+# On minimal headless Ubuntu/Debian containers, open3d 0.20.0 links libusb-1.0.so.0:
+#   sudo apt-get update && sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1
 uv sync --frozen --python 3.12 --all-extras --dev
 ```
 

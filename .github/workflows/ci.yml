@@ -77,6 +77,11 @@ jobs:
       - name: Sync locked Python dependencies
         run: uv sync --frozen --all-extras --dev
 
+      # open3d 0.20.0's Linux manylinux_2_35 wheel links libusb-1.0.so.0 (and libGL),
+      # which minimal headless ubuntu-latest runners omit by default.
+      - name: Install headless Linux runtime libraries for Open3D 0.20.0
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1
+
       - name: Ruff lint
         run: uv run --frozen --all-extras ruff check .
 
