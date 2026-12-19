@@ -125,21 +125,17 @@ def test_t59_the_light_extra_is_declared_and_open3d_is_not_in_it():
 
 
 def test_t59_the_full_extra_carries_open3d_behind_a_version_marker():
-    """⚑ REWRITTEN 2026-08-09. This file previously asserted NO extra names
-    open3d at all, on E31 Ruling 3a's reading that a full tier "cannot be
-    declared".
+    """⚑ REWRITTEN 2026-08-09, UPDATED 2026-12-19 for open3d 0.20.0.
+    This file previously asserted NO extra names open3d at all, on E31 Ruling
+    3a's reading that a full tier "cannot be declared", and then pinned
+    `python_version < "3.13"` when open3d 0.19.0 published only cp38-cp312.
 
-    That claim was too strong and is corrected in the ruling. What cannot be
-    declared is the only open3d that exists FOR 3.13 - a direct-URL dev wheel
-    from Open3D's main-devel channel. open3d ITSELF publishes cp38-cp312 on
-    PyPI, and E31 measured the full tier at 0 OF 8 FAILING on py3.12. What
-    fails on 3.13 is RESOLUTION, not declaration.
-
-    So the requirement carries `python_version < "3.13"`, and the marker is the
-    load-bearing part: without it `pip install facet-mcp[measure-full]` fails
-    outright on 3.13. With it, the extra resolves without open3d there and the
-    four tools refuse with exit 4 - a clean four-of-eight rather than an
-    install error.
+    Upstream open3d 0.20.0 now publishes official PyPI wheels through cp314
+    (Python 3.11-3.14), while Python 3.15 still lacks a PyPI wheel or sdist.
+    So the marker moves from `< "3.13"` to `< "3.15"`: `pip install
+    "facet-mcp[measure-full]"` resolves all 8 measurement tools on Python
+    3.11-3.14 and degrades cleanly to 4-of-8 (exit 4 REFUSED on geometry tools)
+    on Python 3.15+.
     """
     from packaging.requirements import Requirement
     from packaging.markers import default_environment
@@ -152,7 +148,7 @@ def test_t59_the_full_extra_carries_open3d_behind_a_version_marker():
     marker = o3d[0].marker
     assert marker is not None, (
         "open3d is declared with NO marker - `pip install "
-        "facet-mcp[measure-full]` then fails outright on 3.13 instead of "
+        "facet-mcp[measure-full]` then fails outright on 3.15 instead of "
         "degrading to the four tools that do run")
 
     def holds(v):
@@ -160,10 +156,12 @@ def test_t59_the_full_extra_carries_open3d_behind_a_version_marker():
         env["python_version"] = v
         return marker.evaluate(env)
 
-    assert holds("3.12"), "open3d must be required where a wheel exists (3.12)"
-    assert holds("3.11"), "open3d must be required where a wheel exists (3.11)"
-    assert not holds("3.13"), (
-        "open3d must NOT be required on 3.13 - PyPI has no cp313 wheel and no "
+    for pyv in ("3.11", "3.12", "3.13", "3.14"):
+        assert holds(pyv), (
+            "open3d 0.20.0 publishes a PyPI wheel for %s and must be required"
+            % pyv)
+    assert not holds("3.15"), (
+        "open3d must NOT be required on 3.15 - PyPI has no cp315 wheel and no "
         "sdist, so requiring it makes the extra uninstallable there")
 
     # the full tier is a superset of the light one, or the names mislead

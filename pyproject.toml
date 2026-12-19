@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facet-mcp"
-version = "0.8.3"
+version = "0.9.0"
 description = "Query a governed decision record instead of reading it — facet's four-leg-verified SQLite+FTS5 index, served over MCP."
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -18,12 +19,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    # 3.13 added at 0.4.0: `requires-python` has said >=3.11 since 0.1.0 and the
-    # rig this is developed on runs 3.13.13, so omitting it understated support.
-    # ⚠ It is the base package that supports 3.13. The `[measure]` extra does too;
-    # the four open3d instruments do NOT, and cannot be made to from PyPI - see
-    # the optional-dependencies note below.
+    # 3.13 added at 0.4.0; 3.14 added at 0.9.0 now that open3d 0.20.0 publishes
+    # cp310-cp314 wheels on PyPI (verified 2026-12-19), unlocking all eight
+    # facet-measure tools on Python 3.11-3.14.
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Documentation",
     "Topic :: Text Processing :: Indexing",
 ]
@@ -85,9 +85,11 @@ measure-full = [
     "scipy",
     "trimesh",
     "pillow",
-    # 3.13 has no PyPI wheel and no sdist; see the note above. The marker makes
-    # that degrade to a refusal rather than an install failure.
-    "open3d; python_version < '3.13'",
+    # ⚑ UPDATED 2026-12-19 (v0.9.0): open3d 0.20.0 now publishes cp310-cp314
+    # wheels on PyPI; the marker moves from `< '3.13'` to `< '3.15'` so Python
+    # 3.11-3.14 receive all 8 facet-measure tools while >=3.15 degrades cleanly
+    # to the 4-of-8 refusal rather than an install failure.
+    "open3d>=0.20.0; python_version < '3.15'",
 ]
 
 [project.urls]
@@ -97,13 +99,15 @@ Source = "https://github.com/mcp-tool-shop-org/facet"
 Issues = "https://github.com/mcp-tool-shop-org/facet/issues"
 Changelog = "https://github.com/mcp-tool-shop-org/facet/blob/main/CHANGELOG.md"
 
-# Two commands, both already written and both already under test:
-#   facet-mcp    the stdio MCP server (six tools, the four-leg verify as a
-#                REFUSING health surface)  -> record_mcp.main
-#   facet-index  the index itself: build / verify / q / claims -> facet_index.main
+# Three commands, all under the shared 0/1/2/4 exit-code contract:
+#   facet-mcp      the stdio MCP server (six tools, the four-leg verify as a
+#                  REFUSING health surface)  -> record_mcp.main
+#   facet-index    the index itself: build / verify / q / claims -> facet_index.main
+#   facet-measure  the 3D mesh/texture measurement MCP server (eight tools) -> measure_mcp.main
 [project.scripts]
 facet-mcp = "record_mcp:main"
 facet-index = "facet_index:main"
+facet-measure = "measure_mcp:main"
 
 # The modules ship AS THEY ARE, from tools/, as top-level modules. This is
 # deliberate and it is the whole reason extraction costs nothing here: making
@@ -149,7 +153,7 @@ packages = ["diagnostics", "verify"]
 [dependency-groups]
 dev = [
     "build>=1.2.0",
-    "open3d==0.19.0; python_version < '3.13'",
+    "open3d==0.20.0; python_version < '3.15'",
     "opencv-python-headless>=4.10.0",
     "pip-audit>=2.9.0",
     "pyinstaller>=6.10.0",

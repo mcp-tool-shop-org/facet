@@ -228,13 +228,13 @@ def test_t63_the_open3d_hint_is_true_on_the_interpreter_it_runs_on(
     hint = measure_mcp._install_hint("open3d")
     assert "open3d" in hint
 
-    if sys.version_info < (3, 13):
+    if sys.version_info < (3, 15):
         assert "measure-full" in hint, (
             "on %d.%d open3d IS installable and the hint must name the extra: "
             "%r" % (sys.version_info[0], sys.version_info[1], hint))
     else:
         assert "sdist" in hint, (
-            "on 3.13 there is nothing to install; the hint must say why "
+            "on 3.15+ there is nothing to install; the hint must say why "
             "rather than name an extra that will not deliver it: %r" % hint)
-        assert "3.13" in hint, (
-            "the hint should name the interpreter it is refusing on: %r" % hint)
+        assert "3.15" in hint, (
+            "the hint should name the interpreter boundary it is refusing on: %r" % hint)

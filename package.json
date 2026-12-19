@@ -1,6 +1,7 @@
 {
   "name": "@mcptoolshop/facet",
-  "version": "0.8.3",
+  "version": "0.9.0",
+  "mcpName": "io.github.mcp-tool-shop-org/facet",
   "description": "Query a governed decision record instead of reading it — zero-prerequisite npx install (verified binary launcher) for facet's four-leg-verified SQLite+FTS5 record index, served over MCP.",
   "type": "commonjs",
   "license": "MIT",
@@ -12,6 +13,7 @@
   },
   "files": [
     "bin/",
+    "server.json",
     "README.md",
     "LICENSE"
   ],

@@ -130,10 +130,21 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--stem", default="plate")
     a = ap.parse_args()
+    trellis_repo = os.environ.get("TRELLIS_REPO") or (
+        os.path.join(os.environ["FACET_MODELS"], "TRELLIS.2-repo")
+        if os.environ.get("FACET_MODELS")
+        else None
+    )
+    if not trellis_repo or not os.path.isdir(trellis_repo):
+        sys.stderr.write(
+            "ANDON: TRELLIS.2-repo missing; set TRELLIS_REPO or FACET_MODELS "
+            "to an existing directory before running e32_route_preprocess.py\n"
+        )
+        sys.exit(4)
     if not os.path.isdir(a.out_dir):
         os.makedirs(a.out_dir)  # scripts create their own output directories
 
-    sys.path.insert(0, os.environ.get("TRELLIS_REPO", "E:/AI-Models/TRELLIS.2-repo"))
+    sys.path.insert(0, trellis_repo)
     # torch is imported HERE, not at module level, for the reason E23 ruled: a tool whose
     # recorded invocation form cannot answer `--help` without a GPU stack is not runnable
     # in a hermetic environment, and T62 pins exactly that. The sibling import below was

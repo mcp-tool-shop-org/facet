@@ -21,6 +21,18 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-19
+
+### Added
+- **`open3d>=0.20.0` Python 3.11-3.14 unification + `facet-measure` console script**: Expanded `[measure-full]` from `python_version < '3.13'` to `open3d>=0.20.0; python_version < '3.15'` now that upstream Open3D publishes official `cp310-cp314` wheels on PyPI, unlocking all 8 `facet-measure` tools on Python 3.11-3.14, and added `facet-measure = "measure_mcp:main"` to `[project.scripts]` (`T59`, `T63`).
+- **Per-field MCP JSON schema descriptions & complete 14-tool reference tables (`AUD-03`, `E19 Want 9`)**: Populated pure-ASCII `Field(description=...)` annotations across every parameter of all 6 `facet-mcp` tools and all 8 `facet-measure` tools (`tests/test_t103_mcp_field_descriptions.py`), and documented all 14 tools in `README.md` and the Starlight Handbook (`site/src/content/docs/handbook/reference.md`).
+- **UV-island-bounded hole dilation (`DEF-01`) & per-island stroke seam levelling (`DEF-02`)**: Added `--island-bounded` to `tools/texpass_finalize.py` (restricting Phase 1 flood strictly within 4-connected valid UV islands without wrap-around before 16-step mip-gutter dilation) and opt-in `--seam-sigma <float>` to `tools/texpass_iter.py commit` (applying per-island regularized Gaussian Shepard boundary tonal-offset levelling strictly onto newly committed texels while keeping `0.000000` delta on already-styled texels) (`tests/test_t105_island_dilation_and_seam_levelling.py`).
+- **OpenSSF Silver / OSPS Baseline-2 governance & Official MCP Registry manifest (`AUD-05`)**: Added `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `GOVERNANCE.md` (3-role constitution, DCO sign-off policy, `bus_factor = 1` continuity disclosure, and 19-control OSPS Baseline-2 evidence map), `server.json` (`io.github.mcp-tool-shop-org/facet`) with OIDC `mcp-publisher` publication in `release.yml`, and a release-notes file check in `T27`.
+
+### Fixed
+- **Sandboxed `texpass_iter.py selftest` (`DEF-07`) & environment-gated active route paths (`AUD-04`)**: Isolated `selftest` inside a `tempfile.TemporaryDirectory()` copy so live `--state` trees remain 100% byte-identical, and moved hardcoded rig paths in `reconstruct_mesh.py`, `sr_views.py`, `diagnostics/e32_route_preprocess.py`, and `texpass_loop.ps1` behind `$FACET_MODELS`, `$FACET_ASSETS`, `$FACET_PYTHON`, and `$BLENDER` with fail-closed exit-4 `REFUSED` halts (`tests/test_t104_selftest_sandbox_and_env_paths.py`).
+- **Governance & front-door documentation reconciliation (`AUD-01`, `AUD-02`, `AUD-07`)**: Reconciled `SHIP_GATE.md`, `SECURITY.md`, and `README.md` with committed `uv.lock` / `package-lock.json` manifests, `.github/dependabot.yml`, live 188-script / socket / path censuses, Node 24 CI runtime, and `@dogfood-lab/atlas@1.29.0`.
+
 ## [0.8.3] - 2026-12-08
 
 ### Security & CI

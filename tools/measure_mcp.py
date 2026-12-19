@@ -125,6 +125,9 @@ import re
 import subprocess
 import sys
 import tempfile
+from typing import Annotated
+
+from pydantic import Field
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -435,21 +438,18 @@ def _install_hint(missing):
         return ("Install the measurement extra:  pip install "
                 "facet-mcp[measure]")
     if missing == "open3d":
-        if sys.version_info < (3, 13):
+        if sys.version_info < (3, 15):
             return ("Install the full measurement extra:  pip install "
                     "facet-mcp[measure-full]  (it carries open3d on this "
                     "Python; all eight tools run)")
         return (
             "This tool needs open3d, and on Python %d.%d there is nothing to "
-            "install: open3d 0.19.0 is the latest release and publishes "
-            "cp38-cp312 wheels with NO sdist. facet-mcp[measure-full] carries "
-            "open3d only where a wheel exists (python_version < 3.13), so on "
-            "this interpreter it resolved WITHOUT it - deliberately, because "
-            "the alternative is an install that fails outright. The build this "
-            "route is developed against is 0.19.0+241aaee from Open3D's own "
-            "main-devel channel, an UNRELEASED dev build installed by direct "
-            "URL, which cannot be a declared dependency. Four of the eight "
-            "served tools need it; the other four run here already."
+            "install from PyPI yet: open3d 0.20.0 publishes cp310-cp314 wheels "
+            "with NO sdist. facet-mcp[measure-full] carries open3d only where "
+            "a wheel exists (python_version < 3.15), so on Python 3.15+ it "
+            "resolved WITHOUT it - deliberately, because the alternative is an "
+            "install that fails outright. Four of the eight served tools need "
+            "it; the other four run here already."
             % (sys.version_info[0], sys.version_info[1]))
     return ("The instrument imports %s and this environment does not have it. "
             "facet-mcp[measure] covers %s."
@@ -508,9 +508,14 @@ MEASURE_ANNOTATIONS = ToolAnnotations(
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def mesh_stats(glb: str, profile: str | None = None,
-               crop: str | None = None, crop_res: int | None = None,
-               bound: float | None = None, grid: int | None = None) -> dict:
+def mesh_stats(
+    glb: Annotated[str, Field(description="Path to the .glb mesh file to measure.")],
+    profile: Annotated[str | None, Field(description="Optional subject profile JSON path (e.g. profiles/character.json); explicit arguments override it.")] = None,
+    crop: Annotated[str | None, Field(description="Optional front-view face-rect crop window override ('x0,y0,x1,y1').")] = None,
+    crop_res: Annotated[int | None, Field(description="Optional reference crop resolution in pixels for face-rect area normalization.")] = None,
+    bound: Annotated[float | None, Field(description="Optional canonical half-extent bound override.")] = None,
+    grid: Annotated[int | None, Field(description="Optional silhouette raster grid resolution override.")] = None,
+) -> dict:
     """Measure this mesh identically to every other mesh.
 
     Wraps tools/verify/mesh_stats.py: components (welded AND unwelded, the
@@ -575,11 +580,15 @@ def mesh_stats(glb: str, profile: str | None = None,
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def mesh_topology(glb: str, slab: float | None = None,
-                  face_deg: float | None = None, sections: int | None = None,
-                  section_window: float | None = None,
-                  wall_gap: float | None = None,
-                  label: str | None = None) -> dict:
+def mesh_topology(
+    glb: Annotated[str, Field(description="Path to the .glb mesh file to inspect for boundary edges, non-manifold edges, shells, and hollow double walls.")],
+    slab: Annotated[float | None, Field(description="Optional extremal floor-slab thickness fraction override.")] = None,
+    face_deg: Annotated[float | None, Field(description="Optional coplanar/dihedral angle threshold in degrees.")] = None,
+    sections: Annotated[int | None, Field(description="Optional number of cross-section planes for nested-wall scanning.")] = None,
+    section_window: Annotated[float | None, Field(description="Optional cross-section height window fraction.")] = None,
+    wall_gap: Annotated[float | None, Field(description="Optional inner-to-outer wall separation threshold in canonical units.")] = None,
+    label: Annotated[str | None, Field(description="Optional human-readable subject label echoed into the topology payload.")] = None,
+) -> dict:
     """The topology facts mesh_stats does not print.
 
     Wraps tools/diagnostics/e14_topology.py (the Director ruled the family in,
@@ -649,12 +658,17 @@ def mesh_topology(glb: str, slab: float | None = None,
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def reach_ceiling(prep: str, sets: str = "2,4,6,8,12",
-                  facing_min: float | None = None,
-                  head_facing_min: float | None = None,
-                  bias: float | None = None, noffs: float | None = None,
-                  elev: str | None = None, cams: str | None = None,
-                  restrict_mask: str | None = None) -> dict:
+def reach_ceiling(
+    prep: Annotated[str, Field(description="Path to bake-prep directory containing meta.json, mask.npy, pos.npy, nor.npy, and prep_uv.glb.")],
+    sets: Annotated[str, Field(description="Comma-separated ring camera counts to evaluate (default '2,4,6,8,12').")] = "2,4,6,8,12",
+    facing_min: Annotated[float | None, Field(description="Optional body surface-to-camera cosine floor override.")] = None,
+    head_facing_min: Annotated[float | None, Field(description="Optional head-band surface-to-camera cosine floor override.")] = None,
+    bias: Annotated[float | None, Field(description="Optional raycast occlusion depth bias override.")] = None,
+    noffs: Annotated[float | None, Field(description="Optional normal offset before raycast visibility testing.")] = None,
+    elev: Annotated[str | None, Field(description="Optional extra elevated cameras ORed onto the flat ring ('yaw:el,yaw:el').")] = None,
+    cams: Annotated[str | None, Field(description="Optional explicit camera list replacing the flat ring entirely ('yaw:el,yaw:el,...').")] = None,
+    restrict_mask: Annotated[str | None, Field(description="Optional path to a .npy boolean mask over valid texels (requires cams to be set).")] = None,
+) -> dict:
     """How much of this surface can a given camera set actually paint?
 
     Wraps tools/diagnostics/e08_ceiling.py: the reachable-texel ceiling over
@@ -737,13 +751,19 @@ def reach_ceiling(prep: str, sets: str = "2,4,6,8,12",
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def thin_extent_curve(glb: str, aspect: str | None = None,
-                      margin: float | None = None,
-                      fit_axis: str | None = None, views: str | None = None,
-                      el: float | None = None, values: str | None = None,
-                      region_a: str | None = None, region_b: str | None = None,
-                      region_name: str | None = None,
-                      z_tol: float | None = None) -> dict:
+def thin_extent_curve(
+    glb: Annotated[str, Field(description="Path to the .glb mesh file for front-to-back thin-structure extent measurement.")],
+    aspect: Annotated[str | None, Field(description="Optional render aspect ratio string (e.g. 'W:H').")] = None,
+    margin: Annotated[float | None, Field(description="Optional orthographic framing margin multiplier.")] = None,
+    fit_axis: Annotated[str | None, Field(description="Optional camera framing fit axis ('height' or 'width').")] = None,
+    views: Annotated[str | None, Field(description="Optional comma-separated camera yaw angles in degrees.")] = None,
+    el: Annotated[float | None, Field(description="Optional camera elevation angle in degrees.")] = None,
+    values: Annotated[str | None, Field(description="Optional comma-separated thin_extent thresholds in canonical units.")] = None,
+    region_a: Annotated[str | None, Field(description="First orthogonal view bounding box ('VIEW:x0,y0,x1,y1'); must be paired with region_b.")] = None,
+    region_b: Annotated[str | None, Field(description="Second orthogonal view bounding box ('VIEW:x0,y0,x1,y1'); must be paired with region_a.")] = None,
+    region_name: Annotated[str | None, Field(description="Optional label for the 3D region defined by region_a and region_b.")] = None,
+    z_tol: Annotated[float | None, Field(description="Optional vertical Z tolerance when intersecting region_a and region_b.")] = None,
+) -> dict:
     """What does this thin-structure threshold cost on THIS mesh?
 
     Wraps tools/diagnostics/e12_thin_curve.py (the Director ruled the family
@@ -816,10 +836,16 @@ def thin_extent_curve(glb: str, aspect: str | None = None,
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def offsurface_rate(prep: str, aspect: str | None = None,
-                    margin: float | None = None, fit_axis: str | None = None,
-                    v_ext: float | None = None, sample: int | None = None,
-                    seed: int | None = None, label: str | None = None) -> dict:
+def offsurface_rate(
+    prep: Annotated[str, Field(description="Path to bake-prep directory containing meta.json, mask.npy, pos.npy, and prep_uv.glb.")],
+    aspect: Annotated[str | None, Field(description="Optional camera aspect ratio used to derive emit-pixel world units.")] = None,
+    margin: Annotated[float | None, Field(description="Optional camera framing margin used in emit-pixel unit derivation.")] = None,
+    fit_axis: Annotated[str | None, Field(description="Optional camera fit axis ('height' or 'width') for emit-pixel derivation.")] = None,
+    v_ext: Annotated[float | None, Field(description="Optional explicit override for emit-camera vertical world extent.")] = None,
+    sample: Annotated[int | None, Field(description="Optional number of UV-valid texels to sample deterministically.")] = None,
+    seed: Annotated[int | None, Field(description="Optional RNG seed for deterministic texel sampling.")] = None,
+    label: Annotated[str | None, Field(description="Optional human-readable subject label echoed into the payload.")] = None,
+) -> dict:
     """Does this bake's position map lie on the mesh? - the BAKE half.
 
     Wraps tools/diagnostics/e12_offsurface.py (the Director ruled the family
@@ -891,12 +917,17 @@ def offsurface_rate(prep: str, aspect: str | None = None,
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def texel_provenance(prep: str, state: str, stage1: str, order: str,
-                     facing_min: float | None = None,
-                     edge_dist: float | None = None,
-                     render: str | None = None,
-                     regions: str | None = None,
-                     out_json: str | None = None) -> dict:
+def texel_provenance(
+    prep: Annotated[str, Field(description="Path to the bake-prep directory.")],
+    state: Annotated[str, Field(description="Path to the brush state directory containing job_<key>/ subdirectories.")],
+    stage1: Annotated[str, Field(description="Path to the stage-1 atlas PNG (_holes.png and _styled_mask.npy sit beside it).")],
+    order: Annotated[str, Field(description="Comma-separated stroke job keys in commit order (e.g. 'y+045_e+00,y+315_e+00').")],
+    facing_min: Annotated[float | None, Field(description="Optional surface-to-camera cosine floor override for replay.")] = None,
+    edge_dist: Annotated[float | None, Field(description="Optional distance-transform peel threshold in pixels.")] = None,
+    render: Annotated[str | None, Field(description="Optional head render path to sample through (writes claim.npy into state/; refused on sealed trees).")] = None,
+    regions: Annotated[str | None, Field(description="Optional region specification JSON path for per-region provenance breakdown.")] = None,
+    out_json: Annotated[str | None, Field(description="Optional output path to persist the raw provenance JSON.")] = None,
+) -> dict:
     """Where did this pixel's colour come from - projected, synthesised, or
     dilated?
 
@@ -1054,7 +1085,11 @@ def texel_provenance(prep: str, state: str, stage1: str, order: str,
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def anchor_check(a: str, b: str, grid: int | None = None) -> dict:
+def anchor_check(
+    a: Annotated[str, Field(description="Path to the recorded baseline artifact.")],
+    b: Annotated[str, Field(description="Path to the caller-replayed candidate artifact to compare against a.")],
+    grid: Annotated[int | None, Field(description="Optional N for the N x N spatial difference-concentration grid (default 8).")] = None,
+) -> dict:
     """Does this recorded output still reproduce from its recorded
     parameters? - the COMPARE half.
 
@@ -1127,8 +1162,11 @@ def anchor_check(a: str, b: str, grid: int | None = None) -> dict:
 
 
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
-def measure_report(left: dict | None = None, right: dict | None = None,
-                   sheet: dict | None = None) -> dict:
+def measure_report(
+    left: Annotated[dict | None, Field(description="Baseline payload previously returned by a facet-measure tool (must be paired with right).")] = None,
+    right: Annotated[dict | None, Field(description="Candidate payload from the same facet-measure tool, server version, instrument hash, and config hash.")] = None,
+    sheet: Annotated[dict | None, Field(description="Optional gate1_sheet composition spec dict (requires twins, asset, prov, out, and masks unless no_error=true).")] = None,
+) -> dict:
     """Put the numbers on one sheet beside the reference.
 
     Two halves, either or both:

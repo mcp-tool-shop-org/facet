@@ -42,6 +42,11 @@ ap.add_argument("--prep", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--surface-aware", action="store_true",
                 help="E07 L1: nearest painted texel in 3D instead of an atlas-space flood")
+ap.add_argument("--island-bounded", action="store_true",
+                help="DEF-01: restrict atlas-space hole flood strictly within valid UV "
+                     "islands (valid & ~grown) without wrap-around so unpainted holes "
+                     "never inherit colour across UV gutters from unrelated islands, "
+                     "then run 16-step mip-gutter dilation into ~valid only")
 # The gate is on SOURCE DISTANCE, in median triangle edges — the failure mode itself.
 # It replaces a back-facing-normal threshold withdrawn at E07 Gate 0.5: normal
 # disagreement is a PROXY for "sourced from elsewhere on the figure", and the proxy
@@ -58,6 +63,9 @@ ap.add_argument("--max-frac-beyond", type=float, default=0.05,
                 help="ANDON: halt if more than this share of lookups exceed --beyond-edges")
 ap.add_argument("--json", help="write the lookup measurements here")
 args = ap.parse_args()
+if args.surface_aware and args.island_bounded:
+    raise AssertionError(
+        "ANDON: --surface-aware and --island-bounded are mutually exclusive finalize modes")
 
 atlas = np.asarray(Image.open(os.path.join(args.state, "atlas.png")).convert("RGB"),
                    dtype=np.float32) / 255.0
@@ -68,9 +76,16 @@ RES = atlas.shape[0]
 have = valid & ~holes
 need = valid & holes
 img = atlas.copy()
-print(f"[finalize] filling {int(need.sum()):,} hole texels "
-      f"({'surface-aware' if args.surface_aware else 'atlas-space flood'})", flush=True)
-rep = {"mode": "surface_aware" if args.surface_aware else "atlas_flood",
+_mode_label = (
+    "surface-aware" if args.surface_aware
+    else ("island-bounded flood" if args.island_bounded else "atlas-space flood")
+)
+_mode_key = (
+    "surface_aware" if args.surface_aware
+    else ("island_bounded" if args.island_bounded else "atlas_flood")
+)
+print(f"[finalize] filling {int(need.sum()):,} hole texels ({_mode_label})", flush=True)
+rep = {"mode": _mode_key,
        "hole_texels": int(need.sum()), "painted_texels": int(have.sum())}
 
 if args.surface_aware:
@@ -139,6 +154,37 @@ if args.surface_aware:
             f"edges, over the {args.max_frac_beyond*100:.0f}% limit.")
     grown = valid.copy()                 # every valid texel now carries colour
     STEPS = 16                           # gutter only, for mips
+elif args.island_bounded:
+    if not (have.any()):
+        raise AssertionError(
+            "ANDON: nothing is painted - nowhere to source colour from")
+    grown = have.copy()
+    island_steps = 0
+    # Phase 1 (DEF-01): non-wrapping 4-neighbour flood strictly within valid UV islands.
+    # Gutter texels (~valid) are never written here, so colour cannot hop across gutters
+    # into unrelated UV islands.
+    for _ in range(max(RES * 2, 96)):
+        if not (valid & ~grown).any():
+            break
+        acc = np.zeros((RES, RES, 3), dtype=np.float32)
+        cnt = np.zeros((RES, RES), dtype=np.float32)
+        gf = grown.astype(np.float32)
+        acc[1:, :] += img[:-1, :] * gf[:-1, :, None]
+        cnt[1:, :] += gf[:-1, :]
+        acc[:-1, :] += img[1:, :] * gf[1:, :, None]
+        cnt[:-1, :] += gf[1:, :]
+        acc[:, 1:] += img[:, :-1] * gf[:, :-1, None]
+        cnt[:, 1:] += gf[:, :-1]
+        acc[:, :-1] += img[:, 1:] * gf[:, 1:, None]
+        cnt[:, :-1] += gf[:, 1:]
+        fill = valid & ~grown & (cnt > 0.0)
+        if not fill.any():
+            break
+        img[fill] = acc[fill] / cnt[fill][..., None]
+        grown |= fill
+        island_steps += 1
+    rep["island_flood_steps"] = island_steps
+    STEPS = 0
 else:
     grown = have.copy()
     STEPS = 96
@@ -159,7 +205,30 @@ for step in range(STEPS):
 left = int((valid & ~grown).sum())
 if left:
     img[valid & ~grown] = img[have].mean(axis=0)
+    if args.island_bounded:
+        grown |= valid
 rep["mean_fallback"] = left
+if args.island_bounded:
+    # Phase 2 (DEF-01): 16-step non-wrapping mip-gutter dilation into ~valid only,
+    # running AFTER all valid islands (including isolated mean-fallback islands) are
+    # sealed so gutter texels never walk back into any valid island.
+    for _ in range(16):
+        acc = np.zeros((RES, RES, 3), dtype=np.float32)
+        cnt = np.zeros((RES, RES), dtype=np.float32)
+        gf = grown.astype(np.float32)
+        acc[1:, :] += img[:-1, :] * gf[:-1, :, None]
+        cnt[1:, :] += gf[:-1, :]
+        acc[:-1, :] += img[1:, :] * gf[1:, :, None]
+        cnt[:-1, :] += gf[1:, :]
+        acc[:, 1:] += img[:, :-1] * gf[:, :-1, None]
+        cnt[:, 1:] += gf[:, :-1]
+        acc[:, :-1] += img[:, 1:] * gf[:, 1:, None]
+        cnt[:, :-1] += gf[:, 1:]
+        fill = ~valid & ~grown & (cnt > 0.0)
+        if not fill.any():
+            break
+        img[fill] = acc[fill] / cnt[fill][..., None]
+        grown |= fill
 if args.surface_aware:
     # E14 Ruling 31d.1. In this mode `grown = valid.copy()` runs BEFORE the loop
     # (line 135), so `valid & ~grown` is empty by construction and `left` is 0 on

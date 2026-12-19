@@ -1,11 +1,14 @@
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -17,6 +20,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
 
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <strong>A styled 2D concept goes in. A textured 3D asset comes out.</strong><br>
   Local-first — your own GPU, with a metered cloud step where it will not fit<br>
@@ -38,20 +42,37 @@ Named for both halves of the problem: the polygons, and the face they have to ho
 The route itself is a set of local scripts you invoke against paths you type — clone
 the repo and read [getting started](https://mcp-tool-shop-org.github.io/facet/handbook/getting-started/).
 
-**Two servers ship as a package** — the record index, so an assistant can query the
-evidence trail instead of reading it, and **as of v0.4.0 the measurement server**, so two
-assets measured months apart go through one code path.
+**Two MCP servers and one CLI ship as packages** — the record index, so an assistant can
+query the evidence trail instead of reading it, and the 3D measurement server (added in
+v0.4.0 and unified across Python 3.11–3.14 in v0.9.0), so two assets measured months apart
+go through one provenance-hashed code path.
 
 ```bash
-npx @mcptoolshop/facet               # the record index; zero-prerequisite, no Python needed
-pip install facet-mcp[measure-full]  # + the measurement tools and their instruments
+npx @mcptoolshop/facet                 # record index MCP/CLI; zero-prerequisite binary launcher
+pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-measure tools
 ```
 
 `facet-mcp` is the stdio MCP server over the record (six tools, with the four-leg verify
-as a refusing health surface) and `facet-index` is the index itself (`build` / `verify` /
-`q` / `claims`). Run either from inside a checkout; `--db` names a different index.
+as a refusing health surface), `facet-index` is the one-shot CLI (`build` / `verify` /
+`q` / `claims`), and `facet-measure` (registered as a console script in v0.9.0) is the
+stdio MCP server over the eight numeric 3D mesh and texture comparators. Run `facet-mcp`
+or `facet-index` from inside a checkout, or pass `--db` / `$FACET_INDEX_DB`.
 
-### The measurement server — new in v0.4.0
+### `facet-mcp` — 6 decision-record MCP tools
+
+Every parameter carries an explicit JSON Schema `description` (`T103`) and every tool
+declares 4-hint `ToolAnnotations`:
+
+| Tool | Parameters | Mutability & Behavior |
+|---|---|---|
+| `record_health` | *(none)* | Read-only. Returns certificate health (`SERVING`, `SERVING_STALE`, or `REFUSING`), per-leg four-leg status, and corpus staleness delta. |
+| `record_query` | `q: str`, `limit: int = 10` (`1..50`), `table: str = "all"` | Read-only. BM25-ranked SQLite FTS5 search across `"all"` or one of `"experiments"`, `"rulings"`, `"handoffs"`, `"claims"`, `"laws"`, `"phenomena"`, `"profile_decisions"`, `"artifacts"`. Refuses if unverified. |
+| `record_get` | `table: str`, `key: str` | Read-only. Point lookup of a single indexed row by primary key or `id` returned from `record_query`. |
+| `record_claims` | *(none)* | Read-only. Sweeps current-state prose claims across governed docs against indexed ground truth. |
+| `record_verify` | *(none)* | Idempotent sidecar write (`<db>.cert.json`). Executes the four verification legs (`determinism`, `independent-count`, `no-dangling-pointers`, `seeded-questions`). |
+| `record_build` | *(none)* | Idempotent derived-DB rebuild (`docs/index/facet.db` + `<db>.cert.json`) from the markdown corpus, followed immediately by four-leg verification. |
+
+### `facet-measure` — 8 numeric 3D measurement MCP tools (updated in v0.9.0)
 
 `facet-measure` answers the **numeric half** of a comparison and never says whether output
 is good. Every payload carries the server version, the instrument's own file hash and a
@@ -61,33 +82,28 @@ property the whole thing exists for.
 Verified by running a **verb** rather than `--help` — a control mesh returns 786,432 faces
 with a full identity envelope on a machine with no checkout on it.
 
-**What you get depends on one thing, and it is your Python version:**
-
-| your Python | `[measure-full]` gives you |
+| your Python | `pip install "facet-mcp[measure-full]"` gives you |
 |---|---|
-| **3.11 / 3.12** | **all eight tools** — `open3d` installs from PyPI |
-| **3.13** | four tools; `mesh_stats`, `mesh_topology`, `measure_report`, `anchor_check` |
+| **3.11 / 3.12 / 3.13 / 3.14** | **all eight tools** — `open3d>=0.20.0` installs official `cp310–cp314` wheels from PyPI |
+| **3.15+** (or `facet-mcp[measure]`) | four light tools (`mesh_stats`, `mesh_topology`, `anchor_check`, `measure_report`); the four Open3D raycast/UV tools exit **`4` REFUSED** naming `open3d` |
 
-`open3d` 0.19.0 is the latest *release* and publishes cp38–cp312 wheels with **no sdist**,
-so on 3.13 there is nothing on PyPI to install. The extra carries it behind
-`python_version < "3.13"`, so the install **succeeds** there and the four geometry tools
-exit **`4` REFUSED** naming what they need — rather than the whole install failing.
+*⚑ Updated in place at v0.9.0 (2026-12-19): through v0.8.3 `open3d 0.19.0` published only
+`cp38–cp312` wheels on PyPI, so Python 3.13 defaulted to 4-of-8 tools unless an Open3D
+`main-devel` wheel URL was installed manually ([E31](docs/experiments/E31-ruling.md)).
+Upstream `open3d 0.20.0` now ships `cp310–cp314` wheels on PyPI, moving the marker to
+`python_version < '3.15'`. Note that the identity envelope still records the instrument
+file hash rather than third-party library versions.*
 
-**To get all eight on Python 3.13**, Open3D publishes current cp313 wheels on its rolling
-devel channel. A direct URL is fine on a command line; it is only banned inside published
-package metadata:
-
-```bash
-# Linux — stable filename, no build hash
-pip install https://github.com/isl-org/Open3D/releases/download/main-devel/open3d-0.19.0-cp313-cp313-manylinux_2_35_x86_64.whl
-```
-
-⚠ **On Windows and macOS the devel wheels are `+<sha>`-suffixed** (`open3d-0.19.0+63e30be-cp313-cp313-win_amd64.whl`
-at the time of writing) and the name moves as `main` moves — list the assets on
-[the `main-devel` release](https://github.com/isl-org/Open3D/releases/tag/main-devel) and
-take the current one. **That build is what this route's own open3d-dependent numbers were
-measured against**, and it is a real comparability boundary: the identity envelope records
-the instrument's hash, not its dependencies — [E31](docs/experiments/E31-ruling.md).
+| Tool | Extra Tier | Parameters | Wrapped Instrument & Measurement |
+|---|---|---|---|
+| `mesh_stats` | `[measure]` | `glb`, `head_band="0.78,1.00"`, `grid=256`, `curv_samples=4000`, `profile=None` | `verify/mesh_stats.py` — vertex/face census, orthogonal silhouette areas, head-band polygon share, surface curvature. |
+| `mesh_topology` | `[measure]` | `mesh: list[str]` | `diagnostics/e14_topology.py` — connected components, boundary/non-manifold edges, watertightness, Euler characteristic. |
+| `anchor_check` | `[measure]` | `left`, `right`, `label="anchor"` | `verify/anchor_compare.py` — byte, pixel, `.npy` array, or JSON equivalence check across files or state directories. |
+| `measure_report` | `[measure]` | `left=None`, `right=None`, `sheet=None` | In-process hash-guarded payload diff (`left` + `right`, zero external deps) or `verify/gate1_sheet.py` comparison PNG (`sheet`). |
+| `reach_ceiling` | `[measure-full]` | `prep`, `cameras=None`, `elevated=None`, `facing_min=0.20`, `margin=1.204`, `aspect="752,1024"`, `fit_axis="height"` | `diagnostics/e08_ceiling.py` — Open3D raycast upper bound of valid UV texels reachable by a camera ring. |
+| `thin_extent_curve` | `[measure-full]` | `glb`, `aspect="752,1024"`, `fit_axis="height"`, `margin=1.204`, `yaws="0..315"`, `elevations="0..0"` | `diagnostics/e12_thin_curve.py` — front/back raycast view-ray thickness percentiles for `--thin-extent`. |
+| `offsurface_rate` | `[measure-full]` | `prep`, `stage1` | `diagnostics/e12_offsurface.py` — share of projected stage-1 paint landing on invalid/off-surface UV texels. |
+| `texel_provenance` | `[measure-full]` | `prep`, `stage1`, `final_atlas`, `final_holes=None`, `glb=None` | `diagnostics/texel_provenance.py` — `reference` / `brush` / `dilation` valid-texel attribution shares (+ per-component breakdown). |
 
 *Through v0.3.1 the wheel held two `.py` files and none of the measurement instruments,
 so an installed measurement server had nothing to invoke. Nobody noticed for four
@@ -335,13 +351,25 @@ code](docs/known-defects.md).
   not of one subject: measured on one asset, **unmeasured on the other four**.
 - **The blade band takes 0.00% of stage-1 reference** on all eight cameras — steel on a
   grey backdrop sits exactly on the key's own threshold. The union rescues 55.72%.
-- **Stroke seams are not levelled.** A provenance boundary steps **5.5×** ordinary texture
-  variation; the region the Director named steps **9.5×**.
-- **Dilation bleeds between unrelated atlas islands** — 74.9% of dilated texels take their
-  colour from another island, from a median 0.177 away on a figure 1.0 tall. ⚠ **That share is
-  in atlas texels and is not a claim about what a camera sees**: dilation is 26.95% of the
-  written atlas and **4.95% of rendered figure pixels**, a ratio of 0.18×. Paint lives in big
-  charts, holes live in small ones, so a dilated texel is cheap in screen space.
+- **Stroke seams are not levelled by default (opt-in `--seam-sigma` added in v0.9.0).** On
+  the recorded historical runs, a provenance boundary steps **5.5×** ordinary texture
+  variation; the region the Director named steps **9.5×**. ⚑ **Updated at v0.9.0:**
+  `texpass_iter.py commit --seam-sigma <float>` now provides per-island regularized
+  Gaussian Shepard boundary tonal-offset levelling onto newly committed texels (keeping
+  `0.000000` delta on already-styled texels and cutting synthetic boundary steps by `>75%`
+  in `T105`, while `selftest` now runs in an isolated temporary directory so live `--state`
+  trees stay byte-identical in `T104`); default commits remain unlevelled for historical
+  replay parity until ruled on a live subject sheet.
+- **Default atlas-flood dilation bleeds between unrelated islands (`--island-bounded` and
+  `--surface-aware` available).** Under the legacy default flood, 74.9% of dilated texels
+  take their colour from another island, from a median 0.177 away on a figure 1.0 tall. ⚠
+  **That share is in atlas texels and is not a claim about what a camera sees**: dilation
+  is 26.95% of the written atlas and **4.95% of rendered figure pixels**, a ratio of 0.18×.
+  Paint lives in big charts, holes live in small ones, so a dilated texel is cheap in screen
+  space. ⚑ **Updated at v0.9.0:** `texpass_finalize.py --island-bounded` restricts Phase 1
+  atlas flood strictly to `valid & ~grown` without wrap-around before 16-step mip-gutter
+  dilation (eliminating cross-gutter bleed in `T105` alongside `--surface-aware` 3D
+  nearest-neighbour fill).
 - **⚑ The defect that decides acceptance is carried by the PAINT, not by any fill** — regions
   wearing another material's colour, which no speckle statistic can see. Measured three ways by
   three sessions in three spaces: **91.05% `reference`-carried at 0.99× enrichment**, dead on
@@ -445,8 +473,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1380 passing at two seats' hands, with
-  paths-gated CI on the 1323 hermetic ones.
+- **Tests ride the commit that touches the code** — 1405 passing at two seats' hands, with
+  paths-gated CI on the 1348 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -504,27 +532,31 @@ sweep re-runnable; the full policy is in [SECURITY.md](SECURITY.md):
   credential-shaped file tracked.
 - **No telemetry.** None collected, none sent. There is no opt-out because there is
   nothing to opt out of.
-- **Network egress:** two tools open a socket — `restylize_views.py`
-  and `texpass_brush.py` — and both call a ComfyUI HTTP API at `--host`, **default
-  `127.0.0.1:8188`**. Nothing else in `tools/` makes a network call.
+- **Network egress:** across all 188 Python scripts under `tools/`, only two open a socket
+  — `restylize_views.py` and `texpass_brush.py` — and both call a ComfyUI HTTP API at
+  `--host`, **default `127.0.0.1:8188`** (`brush_cloud_step.py` and
+  `e12_pair_cloud_step.py` author local workflow JSONs without opening sockets, and the
+  published `facet-mcp` / `facet-measure` servers make zero network calls).
 - **Permissions:** ordinary user. No elevation, no service install, no system-settings
   or registry writes.
 
 Three sharp edges are disclosed rather than claimed away, because a security note that
-only lists reassurances is not a threat model: **file operations are not sandboxed**
-(a tool writes wherever its arguments say); **absolute local paths are baked into many
-tools and docs** — 114 occurrences across 26 files, not secrets but a disclosure of one
-machine's layout, and the reason most tools will not run unmodified elsewhere; and
-**unexpected failures surface as Python tracebacks in the unpublished research
-scripts**, with no `--debug` gate. Deliberate halts are `ANDON:` messages carrying the
-measurement that fired them. That is the research-instrument contract, and
+only lists reassurances is not a threat model: **file operations are not sandboxed** in the
+unpublished research scripts (a script writes wherever its arguments say); **historical
+experiment scripts and transcripts record workstation paths** — active route entrypoints
+(`reconstruct_mesh.py`, `sr_views.py`, `diagnostics/e32_route_preprocess.py`,
+`texpass_loop.ps1`) now resolve `$FACET_MODELS`, `$FACET_ASSETS`, `$FACET_PYTHON`, and
+`$BLENDER` and fail closed with exit `4` (`REFUSED`) when unset (`T104`), while 112
+historical occurrences across 24 replay scripts under `tools/` retain `E:\AI\...`
+provenance paths; and **unexpected failures surface as Python tracebacks in the unpublished
+research scripts**, with no `--debug` gate. Deliberate halts are `ANDON:` messages carrying
+the measurement that fired them. That is the research-instrument contract, and
 [SHIP_GATE.md](SHIP_GATE.md) records exactly when it stops being good enough — which for
-the two commands facet *installs* it did, at 0.2.0: `facet-index` and `facet-mcp` return
-`0` ok / `1` user error / `2` runtime error — and, since
+the three commands `facet-mcp` *installs* (`facet-index`, `facet-mcp`, `facet-measure`) it
+did: they return `0` ok / `1` user error / `2` runtime error — and, since
 [E22](docs/experiments/E22-ruling.md), **`4` REFUSED** for a fired gate or a failing
-`verify` leg, which is the tool working and telling you not to proceed rather than a
-runtime error. All of them refuse with a structured failure naming the next step rather
-than a traceback ([E21](docs/experiments/E21-cli-contract-report.md)).
+`verify` leg, refusing with a structured failure naming the next step rather than a
+traceback ([E21](docs/experiments/E21-cli-contract-report.md)).
 
 **And the gates in those two commands are no longer deletable.** Every ANDON in what
 facet installs `raise`s; a bare `assert` is a statement `python -O` removes silently,
@@ -556,20 +588,22 @@ Blender 5.x, Python 3.11+ with `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`,
 `spandrel`, `torch`. A local ComfyUI install is needed only for the inpainting brush.
 Developed against an RTX 5090; VRAM headroom matters more than raw speed.
 
-**Two interpreters, and the split is deliberate.** The suite, the served MCP tools and
-every measurement run under the environment carrying the CI pins (3.12). The
-reconstruction stage runs under a second one pinned to **3.10**, because the TRELLIS
-wheels it needs are built for it. A tool that fails to import is usually being asked from
-the other one.
+**Environment architecture.** The suite, the served MCP tools (`facet-mcp` and
+`facet-measure`, all 8 tools via `open3d>=0.20.0` across Python 3.11–3.14), and every
+measurement run under a locked Python 3.11–3.14 environment (`uv.lock`). On workstations
+running `TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` CUDA extensions (such as Python
+3.13 + `torch` CUDA `sm_120`), reconstruction runs in `$FACET_MODELS/trellis2-env` (or an
+explicit `-Python` / `--trellis-repo` path).
 
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1380** tests and `python -m pytest -m "not artifacts"`
-runs the **1323** CI reproduces.
+Locally, `python -m pytest` runs all **1405** tests and `python -m pytest -m "not artifacts"`
+runs the **1348** CI reproduces.
 
 ---
 
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   Built by <a href="https://mcp-tool-shop.github.io/">MCP Tool Shop</a>
 </p>

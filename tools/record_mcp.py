@@ -90,6 +90,9 @@ import re
 import sqlite3
 import sys
 from datetime import datetime, timezone
+from typing import Annotated
+
+from pydantic import Field
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -162,7 +165,7 @@ CERT_SCHEMA_ACCEPTED = (CERT_SCHEMA, "facet-record-index-certificate/1")
 # publish on a mismatch, because bin/facet.js installs an EXACT pinned version
 # from PyPI - a drift here ships a wrapper that fetches a package that does not
 # exist.
-SERVER_VERSION = "0.8.3"
+SERVER_VERSION = "0.9.0"
 
 # The env var exists so tests and scratch runs bind a copy instead of the
 # tracked artifact. It selects WHICH derived DB, never which corpus.
@@ -795,8 +798,16 @@ WRITER_ANNOTATIONS = ToolAnnotations(
 
 
 @srv.tool(annotations=READER_ANNOTATIONS)
-def record_query(query: str, limit: int = 8, table: str | None = None,
-                 arc: str | None = None) -> dict:
+def record_query(
+    query: Annotated[str, Field(
+        description="Search phrase (1-500 chars); the record's own words work best.")],
+    limit: Annotated[int, Field(
+        description="Maximum ranked rows to return (1-50, default 8).")] = 8,
+    table: Annotated[str | None, Field(
+        description="Optional table filter: rulings, laws, experiments, handoffs, artifacts, phenomena, decisions, or prose.")] = None,
+    arc: Annotated[str | None, Field(
+        description="Optional experiment/arc label filter (e.g. 'E14'), matched case-insensitively against file and anchor.")] = None,
+) -> dict:
     """What did we decide about X, and where is it written.
 
     Ranked rows from the record's index; each carries file, line, anchor, table
@@ -876,8 +887,16 @@ GET_MAX_LINES = 400
 
 
 @srv.tool(annotations=READER_ANNOTATIONS)
-def record_get(file: str, anchor: str | None = None, locator: str | None = None,
-               max_lines: int = GET_DEFAULT_LINES) -> dict:
+def record_get(
+    file: Annotated[str, Field(
+        description="Repo-relative markdown path from a record_query row (e.g. 'docs/experiments/E14-ruling.md').")],
+    anchor: Annotated[str | None, Field(
+        description="Row anchor from record_query (e.g. 'Ruling 25c'). Supply anchor or locator.")] = None,
+    locator: Annotated[str | None, Field(
+        description="Exact findable line substring as an alternative to anchor.")] = None,
+    max_lines: Annotated[int, Field(
+        description="Maximum markdown lines to return from the anchor block (1-400, default 120).")] = GET_DEFAULT_LINES,
+) -> dict:
     """Give me the full text at this anchor.
 
     Takes a file plus an anchor (or a raw locator) from a record_query row and

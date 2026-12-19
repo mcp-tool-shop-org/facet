@@ -59,6 +59,12 @@ steps **5.5× ordinary texture variation** (median |ΔL| 0.02876 across, 0.00523
 the forehead the Director named is **9.5×**. Dilation boundaries are nearly flat at 1.5–1.75
 — dilation blends *from* its neighbour by construction — so the step is a brush-boundary
 phenomenon, not an artifact of the denominator.
+⚑ **UPDATED IN PLACE 2026-12-19 (`v0.9.0`):** `tools/texpass_iter.py` now implements opt-in
+`commit --seam-sigma <float>` per-island regularized Gaussian Shepard tonal-offset levelling
+strictly on newly committed `hidx` texels (preserving `0.000000` delta on already-styled
+texels, zero cross-gutter bleed, and `>75%` boundary-step reduction in `T105`), and isolates
+`texpass_iter.py selftest` inside a temporary scratch copy so live `--state` directories stay
+byte-identical (`T104`). Omitting `--seam-sigma` preserves historical byte-identical commits.
 
 **Dilation still bleeds between unrelated islands.** Down from 75% of hole texels to 33.9%
 of the atlas, but dilation-filled texels remain **4.8× enriched** in visible blotches
@@ -126,6 +132,13 @@ texel pairs are in different islands and touching *directly*, half of them more 
 apart on the surface. The fix is a surface neighbourhood, not a predicate: nearest painted
 texel in 3D sources from a median **0.00253 — below one triangle edge**, a 70× shrink, closer
 for 92.4% of the same texels.
+⚑ **UPDATED IN PLACE 2026-12-19 (`v0.9.0`):** When 3D `pos.npy` lookup (`--surface-aware`) is
+not selected, `tools/texpass_finalize.py --island-bounded` now executes a non-wrapping
+4-connected Phase 1 flood gated on `valid & ~grown` (preventing gutter hopping and atlas
+border wrap-around across separated UV islands, routing completely unpainted isolated islands
+to `mean_fallback`, and then running Phase 2's 16-step mip-gutter dilation into `~valid` only;
+verified in `T105`). Legacy default mode remains unchanged for byte-identical `E02..E06`
+replays.
 
 **⚠ `bake_hero_fuse.py:257` carries the identical unconstrained flood.** Not on the current
 route — the E06 recipe invokes `bake_hero_prep`, `project_twins`, the loop, `finalize` and

@@ -17,9 +17,10 @@ is to say exactly what they do.
 |---------|-----------|
 | `main` | Yes — the record is the product; `main` is the only supported state |
 
-`main` carries the current state of every instrument and the evidence behind it.
-`v0.1.0` is cut at the close of the E19 treatment — see [CHANGELOG.md](CHANGELOG.md)
-for what it marks and what it deliberately does not.
+`main` carries the current state of every instrument and the evidence behind it
+(current release line: `v0.9.0`; `v0.1.0` was the initial E19 extraction cut —
+see [CHANGELOG.md](CHANGELOG.md) for what each release marks and what it
+deliberately does not).
 
 ## Reporting a vulnerability
 
@@ -69,20 +70,26 @@ re-run them.
 
 ### Network egress
 
-Two tools of thirty-six make network calls, and both call the **same local
-endpoint**:
+Across all **188 Python scripts** under `tools/` (plus `texpass_loop.ps1` and
+`replay_strokes.sh`), **zero published MCP modules** (`record_mcp.py`,
+`measure_mcp.py`, `facet_index.py`) import `socket`, `urllib`, `requests`, or
+`http.client`. Within the unpublished local research bench, exactly **two**
+scripts open a network connection, and both target the **same local endpoint**:
 
 | tool | what it calls |
 |---|---|
 | `tools/restylize_views.py` | a ComfyUI HTTP API at `--host`, **default `127.0.0.1:8188`** |
 | `tools/texpass_brush.py` | the same ComfyUI HTTP API, same default |
 
-Nothing else in `tools/` opens a socket. Both hosts are operator-supplied, so
-pointing them at a remote ComfyUI is possible and is your decision — the default is
-loopback and the repo never changes it for you.
+Nothing else in `tools/` opens a socket (`tools/brush_cloud_step.py` and
+`tools/e12_pair_cloud_step.py` author local workflow JSON files, check backdrop
+invariance on operator-downloaded PNGs, and append local `.jsonl` run logs
+without opening network connections). Both ComfyUI hosts are operator-supplied,
+so pointing them at a remote ComfyUI is possible and is your decision — the
+default is loopback and the repo never changes it for you.
 
-Image *generation* for the experiments runs on Comfy Cloud, invoked by the operator
-outside these scripts. No credential for that service lives in this repo.
+Cloud GPU generation steps, when used, are invoked by the operator outside these
+scripts. No credential for any cloud service lives in this repo.
 
 ### Permissions required
 
@@ -96,22 +103,27 @@ and Blender on `PATH` (or its absolute path) for the render and mesh stages.
 - **File operations are not sandboxed.** There is no allow-list of directories and
   no confinement — a tool writes wherever its arguments say. Treat these as scripts
   you are running deliberately, not as a hardened CLI. Point them at scratch trees.
-- **Absolute local paths are baked into many tools and docs** (`E:\AI\...`,
-  `E:\AI-Models\...` — 114 occurrences across 26 files). They are not secrets, but
-  they do disclose one machine's directory layout, and they mean most tools will
-  not run unmodified on another rig.
-- **Unexpected failures surface as Python tracebacks — in the 36 unpublished
-  research scripts.** ⚑ **Corrected at 0.2.0**, and the narrowing is the point:
-  the two commands facet actually installs, `facet-index` and `facet-mcp`, no
-  longer do this. An unexpected exception leaves them as a structured failure
-  (`message` / `cause` / `hint`) and `--debug` restores the traceback; a fired
-  gate leaves as `GATE_FIRED` carrying its own `ANDON:` text. Measured before and
-  after through a subprocess — [E21](docs/experiments/E21-cli-contract-report.md),
-  T29. Everything under `tools/` that is *not* one of those two still prints a raw
-  traceback and still carries no `--debug`, deliberately: that is the
-  research-instrument contract, and retrofitting an error registry across the
-  instruments that produced four accepted assets is a large change to
-  accepted-asset tooling bought for a checkbox.
+- **Workstation path disclosures vs. environment-gated active entrypoints.**
+  Published entrypoints (`facet-mcp`, `facet-index`, `facet-measure`,
+  `@mcptoolshop/facet`) contain zero machine-specific paths, and as of `v0.9.0`
+  active route entrypoints (`reconstruct_mesh.py`, `sr_views.py`,
+  `diagnostics/e32_route_preprocess.py`, `texpass_loop.ps1`) resolve model,
+  asset, Python, and Blender locations from `$FACET_MODELS`, `$FACET_ASSETS`,
+  `$FACET_PYTHON`, and `$BLENDER` — failing closed with exit code `4` (`REFUSED`)
+  when unset or absent (`T104`). Historical experiment/replay scripts under
+  `tools/` (112 occurrences across 24 tool files) and recorded command
+  transcripts in `docs/` retain `E:\AI\...` and `E:\AI-Models\...` path literals
+  as provenance evidence (*previously 114 occurrences across 26 files at `v0.1.0`*).
+- **Unexpected failures surface as Python tracebacks — in the unpublished
+  research scripts.** ⚑ **Corrected at 0.2.0 and expanded to three commands at
+  0.9.0**: the three commands `facet-mcp` installs (`facet-index`, `facet-mcp`,
+  and `facet-measure`) emit structured refusals (`message` / `cause` / `hint` on
+  CLI commands, structured JSON envelopes / `ToolError` on MCP calls) rather than
+  raw tracebacks, with `--debug` restoring presentation-only tracebacks and
+  `4 = REFUSED` signaling fired `ANDON:` gates or failed verification legs
+  ([E21](docs/experiments/E21-cli-contract-report.md), T29). Unpublished
+  research scripts under `tools/` deliberately keep raw Python tracebacks and
+  `ANDON:` raises.
 - **No `--allow-*` escape hatches, by ruling.** Where a tool performs an
   irreversible step, the gate lives *inside* that tool with no skip flag — the
   practice earned in E08 Amendment 32, after a shell chain walked past a fired
