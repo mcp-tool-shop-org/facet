@@ -17,10 +17,10 @@
     "py_files_total": 117
   },
   "provenance": {
-    "corpus_files": 438,
-    "corpus_files_before_self_exclusion": 448,
+    "corpus_files": 439,
+    "corpus_files_before_self_exclusion": 449,
     "probe_interpreter": "E:\\AI-Models\\facet-env\\Scripts\\python.exe",
-    "probe_interpreter_version": "3.12.13",
+    "probe_interpreter_version": "3.12.16",
     "probe_skipped": false,
     "probe_timeout_s": 90,
     "self_documents_excluded": [
@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 102
+    "test_files": 106
   },
   "rows": [
     {
@@ -61,9 +61,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 8,
-      "cited_count_raw": 13,
+      "cited_count": 9,
+      "cited_count_raw": 14,
       "cited_in": [
+        "README.md",
         "docs/experiments/E30-polish-anchor-gates-kickoff.md",
         "docs/experiments/E30-polish-anchor-gates-report.md",
         "docs/experiments/E30-predictions.md",
@@ -114,7 +115,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 107,
+      "lines": 108,
       "parse_error": null
     },
     {
@@ -149,7 +150,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 111,
+      "lines": 113,
       "parse_error": null
     },
     {
@@ -242,7 +243,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 136,
+      "lines": 138,
       "parse_error": null
     },
     {
@@ -273,7 +274,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 109,
+      "lines": 111,
       "parse_error": null
     },
     {
@@ -310,7 +311,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 200,
+      "lines": 202,
       "parse_error": null
     },
     {
@@ -347,7 +348,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 571,
+      "lines": 573,
       "parse_error": null
     },
     {
@@ -407,7 +408,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 202,
+      "lines": 204,
       "parse_error": null
     },
     {
@@ -465,7 +466,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 132,
+      "lines": 133,
       "parse_error": null
     },
     {
@@ -497,7 +498,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "no flag surface: no argparse or no add_argument",
       "invocable": false,
-      "lines": 88,
+      "lines": 87,
       "parse_error": null
     },
     {
@@ -536,7 +537,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "no flag surface: no argparse or no add_argument",
       "invocable": false,
-      "lines": 152,
+      "lines": 154,
       "parse_error": null
     },
     {
@@ -571,7 +572,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 225,
+      "lines": 228,
       "parse_error": null
     },
     {
@@ -609,7 +610,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 272,
+      "lines": 274,
       "parse_error": null
     },
     {
@@ -656,7 +657,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "no flag surface: no argparse or no add_argument",
       "invocable": false,
-      "lines": 105,
+      "lines": 108,
       "parse_error": null
     },
     {
@@ -687,7 +688,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 249,
+      "lines": 250,
       "parse_error": null
     },
     {
@@ -757,7 +758,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 172,
+      "lines": 173,
       "parse_error": null
     },
     {
@@ -783,7 +784,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 227,
+      "lines": 228,
       "parse_error": null
     },
     {
@@ -819,7 +820,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 666,
+      "lines": 669,
       "parse_error": null
     },
     {
@@ -848,7 +849,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 178,
+      "lines": 180,
       "parse_error": null
     },
     {
@@ -878,7 +879,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 488,
+      "lines": 490,
       "parse_error": null
     },
     {
@@ -907,7 +908,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 115,
+      "lines": 117,
       "parse_error": null
     },
     {
@@ -939,7 +940,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 302,
+      "lines": 305,
       "parse_error": null
     },
     {
@@ -965,7 +966,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 169,
+      "lines": 171,
       "parse_error": null
     },
     {
@@ -1000,7 +1001,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 460,
+      "lines": 462,
       "parse_error": null
     },
     {
@@ -1029,7 +1030,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 125,
+      "lines": 126,
       "parse_error": null
     },
     {
@@ -1060,7 +1061,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 145,
+      "lines": 146,
       "parse_error": null
     },
     {
@@ -1094,9 +1095,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 17,
-      "cited_count_raw": 20,
+      "cited_count": 18,
+      "cited_count_raw": 21,
       "cited_in": [
+        "README.md",
         "docs/experiments/E04-armT-halt2.md",
         "docs/experiments/E04-executor-session-record.md",
         "docs/experiments/E04-h4-ceiling.md",
@@ -1124,7 +1126,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 355,
+      "lines": 357,
       "parse_error": null
     },
     {
@@ -1156,7 +1158,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 262,
+      "lines": 264,
       "parse_error": null
     },
     {
@@ -1186,7 +1188,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 200,
+      "lines": 202,
       "parse_error": null
     },
     {
@@ -1218,7 +1220,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 291,
+      "lines": 292,
       "parse_error": null
     },
     {
@@ -1246,7 +1248,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 186,
+      "lines": 188,
       "parse_error": null
     },
     {
@@ -1275,7 +1277,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 161,
+      "lines": 162,
       "parse_error": null
     },
     {
@@ -1322,7 +1324,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 153,
+      "lines": 155,
       "parse_error": null
     },
     {
@@ -1358,7 +1360,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 327,
+      "lines": 330,
       "parse_error": null
     },
     {
@@ -1414,7 +1416,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 120,
+      "lines": 124,
       "parse_error": null
     },
     {
@@ -1460,7 +1462,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 281,
+      "lines": 284,
       "parse_error": null
     },
     {
@@ -1496,7 +1498,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 384,
+      "lines": 386,
       "parse_error": null
     },
     {
@@ -1617,7 +1619,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 103,
+      "lines": 104,
       "parse_error": null
     },
     {
@@ -1656,7 +1658,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 254,
+      "lines": 255,
       "parse_error": null
     },
     {
@@ -1724,7 +1726,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 132,
+      "lines": 133,
       "parse_error": null
     },
     {
@@ -1761,7 +1763,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 247,
+      "lines": 248,
       "parse_error": null
     },
     {
@@ -1864,7 +1866,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 189,
+      "lines": 191,
       "parse_error": null
     },
     {
@@ -1898,7 +1900,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 169,
+      "lines": 170,
       "parse_error": null
     },
     {
@@ -1930,7 +1932,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 184,
+      "lines": 185,
       "parse_error": null
     },
     {
@@ -1994,7 +1996,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 115,
+      "lines": 116,
       "parse_error": null
     },
     {
@@ -2014,10 +2016,11 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 21,
-      "cited_count_raw": 27,
+      "cited_count": 22,
+      "cited_count_raw": 28,
       "cited_in": [
         "CLAUDE.md",
+        "README.md",
         "docs/experiments/E10-offsurface-r4ab-predictions.md",
         "docs/experiments/E10-offsurface-r4ab-report.md",
         "docs/experiments/E10-offsurface-ruling.md",
@@ -2048,7 +2051,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 115,
+      "lines": 117,
       "parse_error": null
     },
     {
@@ -2070,9 +2073,10 @@
       "b2_literals": [
         "mcp-tool-shop__saltroad-style-lora__saltroad_style_v2_lowlr_000001500.safetensors"
       ],
-      "cited_count": 8,
-      "cited_count_raw": 9,
+      "cited_count": 9,
+      "cited_count_raw": 10,
       "cited_in": [
+        "README.md",
         "docs/experiments/E12-handoff13-predictions.md",
         "docs/experiments/E12-repair-pair-sidecar.md",
         "docs/experiments/E12-task4-pair-sidecar.md",
@@ -2091,7 +2095,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 272,
+      "lines": 274,
       "parse_error": null
     },
     {
@@ -2214,7 +2218,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 174,
+      "lines": 176,
       "parse_error": null
     },
     {
@@ -2238,9 +2242,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 8,
-      "cited_count_raw": 12,
+      "cited_count": 9,
+      "cited_count_raw": 13,
       "cited_in": [
+        "README.md",
         "docs/experiments/E12-task2b-report.md",
         "docs/experiments/E14-handoff2-predictions.md",
         "docs/experiments/E14-handoff2-report.md",
@@ -2259,7 +2264,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 244,
+      "lines": 245,
       "parse_error": null
     },
     {
@@ -2285,7 +2290,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 204,
+      "lines": 206,
       "parse_error": null
     },
     {
@@ -2350,7 +2355,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 227,
+      "lines": 228,
       "parse_error": null
     },
     {
@@ -2383,7 +2388,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 289,
+      "lines": 292,
       "parse_error": null
     },
     {
@@ -2458,7 +2463,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 155,
+      "lines": 156,
       "parse_error": null
     },
     {
@@ -2522,7 +2527,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 384,
+      "lines": 388,
       "parse_error": null
     },
     {
@@ -2552,7 +2557,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 110,
+      "lines": 112,
       "parse_error": null
     },
     {
@@ -2584,7 +2589,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 257,
+      "lines": 259,
       "parse_error": null
     },
     {
@@ -2618,7 +2623,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 241,
+      "lines": 245,
       "parse_error": null
     },
     {
@@ -2653,7 +2658,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 285,
+      "lines": 288,
       "parse_error": null
     },
     {
@@ -2686,7 +2691,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 247,
+      "lines": 249,
       "parse_error": null
     },
     {
@@ -2720,7 +2725,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 238,
+      "lines": 239,
       "parse_error": null
     },
     {
@@ -2749,7 +2754,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 173,
+      "lines": 174,
       "parse_error": null
     },
     {
@@ -2777,7 +2782,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 113,
+      "lines": 114,
       "parse_error": null
     },
     {
@@ -2811,7 +2816,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 188,
+      "lines": 191,
       "parse_error": null
     },
     {
@@ -2841,7 +2846,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 132,
+      "lines": 133,
       "parse_error": null
     },
     {
@@ -2874,7 +2879,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 141,
+      "lines": 143,
       "parse_error": null
     },
     {
@@ -2907,7 +2912,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 188,
+      "lines": 189,
       "parse_error": null
     },
     {
@@ -2969,7 +2974,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 335,
+      "lines": 338,
       "parse_error": null
     },
     {
@@ -2997,7 +3002,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 204,
+      "lines": 208,
       "parse_error": null
     },
     {
@@ -3024,9 +3029,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 15,
-      "cited_count_raw": 21,
+      "cited_count": 16,
+      "cited_count_raw": 22,
       "cited_in": [
+        "README.md",
         "docs/experiments/E14-gate0-report.md",
         "docs/experiments/E27-measurement-mcp-report.md",
         "docs/experiments/E27-predictions.md",
@@ -3052,7 +3058,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 266,
+      "lines": 267,
       "parse_error": null
     },
     {
@@ -3084,7 +3090,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 129,
+      "lines": 130,
       "parse_error": null
     },
     {
@@ -3138,20 +3144,21 @@
       "anchored": true,
       "anchored_basename_only": true,
       "anchored_in": [
+        "tests/test_t104_selftest_sandbox_and_env_paths.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "anchored_in_basename_only": [
+        "tests/test_t104_selftest_sandbox_and_env_paths.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "b1_literals": [],
-      "b2_literals": [
-        "E:/AI-Models/TRELLIS.2-repo"
-      ],
-      "cited_count": 4,
-      "cited_count_raw": 4,
+      "b2_literals": [],
+      "cited_count": 5,
+      "cited_count_raw": 5,
       "cited_in": [
+        "README.md",
         "docs/experiments/E32-report.md",
         "docs/experiments/E33-report.md",
         "docs/experiments/E33-the-first-performer-through-the-route.md",
@@ -3170,7 +3177,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 170,
+      "lines": 181,
       "parse_error": null
     },
     {
@@ -3337,7 +3344,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 240,
+      "lines": 242,
       "parse_error": null
     },
     {
@@ -3395,7 +3402,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 210,
+      "lines": 211,
       "parse_error": null
     },
     {
@@ -3434,7 +3441,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 98,
+      "lines": 99,
       "parse_error": null
     },
     {
@@ -3457,9 +3464,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 7,
-      "cited_count_raw": 11,
+      "cited_count": 8,
+      "cited_count_raw": 12,
       "cited_in": [
+        "README.md",
         "docs/experiments/E14-executor-kickoff.md",
         "docs/experiments/E14-handoff9-report.md",
         "docs/experiments/E27-measurement-mcp-report.md",
@@ -3477,7 +3485,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 142,
+      "lines": 143,
       "parse_error": null
     },
     {
@@ -3660,7 +3668,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 98,
+      "lines": 99,
       "parse_error": null
     },
     {
@@ -3720,7 +3728,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 132,
+      "lines": 133,
       "parse_error": null
     },
     {
@@ -3757,9 +3765,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 26,
-      "cited_count_raw": 30,
+      "cited_count": 27,
+      "cited_count_raw": 31,
       "cited_in": [
+        "README.md",
         "docs/experiments/E01-facial-structure-ceiling.md",
         "docs/experiments/E04-armT-halt2.md",
         "docs/experiments/E04-coverage-pass.md",
@@ -3796,7 +3805,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 247,
+      "lines": 249,
       "parse_error": null
     },
     {
@@ -3973,7 +3982,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 135,
+      "lines": 137,
       "parse_error": null
     },
     {
@@ -3997,9 +4006,10 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 14,
-      "cited_count_raw": 21,
+      "cited_count": 15,
+      "cited_count_raw": 22,
       "cited_in": [
+        "README.md",
         "docs/experiments/E07-gate0.md",
         "docs/experiments/E07-the-atlas-is-not-a-neighbourhood.md",
         "docs/experiments/E08-executor-kickoff.md",
@@ -4024,7 +4034,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 280,
+      "lines": 283,
       "parse_error": null
     },
     {
@@ -4053,7 +4063,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 179,
+      "lines": 181,
       "parse_error": null
     },
     {
@@ -4103,7 +4113,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 230,
+      "lines": 248,
       "parse_error": null
     },
     {
@@ -4179,7 +4189,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 188,
+      "lines": 189,
       "parse_error": null
     }
   ],
@@ -4205,6 +4215,6 @@
     "parse_args_module_level": 100,
     "parse_errors": 0,
     "subject_bound_b1": 11,
-    "subject_bound_b2": 12
+    "subject_bound_b2": 11
   }
 }

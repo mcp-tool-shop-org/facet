@@ -92,7 +92,7 @@
           "path": ".github/release-notes-v0.9.0.md"
         },
         {
-          "hash": "95f784f1c020d2d2f82071cd6f46390edbe7df3026de6988e6fc2d60f133a7f4",
+          "hash": "9bc9e931f7e1180c7eb7890928702dfbb1b4a16c07a9e954072b8f09023767aa",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -2238,19 +2238,19 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "1df4c427ea46fc712497ced779c561245b16046d1a01c206bffc49dd8b8173b6",
+          "hash": "6e73e2410dc9e2d2cb4f44c828c0f5f94dce7c345594d105f9026036679b9a5e",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "33473e4712a6b50a72c089d0e20d3d779bb1695acb6d8174ea359fbc1e7138cb",
+          "hash": "0b983dd6622dc69b24b6c01fe1c55a8d15a8927c06bed1f55660a093a2a97847",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "da60c0333336bcc8ff6f090f262a51960d4ba1975b914d802f668c63b0b7a2c5",
+          "hash": "229b3d74e7ef9b92be86d8f6bf4cf8865e21e012bfe8610c3a22c3df3f4d6173",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "310b9b5d043030e9e39697ad73fbdbb7fb1ee070749cbf302e80263a77109ed9",
+          "hash": "7f1af175651f7af0ad19084e63259279a02e0cc520e9bf52fad9ae63ecf4b5d8",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2509,7 +2509,7 @@
           "path": "CODE_OF_CONDUCT.md"
         },
         {
-          "hash": "20b3915d23ce57f09297660291c1f7c9edbd4d8d06288e6449188d99195facf0",
+          "hash": "ff3ed54cf93d24e1588870ab45ed32cabc7da5050e9f01f63419c55c324ce7b0",
           "path": "CONTRIBUTING.md"
         },
         {
@@ -11878,6 +11878,15 @@
           "dir": "",
           "job": "hermetic",
           "programs": [
+            "sudo",
+            "uv"
+          ],
+          "step": "Install headless Linux runtime libraries for Open3D 0.20.0"
+        },
+        {
+          "dir": "",
+          "job": "hermetic",
+          "programs": [
             "uv"
           ],
           "step": "Ruff lint"
@@ -12817,7 +12826,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "703e1069cd821d3a50f66218266e92f948bf08bf",
+    "commit": "b3b71ed0046ef7a9d0dcb928bcdad6cc8ea6001f",
     "tracked": 925
   },
   "landings": [
@@ -20428,6 +20437,17 @@
         }
       ],
       "target": "tests/test_t101_rig_report.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/instrument-census.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tests/test_t104_selftest_sandbox_and_env_paths.py",
       "writers": []
     },
     {

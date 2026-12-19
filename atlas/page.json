@@ -22,64 +22,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 8,
+      "added": 0,
       "assigned": 0,
-      "changed": 38,
+      "changed": 6,
       "moved": 0,
-      "parts": 7,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci's push trigger now also names `CODE_OF_CONDUCT.md`, `GOVERNANCE.md` and `server.json`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "Release now also checks server.json.",
-        "subjects": [
-          ".github/workflows/release.yml",
-          "server.json"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "facet-measure (pyproject.toml) is a new command. It runs tools/measure_mcp.py.",
-        "subjects": [
-          "pyproject.toml",
-          "tools/measure_mcp.py"
-        ]
-      },
-      {
         "kind": "landing",
-        "sentence": "README.md is now also read by pyproject.toml and tests/test_t27_packaging_shape.py.",
+        "sentence": "tests/test_t104_selftest_sandbox_and_env_paths.py is now read by docs/instrument-census.json.",
         "subjects": [
-          "README.md",
-          "pyproject.toml",
-          "tests/test_t27_packaging_shape.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "server.json is now read by tests/test_t27_packaging_shape.py.",
-        "subjects": [
-          "server.json",
-          "tests/test_t27_packaging_shape.py"
+          "tests/test_t104_selftest_sandbox_and_env_paths.py",
+          "docs/instrument-census.json"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "8 files added and 38 changed content, across 7 parts.",
+        "sentence": "6 files changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d834510d4bb258cd6f409a791b8091c8ecc2e90a",
-      "generatedAt": "2026-12-08T09:46:43.202Z"
+      "commit": "703e1069cd821d3a50f66218266e92f948bf08bf",
+      "generatedAt": "2026-12-19T15:45:15.541Z"
     },
     "unchanged": false
   },
@@ -102,7 +70,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 18,
+      "either": 19,
       "partLabels": [
         "bin",
         "tools"
@@ -112,7 +80,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 12
+      "shared": 13
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -165,7 +133,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "703e1069cd821d3a50f66218266e92f948bf08bf",
+  "commit": "b3b71ed0046ef7a9d0dcb928bcdad6cc8ea6001f",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (495 files); code in Python (297), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
@@ -449,7 +417,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-19T15:45:15.541Z",
+  "generatedAt": "2026-12-19T16:07:33.194Z",
   "limits": [
     "8 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 5 more.",
     "93 writes and 56 reads use paths built at run time and are not named here.",
