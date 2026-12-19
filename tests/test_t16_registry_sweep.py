@@ -27,10 +27,10 @@ SWEEP = "diagnostics/e04_registry_sweep.py"
 
 # profile -> (exit code, undecided count, _per_invocation count)
 END_STATE = {
-    "beast": (0, 0, 4),
-    "ship": (0, 0, 4),
-    "prop": (1, 1, 4),
-    "character": (1, 18, 2),
+    "beast": (0, 0, 9),
+    "ship": (0, 0, 9),
+    "prop": (1, 1, 9),
+    "character": (1, 18, 7),
 }
 # 84, not c284693's 85: T14 (E16 Ruling 4a) reclassified texpass_iter's
 # edge-frac as CODE in the sweep's section-6 transcription, so it leaves the
@@ -50,7 +50,12 @@ END_STATE = {
 # at. A value-based classification would have moved the undecided counts too,
 # so that invariance is the evidence the classification is right rather than
 # convenient.
-TOTAL_FLAGS = 85
+#
+# 90 from 2026-12-19: project_twins gained five opt-in face-banding flags
+# (blend-power, harmonize-anchor, head-front-bias, seam-level, seam-sigma-3d;
+# T107), each inert on the default route and classified _per_invocation in all
+# four profiles (+5 _per_invocation, exit codes and undecided counts invariant).
+TOTAL_FLAGS = 90
 
 
 def _run_sweep(profile):

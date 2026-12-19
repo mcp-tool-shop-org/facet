@@ -81,6 +81,23 @@ pauldrons and arms below horizontal: the pauldron may bridge the upper arm into 
 a way a skeleton fitter cannot separate, and merchant and halle have no pauldrons to do it.
 Nobody has measured that, and it must not be written here as though somebody had.
 
+⚑ **UPDATED IN PLACE 2026-12-19 (axilla X-slice & local UniRig comparison):** Horizontal
+X-slice clearance across Drell's axilla/pauldron band (`h = 0.65..0.75`) measures
+`0.0008–0.0014` (zero gap; upper arm and pauldron fused into the breastplate shell) on both
+`_drell_apose_proxy.glb` (`201,360` verts) and `_drell_trueapose_proxy.glb` (`205,645` verts,
+even though `trueapose` opens a `0.0489` gap at the wrist/hip band `h = 0.45` versus `0.0126`
+in narrow `apose`). Only `_drell_wide_proxy.glb` (`211,579` verts) lifts the arms above
+`h = 0.70`, exposing a continuous torso cylinder below. Head-to-head against the cloud rigger,
+local MIT `VAST-AI/UniRig` (`E:/AI-Models/unirig-env`, PyTorch SDPA) rigs all three Drell
+proxies plus textured `A1` (`717,287` verts) and quadruped `dragon_hero.glb` (`727,268` verts)
+in place at `100.0000%` `--require-same-shape` (`0.000e+00` vertex displacement, `100%` UV
+preservation): `34` joints on `drell_apose` and `drell_wide` (clavicles + finger chains), `28`
+joints on `drell_trueapose` and `A1`, and `27` joints on `dragon_hero` (`4` legs + `4`-bone
+tail; `0` wing bones under default Articulation-XL). `tools/rig_anatomy.py` maps generic
+`bone_0..bone_N` outputs into `mixamo` or `armature` joint names without touching BIN bytes
+(`T106`), and `tools/base_pose_check.py` measures both axilla clearance (`h = 0.65..0.75`) and
+wrist-to-hip gap (`h = 0.40..0.55`) directly on any candidate GLB (`T108`).
+
 ---
 
 ## ⚠ SUPERSEDED CLAIM, kept for the sequence — "the variable is SEPARATION"
@@ -267,6 +284,21 @@ constant once measured rather than a per-character judgement.
 ⚠ **Not yet measured.** The bisection has not been run. Until it is, a shipping pose from
 this route needs either a small rotation off a lucky bind pose, or weight repair, and
 neither is currently automated.
+
+⚑ **UPDATED IN PLACE 2026-12-19 (`pose_rig.py` 3D kNN weight smoothing + DQS + clavicle split):**
+Three distinct bind-pose/deformation regimes separate under measurement: (1) narrow `apose`
+(`L_gap = 0.0126` at `h = 0.45`) leaks 3D Euclidean hand weights onto hip tassets; (2) `45°`
+`trueapose` (`L_gap = 0.0489` at `h = 0.45`) eliminates hip-tasset bleed while keeping
+`h = 0.65..0.75` bridged; (3) open-axilla T-pose / wide bind poses avoid both bridges, and on
+the `-110°` `drell_wide` stress benchmark (`tools/pose_rig.py --dqs --clavicle-split 0.25
+--knn-smooth 2 --knn-k 24 --knn-sigma 0.010 --knn-radius 0.018`), 3D welded-position Gaussian
+kNN weight smoothing combined with preserve-volume dual-quaternion skinning and `25%/75%`
+clavicle/upper-arm rotation sharing cuts `>4x` stretched spike edges by `84.5%`
+(`1,888 -> 292`) and reduces `p99.9` edge stretch from `6.499x` to `3.272x` with zero
+geometry/UV alteration (`T106`). For held props, `tools/prop_mount.py` mounts a
+`prop_scale.py`-calibrated prop into a named hand socket on a posed figure (`1,150 mm`
+`longsword_hero.glb` on posed UniRig+kNN Drell: `min = 0.000 mm`, `contact_area = 87.3 cm²` on
+`tools/verify/prop_contact.py`; `T108`).
 
 ### One more property of the service's output, recorded so nobody debugs it twice
 

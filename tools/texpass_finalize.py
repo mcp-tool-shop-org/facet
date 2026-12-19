@@ -162,27 +162,89 @@ elif args.island_bounded:
     island_steps = 0
     # Phase 1 (DEF-01): non-wrapping 4-neighbour flood strictly within valid UV islands.
     # Gutter texels (~valid) are never written here, so colour cannot hop across gutters
-    # into unrelated UV islands.
-    for _ in range(max(RES * 2, 96)):
-        if not (valid & ~grown).any():
-            break
-        acc = np.zeros((RES, RES, 3), dtype=np.float32)
-        cnt = np.zeros((RES, RES), dtype=np.float32)
-        gf = grown.astype(np.float32)
-        acc[1:, :] += img[:-1, :] * gf[:-1, :, None]
-        cnt[1:, :] += gf[:-1, :]
-        acc[:-1, :] += img[1:, :] * gf[1:, :, None]
-        cnt[:-1, :] += gf[1:, :]
-        acc[:, 1:] += img[:, :-1] * gf[:, :-1, None]
-        cnt[:, 1:] += gf[:, :-1]
-        acc[:, :-1] += img[:, 1:] * gf[:, 1:, None]
-        cnt[:, :-1] += gf[:, 1:]
-        fill = valid & ~grown & (cnt > 0.0)
-        if not fill.any():
-            break
-        img[fill] = acc[fill] / cnt[fill][..., None]
-        grown |= fill
-        island_steps += 1
+    # into unrelated UV islands. Uses active-frontier indexing so a 4096x4096 atlas floods
+    # in seconds rather than allocating full RESxRESx3 dense buffers on every 1-px step.
+    def _step_frontier(fy, fx, target_mask):
+        """Return unique (ny, nx) in target_mask 4-adjacent to (fy, fx) without wrap."""
+        ys_l, xs_l = [], []
+        m = fy > 0
+        if m.any():
+            y1, x1 = fy[m] - 1, fx[m]
+            ok = target_mask[y1, x1]
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
+        m = fy < RES - 1
+        if m.any():
+            y1, x1 = fy[m] + 1, fx[m]
+            ok = target_mask[y1, x1]
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
+        m = fx > 0
+        if m.any():
+            y1, x1 = fy[m], fx[m] - 1
+            ok = target_mask[y1, x1]
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
+        m = fx < RES - 1
+        if m.any():
+            y1, x1 = fy[m], fx[m] + 1
+            ok = target_mask[y1, x1]
+            if ok.any():
+                ys_l.append(y1[ok])
+                xs_l.append(x1[ok])
+        if not ys_l:
+            return None, None
+        cy = np.concatenate(ys_l)
+        cx = np.concatenate(xs_l)
+        flat = np.unique(cy.astype(np.int64) * RES + cx.astype(np.int64))
+        return (flat // RES).astype(np.int32), (flat % RES).astype(np.int32)
+
+    def _fill_coords(cy, cx):
+        acc = np.zeros((len(cy), 3), dtype=np.float32)
+        cnt = np.zeros(len(cy), dtype=np.float32)
+        m = cy > 0
+        if m.any():
+            g = grown[cy[m] - 1, cx[m]].astype(np.float32)
+            acc[m] += img[cy[m] - 1, cx[m]] * g[:, None]
+            cnt[m] += g
+        m = cy < RES - 1
+        if m.any():
+            g = grown[cy[m] + 1, cx[m]].astype(np.float32)
+            acc[m] += img[cy[m] + 1, cx[m]] * g[:, None]
+            cnt[m] += g
+        m = cx > 0
+        if m.any():
+            g = grown[cy[m], cx[m] - 1].astype(np.float32)
+            acc[m] += img[cy[m], cx[m] - 1] * g[:, None]
+            cnt[m] += g
+        m = cx < RES - 1
+        if m.any():
+            g = grown[cy[m], cx[m] + 1].astype(np.float32)
+            acc[m] += img[cy[m], cx[m] + 1] * g[:, None]
+            cnt[m] += g
+        img[cy, cx] = acc / np.maximum(cnt[:, None], 1.0)
+        grown[cy, cx] = True
+
+    # Seed initial frontier: unpainted valid texels 4-adjacent to `have`
+    todo_valid = valid & ~grown
+    if todo_valid.any():
+        adj = np.zeros((RES, RES), dtype=bool)
+        adj[1:, :] |= grown[:-1, :]
+        adj[:-1, :] |= grown[1:, :]
+        adj[:, 1:] |= grown[:, :-1]
+        adj[:, :-1] |= grown[:, 1:]
+        cy, cx = np.where(todo_valid & adj)
+        max_steps = max(RES * 2, 96)
+        while len(cy) > 0 and island_steps < max_steps:
+            _fill_coords(cy, cx)
+            todo_valid[cy, cx] = False
+            island_steps += 1
+            cy, cx = _step_frontier(cy, cx, todo_valid)
+            if cy is None:
+                break
     rep["island_flood_steps"] = island_steps
     STEPS = 0
 else:

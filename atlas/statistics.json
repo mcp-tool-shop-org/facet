@@ -51,7 +51,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "bin",
-      "qualifyingSourceCommits": 14,
+      "qualifyingSourceCommits": 13,
       "rebaseline": null
     },
     {
@@ -147,7 +147,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 74,
+      "qualifyingSourceCommits": 75,
       "rebaseline": null
     },
     {
@@ -165,7 +165,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 83,
+      "qualifyingSourceCommits": 84,
       "rebaseline": null
     },
     {
@@ -187,7 +187,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 214,
+      "qualifyingSourceCommits": 216,
       "rebaseline": null
     }
   ],
@@ -280,8 +280,8 @@
         "path": ".github/release-notes-v0.9.0.md"
       },
       {
-        "commits": 20,
-        "lines": 405,
+        "commits": 18,
+        "lines": 399,
         "path": ".github/workflows/ci.yml"
       },
       {
@@ -290,8 +290,8 @@
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 7,
-        "lines": 552,
+        "commits": 8,
+        "lines": 684,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -325,8 +325,8 @@
         "path": "CODE_OF_CONDUCT.md"
       },
       {
-        "commits": 4,
-        "lines": 107,
+        "commits": 2,
+        "lines": 103,
         "path": "CONTRIBUTING.md"
       },
       {
@@ -340,43 +340,43 @@
         "path": "LICENSE"
       },
       {
-        "commits": 61,
-        "lines": 2049,
+        "commits": 63,
+        "lines": 2061,
         "path": "README.es.md"
       },
       {
-        "commits": 60,
-        "lines": 2135,
+        "commits": 62,
+        "lines": 2143,
         "path": "README.fr.md"
       },
       {
-        "commits": 61,
-        "lines": 1967,
+        "commits": 63,
+        "lines": 1975,
         "path": "README.hi.md"
       },
       {
-        "commits": 60,
-        "lines": 2223,
+        "commits": 62,
+        "lines": 2231,
         "path": "README.it.md"
       },
       {
-        "commits": 61,
-        "lines": 2266,
+        "commits": 63,
+        "lines": 2274,
         "path": "README.ja.md"
       },
       {
-        "commits": 147,
-        "lines": 3361,
+        "commits": 149,
+        "lines": 3377,
         "path": "README.md"
       },
       {
-        "commits": 60,
-        "lines": 2543,
+        "commits": 62,
+        "lines": 2559,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 61,
-        "lines": 1961,
+        "commits": 63,
+        "lines": 1969,
         "path": "README.zh.md"
       },
       {
@@ -390,13 +390,13 @@
         "path": "SECURITY.md"
       },
       {
-        "commits": 66,
-        "lines": 383,
+        "commits": 68,
+        "lines": 387,
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 8,
-        "lines": 398,
+        "commits": 10,
+        "lines": 422,
         "path": "atlas/README.md"
       },
       {
@@ -405,18 +405,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 8,
-        "lines": 1420,
+        "commits": 10,
+        "lines": 1468,
         "path": "atlas/page.json"
       },
       {
-        "commits": 8,
-        "lines": 11684,
+        "commits": 10,
+        "lines": 12825,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 8,
-        "lines": 46551,
+        "commits": 10,
+        "lines": 47405,
         "path": "atlas/structure.json"
       },
       {
@@ -445,8 +445,8 @@
         "path": "canon/A1_reference.png"
       },
       {
-        "commits": 6,
-        "lines": 560,
+        "commits": 7,
+        "lines": 592,
         "path": "canon/BASE-FIGURE.md"
       },
       {
@@ -560,8 +560,8 @@
         "path": "canon/w3.surfaces.json"
       },
       {
-        "commits": 114,
-        "lines": 10058,
+        "commits": 116,
+        "lines": 10062,
         "path": "docs/advisor-kickoff.md"
       },
       {
@@ -2945,28 +2945,28 @@
         "path": "docs/index/conventions.json"
       },
       {
-        "commits": 146,
+        "commits": 148,
         "lines": 0,
         "path": "docs/index/facet.db"
       },
       {
         "commits": 116,
-        "lines": 4633,
+        "lines": 4635,
         "path": "docs/index/facet.db.cert.json"
       },
       {
-        "commits": 95,
-        "lines": 5796,
+        "commits": 96,
+        "lines": 6026,
         "path": "docs/instrument-census.json"
       },
       {
-        "commits": 95,
-        "lines": 1791,
+        "commits": 96,
+        "lines": 1820,
         "path": "docs/instrument-census.md"
       },
       {
-        "commits": 16,
-        "lines": 644,
+        "commits": 17,
+        "lines": 664,
         "path": "docs/known-defects.md"
       },
       {
@@ -3150,8 +3150,8 @@
         "path": "site/src/content.config.ts"
       },
       {
-        "commits": 77,
-        "lines": 382,
+        "commits": 79,
+        "lines": 390,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
@@ -3175,8 +3175,8 @@
         "path": "site/src/content/docs/handbook/props-and-rigs.md"
       },
       {
-        "commits": 58,
-        "lines": 334,
+        "commits": 60,
+        "lines": 338,
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
@@ -3190,8 +3190,8 @@
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 76,
-        "lines": 358,
+        "commits": 78,
+        "lines": 362,
         "path": "site/src/site-config.ts"
       },
       {
@@ -3468,6 +3468,26 @@
         "commits": 1,
         "lines": 273,
         "path": "tests/test_t105_island_dilation_and_seam_levelling.py"
+      },
+      {
+        "commits": 1,
+        "lines": 470,
+        "path": "tests/test_t106_rig_anatomy_and_pose_flags.py"
+      },
+      {
+        "commits": 2,
+        "lines": 271,
+        "path": "tests/test_t107_face_banding_and_frontier_flood.py"
+      },
+      {
+        "commits": 2,
+        "lines": 204,
+        "path": "tests/test_t108_prop_mount_and_base_pose.py"
+      },
+      {
+        "commits": 1,
+        "lines": 289,
+        "path": "tests/test_t109_unirig_local.py"
       },
       {
         "commits": 2,
@@ -3913,6 +3933,11 @@
         "commits": 14,
         "lines": 771,
         "path": "tools/bake_hero_prep.py"
+      },
+      {
+        "commits": 1,
+        "lines": 228,
+        "path": "tools/base_pose_check.py"
       },
       {
         "commits": 2,
@@ -4610,14 +4635,19 @@
         "path": "tools/palette_gate.py"
       },
       {
-        "commits": 2,
-        "lines": 312,
+        "commits": 3,
+        "lines": 877,
         "path": "tools/pose_rig.py"
       },
       {
-        "commits": 20,
-        "lines": 1469,
+        "commits": 22,
+        "lines": 1655,
         "path": "tools/project_twins.py"
+      },
+      {
+        "commits": 1,
+        "lines": 408,
+        "path": "tools/prop_mount.py"
       },
       {
         "commits": 3,
@@ -4663,6 +4693,11 @@
         "commits": 2,
         "lines": 107,
         "path": "tools/rgba_turnaround.py"
+      },
+      {
+        "commits": 2,
+        "lines": 803,
+        "path": "tools/rig_anatomy.py"
       },
       {
         "commits": 2,
@@ -4760,8 +4795,8 @@
         "path": "tools/texpass_brush.py"
       },
       {
-        "commits": 7,
-        "lines": 341,
+        "commits": 9,
+        "lines": 453,
         "path": "tools/texpass_finalize.py"
       },
       {
@@ -4788,6 +4823,11 @@
         "commits": 2,
         "lines": 740,
         "path": "tools/twin_mesh_warp.py"
+      },
+      {
+        "commits": 2,
+        "lines": 803,
+        "path": "tools/unirig_local.py"
       },
       {
         "commits": 2,
@@ -4865,9 +4905,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-19T16:07:33.194Z",
+  "generatedAt": "2026-12-19T22:13:49.101Z",
   "generatedFrom": {
-    "commit": "b3b71ed0046ef7a9d0dcb928bcdad6cc8ea6001f"
+    "commit": "2ea5eec88f01db2eb276fa8455ce4d9fb292527d"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -4881,331 +4921,352 @@
     {
       "a": "README.es.md",
       "b": "README.fr.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.es.md",
       "b": "README.hi.md",
-      "either": 58,
-      "shared": 58,
+      "either": 59,
+      "shared": 59,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.it.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.es.md",
       "b": "README.ja.md",
-      "either": 58,
-      "shared": 58,
+      "either": 59,
+      "shared": 59,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.pt-BR.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.es.md",
       "b": "README.zh.md",
-      "either": 58,
-      "shared": 58,
+      "either": 59,
+      "shared": 59,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "SHIP_GATE.md",
-      "either": 76,
-      "shared": 45,
-      "strength": 0.592105
+      "either": 77,
+      "shared": 46,
+      "strength": 0.597403
     },
     {
       "a": "README.es.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 69,
-      "shared": 44,
-      "strength": 0.637681
+      "either": 70,
+      "shared": 45,
+      "strength": 0.642857
     },
     {
       "a": "README.fr.md",
       "b": "README.hi.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.fr.md",
       "b": "README.it.md",
-      "either": 57,
-      "shared": 57,
+      "either": 58,
+      "shared": 58,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.ja.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.fr.md",
       "b": "README.pt-BR.md",
-      "either": 57,
-      "shared": 57,
+      "either": 58,
+      "shared": 58,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.zh.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.fr.md",
       "b": "SHIP_GATE.md",
-      "either": 75,
-      "shared": 45,
-      "strength": 0.6
+      "either": 76,
+      "shared": 46,
+      "strength": 0.605263
     },
     {
       "a": "README.fr.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 68,
+      "either": 69,
+      "shared": 45,
+      "strength": 0.652174
+    },
+    {
+      "a": "README.fr.md",
+      "b": "site/src/site-config.ts",
+      "either": 88,
       "shared": 44,
-      "strength": 0.647059
+      "strength": 0.5
     },
     {
       "a": "README.hi.md",
       "b": "README.it.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.hi.md",
       "b": "README.ja.md",
-      "either": 58,
-      "shared": 58,
+      "either": 59,
+      "shared": 59,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.pt-BR.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.hi.md",
       "b": "README.zh.md",
-      "either": 58,
-      "shared": 58,
+      "either": 59,
+      "shared": 59,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "SHIP_GATE.md",
-      "either": 76,
-      "shared": 45,
-      "strength": 0.592105
+      "either": 77,
+      "shared": 46,
+      "strength": 0.597403
     },
     {
       "a": "README.hi.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 69,
-      "shared": 44,
-      "strength": 0.637681
+      "either": 70,
+      "shared": 45,
+      "strength": 0.642857
     },
     {
       "a": "README.it.md",
       "b": "README.ja.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.it.md",
       "b": "README.pt-BR.md",
-      "either": 57,
-      "shared": 57,
-      "strength": 1
-    },
-    {
-      "a": "README.it.md",
-      "b": "README.zh.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
-    },
-    {
-      "a": "README.it.md",
-      "b": "SHIP_GATE.md",
-      "either": 75,
-      "shared": 45,
-      "strength": 0.6
-    },
-    {
-      "a": "README.it.md",
-      "b": "site/src/content/docs/handbook/reference.md",
-      "either": 68,
-      "shared": 44,
-      "strength": 0.647059
-    },
-    {
-      "a": "README.ja.md",
-      "b": "README.pt-BR.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
-    },
-    {
-      "a": "README.ja.md",
-      "b": "README.zh.md",
       "either": 58,
       "shared": 58,
       "strength": 1
     },
     {
-      "a": "README.ja.md",
+      "a": "README.it.md",
+      "b": "README.zh.md",
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
+    },
+    {
+      "a": "README.it.md",
       "b": "SHIP_GATE.md",
       "either": 76,
+      "shared": 46,
+      "strength": 0.605263
+    },
+    {
+      "a": "README.it.md",
+      "b": "site/src/content/docs/handbook/reference.md",
+      "either": 69,
       "shared": 45,
-      "strength": 0.592105
+      "strength": 0.652174
+    },
+    {
+      "a": "README.it.md",
+      "b": "site/src/site-config.ts",
+      "either": 88,
+      "shared": 44,
+      "strength": 0.5
+    },
+    {
+      "a": "README.ja.md",
+      "b": "README.pt-BR.md",
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
+    },
+    {
+      "a": "README.ja.md",
+      "b": "README.zh.md",
+      "either": 59,
+      "shared": 59,
+      "strength": 1
+    },
+    {
+      "a": "README.ja.md",
+      "b": "SHIP_GATE.md",
+      "either": 77,
+      "shared": 46,
+      "strength": 0.597403
     },
     {
       "a": "README.ja.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 69,
-      "shared": 44,
-      "strength": 0.637681
+      "either": 70,
+      "shared": 45,
+      "strength": 0.642857
     },
     {
       "a": "README.pt-BR.md",
       "b": "README.zh.md",
-      "either": 58,
-      "shared": 57,
-      "strength": 0.982759
+      "either": 59,
+      "shared": 58,
+      "strength": 0.983051
     },
     {
       "a": "README.pt-BR.md",
-      "b": "SHIP_GATE.md",
-      "either": 75,
-      "shared": 45,
-      "strength": 0.6
-    },
-    {
-      "a": "README.pt-BR.md",
-      "b": "site/src/content/docs/handbook/reference.md",
-      "either": 68,
-      "shared": 44,
-      "strength": 0.647059
-    },
-    {
-      "a": "README.zh.md",
       "b": "SHIP_GATE.md",
       "either": 76,
+      "shared": 46,
+      "strength": 0.605263
+    },
+    {
+      "a": "README.pt-BR.md",
+      "b": "site/src/content/docs/handbook/reference.md",
+      "either": 69,
       "shared": 45,
-      "strength": 0.592105
+      "strength": 0.652174
+    },
+    {
+      "a": "README.pt-BR.md",
+      "b": "site/src/site-config.ts",
+      "either": 88,
+      "shared": 44,
+      "strength": 0.5
+    },
+    {
+      "a": "README.zh.md",
+      "b": "SHIP_GATE.md",
+      "either": 77,
+      "shared": 46,
+      "strength": 0.597403
     },
     {
       "a": "README.zh.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 69,
-      "shared": 44,
-      "strength": 0.637681
+      "either": 70,
+      "shared": 45,
+      "strength": 0.642857
     },
     {
       "a": "SHIP_GATE.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 85,
-      "shared": 52,
-      "strength": 0.611765
+      "either": 86,
+      "shared": 53,
+      "strength": 0.616279
     },
     {
       "a": "SHIP_GATE.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 67,
-      "shared": 51,
-      "strength": 0.761194
+      "either": 68,
+      "shared": 52,
+      "strength": 0.764706
     },
     {
       "a": "SHIP_GATE.md",
       "b": "site/src/site-config.ts",
-      "either": 84,
-      "shared": 52,
-      "strength": 0.619048
+      "either": 85,
+      "shared": 53,
+      "strength": 0.623529
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 5,
-      "shared": 5,
+      "either": 6,
+      "shared": 6,
       "strength": 1
     },
     {
       "a": "bin/facet.js",
       "b": "package.json",
-      "either": 14,
-      "shared": 14,
+      "either": 13,
+      "shared": 13,
       "strength": 1
     },
     {
       "a": "bin/facet.js",
       "b": "pyproject.toml",
-      "either": 17,
-      "shared": 13,
-      "strength": 0.764706
+      "either": 16,
+      "shared": 12,
+      "strength": 0.75
     },
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 19,
-      "shared": 13,
-      "strength": 0.684211
+      "either": 18,
+      "shared": 12,
+      "strength": 0.666667
     },
     {
       "a": "canon/w3.surfaces.json",
@@ -5217,23 +5278,23 @@
     {
       "a": "docs/advisor-kickoff.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 123,
-      "shared": 62,
-      "strength": 0.504065
+      "either": 124,
+      "shared": 63,
+      "strength": 0.508065
     },
     {
       "a": "docs/advisor-kickoff.md",
       "b": "site/src/site-config.ts",
-      "either": 122,
-      "shared": 62,
-      "strength": 0.508197
+      "either": 123,
+      "shared": 63,
+      "strength": 0.512195
     },
     {
       "a": "docs/index/facet.db",
       "b": "docs/index/facet.db.cert.json",
-      "either": 148,
-      "shared": 109,
-      "strength": 0.736486
+      "either": 149,
+      "shared": 108,
+      "strength": 0.724832
     },
     {
       "a": "docs/instrument-census.json",
@@ -5245,44 +5306,44 @@
     {
       "a": "package.json",
       "b": "pyproject.toml",
-      "either": 17,
-      "shared": 13,
-      "strength": 0.764706
+      "either": 16,
+      "shared": 12,
+      "strength": 0.75
     },
     {
       "a": "package.json",
+      "b": "tools/record_mcp.py",
+      "either": 18,
+      "shared": 12,
+      "strength": 0.666667
+    },
+    {
+      "a": "pyproject.toml",
       "b": "tools/record_mcp.py",
       "either": 19,
       "shared": 13,
       "strength": 0.684211
     },
     {
-      "a": "pyproject.toml",
-      "b": "tools/record_mcp.py",
-      "either": 20,
-      "shared": 14,
-      "strength": 0.7
-    },
-    {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 77,
-      "shared": 52,
-      "strength": 0.675325
+      "either": 78,
+      "shared": 53,
+      "strength": 0.679487
     },
     {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/site-config.ts",
-      "either": 74,
-      "shared": 73,
-      "strength": 0.986486
+      "either": 75,
+      "shared": 74,
+      "strength": 0.986667
     },
     {
       "a": "site/src/content/docs/handbook/reference.md",
       "b": "site/src/site-config.ts",
-      "either": 76,
-      "shared": 52,
-      "strength": 0.684211
+      "either": 77,
+      "shared": 53,
+      "strength": 0.688312
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -5323,16 +5384,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-19T10:59:00-05:00",
-    "inScopeFiles": 930,
+    "headDate": "2026-12-19T17:03:13-05:00",
+    "inScopeFiles": 940,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 927,
+    "qualifyingCommits": 928,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-22T15:59:00.000Z",
+    "since": "2026-06-22T22:03:13.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

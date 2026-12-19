@@ -147,7 +147,12 @@
   },
   "project_twins.py": {
    "_per_invocation": {
-     "bg-withhold-scope": "SUPPLIED PER INVOCATION, never from this profile - the flag is INERT unless the store_true --headband-bg-withhold is passed (project_twins.py:884-896: with the switch off, every line from `p_tr` onward is byte-identical to the pre-E68 tool). It selects which experiment is running rather than a fact about this subject: E68 ran it at 'headband' and E69 at 'all' on the SAME subject in the same week, so no single value is correct for this route. Added in the commit that moves T16's pins, per the tests-ride-the-commit law - the flag landed at E68/E69 without this entry and T16 has been red since."
+    "bg-withhold-scope": "SUPPLIED PER INVOCATION, never from this profile - the flag is INERT unless the store_true --headband-bg-withhold is passed (project_twins.py:884-896: with the switch off, every line from `p_tr` onward is byte-identical to the pre-E68 tool). It selects which experiment is running rather than a fact about this subject: E68 ran it at 'headband' and E69 at 'all' on the SAME subject in the same week, so no single value is correct for this route. Added in the commit that moves T16's pins, per the tests-ride-the-commit law - the flag landed at E68/E69 without this entry and T16 has been red since.",
+    "blend-power": "SUPPLIED PER INVOCATION, never from this profile - inert unless --head-blend is passed (default route runs winner-take-all byte-identically; T107).",
+    "harmonize-anchor": "SUPPLIED PER INVOCATION, never from this profile - inert unless --harmonize-views is passed (default route runs unharmonized byte-identically; T107).",
+    "head-front-bias": "SUPPLIED PER INVOCATION, never from this profile - default 1.0 multiplies front weight by 1.0 (byte-identical no-op unless overridden per invocation; T107).",
+    "seam-level": "SUPPLIED PER INVOCATION, never from this profile - default atlas2d preserves the stage-1 2D Gaussian levelling path byte-identically unless surface3d is requested (T107).",
+    "seam-sigma-3d": "SUPPLIED PER INVOCATION, never from this profile - inert unless --seam-level surface3d is passed (T107)."
    },
    "step": {
     "value": 45.0,
@@ -221,12 +226,12 @@
    },
    "power": {
     "value": 6.0,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. the facing-weight exponent; present in the halted view-0 run, which wrote nothing.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. the facing-weight exponent; present in the halted view-0 run, which wrote nothing.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "edge-min-struct": {
     "value": 50,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. present in the halted view-0 run, which wrote nothing.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. present in the halted view-0 run, which wrote nothing.",
     "from": "E04 Ruling 22 (coverage pass)"
    }
   },
@@ -243,17 +248,17 @@
    },
    "res": {
     "value": 4096,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04; meta.json records res 4096.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04; meta.json records res 4096.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "crop-res": {
     "value": 1024,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "unseen-strip": {
     "value": 24.0,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the ship's prep bake, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    }
   },
@@ -338,17 +343,17 @@
    },
    "facing-min": {
     "value": 0.25,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "edge-dist": {
     "value": 4.0,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "mask-dilate": {
     "value": 9,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. stage 2 has not run on this subject.",
     "from": "E04 Ruling 22 (coverage pass)"
    }
   },
@@ -362,57 +367,57 @@
    "_no_frame_values_ON_PURPOSE": "STRUCK by Ruling 13. Task 4a wrote aspect 1066,1024 here; the tool has no such flag and needs none - it reads the render and the mask at whatever size they arrive, so the frame reaches it through turn_render and silhouette_masks, which carry it above. The loader's unknown-key ANDON fired on exactly this key (E04-armT-halt.md Finding 2) - the guard working. A profile value that does not reach its tool reads as configuration and does nothing.",
    "seed": {
     "value": 770700,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the Director-ratified styled pair (Task 4c) and all eight twins, 2026-08-04. Closes _still_suspended's 'generation recipe' entry: the anchor it awaited exists.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the Director-ratified styled pair (Task 4c) and all eight twins, 2026-08-04. Closes _still_suspended's 'generation recipe' entry: the anchor it awaited exists.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "steps": {
     "value": 20,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "cfg": {
     "value": 2.5,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "denoise": {
     "value": 0.92,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "lora-w": {
     "value": 0.75,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "cn-strength": {
     "value": 0.9,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "canny-low": {
     "value": 0.4,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "canny-high": {
     "value": 0.8,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "contour-width": {
     "value": 3,
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: control construction for the pair and all eight twins.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "negative": {
     "value": "watermark, text, logo, blurry, photo, deformed",
-    "why": "SPENT — this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
+    "why": "SPENT \u2014 this key was consumed by a recorded run on this subject and the value below is the value that ran. The ship chose it, rather than nobody asking. Provenance: the pair and all eight twins, 2026-08-04.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "prompt": {
     "value": "a gilded lion figurehead, warm oak-brown hull planking, black tarred strakes, weathered tan canvas sails, gilded scrollwork on the stern castle, a gilded spire on the stern turret, red gun port lids, black iron cannon barrels, dark tarred rigging and ratlines, pale scrubbed deck planking, a deep sea-blue frieze band along the bulwarks, gilded stern-gallery railings, plain white background, visible brushstrokes, painterly worked surface",
-    "why": "NEITHER SPENT NOR LIVE, and flagged as such. It never ran — every ship invocation passes --prompts from E04-twin-prompts.json, which supersedes it — so SPENT does not apply. And LIVE cannot apply: the code default is the LITERAL W3 IDENTITY STRING ('a burly bald warrior with a long red beard...'), which is Ruling 2's named accident class, and writing it here would make another subject's identity a ship DECISION. The value below is transcribed verbatim from the ratified E04-twin-prompts.json, so an invocation that forgets --prompts asks the cloud for this galleon instead of that warrior. Documents AND protects, where _not_on_route would only document. E04 Ruling 22 (coverage pass)",
+    "why": "NEITHER SPENT NOR LIVE, and flagged as such. It never ran \u2014 every ship invocation passes --prompts from E04-twin-prompts.json, which supersedes it \u2014 so SPENT does not apply. And LIVE cannot apply: the code default is the LITERAL W3 IDENTITY STRING ('a burly bald warrior with a long red beard...'), which is Ruling 2's named accident class, and writing it here would make another subject's identity a ship DECISION. The value below is transcribed verbatim from the ratified E04-twin-prompts.json, so an invocation that forgets --prompts asks the cloud for this galleon instead of that warrior. Documents AND protects, where _not_on_route would only document. E04 Ruling 22 (coverage pass)",
     "from": "E04 Ruling 22 (coverage pass)"
    }
   },
@@ -425,12 +430,12 @@
    },
    "min-seen": {
     "value": 0.3,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. cull_unseen has not run on this subject.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. cull_unseen has not run on this subject.",
     "from": "E04 Ruling 22 (coverage pass)"
    },
    "max-seen": {
     "value": 0.9,
-    "why": "LIVE — the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. cull_unseen has not run on this subject.",
+    "why": "LIVE \u2014 the code default, adopted as this subject's explicit FIRST-RUN OPERATING POINT (the Ruling 14 pattern). Silence was the defect; an explicit value is a decision. The next halt's diagnostics decide what carries. cull_unseen has not run on this subject.",
     "from": "E04 Ruling 22 (coverage pass)"
    }
   }
@@ -493,8 +498,8 @@
   "spiral order": "DERIVED, AWAITING RULING 24 - not written into a tool value here, because the order lives in _fixtures.brush_prompts._order (texpass_loop.ps1 reads it from the prompts file, and there is no profile flag for it). Measured rather than asserted: for each candidate order, the fraction of a camera's visible surface already painted AT ITS TURN was simulated, and the four candidate orders scored on their WORST-anchored stroke - the quantity the rule protects, since E08's failure case was one camera opening at 95% hole. Proposed: the side ring sweep from the best-anchored camera with the deck pair LAST (min 74.90%, mean 81.65%), against the metric optimum's 75.34%/81.58% and 64.10% for any order that opens on the deck pair. THE HONEST HEADLINE IS THAT THE ORDER IS NEARLY INERT ON THIS SUBJECT: stage 1 painted all eight yaws, so every candidate camera opens between 64% and 88% anchored and none is near the character's 95%-hole disaster case. HISTORICAL TEXT: 'The brush stroke order depends on where stage 1 lands paint, which needs twins.'"
  },
  "_tools_not_on_route": {
-  "verify/head_render.py": "No face rect on this subject. ship.json._gates.head_rect_metrics is already false — 'No face rect, so mesh_stats' density and curvature columns have no referent.' Ratified E04 Ruling 22 (coverage pass)",
-  "verify/mesh_stats.py": "Same gate. E04 Gate 0 recorded its front-view-rect warning on all three candidates as the character instrument correctly noticing it is not looking at a character. It may still be RUN on a ship — shells and density measure any mesh identically — but it carries no ship-calibrated values. Ratified E04 Ruling 22 (coverage pass)",
+  "verify/head_render.py": "No face rect on this subject. ship.json._gates.head_rect_metrics is already false \u2014 'No face rect, so mesh_stats' density and curvature columns have no referent.' Ratified E04 Ruling 22 (coverage pass)",
+  "verify/mesh_stats.py": "Same gate. E04 Gate 0 recorded its front-view-rect warning on all three candidates as the character instrument correctly noticing it is not looking at a character. It may still be RUN on a ship \u2014 shells and density measure any mesh identically \u2014 but it carries no ship-calibrated values. Ratified E04 Ruling 22 (coverage pass)",
   "smart_decimate.py": "THE SHIP WAS NEVER DECIMATED. galleon_00006_raw.glb is the raw TRELLIS.2 output, and bake_hero_prep reported 'native UVs: using the atlas the mesh arrived with, no re-unwrap'. Not on this subject's route as run. Ratified E04 Ruling 22 (coverage pass)"
  }
 }
