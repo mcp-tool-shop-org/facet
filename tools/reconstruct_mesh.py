@@ -43,10 +43,29 @@ import json
 import os
 import sys
 import time
+import types
+
+
+class _LicenceTripwire(types.ModuleType):
+    """Inert module stub for unused transitive nvdiffrast imports.
+
+    TRELLIS.2's fdg_vae eagerly imports a postprocess module that imports
+    nvdiffrast.torch even though nothing calls it. Accessing any functional
+    attribute halts immediately via SystemExit("ANDON: ...").
+    """
+
+    def __getattr__(self, name):
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+        if name == "torch" and "nvdiffrast.torch" in sys.modules:
+            return sys.modules["nvdiffrast.torch"]
+        raise SystemExit(
+            "ANDON: barred non-commercial dependency nvdiffrast.%s invoked" % name
+        )
 
 
 class _NvdiffrastBlocker(importlib.abc.MetaPathFinder):
-    """Pre-execution sys.meta_path guard barring non-commercial nvdiffrast imports."""
+    """Pre-execution sys.meta_path guard barring disk imports of nvdiffrast."""
 
     def find_spec(self, fullname, path, target=None):
         if fullname == "nvdiffrast" or fullname.startswith("nvdiffrast."):
@@ -58,9 +77,15 @@ class _NvdiffrastBlocker(importlib.abc.MetaPathFinder):
 
 
 def install_nvdiffrast_blocker():
-    """Install _NvdiffrastBlocker at the front of sys.meta_path once."""
+    """Install _NvdiffrastBlocker on sys.meta_path and inert tripwire stubs."""
     if not any(isinstance(f, _NvdiffrastBlocker) for f in sys.meta_path):
         sys.meta_path.insert(0, _NvdiffrastBlocker())
+    for mod_name in ("nvdiffrast", "nvdiffrast.torch"):
+        if not isinstance(sys.modules.get(mod_name), _LicenceTripwire):
+            stub = _LicenceTripwire(mod_name)
+            stub.__file__ = "<licence-stub>"
+            stub.__path__ = []
+            sys.modules[mod_name] = stub
 
 
 install_nvdiffrast_blocker()

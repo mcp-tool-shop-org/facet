@@ -49,11 +49,17 @@ def test_t114_nvdiffrast_meta_path_blocker_fires_in_every_mode(mode, flags, envx
     probe.write_text(
         "import sys; sys.path.insert(0, r'%s')\n"
         "import reconstruct_mesh\n"
+        "import nvdiffrast.torch as dr\n"
         "try:\n"
-        "    import nvdiffrast.torch\n"
-        "    print('LEAKED')\n"
+        "    dr.RasterizeCudaContext()\n"
+        "    print('STUB_LEAKED')\n"
         "except SystemExit as exc:\n"
-        "    print('BLOCKED', 'ANDON:' in str(exc), 'nvdiffrast' in str(exc))\n"
+        "    print('STUB_BLOCKED', 'ANDON:' in str(exc), 'nvdiffrast' in str(exc))\n"
+        "try:\n"
+        "    import nvdiffrast.ops\n"
+        "    print('META_LEAKED')\n"
+        "except SystemExit as exc:\n"
+        "    print('META_BLOCKED', 'ANDON:' in str(exc), 'nvdiffrast' in str(exc))\n"
         % str(TOOLS),
         encoding="utf-8",
     )
@@ -68,7 +74,8 @@ def test_t114_nvdiffrast_meta_path_blocker_fires_in_every_mode(mode, flags, envx
         check=False,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "BLOCKED True True" in proc.stdout, proc.stdout + proc.stderr
+    assert "STUB_BLOCKED True True" in proc.stdout, proc.stdout + proc.stderr
+    assert "META_BLOCKED True True" in proc.stdout, proc.stdout + proc.stderr
     assert "LEAKED" not in proc.stdout
 
 
