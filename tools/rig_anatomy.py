@@ -22,6 +22,7 @@ CHUNK_JSON = 0x4E4F534A
 CHUNK_BIN = 0x004E4942
 
 CONVENTIONS = ("mixamo", "armature")
+EXOTIC_SUBTYPES = ("serpentine", "arachnid", "multi_arm", "floating")
 
 FINGER_ORDER = ("thumb", "index", "middle", "ring", "pinky")
 
@@ -789,7 +790,196 @@ def _classify_creature(skel, up, lat, fwd):
     }
 
 
-def classify_and_map(gltf_obj, convention="mixamo"):
+def _classify_exotic(skel, up, lat, fwd, subtype):
+    """Classify skeleton joints under an explicit exotic subtype with zero pelvis_limb_* leftovers."""
+    if subtype not in EXOTIC_SUBTYPES:
+        raise SystemExit(
+            "ANDON: unknown exotic subtype %r (expected one of %s)" % (subtype, list(EXOTIC_SUBTYPES))
+        )
+
+    positions = skel["positions"]
+    children = skel["children"]
+    root = skel["roots"][0]
+    root_pos = positions[root]
+    rename_map = {}
+
+    def label_chain(start, prefix):
+        chain = _chain_nodes(start, children)
+        for i, n in enumerate(chain):
+            rename_map[n] = "%s_%d" % (prefix, i)
+        tail_n = chain[-1]
+        if len(children[tail_n]) > 1:
+            for bi, bc in enumerate(sorted(children[tail_n])):
+                for si, sn in enumerate(_subtree_nodes(bc, children)):
+                    rename_map[sn] = "%s_b%d_%d" % (prefix, bi, si)
+        return chain
+
+    if subtype == "serpentine":
+        rename_map[root] = "spine_0"
+        axial_count = 1
+        leg_count = 0
+        # Reject any lateral/downward leg-like branches; allow only axial spine/tail chains
+        def walk_axial(node_idx, prefix, start_idx):
+            nonlocal axial_count, leg_count
+            idx = start_idx
+            cur = node_idx
+            while cur is not None:
+                rename_map[cur] = "%s_%d" % (prefix, idx)
+                axial_count += 1
+                idx += 1
+                ch = children[cur]
+                if not ch:
+                    break
+                if len(ch) == 1:
+                    cur = ch[0]
+                    continue
+                cur_pos = positions[cur]
+                lat_kids = [
+                    c for c in ch
+                    if abs(float(_subtree_tip_pos(c, children, positions)[lat] - cur_pos[lat])) > 0.05
+                ]
+                if lat_kids:
+                    leg_count += len(lat_kids)
+                    raise SystemExit(
+                        "ANDON: serpentine skeleton must have 0 legs, found %d lateral branch(es)" % leg_count
+                    )
+                for bi, bc in enumerate(sorted(ch)):
+                    walk_axial(bc, "tail" if bi == 0 else ("tail%d" % bi), 0 if bi > 0 else idx)
+                break
+
+        root_ch = children[root]
+        for ci, c in enumerate(root_ch):
+            tip = _subtree_tip_pos(c, children, positions)
+            if abs(float(tip[lat] - root_pos[lat])) > 0.05:
+                leg_count += 1
+        if leg_count > 0:
+            raise SystemExit(
+                "ANDON: serpentine skeleton must have 0 legs, found %d lateral branch(es)" % leg_count
+            )
+        for ci, c in enumerate(root_ch):
+            tip = _subtree_tip_pos(c, children, positions)
+            is_fwd = float(tip[fwd] - root_pos[fwd]) >= 0.0
+            if ci == 0 and is_fwd:
+                walk_axial(c, "spine", 1)
+            else:
+                walk_axial(c, "tail" if ci <= 1 else ("tail%d" % ci), 0)
+
+        if axial_count < 8:
+            raise SystemExit(
+                "ANDON: serpentine skeleton requires >= 8 axial spine/tail joints, found %d" % axial_count
+            )
+        details = {
+            "archetype": "serpentine",
+            "exotic_subtype": "serpentine",
+            "axial_joint_count": axial_count,
+            "leg_chain_count": 0,
+        }
+
+    elif subtype == "arachnid":
+        rename_map[root] = "core_0"
+        lateral_chains = []
+        # Collect lateral chains directly from root or along a short central trunk
+        def collect_arachnid_hub(hub, depth=0):
+            for c in children[hub]:
+                tip = _subtree_tip_pos(c, children, positions)
+                slat = float(tip[lat] - positions[hub][lat])
+                if abs(slat) > 0.05:
+                    lateral_chains.append((c, slat))
+                else:
+                    rename_map[c] = "spine_%d" % depth
+                    collect_arachnid_hub(c, depth + 1)
+
+        collect_arachnid_hub(root, 0)
+        if len(lateral_chains) < 6:
+            raise SystemExit(
+                "ANDON: arachnid skeleton requires >= 6 lateral leg chains, found %d" % len(lateral_chains)
+            )
+        left_chains = sorted(
+            [item for item in lateral_chains if item[1] >= 0.0],
+            key=lambda x: (-float(_subtree_tip_pos(x[0], children, positions)[fwd]), x[0]),
+        )
+        right_chains = sorted(
+            [item for item in lateral_chains if item[1] < 0.0],
+            key=lambda x: (-float(_subtree_tip_pos(x[0], children, positions)[fwd]), x[0]),
+        )
+        for k, (cn, _sl) in enumerate(left_chains):
+            label_chain(cn, "leg_%d_l" % k)
+        for k, (cn, _sl) in enumerate(right_chains):
+            label_chain(cn, "leg_%d_r" % k)
+        details = {
+            "archetype": "arachnid",
+            "exotic_subtype": "arachnid",
+            "leg_chain_count": len(lateral_chains),
+        }
+
+    elif subtype == "multi_arm":
+        rename_map[root] = "pelvis"
+        arm_chains = []
+        spine_idx = 0
+
+        def collect_arm_hub(hub):
+            nonlocal spine_idx
+            for c in children[hub]:
+                tip = _subtree_tip_pos(c, children, positions)
+                slat = float(tip[lat] - positions[hub][lat])
+                du = float(tip[up] - root_pos[up])
+                if abs(slat) > 0.05 and du >= -0.05:
+                    arm_chains.append((c, slat, float(tip[up])))
+                elif abs(slat) > 0.05:
+                    side = "l" if slat >= 0.0 else "r"
+                    label_chain(c, "leg_%s" % side)
+                else:
+                    if len(children[c]) >= 2:
+                        rename_map[c] = "spine_%d" % spine_idx
+                        spine_idx += 1
+                        collect_arm_hub(c)
+                    else:
+                        if du > 0.0:
+                            label_chain(c, "head")
+                        else:
+                            label_chain(c, "tail")
+
+        collect_arm_hub(root)
+        if len(arm_chains) < 4:
+            raise SystemExit(
+                "ANDON: multi_arm skeleton requires >= 4 upper arm chains, found %d" % len(arm_chains)
+            )
+        left_arms = sorted([a for a in arm_chains if a[1] >= 0.0], key=lambda x: (-x[2], x[0]))
+        right_arms = sorted([a for a in arm_chains if a[1] < 0.0], key=lambda x: (-x[2], x[0]))
+        for k, (cn, _sl, _up) in enumerate(left_arms):
+            label_chain(cn, "arm_%d_l" % k)
+        for k, (cn, _sl, _up) in enumerate(right_arms):
+            label_chain(cn, "arm_%d_r" % k)
+        details = {
+            "archetype": "multi_arm",
+            "exotic_subtype": "multi_arm",
+            "arm_chain_count": len(arm_chains),
+        }
+
+    else:  # floating
+        rename_map[root] = "core_0"
+        tentacle_idx = 0
+        for c in children[root]:
+            label_chain(c, "tentacle_%d" % tentacle_idx)
+            tentacle_idx += 1
+        details = {
+            "archetype": "floating",
+            "exotic_subtype": "floating",
+            "tentacle_chain_count": tentacle_idx,
+        }
+
+    for idx, j in enumerate(skel["joint_indices"]):
+        if j not in rename_map:
+            rename_map[j] = "aux_%d" % idx
+
+    leftovers = [v for v in rename_map.values() if v.startswith("pelvis_limb_")]
+    if leftovers:
+        raise SystemExit("ANDON: exotic subtype %r left pelvis_limb_* joints: %s" % (subtype, leftovers))
+
+    return rename_map, details
+
+
+def classify_and_map(gltf_obj, convention="mixamo", exotic_subtype=None):
     """Classify skeleton joints and return (report_dict, node_idx_to_new_name)."""
     if convention not in CONVENTIONS:
         raise SystemExit("ANDON: unknown convention %r (expected one of %s)" % (convention, list(CONVENTIONS)))
@@ -797,11 +987,14 @@ def classify_and_map(gltf_obj, convention="mixamo"):
     skel = extract_skeleton(gltf_obj)
     up, lat, fwd = _detect_axes(skel)
 
-    biped = _classify_biped(skel, up, lat, fwd)
-    if biped is not None:
-        canonical_map, details = biped
+    if exotic_subtype is not None:
+        canonical_map, details = _classify_exotic(skel, up, lat, fwd, exotic_subtype)
     else:
-        canonical_map, details = _classify_creature(skel, up, lat, fwd)
+        biped = _classify_biped(skel, up, lat, fwd)
+        if biped is not None:
+            canonical_map, details = biped
+        else:
+            canonical_map, details = _classify_creature(skel, up, lat, fwd)
 
     # Guarantee every skin joint has a unique name in the target convention
     mapped = {}
@@ -837,6 +1030,10 @@ def classify_and_map(gltf_obj, convention="mixamo"):
             for j in skel["joint_indices"]
         ],
     }
+    if exotic_subtype is not None:
+        bad = [n for n in mapped.values() if n.startswith("pelvis_limb_")]
+        if bad:
+            raise SystemExit("ANDON: exotic subtype %r mapped pelvis_limb_* joints: %s" % (exotic_subtype, bad))
     return report, mapped
 
 
@@ -857,12 +1054,14 @@ def main(argv=None):
     ap.add_argument("--out", default=None, help="Output GLB file with renamed joint nodes")
     ap.add_argument("--convention", choices=CONVENTIONS, default="mixamo",
                     help="Target bone naming convention")
+    ap.add_argument("--exotic-subtype", choices=EXOTIC_SUBTYPES, default=None,
+                    help="Explicit exotic creature subtype classifier")
     ap.add_argument("--report", action="store_true", help="Print anatomy classification report")
     ap.add_argument("--json-out", default=None, help="Write JSON classification report to path")
     args = ap.parse_args(argv)
 
     gltf_obj, bin_bytes = read_glb_chunks(args.glb)
-    report, mapped = classify_and_map(gltf_obj, convention=args.convention)
+    report, mapped = classify_and_map(gltf_obj, convention=args.convention, exotic_subtype=args.exotic_subtype)
 
     if args.json_out:
         with open(args.json_out, "w", encoding="utf-8") as fh:

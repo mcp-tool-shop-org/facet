@@ -303,8 +303,8 @@ def build_argparser():
     ap = argparse.ArgumentParser(
         description="Render a 3x2 Neutral-HDRI PBR + Flat + Clay inspection sheet."
     )
-    ap.add_argument("--glb", required=True, help="Input GLB path")
-    ap.add_argument("--out-sheet", required=True, help="Output composite PNG path")
+    ap.add_argument("--glb", default=None, help="Input GLB path")
+    ap.add_argument("--out-sheet", default=None, help="Output composite PNG path")
     ap.add_argument("--title", default="Charter Worlds Lookdev Sheet")
     ap.add_argument("--subtitle", default="")
     ap.add_argument("--concept", default=None, help="Optional reference concept PNG")
@@ -324,15 +324,17 @@ def main(argv=None):
         else:
             raw = raw[1:]
     ap = build_argparser()
-    if "--compose-manifest" in raw:
-        args = ap.parse_args(raw)
+    args = ap.parse_args(raw)
+    if args.compose_manifest:
         data = json.loads(Path(args.compose_manifest).read_text(encoding="utf-8"))
+        out_sheet = args.out_sheet or data["out_sheet"]
         out_path, w, h = compose_3x2_sheet(
-            data["panels"], data["out_sheet"], data["title"], data.get("subtitle", ""), cell=int(args.res)
+            data["panels"], out_sheet, data["title"], data.get("subtitle", ""), cell=int(args.res)
         )
         print("LOOKDEV SHEET OK: %s (%dx%d)" % (out_path, w, h))
         return
-    args = ap.parse_args(raw)
+    if not args.glb or not args.out_sheet:
+        raise SystemExit("ANDON: --glb and --out-sheet are required unless --compose-manifest is set")
     if not os.path.isfile(args.glb):
         raise SystemExit("ANDON: missing --glb file at %s" % args.glb)
     if not args.work_dir:

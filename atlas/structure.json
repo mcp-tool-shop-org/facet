@@ -3566,6 +3566,88 @@
         },
         {
           "exports": [
+            "test_t115_ascii_no_banned_no_top_level_bpy_and_no_andon_assert",
+            "test_t115_check_lod_contract_bounds",
+            "test_t115_compose_3x2_sheet_writes_expected_dimensions",
+            "test_t115_missing_glb_refuses_in_every_mode",
+            "test_t115_resolve_eevee_engine_handles_blender_4_and_5",
+            "test_t115_studio_hdri_deterministic_neutral_and_finite"
+          ],
+          "hash": "b869e7f9cb1d11072b825bf8e6abba2d92447aac08ef7b3eddf7c5b89fd10eca",
+          "importsFiles": [
+            "tools/_blender_lod.py",
+            "tools/verify/lookdev_sheet.py"
+          ],
+          "path": "tests/test_t115_lookdev_and_lod.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_align_ground_grid_snap_and_col_hull",
+            "test_foliage_wind_weights_c1_bounds",
+            "test_lod_checker_pass_and_fail",
+            "test_source_ascii_no_banned_words_no_trimesh_split_no_bare_andon",
+            "test_texel_density_floor_refusal",
+            "test_uv2_copy_and_overlap_pass_and_fail_under_O"
+          ],
+          "hash": "1bca5ead102ed05504a61a1d947427a82a6967c532187be2a00d4c347675f9ee",
+          "importsFiles": [
+            "tools/kit_prepare.py"
+          ],
+          "path": "tests/test_t116_kit_prepare.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_alpha_cutout_and_emissive_slot_checks",
+            "test_insert_glass_quad_and_cylinder_interior_gate",
+            "test_orm_single_image_sharing_and_variance_gate",
+            "test_source_ascii_no_banned_words_no_trimesh_split_no_bare_andon"
+          ],
+          "hash": "3210fe1d0de9ec1050b48694164bf2a50842c50e2707e984790337912dbd305b",
+          "importsFiles": [
+            "tools/pbr_material_pack.py"
+          ],
+          "path": "tests/test_t117_pbr_material_pack.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_full_ship_assembly_and_validation_under_O",
+            "test_furl_ratio_changes_sail_drop",
+            "test_source_ascii_no_banned_words_no_trimesh_split_no_bare_andon",
+            "test_validate_ship_glb_refuses_unaligned_and_missing_sockets"
+          ],
+          "hash": "091a91d8e84ddea9d3132d56e9d23400f5d9fd1f766fb555b7f3d3277c1c3130",
+          "importsFiles": [
+            "tools/ship_rig.py"
+          ],
+          "path": "tests/test_t118_ship_rig.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_30_phalanges_both_conventions_and_refusals_under_O",
+            "test_apply_face_rig_and_recheck_padding_and_morphs",
+            "test_exotic_subtypes_classify_cleanly_zero_pelvis_limb",
+            "test_exotic_subtypes_refuse_invalid_under_O",
+            "test_source_ascii_no_banned_words_no_forbidden_imports_no_bare_andon"
+          ],
+          "hash": "08be8e1e802a3380d9b6a94f7431d4574bdca2bd671a410ef895aee3c52eed0e",
+          "importsFiles": [
+            "tools/hand_face_rig.py",
+            "tools/rig_anatomy.py"
+          ],
+          "path": "tests/test_t119_hand_face_and_exotic.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_t11_default_reproduces_stroke1",
             "test_t11_local_mode_parses_and_runs"
           ],
@@ -3673,6 +3755,11 @@
             "tests/test_t112_mesh_clean_and_rig_anatomy.py",
             "tests/test_t113_prop_mount_and_pose_check.py",
             "tests/test_t114_v0101_unirig_reconstruct_pose.py",
+            "tests/test_t115_lookdev_and_lod.py",
+            "tests/test_t116_kit_prepare.py",
+            "tests/test_t117_pbr_material_pack.py",
+            "tests/test_t118_ship_rig.py",
+            "tests/test_t119_hand_face_and_exotic.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -4303,6 +4390,7 @@
             "tools/verify/gate_mesh.py",
             "tools/verify/head_crop.py",
             "tools/verify/head_render.py",
+            "tools/verify/lookdev_sheet.py",
             "tools/verify/mesh_stats.py",
             "tools/verify/montage.py",
             "tools/verify/prop_contact.py",
@@ -4467,6 +4555,11 @@
             "tests/test_t112_mesh_clean_and_rig_anatomy.py",
             "tests/test_t113_prop_mount_and_pose_check.py",
             "tests/test_t114_v0101_unirig_reconstruct_pose.py",
+            "tests/test_t115_lookdev_and_lod.py",
+            "tests/test_t116_kit_prepare.py",
+            "tests/test_t117_pbr_material_pack.py",
+            "tests/test_t118_ship_rig.py",
+            "tests/test_t119_hand_face_and_exotic.py",
             "tests/test_t11_edge_mode.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
@@ -6079,7 +6172,7 @@
       "dynamicReads": 58,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 94,
+      "dynamicWrites": 95,
       "entryPoints": [
         "tools/facet_index.py",
         "tools/measure_mcp.py",
@@ -6087,6 +6180,72 @@
       ],
       "externals": 0,
       "files": [
+        {
+          "exports": [
+            "build_argparser",
+            "check_lod_contract",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 27
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 32
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 36
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 42
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 47
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 58
+            },
+            {
+              "in": "decimate_and_export",
+              "kind": "raise",
+              "line": 101
+            },
+            {
+              "in": "_generate_lods_blender",
+              "kind": "raise",
+              "line": 130
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 185
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 187
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 189
+            }
+          ],
+          "hash": "8a6603be45537ab585f6dfbbd54db273e0429c51797cb540d18d608be36be5ed",
+          "path": "tools/_blender_lod.py"
+        },
         {
           "exports": [
             "build_arg_parser",
@@ -10058,6 +10217,216 @@
         },
         {
           "exports": [
+            "apply_face_rig",
+            "build_arg_parser",
+            "check_30_phalanges",
+            "main",
+            "read_accessor",
+            "read_glb",
+            "validate_face_rig",
+            "write_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 77
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 80
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 83
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 85
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 93
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 97
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 107
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 110
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 112
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 116
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 120
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 121
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 123
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 158
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 162
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 167
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 174
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 179
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 181
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 187
+            },
+            {
+              "in": "_find_head_node",
+              "kind": "raise",
+              "line": 237
+            },
+            {
+              "in": "_find_target_mesh_and_prim",
+              "kind": "raise",
+              "line": 256
+            },
+            {
+              "in": "check_30_phalanges",
+              "kind": "raise",
+              "line": 264
+            },
+            {
+              "in": "check_30_phalanges",
+              "kind": "raise",
+              "line": 283
+            },
+            {
+              "in": "check_30_phalanges",
+              "kind": "raise",
+              "line": 302
+            },
+            {
+              "in": "check_30_phalanges",
+              "kind": "raise",
+              "line": 318
+            },
+            {
+              "in": "apply_face_rig",
+              "kind": "raise",
+              "line": 477
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 513
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 515
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 522
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 527
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 532
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 541
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 545
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 547
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 549
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 552
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 555
+            },
+            {
+              "kind": "raise",
+              "line": 617
+            }
+          ],
+          "hash": "39077acd425212a87ff665c8c77f872da64855c7e98abbf3a7987f381d15512f",
+          "path": "tools/hand_face_rig.py"
+        },
+        {
+          "exports": [
             "preprocess_image"
           ],
           "failurePaths": [
@@ -10133,6 +10502,229 @@
             "tools/facet_index.py"
           ],
           "path": "tools/instrument_census.py"
+        },
+        {
+          "exports": [
+            "add_col_hull",
+            "align_ground",
+            "bake_wind_weights",
+            "build_arg_parser",
+            "check_col_nodes",
+            "check_grid_snap",
+            "check_lods",
+            "check_texel_density",
+            "check_uv2_overlap",
+            "copy_uv0_to_uv1",
+            "invoke_blender_lod",
+            "main",
+            "read_accessor",
+            "read_glb",
+            "watertight_telemetry",
+            "write_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 74
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 77
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 80
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 89
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 97
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 100
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 101
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 103
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 131
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 140
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 147
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 159
+            },
+            {
+              "in": "_prim_faces",
+              "kind": "raise",
+              "line": 235
+            },
+            {
+              "in": "_prim_faces",
+              "kind": "raise",
+              "line": 238
+            },
+            {
+              "in": "_collect_geometry",
+              "kind": "raise",
+              "line": 259
+            },
+            {
+              "in": "check_grid_snap",
+              "kind": "raise",
+              "line": 267
+            },
+            {
+              "in": "watertight_telemetry",
+              "kind": "raise",
+              "line": 317
+            },
+            {
+              "in": "watertight_telemetry",
+              "kind": "raise",
+              "line": 322
+            },
+            {
+              "in": "check_texel_density",
+              "kind": "raise",
+              "line": 389
+            },
+            {
+              "in": "check_texel_density",
+              "kind": "raise",
+              "line": 394
+            },
+            {
+              "in": "_build_convex_hull_mesh",
+              "kind": "raise",
+              "line": 419
+            },
+            {
+              "in": "_build_convex_hull_mesh",
+              "kind": "raise",
+              "line": 434
+            },
+            {
+              "in": "check_col_nodes",
+              "kind": "raise",
+              "line": 487
+            },
+            {
+              "in": "check_col_nodes",
+              "kind": "raise",
+              "line": 499
+            },
+            {
+              "in": "copy_uv0_to_uv1",
+              "kind": "raise",
+              "line": 511
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 525
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 536
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 539
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 541
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 577
+            },
+            {
+              "in": "check_uv2_overlap",
+              "kind": "raise",
+              "line": 583
+            },
+            {
+              "in": "check_lods",
+              "kind": "raise",
+              "line": 636
+            },
+            {
+              "in": "check_lods",
+              "kind": "raise",
+              "line": 638
+            },
+            {
+              "in": "check_lods",
+              "kind": "raise",
+              "line": 640
+            },
+            {
+              "in": "check_lods",
+              "kind": "raise",
+              "line": 642
+            },
+            {
+              "in": "check_lods",
+              "kind": "raise",
+              "line": 651
+            },
+            {
+              "in": "invoke_blender_lod",
+              "kind": "raise",
+              "line": 667
+            },
+            {
+              "in": "invoke_blender_lod",
+              "kind": "raise",
+              "line": 683
+            },
+            {
+              "kind": "raise",
+              "line": 771
+            }
+          ],
+          "hash": "42fe12b0f29c896aa5c144dbc2410355e54918188858d52cd3953b2fd49dedbc",
+          "path": "tools/kit_prepare.py"
         },
         {
           "exports": [
@@ -10631,6 +11223,186 @@
           ],
           "hash": "e088e091de82df1bf1d4ac876b1bf0f6b4b8aa59a2df7797729daf41dcce266d",
           "path": "tools/palette_gate.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
+            "check_pbr_channels",
+            "embed_orm_and_normal",
+            "insert_glass_primitive",
+            "main",
+            "pack_orm_image",
+            "read_glb",
+            "write_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 73
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 76
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 79
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 88
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 96
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 99
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 100
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 102
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 130
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 134
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 139
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 146
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 152
+            },
+            {
+              "in": "_parse_bounds_spec",
+              "kind": "raise",
+              "line": 251
+            },
+            {
+              "in": "_parse_bounds_spec",
+              "kind": "except",
+              "line": 256
+            },
+            {
+              "in": "_parse_bounds_spec",
+              "kind": "raise",
+              "line": 257
+            },
+            {
+              "in": "_parse_bounds_spec",
+              "kind": "raise",
+              "line": 261
+            },
+            {
+              "in": "_derive_glass_bounds",
+              "kind": "raise",
+              "line": 275
+            },
+            {
+              "in": "insert_glass_primitive",
+              "kind": "raise",
+              "line": 335
+            },
+            {
+              "in": "pack_orm_image",
+              "kind": "raise",
+              "line": 394
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 448
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 451
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 454
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "except",
+              "line": 463
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 464
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 487
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 489
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 496
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 503
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 505
+            },
+            {
+              "in": "check_pbr_channels",
+              "kind": "raise",
+              "line": 548
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 601
+            },
+            {
+              "kind": "raise",
+              "line": 632
+            }
+          ],
+          "hash": "7b8343118f937929006be511ad28829a6886661163ff785ef025dece88ce135e",
+          "path": "tools/pbr_material_pack.py"
         },
         {
           "exports": [
@@ -12000,95 +12772,135 @@
             {
               "in": "read_glb_chunks",
               "kind": "except",
-              "line": 34
-            },
-            {
-              "in": "read_glb_chunks",
-              "kind": "raise",
               "line": 35
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 38
+              "line": 36
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 41
+              "line": 39
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 43
+              "line": 42
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 45
+              "line": 44
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 53
+              "line": 46
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 57
+              "line": 54
+            },
+            {
+              "in": "read_glb_chunks",
+              "kind": "raise",
+              "line": 58
             },
             {
               "in": "read_glb_chunks",
               "kind": "except",
-              "line": 63
-            },
-            {
-              "in": "read_glb_chunks",
-              "kind": "raise",
               "line": 64
             },
             {
               "in": "read_glb_chunks",
               "kind": "raise",
-              "line": 69
+              "line": 65
+            },
+            {
+              "in": "read_glb_chunks",
+              "kind": "raise",
+              "line": 70
             },
             {
               "in": "_node_local_matrix",
               "kind": "raise",
-              "line": 100
+              "line": 101
             },
             {
               "in": "resolve",
               "kind": "raise",
-              "line": 142
+              "line": 143
             },
             {
               "in": "extract_skeleton",
               "kind": "raise",
-              "line": 163
+              "line": 164
             },
             {
               "in": "extract_skeleton",
               "kind": "raise",
-              "line": 171
+              "line": 172
             },
             {
               "in": "extract_skeleton",
               "kind": "raise",
-              "line": 175
+              "line": 176
             },
             {
               "in": "extract_skeleton",
               "kind": "raise",
-              "line": 184
+              "line": 185
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 796
+            },
+            {
+              "in": "walk_axial",
+              "kind": "raise",
+              "line": 843
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 856
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 868
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 894
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 944
+            },
+            {
+              "in": "_classify_exotic",
+              "kind": "raise",
+              "line": 977
             },
             {
               "in": "classify_and_map",
               "kind": "raise",
-              "line": 795
+              "line": 985
+            },
+            {
+              "in": "classify_and_map",
+              "kind": "raise",
+              "line": 1036
             }
           ],
-          "hash": "676a110bf022a3e708a2344aab3fc02b9e2a4a0d388f3ca8cf6f16f91e6873ff",
+          "hash": "6170a210b792aed62f96f4ed99d86a1cc20795a6968ca2498d0361a658b04bac",
           "path": "tools/rig_anatomy.py"
         },
         {
@@ -12251,6 +13063,143 @@
         {
           "hash": "6723450ff4d2e0a09a385763cc0d4bf21659c42a95d2d0bb781f99630757da44",
           "path": "tools/s3_sheet_regions.json"
+        },
+        {
+          "exports": [
+            "add_rigging",
+            "add_sockets",
+            "add_walkable_col",
+            "align_waterline",
+            "build_arg_parser",
+            "main",
+            "read_accessor",
+            "read_glb",
+            "validate_ship_glb",
+            "write_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 78
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 81
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 84
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 93
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 101
+            },
+            {
+              "in": "read_glb",
+              "kind": "except",
+              "line": 104
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 105
+            },
+            {
+              "in": "read_glb",
+              "kind": "raise",
+              "line": 107
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 139
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 144
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 151
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 157
+            },
+            {
+              "in": "_collect_hull_vertices",
+              "kind": "raise",
+              "line": 221
+            },
+            {
+              "in": "align_waterline",
+              "kind": "raise",
+              "line": 243
+            },
+            {
+              "in": "align_waterline",
+              "kind": "raise",
+              "line": 249
+            },
+            {
+              "in": "_box_hull_from_points",
+              "kind": "except",
+              "line": 545
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 645
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 652
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 657
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 662
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 666
+            },
+            {
+              "in": "validate_ship_glb",
+              "kind": "raise",
+              "line": 681
+            },
+            {
+              "kind": "raise",
+              "line": 752
+            }
+          ],
+          "hash": "a3df96e427cbbdb4fbc07034e9d6232b25a29a3c7b349b5bbae3f0af661c2e50",
+          "path": "tools/ship_rig.py"
         },
         {
           "failurePaths": [
@@ -12988,6 +13937,70 @@
         },
         {
           "exports": [
+            "build_argparser",
+            "compose_3x2_sheet",
+            "main",
+            "render_sheet_blender",
+            "resolve_eevee_engine",
+            "synthesize_studio_hdri"
+          ],
+          "failurePaths": [
+            {
+              "in": "synthesize_studio_hdri",
+              "kind": "raise",
+              "line": 32
+            },
+            {
+              "in": "resolve_eevee_engine",
+              "kind": "raise",
+              "line": 73
+            },
+            {
+              "in": "compose_3x2_sheet",
+              "kind": "raise",
+              "line": 83
+            },
+            {
+              "in": "compose_3x2_sheet",
+              "kind": "except",
+              "line": 98
+            },
+            {
+              "in": "compose_3x2_sheet",
+              "kind": "raise",
+              "line": 106
+            },
+            {
+              "in": "render_sheet_blender",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "clear_and_load",
+              "kind": "raise",
+              "line": 153
+            },
+            {
+              "in": "render_sheet_blender",
+              "kind": "except",
+              "line": 298
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 337
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 339
+            }
+          ],
+          "hash": "d77e12f729ed0c82e41c2d3fc750395220236a3a40d7cf79ac0db4ccd405eb4a",
+          "path": "tools/verify/lookdev_sheet.py"
+        },
+        {
+          "exports": [
             "mean_curvature",
             "measure",
             "project",
@@ -13328,11 +14341,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 146,
+          "reads": 152,
           "where": [
             "caller"
           ],
-          "writes": 471
+          "writes": 482
         },
         {
           "reads": 2,
@@ -13428,13 +14441,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 168,
-      "outsideWrites": 476,
+      "outsideReads": 174,
+      "outsideWrites": 487,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 61,
+      "testedBy": 66,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -13572,12 +14585,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 115
+          "files": 120
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 197
+          "files": 203
         }
       ],
       "readers": [],
@@ -13631,7 +14644,7 @@
       "tests": [
         {
           "config": "pytest.ini",
-          "files": 115,
+          "files": 120,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -14117,7 +15130,7 @@
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 123
+          "files": 124
         }
       ],
       "readers": [],
@@ -14467,8 +15480,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "83c21bdb64086cd2bfba0c33c0f05412c1629533",
-    "tracked": 945
+    "commit": "f4406a532c388737e7572bc4bf174011e514d3e1",
+    "tracked": 956
   },
   "landings": [
     {
@@ -22635,6 +23648,17 @@
     {
       "readers": [
         {
+          "by": "tools/kit_prepare.py",
+          "call": "literal",
+          "confidence": "ast"
+        }
+      ],
+      "target": "tools/_blender_lod.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "tools/unirig_local.py",
           "call": "open",
           "confidence": "ast"
@@ -23249,6 +24273,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 146,
+  "testFiles": 151,
   "unassigned": []
 }
