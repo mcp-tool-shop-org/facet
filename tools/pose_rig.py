@@ -380,6 +380,36 @@ def main():
     bpy.ops.object.mode_set(mode="OBJECT")
 
     if args.keep_rig:
+        # Apply pose as the new rest pose (DQS-deformed mesh + rebound IBMs) so
+        # Blender, Three.js, Godot, and UE5 all load the posed state with G * IBM = I.
+        for o in src:
+            bpy.ops.object.select_all(action="DESELECT")
+            o.select_set(True)
+            bpy.context.view_layer.objects.active = o
+            if o.data.shape_keys and len(o.data.shape_keys.key_blocks) > 0:
+                deps = bpy.context.evaluated_depsgraph_get()
+                ev_obj = o.evaluated_get(deps)
+                ev_mesh = ev_obj.to_mesh()
+                coords = [0.0] * (len(ev_mesh.vertices) * 3)
+                ev_mesh.vertices.foreach_get("co", coords)
+                o.data.shape_keys.key_blocks[0].data.foreach_set("co", coords)
+                ev_obj.to_mesh_clear()
+            for m in list(o.modifiers):
+                if m.type == "ARMATURE":
+                    bpy.ops.object.modifier_apply(modifier=m.name)
+
+        bpy.ops.object.select_all(action="DESELECT")
+        arm.select_set(True)
+        bpy.context.view_layer.objects.active = arm
+        bpy.ops.object.mode_set(mode="POSE")
+        bpy.ops.pose.armature_apply(selected=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+        for o in src:
+            mod = o.modifiers.new(name="Armature", type="ARMATURE")
+            mod.object = arm
+            mod.use_deform_preserve_volume = bool(args.dqs)
+
         bpy.ops.object.select_all(action="DESELECT")
         arm.select_set(True)
         for o in src:
@@ -387,7 +417,7 @@ def main():
         bpy.context.view_layer.objects.active = arm
         bpy.ops.export_scene.gltf(filepath=args.out, export_format="GLB", use_selection=True,
                                   export_animations=False)
-        print("WROTE %s (rig preserved)" % args.out)
+        print("WROTE %s (rig preserved as rest pose)" % args.out)
         return
 
     before = sum(len(o.data.vertices) for o in src)

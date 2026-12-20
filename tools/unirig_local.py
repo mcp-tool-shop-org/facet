@@ -89,12 +89,12 @@ def _is_under_prefix(norm_path, norm_prefix):
     return p == base or p.startswith(base + "/")
 
 
-def is_trusted_unirig_checkpoint(path_str, unirig_repo=None):
+def is_trusted_unirig_checkpoint(path_str, unirig_repo=None, model_dir=None):
     """Return True only for .ckpt/.safetensors/.pt under allowed UniRig locations.
 
     Accepts paths containing the models--VAST-AI--UniRig cache directory segment
-    or paths rooted inside unirig_repo. Rejects traversal segments (..), untrusted
-    roots, and disallowed file extensions.
+    or paths rooted inside unirig_repo or model_dir. Rejects traversal segments (..),
+    untrusted roots, and disallowed file extensions.
     """
     if not isinstance(path_str, str) or not path_str.strip():
         return False
@@ -115,18 +115,27 @@ def is_trusted_unirig_checkpoint(path_str, unirig_repo=None):
     cleaned = posixpath.normpath(norm)
     if _has_traversal_segment(cleaned):
         return False
-    parts = [p for p in cleaned.split("/") if p]
+    resolved = os.path.realpath(cleaned).replace("\\", "/") if os.path.exists(cleaned) else cleaned
+    if _has_traversal_segment(resolved):
+        return False
 
-    # Allow Hugging Face hub cache layout: .../models--VAST-AI--UniRig/.../<file>.<ext>
-    for idx, seg in enumerate(parts[:-1]):
-        if seg == TRUSTED_HUB_MARKER and idx < len(parts) - 1:
-            return True
-
-    if unirig_repo and isinstance(unirig_repo, str) and unirig_repo.strip():
-        if not _has_traversal_segment(unirig_repo):
-            repo_norm = posixpath.normpath(_normalize_slash(unirig_repo.strip()))
-            if _is_under_prefix(cleaned, repo_norm) and cleaned.lower() != repo_norm.lower():
+    for cand in (cleaned, resolved):
+        parts = [p for p in cand.split("/") if p]
+        for idx, seg in enumerate(parts[:-1]):
+            if seg == TRUSTED_HUB_MARKER and idx < len(parts) - 1:
                 return True
+        for root in (unirig_repo, model_dir):
+            if root and isinstance(root, str) and root.strip():
+                if not _has_traversal_segment(root):
+                    repo_norm = posixpath.normpath(_normalize_slash(root.strip()))
+                    repo_res = (
+                        os.path.realpath(repo_norm).replace("\\", "/")
+                        if os.path.exists(repo_norm)
+                        else repo_norm
+                    )
+                    for r in (repo_norm, repo_res):
+                        if _is_under_prefix(cand, r) and cand.lower() != r.lower():
+                            return True
 
     return False
 
@@ -309,91 +318,33 @@ def check_same_shape(in_summary, out_summary, tol=SHAPE_BBOX_TOL):
     return max_delta
 
 
-_BOOTSTRAP_SOURCE = "\n".join([
-    "# Auto-generated UniRig local bootstrap script (pure ASCII).",
-    "import argparse",
-    "import posixpath",
-    "import random",
-    "import sys",
-    "",
-    "TRUSTED_EXTS = ('.ckpt', '.safetensors', '.pt')",
-    "TRUSTED_HUB_MARKER = 'models--VAST-AI--UniRig'",
-    "",
-    "# Invariant 1: DLL load-order guard (bpy before open3d or lightning).",
-    "import bpy  # noqa: F401",
-    "import open3d  # noqa: F401",
-    "import lightning  # noqa: F401",
-    "",
-    "# Invariant 2: recursive flash_attention_2 -> sdpa config rewrite.",
-    "def rewrite_attn_to_sdpa(cfg):",
-    "    if isinstance(cfg, dict):",
-    "        return {k: rewrite_attn_to_sdpa(v) for k, v in cfg.items()}",
-    "    if isinstance(cfg, list):",
-    "        return [rewrite_attn_to_sdpa(v) for v in cfg]",
-    "    if isinstance(cfg, str) and cfg == 'flash_attention_2':",
-    "        return 'sdpa'",
-    "    return cfg",
-    "",
-    "# Invariant 3: scoped checkpoint allowlist.",
-    "def is_trusted_unirig_checkpoint(path_str, unirig_repo=None):",
-    "    if not isinstance(path_str, str) or not path_str.strip():",
-    "        return False",
-    "    norm = path_str.strip().replace('\\\\', '/')",
-    "    if any(p == '..' for p in norm.split('/')):",
-    "        return False",
-    "    ext = posixpath.splitext(norm)[1].lower()",
-    "    if ext not in TRUSTED_EXTS:",
-    "        return False",
-    "    parts = [p for p in posixpath.normpath(norm).split('/') if p]",
-    "    if TRUSTED_HUB_MARKER in parts[:-1]:",
-    "        return True",
-    "    if unirig_repo:",
-    "        rn = posixpath.normpath(unirig_repo.strip().replace('\\\\', '/')).rstrip('/').lower()",
-    "        cn = posixpath.normpath(norm).rstrip('/').lower()",
-    "        if cn.startswith(rn + '/'):",
-    "            return True",
-    "    return False",
-    "",
-    "def _cli():",
-    "    ap = argparse.ArgumentParser()",
-    "    ap.add_argument('--stage', required=True)",
-    "    ap.add_argument('--in-glb', required=True)",
-    "    ap.add_argument('--out-glb', required=True)",
-    "    ap.add_argument('--unirig-repo', required=True)",
-    "    ap.add_argument('--rng-index', type=int, default=42)",
-    "    ap.add_argument('--convention', default='raw')",
-    "    ns = ap.parse_args()",
-    "    random.seed(int(ns.rng_index))",
-    "    if ns.unirig_repo not in sys.path:",
-    "        sys.path.insert(0, ns.unirig_repo)",
-    "    from src.inference.runner import run_stage  # type: ignore",
-    "    stage_cfg = rewrite_attn_to_sdpa({",
-    "        'stage': ns.stage,",
-    "        'input_glb': ns.in_glb,",
-    "        'output_glb': ns.out_glb,",
-    "        'rng_index': int(ns.rng_index),",
-    "        'convention': ns.convention,",
-    "        'attn_implementation': 'flash_attention_2',",
-    "    })",
-    "    run_stage(stage_cfg, check_ckpt=lambda p: is_trusted_unirig_checkpoint(p, ns.unirig_repo))",
-    "",
-    "if __name__ == '__main__':",
-    "    _cli()",
-    "",
-])
+_BOOTSTRAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_unirig_bootstrap.py")
 
 
 def build_bootstrap_script(*_unused_args, **_unused_kwargs):
-    """Return static pure-ASCII bootstrap runner for unirig-env with RTX 5090 invariants."""
-    return _BOOTSTRAP_SOURCE
+    """Return pure-ASCII bootstrap source from tools/_unirig_bootstrap.py."""
+    with open(_BOOTSTRAP_FILE, "r", encoding="utf-8") as fh:
+        return fh.read()
 
 
 def build_plan(in_glb, out_glb, unirig_repo, unirig_python, rng_index, convention, require_same_shape, in_summary):
-    """Build the structured two-stage execution plan dictionary."""
+    """Build the structured two-stage execution plan wrapping the 4-stage UniRig CLI."""
     rig_anatomy_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rig_anatomy.py")
     stages = [
-        {"name": "skeleton", "runner": unirig_python, "repo": unirig_repo, "in_glb": in_glb},
-        {"name": "skin", "runner": unirig_python, "repo": unirig_repo, "out_glb": out_glb},
+        {
+            "name": "skeleton",
+            "runner": unirig_python,
+            "repo": unirig_repo,
+            "in_glb": in_glb,
+            "cli_stages": ["src.data.extract", "run.py:skeleton"],
+        },
+        {
+            "name": "skin",
+            "runner": unirig_python,
+            "repo": unirig_repo,
+            "out_glb": out_glb,
+            "cli_stages": ["run.py:skin", "src.inference.merge"],
+        },
     ]
     if convention in ("mixamo", "armature"):
         stages.append({
@@ -421,6 +372,8 @@ def build_plan(in_glb, out_glb, unirig_repo, unirig_python, rng_index, conventio
             "dll_load_order_bpy_before_open3d_lightning",
             "attn_backend_rewrite_flash_attention_2_to_sdpa",
             "scoped_checkpoint_allowlist",
+            "ar_writer_npz_emit",
+            "child_bootstrapper_isolation",
         ],
         "input_summary": in_summary,
         "stages": stages,
@@ -443,7 +396,20 @@ def _write_json(path, data):
         fh.write("\n")
 
 
-def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, rng_index, convention):
+def _run_stage(
+    unirig_python,
+    script_path,
+    stage,
+    in_glb,
+    out_glb,
+    unirig_repo,
+    rng_index,
+    convention,
+    orig_glb=None,
+    cache_dir=None,
+    faces=50000,
+    model_dir=None,
+):
     cmd = [
         unirig_python,
         script_path,
@@ -453,7 +419,14 @@ def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, 
         "--unirig-repo", unirig_repo,
         "--rng-index", str(int(rng_index)),
         "--convention", convention,
+        "--faces", str(int(faces)),
     ]
+    if orig_glb:
+        cmd.extend(["--orig-glb", orig_glb])
+    if cache_dir:
+        cmd.extend(["--cache-dir", cache_dir])
+    if model_dir:
+        cmd.extend(["--model-dir", model_dir])
     proc = subprocess.run(cmd, env=_child_env(rng_index), capture_output=True, text=True, check=False)
     if proc.returncode != 0:
         detail = (proc.stderr or proc.stdout or "").strip()
@@ -470,7 +443,7 @@ def _run_stage(unirig_python, script_path, stage, in_glb, out_glb, unirig_repo, 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(
-        description="Local driver for MIT VAST-AI/UniRig two-stage auto-rigging."
+        description="Local driver for MIT VAST-AI/UniRig 4-stage auto-rigging."
     )
     ap.add_argument("--glb", required=True, help="Input GLB path")
     ap.add_argument("--out", required=True, help="Output rigged GLB path")
@@ -484,6 +457,8 @@ def main(argv=None):
         default=os.environ.get(ENV_UNIRIG_PYTHON, DEFAULT_UNIRIG_PYTHON),
         help="Path to isolated unirig-env python executable (env %s)" % ENV_UNIRIG_PYTHON,
     )
+    ap.add_argument("--model-dir", default=None, help="Optional extra trusted checkpoint directory")
+    ap.add_argument("--faces", type=int, default=50000, help="Target face count for extract stage")
     ap.add_argument("--seed", dest="rng_index", type=int, default=42, help="Deterministic RNG index")
     ap.add_argument(
         "--require-same-shape",
@@ -525,6 +500,8 @@ def main(argv=None):
         raise SystemExit("ANDON: missing --unirig-python executable at %s" % args.unirig_python)
     if not os.path.isdir(args.unirig_repo):
         raise SystemExit("ANDON: missing --unirig-repo directory at %s" % args.unirig_repo)
+    if not os.path.isfile(_BOOTSTRAP_FILE):
+        raise SystemExit("ANDON: missing UniRig bootstrapper at %s" % _BOOTSTRAP_FILE)
 
     out_dir = os.path.dirname(os.path.abspath(args.out)) or "."
     os.makedirs(out_dir, exist_ok=True)
@@ -532,18 +509,36 @@ def main(argv=None):
     stage_results = []
     with tempfile.TemporaryDirectory(prefix="facet_unirig_") as tmpdir:
         skel_glb = os.path.join(tmpdir, "skeleton.glb")
-        runner_script = os.path.join(tmpdir, "run_unirig_stage.py")
-
-        with open(runner_script, "w", encoding="utf-8") as fh:
-            fh.write(_BOOTSTRAP_SOURCE)
+        cache_dir = os.path.join(tmpdir, "cache")
+        os.makedirs(cache_dir, exist_ok=True)
 
         stage_results.append(_run_stage(
-            args.unirig_python, runner_script, "skeleton", args.glb, skel_glb,
-            args.unirig_repo, args.rng_index, args.convention,
+            args.unirig_python,
+            _BOOTSTRAP_FILE,
+            "skeleton",
+            args.glb,
+            skel_glb,
+            args.unirig_repo,
+            args.rng_index,
+            args.convention,
+            orig_glb=args.glb,
+            cache_dir=cache_dir,
+            faces=args.faces,
+            model_dir=args.model_dir,
         ))
         stage_results.append(_run_stage(
-            args.unirig_python, runner_script, "skin", skel_glb, args.out,
-            args.unirig_repo, args.rng_index, args.convention,
+            args.unirig_python,
+            _BOOTSTRAP_FILE,
+            "skin",
+            skel_glb,
+            args.out,
+            args.unirig_repo,
+            args.rng_index,
+            args.convention,
+            orig_glb=args.glb,
+            cache_dir=cache_dir,
+            faces=args.faces,
+            model_dir=args.model_dir,
         ))
 
     if not os.path.isfile(args.out):
