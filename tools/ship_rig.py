@@ -436,7 +436,23 @@ def _build_curved_sail(center_top, span_x, drop_y, furl_ratio=0.35, billow=0.12,
     return all_v, all_f, all_c
 
 
-def _append_mesh_node(doc, bin_bytes, name, verts, faces, colors=None, extras=None):
+def _planar_uv0(verts):
+    """Generate normalized [0, 1] VEC2 float32 UV coordinates from vertex bounds."""
+    v = np.asarray(verts, dtype=np.float64)
+    if len(v) == 0:
+        return np.zeros((0, 2), dtype=np.float32)
+    lo = v.min(axis=0)
+    hi = v.max(axis=0)
+    span = hi - lo
+    # Pick the two widest axes for clean [0, 1] planar projection
+    axes = np.argsort(span)[::-1][:2]
+    u_ax, v_ax = int(axes[0]), int(axes[1])
+    u = (v[:, u_ax] - lo[u_ax]) / span[u_ax] if span[u_ax] > 1e-9 else np.zeros(len(v))
+    w = (v[:, v_ax] - lo[v_ax]) / span[v_ax] if span[v_ax] > 1e-9 else np.zeros(len(v))
+    return np.clip(np.stack([u, w], axis=1), 0.0, 1.0).astype(np.float32)
+
+
+def _append_mesh_node(doc, bin_bytes, name, verts, faces, colors=None, extras=None, include_uv=False):
     pos_acc = _append_accessor(
         doc, bin_bytes, verts, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
     )
@@ -444,6 +460,11 @@ def _append_mesh_node(doc, bin_bytes, name, verts, faces, colors=None, extras=No
         doc, bin_bytes, faces.reshape(-1), "SCALAR", COMP_USHORT, target=34963
     )
     attrs = {"POSITION": pos_acc}
+    if include_uv:
+        uvs = _planar_uv0(verts)
+        attrs["TEXCOORD_0"] = _append_accessor(
+            doc, bin_bytes, uvs, "VEC2", COMP_FLOAT, target=34962, include_minmax=True
+        )
     if colors is not None:
         attrs["COLOR_0"] = _append_accessor(
             doc, bin_bytes, colors, "VEC4", COMP_FLOAT, target=34962
@@ -480,7 +501,7 @@ def add_rigging(doc, bin_bytes, mast_height_frac=0.85, furl_ratio=0.35, billow=0
         segments=8,
     )
     mv, mf = _concat_parts([mast_pole, yard])
-    _append_mesh_node(doc, bin_bytes, "ship_mast", mv, mf)
+    _append_mesh_node(doc, bin_bytes, "ship_mast", mv, mf, include_uv=True)
 
     bow_pt = np.array([0.0, float(hi[1]), float(hi[2])], dtype=np.float64)
     stern_l = np.array([0.42 * width, float(hi[1]), float(lo[2])], dtype=np.float64)
@@ -496,7 +517,7 @@ def add_rigging(doc, bin_bytes, mast_height_frac=0.85, furl_ratio=0.35, billow=0
         _build_catenary_rope(mast_top, shroud_r, sag=0.04 * mast_h),
     ]
     rv, rf = _concat_parts(ropes)
-    _append_mesh_node(doc, bin_bytes, "ship_rigging_ropes", rv, rf)
+    _append_mesh_node(doc, bin_bytes, "ship_rigging_ropes", rv, rf, include_uv=True)
 
     sv, sf, sc = _build_curved_sail(
         center_top=np.array([0.0, yard_y, mast_z + 0.03 * width], dtype=np.float64),
@@ -505,7 +526,7 @@ def add_rigging(doc, bin_bytes, mast_height_frac=0.85, furl_ratio=0.35, billow=0
         furl_ratio=furl_ratio,
         billow=billow,
     )
-    _append_mesh_node(doc, bin_bytes, "ship_sail", sv, sf, colors=sc)
+    _append_mesh_node(doc, bin_bytes, "ship_sail", sv, sf, colors=sc, include_uv=True)
 
     return {
         "mast_height": round(mast_h, 6),

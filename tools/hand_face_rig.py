@@ -412,6 +412,143 @@ def _compute_morph_deltas(positions, head_mask=None):
     }
 
 
+def _decode_weights_float(doc, bin_bytes, w_acc_idx):
+    w_acc = doc["accessors"][int(w_acc_idx)]
+    w_arr = read_accessor(doc, bin_bytes, int(w_acc_idx)).astype(np.float64)
+    comp = int(w_acc.get("componentType", 0))
+    if comp == COMP_UBYTE:
+        return w_arr / 255.0
+    if comp == COMP_USHORT:
+        return w_arr / 65535.0
+    return w_arr
+
+
+def _phalange_triples(convention):
+    out = []
+    for side in ("l", "r"):
+        for finger in FINGER_NAMES:
+            if convention == "facet":
+                out.append((
+                    f"finger_{side}_{finger}_0",
+                    f"finger_{side}_{finger}_1",
+                    f"finger_{side}_{finger}_2",
+                ))
+            else:
+                out.append((
+                    f"{finger}_1_{side}",
+                    f"{finger}_2_{side}",
+                    f"{finger}_3_{side}",
+                ))
+    return out
+
+
+def repair_distal_tip_weights(doc, bin_bytes):
+    """Transfer outermost 35% of middle-phalange vertices to unweighted distal tips."""
+    nodes = doc.get("nodes") or []
+    skins = doc.get("skins") or []
+    if not skins:
+        return []
+
+    joint_names_present = set()
+    for skin in skins:
+        for j_node in skin.get("joints") or []:
+            if 0 <= int(j_node) < len(nodes):
+                joint_names_present.add(str(nodes[int(j_node)].get("name", "")))
+    std_hits = sum(1 for name in PHALANGE_NAMES_STD if name in joint_names_present)
+    facet_hits = sum(1 for name in PHALANGE_NAMES_FACET if name in joint_names_present)
+    convention = "standard" if std_hits >= facet_hits else "facet"
+    triples = _phalange_triples(convention)
+
+    repairs = []
+    meshes = doc.get("meshes") or []
+    for node in nodes:
+        if "skin" not in node or "mesh" not in node:
+            continue
+        skin = skins[int(node["skin"])]
+        skin_joints = skin.get("joints") or []
+        slot_by_name = {}
+        for slot, j_node in enumerate(skin_joints):
+            if 0 <= int(j_node) < len(nodes):
+                slot_by_name[str(nodes[int(j_node)].get("name", ""))] = int(slot)
+        mesh = meshes[int(node["mesh"])]
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs or "JOINTS_0" not in attrs or "WEIGHTS_0" not in attrs:
+                continue
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            j_acc_idx = int(attrs["JOINTS_0"])
+            j_comp = int(doc["accessors"][j_acc_idx].get("componentType", COMP_USHORT))
+            j_arr = read_accessor(doc, bin_bytes, j_acc_idx).copy()
+            w_arr = _decode_weights_float(doc, bin_bytes, int(attrs["WEIGHTS_0"]))
+            if j_arr.shape != w_arr.shape or len(pos) != len(j_arr):
+                continue
+            nz_mask = w_arr > 1e-6
+            mesh_center = pos.mean(axis=0) if len(pos) > 0 else np.zeros(3, dtype=np.float64)
+            changed = False
+
+            for prox_name, mid_name, tip_name in triples:
+                if mid_name not in slot_by_name or tip_name not in slot_by_name:
+                    continue
+                mid_slot = slot_by_name[mid_name]
+                tip_slot = slot_by_name[tip_name]
+                tip_hits = int(np.sum((j_arr == tip_slot) & nz_mask))
+                if tip_hits > 0:
+                    continue
+                mid_mask_2d = (j_arr == mid_slot) & nz_mask
+                mid_vert_mask = np.any(mid_mask_2d, axis=1)
+                mid_vert_indices = np.nonzero(mid_vert_mask)[0]
+                if len(mid_vert_indices) < 8:
+                    continue
+                mid_pts = pos[mid_vert_indices]
+                mid_center = mid_pts.mean(axis=0)
+
+                axis = None
+                if prox_name in slot_by_name:
+                    prox_slot = slot_by_name[prox_name]
+                    prox_vert_mask = np.any((j_arr == prox_slot) & nz_mask, axis=1)
+                    if np.any(prox_vert_mask):
+                        diff = mid_center - pos[prox_vert_mask].mean(axis=0)
+                        nrm = float(np.linalg.norm(diff))
+                        if nrm > 1e-8:
+                            axis = diff / nrm
+                if axis is None:
+                    centered = mid_pts - mid_center
+                    cov = centered.T @ centered
+                    eigvals, eigvecs = np.linalg.eigh(cov)
+                    cand = eigvecs[:, int(np.argmax(eigvals))]
+                    if float(np.dot(cand, mid_center - mesh_center)) < 0.0:
+                        cand = -cand
+                    nrm = float(np.linalg.norm(cand))
+                    axis = cand / nrm if nrm > 1e-8 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+
+                proj = (mid_pts - mid_center) @ axis
+                cutoff = float(np.percentile(proj, 65.0))
+                sel_verts = mid_vert_indices[proj >= cutoff]
+                transferred = 0
+                for vi in sel_verts:
+                    hits = np.nonzero(mid_mask_2d[vi])[0]
+                    for lane in hits:
+                        j_arr[vi, lane] = tip_slot
+                        transferred += 1
+                if transferred > 0:
+                    changed = True
+                    repairs.append({
+                        "mesh": int(node["mesh"]),
+                        "prim": int(p_idx),
+                        "mid_joint": mid_name,
+                        "tip_joint": tip_name,
+                        "vertices_transferred": int(len(sel_verts)),
+                        "slots_reassigned": int(transferred),
+                    })
+
+            if changed:
+                new_j_acc = _append_accessor(
+                    doc, bin_bytes, j_arr, "VEC4", j_comp, target=34962, include_minmax=False
+                )
+                attrs["JOINTS_0"] = new_j_acc
+    return repairs
+
+
 def _head_vertex_mask(doc, bin_bytes, prim, head_node_idx):
     attrs = prim.get("attributes") or {}
     if "JOINTS_0" not in attrs or "WEIGHTS_0" not in attrs:
@@ -425,7 +562,7 @@ def _head_vertex_mask(doc, bin_bytes, prim, head_node_idx):
     if not head_slots:
         return None
     j_arr = read_accessor(doc, bin_bytes, int(attrs["JOINTS_0"]))
-    w_arr = read_accessor(doc, bin_bytes, int(attrs["WEIGHTS_0"])).astype(np.float64)
+    w_arr = _decode_weights_float(doc, bin_bytes, int(attrs["WEIGHTS_0"]))
     mask = np.zeros(len(j_arr), dtype=bool)
     for slot in head_slots:
         mask |= np.any((j_arr == slot) & (w_arr > 0.05), axis=1)
@@ -570,6 +707,11 @@ def build_arg_parser():
     parser.add_argument("--glb", required=True, help="Input rigged GLB path.")
     parser.add_argument("--out", default=None, help="Output GLB path.")
     parser.add_argument(
+        "--repair-distal-tip-weights",
+        action="store_true",
+        help="Opt-in transfer of outermost 35%% of middle-phalange vertices to unweighted distal tips.",
+    )
+    parser.add_argument(
         "--apply-face-rig",
         action="store_true",
         help="Append missing jaw/eye nodes and 6 morph targets.",
@@ -590,6 +732,9 @@ def main(argv=None):
         "input_glb": str(args.glb),
         "padding_in": pad_info,
     }
+
+    if args.repair_distal_tip_weights and not args.check_only:
+        receipt["distal_tip_repairs"] = repair_distal_tip_weights(doc, bin_bytes)
 
     receipt["hands"] = check_30_phalanges(doc, bin_bytes)
 

@@ -21,6 +21,28 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-20
+
+### Added
+- **Modular kit, environment prop, and foliage preparation (`tools/kit_prepare.py`, `tools/_blender_lod.py`, `T115`, `T116`)**: Pure-Python grid snap (`0.5 m`), ground pivot alignment, `<stem>_COL` convex hull generation (`<= 256` tris), UV2 overlap check, `COLOR_0` wind weights, and Blender `DECIMATE` LOD1/LOD2 generator ([#28](https://github.com/mcp-tool-shop-org/facet/pull/28)).
+- **Analytic glass and multi-material PBR packer (`tools/pbr_material_pack.py`, `T117`)**: `KHR_materials_transmission` analytic `quad`/`cylinder` glass insertion enclosing interior geometry (`>= 32` verts), packed ORM (`R=AO`, `G=roughness`, `B=metallic`) and tangent-space normal embedding, variance gating, and material profile checks (`opaque`, `alpha_cutout`, `glass_transmissive`, `emissive`) ([#28](https://github.com/mcp-tool-shop-org/facet/pull/28)).
+- **Ship/vehicle assembly and rigging (`tools/ship_rig.py`, `T118`)**: Waterline alignment (`y = 0`), 6 required `socket_*` nodes, analytic mast/yardarm/catenary rigging ropes/billowing sail with `COLOR_0.r` cloth pin mask, and walkable multi-hull `_COL` generation ([#28](https://github.com/mcp-tool-shop-org/facet/pull/28)).
+- **Hero face/hands and exotic creature subtypes (`tools/hand_face_rig.py`, `tools/rig_anatomy.py`, `T119`)**: 30-phalange hand checks (`standard` and `facet` naming), `jaw`/`socket_eye_l`/`socket_eye_r` nodes, 6 localized `FLOAT` `VEC3` morph targets (`blink_l`, `blink_r`, `jaw_open`, `smile`, `frown`, `brow_up`), opt-in `--repair-distal-tip-weights` distal 35% transfer keeping default gates strict, and `--exotic-subtype {serpentine,arachnid,multi_arm,floating}` ([#28](https://github.com/mcp-tool-shop-org/facet/pull/28)).
+- **Reusable 3x2 lookdev sheet (`tools/verify/lookdev_sheet.py`, `T115`)**: Neutral studio HDRI EEVEE + Workbench inspection sheets with standalone host Pillow `--compose-manifest` ([#28](https://github.com/mcp-tool-shop-org/facet/pull/28)).
+- **Two-axis 12-archetype preflight matrix (`tools/charter_preflight.py`, `T120`)**: Extends `--archetype` with `architecture_kit`, `environment_prop`, `foliage`, `vehicle_ship`, `multi_limb_exotic`, `hero_face_hands`, and `wearable_modular`, plus composable `--require-pbr`, `--material-profile`, and `--lod-tier lod0_2` gates ([#29](https://github.com/mcp-tool-shop-org/facet/pull/29)).
+
+### Fixed
+- **LOD helper flag alignment (`tools/kit_prepare.py`, `T116`)**: Aligned `invoke_blender_lod` flags (`--glb`, `--out-lod1`, `--out-lod2`) with `_blender_lod.py`.
+- **Exotic sided joint regex (`tools/charter_preflight.py`, `T120`)**: Widened `LEG_CHAIN_RE` and `ARM_CHAIN_RE` to accept `rig_anatomy.py` indexed sided names (`leg_<idx>_<l|r>_<seg>`, `arm_<idx>_<l|r>_<seg>`, `arm_<upper|lower>_<l|r>_<seg>`).
+- **Synthetic primitive UV0 (`tools/pbr_material_pack.py`, `tools/ship_rig.py`, `T117`, `T118`)**: Emitted `[0, 1]` `VEC2` `FLOAT` `TEXCOORD_0` on analytic glass (`quad`/`cylinder`) and ship rigging (`ship_mast`, `ship_rigging_ropes`, `ship_sail`), keeping `_COL` nodes position-only.
+- **Collision hull filtering (`tools/verify/lookdev_sheet.py`, `T115`)**: Skipped `*_COL` and `*_COL_*` helper collision hulls during inspection renders.
+- **Integer weight normalization (`tools/hand_face_rig.py`)**: Normalized `UNSIGNED_BYTE`/`UNSIGNED_SHORT` `WEIGHTS_0` inside `_head_vertex_mask`.
+
+### Known Limits (Deferred to v0.11.1)
+- `mesh_clean.py` Stage 2 flags vertical stalactites hanging from thin splayed arachnid limbs (caught safely by the default `max_vert_frac=0.04` ceiling; relaxed run removed 421 needles / 474,892 faces while ~15% floor spikes stayed on raw `lane10`).
+- `unirig_local.py --require-same-shape` enforces strict vertex-count equality even when UniRig FBX-to-GLB export splits ~0.1%-1.0% of UV/normal seam vertices.
+- Heavy `delimit={"UV"}` decimation on dense kit/prop meshes (`962k -> 28k`, `993k -> 80k`) can introduce minor micro-seam artifacts compared to full-resolution exports.
+
 ## [0.10.1] - 2026-12-20
 
 ### Fixed

@@ -341,3 +341,24 @@ def test_lod_checker_pass_and_fail(tmp_path):
     with pytest.raises(SystemExit) as exc2:
         kp.check_lods(p0, p1, p2_bad)
     assert "ANDON:" in str(exc2.value)
+
+
+def test_invoke_blender_lod_uses_matching_flags(monkeypatch, tmp_path):
+    seen = {}
+
+    def fake_run(cmd, capture_output, text, check):
+        seen["cmd"] = list(cmd)
+
+        class _Proc:
+            returncode = 0
+            stdout = "BLENDER LOD OK"
+            stderr = ""
+
+        return _Proc()
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    out = kp.invoke_blender_lod(tmp_path / "in.glb", tmp_path / "l1.glb", tmp_path / "l2.glb")
+    assert "BLENDER LOD OK" in out
+    cmd = seen["cmd"]
+    assert "--glb" in cmd and "--out-lod1" in cmd and "--out-lod2" in cmd
+    assert "--in-glb" not in cmd and "--lod1-out" not in cmd and "--lod2-out" not in cmd

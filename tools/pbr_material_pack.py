@@ -286,7 +286,7 @@ def _derive_glass_bounds(doc, bin_bytes):
 
 
 def _build_quad_panes(lo, hi):
-    """Build 4 double-sided side panes forming a hollow glass box."""
+    """Build 4 double-sided side panes forming a hollow glass box with [0, 1] UVs."""
     x0, y0, z0 = float(lo[0]), float(lo[1]), float(lo[2])
     x1, y1, z1 = float(hi[0]), float(hi[1]), float(hi[2])
     quads = [
@@ -296,37 +296,51 @@ def _build_quad_panes(lo, hi):
         ([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]),
     ]
     verts = []
+    uvs = []
     faces = []
     for a, b, c, d in quads:
         base = len(verts)
         verts.extend([a, b, c, d])
+        uvs.extend([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
         faces.append([base, base + 1, base + 2])
         faces.append([base, base + 2, base + 3])
-    return np.asarray(verts, dtype=np.float32), np.asarray(faces, dtype=np.uint16)
+    return (
+        np.asarray(verts, dtype=np.float32),
+        np.asarray(uvs, dtype=np.float32),
+        np.asarray(faces, dtype=np.uint16),
+    )
 
 
 def _build_cylinder_chimney(lo, hi, segments=24):
-    """Build a thin-walled hollow cylinder chimney centered in XZ."""
+    """Build a thin-walled hollow cylinder chimney centered in XZ with [0, 1] UVs."""
     cx = 0.5 * float(lo[0] + hi[0])
     cz = 0.5 * float(lo[2] + hi[2])
     rx = 0.5 * float(hi[0] - lo[0])
     rz = 0.5 * float(hi[2] - lo[2])
     y0, y1 = float(lo[1]), float(hi[1])
     verts = []
+    uvs = []
     faces = []
     for i in range(segments):
-        theta = 2.0 * math.pi * float(i) / float(segments)
+        u = float(i) / float(segments)
+        theta = 2.0 * math.pi * u
         x = cx + rx * math.cos(theta)
         z = cz + rz * math.sin(theta)
         verts.append([x, y0, z])
         verts.append([x, y1, z])
+        uvs.append([u, 0.0])
+        uvs.append([u, 1.0])
     for i in range(segments):
         nxt = (i + 1) % segments
         b0, t0 = 2 * i, 2 * i + 1
         b1, t1 = 2 * nxt, 2 * nxt + 1
         faces.append([b0, b1, t1])
         faces.append([b0, t1, t0])
-    return np.asarray(verts, dtype=np.float32), np.asarray(faces, dtype=np.uint16)
+    return (
+        np.asarray(verts, dtype=np.float32),
+        np.asarray(uvs, dtype=np.float32),
+        np.asarray(faces, dtype=np.uint16),
+    )
 
 
 def insert_glass_primitive(doc, bin_bytes, shape="quad", bounds_spec=None):
@@ -335,13 +349,16 @@ def insert_glass_primitive(doc, bin_bytes, shape="quad", bounds_spec=None):
         raise SystemExit(f"ANDON: unsupported --insert-glass shape {shape!r}")
     lo, hi = _parse_bounds_spec(bounds_spec) if bounds_spec else _derive_glass_bounds(doc, bin_bytes)
     if shape == "quad":
-        verts, faces = _build_quad_panes(lo, hi)
+        verts, uvs, faces = _build_quad_panes(lo, hi)
     else:
-        verts, faces = _build_cylinder_chimney(lo, hi, segments=24)
+        verts, uvs, faces = _build_cylinder_chimney(lo, hi, segments=24)
 
     mat_idx = _ensure_glass_material(doc, name=f"glass_{shape}")
     pos_acc = _append_accessor(
         doc, bin_bytes, verts, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+    )
+    uv_acc = _append_accessor(
+        doc, bin_bytes, uvs, "VEC2", COMP_FLOAT, target=34962, include_minmax=True
     )
     idx_acc = _append_accessor(
         doc,
@@ -353,7 +370,7 @@ def insert_glass_primitive(doc, bin_bytes, shape="quad", bounds_spec=None):
         include_minmax=False,
     )
     prim = {
-        "attributes": {"POSITION": pos_acc},
+        "attributes": {"POSITION": pos_acc, "TEXCOORD_0": uv_acc},
         "indices": idx_acc,
         "material": mat_idx,
         "mode": 4,

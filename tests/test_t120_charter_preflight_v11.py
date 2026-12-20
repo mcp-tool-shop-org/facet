@@ -687,3 +687,18 @@ def test_modifiers_pbr_glass_and_lod(tmp_path):
     )
     assert res_lod_bad.returncode != 0
     assert "LOD1 triangles" in (res_lod_bad.stderr + res_lod_bad.stdout)
+
+
+def test_exotic_regex_accepts_rig_anatomy_indexed_sided_names():
+    import sys
+
+    sys.path.insert(0, str(REPO / "tools"))
+    import charter_preflight as cp
+
+    for idx in range(6):
+        for side in ("l", "r"):
+            m = cp.LEG_CHAIN_RE.match(f"leg_{idx}_{side}_0")
+            assert m is not None and m.group(1) == f"{idx}_{side}"
+    assert cp.ARM_CHAIN_RE.match("arm_upper_l_1").group(1) == "upper_l"
+    assert cp.ARM_CHAIN_RE.match("arm_0_r_2").group(1) == "0_r"
+    assert cp.LEG_CHAIN_RE.match("leg_l_0").group(1) == "l"

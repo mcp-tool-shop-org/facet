@@ -384,3 +384,87 @@ def test_exotic_subtypes_refuse_invalid_under_O(tmp_path, kind, subtype):
     )
     assert res.returncode != 0
     assert "ANDON:" in (res.stderr + res.stdout)
+
+
+def test_repair_distal_tip_weights_opt_in_preserves_default_refusal(tmp_path):
+    zw_glb = tmp_path / "zw_tip.glb"
+    repaired_glb = tmp_path / "repaired_tip.glb"
+    receipt_path = tmp_path / "repair_receipt.json"
+    _make_hand_face_glb(zw_glb, naming="facet", include_head=True, include_face_and_morphs=False)
+
+    # Zero out the distal ring tip and give enough vertices on the middle phalange to split
+    doc, bin_b, _ = hfr.read_glb(zw_glb, check_padding=True)
+    nodes_by_name = {n["name"]: i for i, n in enumerate(doc["nodes"])}
+    skin_joints = doc["skins"][0]["joints"]
+    mid_slot = skin_joints.index(nodes_by_name["finger_l_ring_1"])
+    tip_slot = skin_joints.index(nodes_by_name["finger_l_ring_2"])
+    prox_slot = skin_joints.index(nodes_by_name["finger_l_ring_0"])
+    attrs = doc["meshes"][0]["primitives"][0]["attributes"]
+    pos = hfr.read_accessor(doc, bin_b, attrs["POSITION"]).copy()
+    j_arr = hfr.read_accessor(doc, bin_b, attrs["JOINTS_0"]).copy()
+    w_arr = hfr.read_accessor(doc, bin_b, attrs["WEIGHTS_0"]).copy()
+
+    # Reassign tip vertices to middle and spread 12 verts along X
+    extra_pos = np.tile(pos[0:1], (12, 1))
+    extra_pos[:, 0] = np.linspace(0.0, 0.12, 12)
+    extra_j = np.zeros((12, 4), dtype=j_arr.dtype)
+    extra_j[:3, 0] = prox_slot
+    extra_j[3:, 0] = mid_slot
+    extra_w = np.zeros((12, 4), dtype=w_arr.dtype)
+    extra_w[:, 0] = 1.0
+    j_arr[j_arr == tip_slot] = mid_slot
+    pos2 = np.vstack([pos, extra_pos])
+    j2 = np.vstack([j_arr, extra_j])
+    w2 = np.vstack([w_arr, extra_w])
+    attrs["POSITION"] = hfr._append_accessor(doc, bin_b, pos2, "VEC3", hfr.COMP_FLOAT, target=34962, include_minmax=True)
+    attrs["JOINTS_0"] = hfr._append_accessor(doc, bin_b, j2, "VEC4", doc["accessors"][attrs["JOINTS_0"]]["componentType"], target=34962)
+    attrs["WEIGHTS_0"] = hfr._append_accessor(doc, bin_b, w2, "VEC4", doc["accessors"][attrs["WEIGHTS_0"]]["componentType"], target=34962)
+    # Remove indices so non-indexed primitive stays aligned with new vertex count
+    doc["meshes"][0]["primitives"][0].pop("indices", None)
+    # Trim extra verts if not multiple of 3 (n_verts + 12)
+    if len(pos2) % 3 != 0:
+        pad_n = 3 - (len(pos2) % 3)
+        pos2 = np.vstack([pos2, np.tile(pos2[-1:], (pad_n, 1))])
+        j2 = np.vstack([j2, np.tile(j2[-1:], (pad_n, 1))])
+        w2 = np.vstack([w2, np.tile(w2[-1:], (pad_n, 1))])
+        attrs["POSITION"] = hfr._append_accessor(doc, bin_b, pos2, "VEC3", hfr.COMP_FLOAT, target=34962, include_minmax=True)
+        attrs["JOINTS_0"] = hfr._append_accessor(doc, bin_b, j2, "VEC4", doc["accessors"][attrs["JOINTS_0"]]["componentType"], target=34962)
+        attrs["WEIGHTS_0"] = hfr._append_accessor(doc, bin_b, w2, "VEC4", doc["accessors"][attrs["WEIGHTS_0"]]["componentType"], target=34962)
+    hfr.write_glb(zw_glb, doc, bin_b)
+
+    # Default (no flag) still refuses unweighted distal tip
+    res_def = subprocess.run(
+        [sys.executable, "-O", str(HAND_TOOL), "--glb", str(zw_glb), "--apply-face-rig", "--out", str(repaired_glb)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_def.returncode != 0
+    assert "finger_l_ring_2" in (res_def.stderr + res_def.stdout)
+
+    # Opt-in flag repairs distal tip cleanly and keeps weight sums intact
+    res_rep = subprocess.run(
+        [
+            sys.executable,
+            "-O",
+            str(HAND_TOOL),
+            "--glb",
+            str(zw_glb),
+            "--out",
+            str(repaired_glb),
+            "--repair-distal-tip-weights",
+            "--apply-face-rig",
+            "--json-out",
+            str(receipt_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res_rep.returncode == 0, res_rep.stderr + res_rep.stdout
+    rec = json.loads(receipt_path.read_text(encoding="ascii"))
+    assert rec["hands"]["weighted_count"] == 30
+    assert any(r["tip_joint"] == "finger_l_ring_2" and r["vertices_transferred"] > 0 for r in rec["distal_tip_repairs"])
+    doc_o, bin_o, _ = hfr.read_glb(repaired_glb, check_padding=True)
+    w_o = hfr._decode_weights_float(doc_o, bin_o, doc_o["meshes"][0]["primitives"][0]["attributes"]["WEIGHTS_0"])
+    assert np.allclose(w_o.sum(axis=1), 1.0, atol=1e-4)

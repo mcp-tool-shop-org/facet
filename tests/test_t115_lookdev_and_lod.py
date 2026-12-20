@@ -76,6 +76,15 @@ def test_t115_compose_3x2_sheet_writes_expected_dimensions(tmp_path):
     assert (w, h) == (1992, 1458)
 
 
+def test_t115_helper_filter_skips_col_and_bone_shapes():
+    assert LS._is_helper_object("Icosphere.001") is True
+    assert LS._is_helper_object("glTF_not_exported") is True
+    assert LS._is_helper_object("lane7_norm_COL") is True
+    assert LS._is_helper_object("hull_COL_0") is True
+    assert LS._is_helper_object("geometry_0") is False
+    assert LS._is_helper_object("ship_sail") is False
+
+
 def test_t115_check_lod_contract_bounds():
     b0 = ([0.0, 0.0, 0.0], [1.0, 1.0, 1.0])
     b_ok = ([0.0, 0.0, 0.0], [1.01, 0.99, 1.0])
