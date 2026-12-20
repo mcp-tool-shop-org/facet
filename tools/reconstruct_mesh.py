@@ -750,12 +750,19 @@ def main(argv=None):
                 "Halt and report; do not adjust a parameter and re-run.")
 
     mesh.simplify(16777216)
+    m_vertices = mesh.vertices.detach().clone()
+    m_faces = mesh.faces.detach().clone()
+    m_attrs = mesh.attrs.detach().clone()
+    m_coords = mesh.coords.detach().clone()
+    m_layout = dict(mesh.layout)
+    m_voxel_size = mesh.voxel_size
+    del mesh, pipe
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     t2 = time.time()
     glb = to_glb_licensefree(
-        vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs,
-        coords=mesh.coords, attr_layout=mesh.layout, voxel_size=mesh.voxel_size,
+        vertices=m_vertices, faces=m_faces, attr_volume=m_attrs,
+        coords=m_coords, attr_layout=m_layout, voxel_size=m_voxel_size,
         aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
         decimation_target=args.decimation, texture_size=args.texture,
         remesh=bool(args.remesh), remesh_band=1, remesh_project=args.remesh_project,

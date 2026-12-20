@@ -548,6 +548,67 @@ def _classify_creature(skel, up, lat, fwd):
                     rename_map[sn] = "%s_b%d_%d" % (prefix, bi, si)
         return chain
 
+    # Compute sagittal body width for midline-base tail detection.
+    all_lat_vals = [float(pos[lat]) for pos in positions.values()]
+    body_width = (max(all_lat_vals) - min(all_lat_vals)) if all_lat_vals else 1.0
+    if body_width <= 1e-6:
+        body_width = 1.0
+    midline_tol = 0.06 * body_width
+
+    def _pair_bilateral_downward_legs(cand_nodes, hub_pos):
+        """Split candidate child nodes into (left_leg, right_leg, remaining)."""
+        downward = []
+        for cn in cand_nodes:
+            tip = _subtree_tip_pos(cn, children, positions)
+            dx_tip = float(tip[lat] - hub_pos[lat])
+            if abs(dx_tip) > 0.05 and float(tip[up]) < float(hub_pos[up]):
+                downward.append((cn, dx_tip))
+        best_pair = None
+        best_score = None
+        for i in range(len(downward)):
+            ni, xi = downward[i]
+            for j in range(i + 1, len(downward)):
+                nj, xj = downward[j]
+                if xi * xj < 0.0:
+                    # Prefer most symmetric lateral pair with largest span
+                    asym = abs(abs(xi) - abs(xj))
+                    span = abs(xi - xj)
+                    score = (asym, -span, ni, nj)
+                    if best_score is None or score < best_score:
+                        best_score = score
+                        best_pair = (ni, nj) if xi >= 0.0 else (nj, ni)
+        if best_pair is None:
+            return None, None, list(cand_nodes)
+        used = {best_pair[0], best_pair[1]}
+        remaining = [cn for cn in cand_nodes if cn not in used]
+        return best_pair[0], best_pair[1], remaining
+
+    def label_posterior_chain(start, prefix, start_idx=0):
+        """Label posterior chain; split sacral/pelvic hubs into hind legs + tail."""
+        chain = _chain_nodes(start, children)
+        for i, n in enumerate(chain):
+            rename_map[n] = "%s_%d" % (prefix, start_idx + i)
+            tail_nodes.append(n)
+        end_n = chain[-1]
+        end_ch = children[end_n]
+        if len(end_ch) < 2:
+            return chain
+        end_pos = positions[end_n]
+        if not hind_legs:
+            l_leg, r_leg, rem = _pair_bilateral_downward_legs(end_ch, end_pos)
+            if l_leg is not None and r_leg is not None:
+                hind_legs.extend(label_branch_chain(l_leg, "hind_leg_l"))
+                hind_legs.extend(label_branch_chain(r_leg, "hind_leg_r"))
+                next_idx = start_idx + len(chain)
+                for ri, rn in enumerate(sorted(rem)):
+                    sub_prefix = prefix if ri == 0 else ("%s%d" % (prefix, ri))
+                    label_posterior_chain(rn, sub_prefix, next_idx if ri == 0 else 0)
+                return chain
+        for bi, bc in enumerate(sorted(end_ch)):
+            for si, sn in enumerate(_subtree_nodes(bc, children)):
+                rename_map[sn] = "%s_b%d_%d" % (prefix, bi, si)
+        return chain
+
     # Partition root children into: forward torso/spine, backward tail, lateral hind legs
     root_children = children[root]
     lateral_root = []
@@ -555,24 +616,50 @@ def _classify_creature(skel, up, lat, fwd):
     for c in root_children:
         tip = _subtree_tip_pos(c, children, positions)
         abs_lat = abs(float(tip[lat] - root_pos[lat]))
+        base_lat = abs(float(positions[c][lat] - root_pos[lat]))
         dfwd = float(tip[fwd] - root_pos[fwd])
         sub_sz = len(_subtree_nodes(c, children))
         if abs_lat > 0.05:
-            lateral_root.append((c, float(tip[lat] - root_pos[lat])))
+            lateral_root.append((c, float(tip[lat] - root_pos[lat]), base_lat, dfwd, sub_sz))
         else:
             axial_root.append((c, dfwd, sub_sz))
 
-    # Hind legs: lateral branches off pelvis root
+    # Separate bilateral downward hind-leg pairs from unpaired midline-base curved tails
     if len(lateral_root) >= 2:
-        lat_sorted = sorted(lateral_root, key=lambda x: (-x[1], x[0]))
-        left_hind, right_hind = lat_sorted[0][0], lat_sorted[1][0]
-        hind_legs.extend(label_branch_chain(left_hind, "hind_leg_l"))
-        hind_legs.extend(label_branch_chain(right_hind, "hind_leg_r"))
-        for bi, (extra_n, _s) in enumerate(lat_sorted[2:]):
-            label_branch_chain(extra_n, "pelvis_limb_%d" % bi)
+        lat_nodes = [item[0] for item in lateral_root]
+        left_hind, right_hind, rem_lat = _pair_bilateral_downward_legs(lat_nodes, root_pos)
+        if left_hind is not None and right_hind is not None:
+            hind_legs.extend(label_branch_chain(left_hind, "hind_leg_l"))
+            hind_legs.extend(label_branch_chain(right_hind, "hind_leg_r"))
+            extra_idx = 0
+            for item in lateral_root:
+                cn, _slat, base_lat, dfwd, sub_sz = item
+                if cn in (left_hind, right_hind):
+                    continue
+                if base_lat <= midline_tol:
+                    axial_root.append((cn, dfwd, sub_sz))
+                else:
+                    label_branch_chain(cn, "pelvis_limb_%d" % extra_idx)
+                    extra_idx += 1
+        else:
+            lat_sorted = sorted(lateral_root, key=lambda x: (-x[1], x[0]))
+            left_hind, right_hind = lat_sorted[0][0], lat_sorted[1][0]
+            hind_legs.extend(label_branch_chain(left_hind, "hind_leg_l"))
+            hind_legs.extend(label_branch_chain(right_hind, "hind_leg_r"))
+            extra_idx = 0
+            for cn, _slat, base_lat, dfwd, sub_sz in lat_sorted[2:]:
+                if base_lat <= midline_tol:
+                    axial_root.append((cn, dfwd, sub_sz))
+                else:
+                    label_branch_chain(cn, "pelvis_limb_%d" % extra_idx)
+                    extra_idx += 1
     elif len(lateral_root) == 1:
-        side = "l" if lateral_root[0][1] >= 0 else "r"
-        hind_legs.extend(label_branch_chain(lateral_root[0][0], "hind_leg_%s" % side))
+        cn, slat, base_lat, dfwd, sub_sz = lateral_root[0]
+        if base_lat <= midline_tol:
+            axial_root.append((cn, dfwd, sub_sz))
+        else:
+            side = "l" if slat >= 0 else "r"
+            hind_legs.extend(label_branch_chain(cn, "hind_leg_%s" % side))
 
     # Separate axial root children into torso (largest subtree / positive fwd) and tail
     torso_start = None
@@ -582,7 +669,7 @@ def _classify_creature(skel, up, lat, fwd):
         torso_start = axial_sorted[0][0]
         for ti, (tc, _df, _sz) in enumerate(axial_sorted[1:]):
             prefix = "tail" if ti == 0 else ("tail%d" % ti)
-            tail_nodes.extend(label_branch_chain(tc, prefix))
+            label_posterior_chain(tc, prefix)
 
     def _has_downstream_lateral_hub(start_node):
         for n in _subtree_nodes(start_node, children):

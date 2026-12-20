@@ -7,7 +7,8 @@ Mechanizes mounting a scaled prop into a figure's hand socket and exporting a cl
                              --out composite.glb [--body-name body]
                              [--prop-name sword] [--socket hand_r | x,y,z]
                              [--palm-radius 0.045] [--socket-offset dx,dy,dz]
-                             [--aim-dir 0,1,0] [--json-out receipt.json]
+                             [--aim-dir 0,1,0] [--grip-mode {auto,crossguard,top_bail,center}]
+                             [--json-out receipt.json]
 """
 import argparse
 import json
@@ -22,6 +23,7 @@ GLB_MAGIC = 0x46546C67
 CHUNK_JSON = 0x4E4F534A
 SCALE_TOL = 1e-3
 SLICE_COUNT = 50
+VALID_GRIP_MODES = ("crossguard", "top_bail", "center")
 
 
 def sidecar_path(glb_path):
@@ -177,7 +179,27 @@ def _verify_prop_scale(prop_glb, prop_geom):
     return meta, measured
 
 
-def _locate_grip_and_axis(prop_geom, meta):
+def _resolve_grip_mode(cli_mode, meta):
+    """Resolve effective grip mode with CLI > sidecar > crossguard precedence."""
+    if cli_mode in VALID_GRIP_MODES:
+        return cli_mode
+    if cli_mode != "auto":
+        raise SystemExit(
+            "ANDON: invalid --grip-mode %r (expected auto or one of %s)"
+            % (cli_mode, VALID_GRIP_MODES)
+        )
+    raw = meta.get("grip_mode")
+    if raw is None:
+        return "crossguard"
+    if raw not in VALID_GRIP_MODES:
+        raise SystemExit(
+            "ANDON: invalid grip_mode %r in sidecar (expected one of %s)"
+            % (raw, VALID_GRIP_MODES)
+        )
+    return raw
+
+
+def _locate_grip_and_axis(prop_geom, meta, grip_mode="auto"):
     """Return (grip_point_local, blade_dir_unit, info_dict)."""
     verts = np.asarray(prop_geom.vertices, dtype=np.float64)
     lo = prop_geom.bounds[0].astype(np.float64)
@@ -188,36 +210,67 @@ def _locate_grip_and_axis(prop_geom, meta):
     if length <= 1e-12:
         raise SystemExit("ANDON: prop has zero extent along its longest axis")
 
+    resolved_mode = _resolve_grip_mode(grip_mode, meta)
     other = [i for i in (0, 1, 2) if i != axis]
     t_vals = (verts[:, axis] - lo[axis]) / length
-    edges = np.linspace(0.0, 1.0, SLICE_COUNT + 1)
-    widths = np.zeros(SLICE_COUNT, dtype=np.float64)
-    centroids = np.zeros((SLICE_COUNT, 3), dtype=np.float64)
-    for si in range(SLICE_COUNT):
-        if si == SLICE_COUNT - 1:
-            mask = (t_vals >= edges[si]) & (t_vals <= edges[si + 1])
+
+    guard_t = None
+    pommel_at_low = True
+    blade_dir = np.zeros(3, dtype=np.float64)
+    blade_dir[axis] = 1.0
+
+    if resolved_mode == "crossguard":
+        edges = np.linspace(0.0, 1.0, SLICE_COUNT + 1)
+        widths = np.zeros(SLICE_COUNT, dtype=np.float64)
+        for si in range(SLICE_COUNT):
+            if si == SLICE_COUNT - 1:
+                mask = (t_vals >= edges[si]) & (t_vals <= edges[si + 1])
+            else:
+                mask = (t_vals >= edges[si]) & (t_vals < edges[si + 1])
+            pts = verts[mask]
+            if len(pts) == 0:
+                continue
+            span0 = float(pts[:, other[0]].max() - pts[:, other[0]].min())
+            span1 = float(pts[:, other[1]].max() - pts[:, other[1]].min())
+            widths[si] = math.hypot(span0, span1)
+
+        guard_idx = int(np.argmax(widths))
+        guard_t = (guard_idx + 0.5) / float(SLICE_COUNT)
+        pommel_at_low = guard_t < 0.5
+
+        if pommel_at_low:
+            grip_t = 0.52 * guard_t
+            blade_dir[axis] = 1.0
         else:
-            mask = (t_vals >= edges[si]) & (t_vals < edges[si + 1])
-        pts = verts[mask]
-        if len(pts) == 0:
-            continue
-        span0 = float(pts[:, other[0]].max() - pts[:, other[0]].min())
-        span1 = float(pts[:, other[1]].max() - pts[:, other[1]].min())
-        widths[si] = math.hypot(span0, span1)
-        centroids[si] = pts.mean(axis=0)
+            grip_t = 1.0 - 0.52 * (1.0 - guard_t)
+            blade_dir[axis] = -1.0
 
-    guard_idx = int(np.argmax(widths))
-    guard_t = (guard_idx + 0.5) / float(SLICE_COUNT)
-    pommel_at_low = guard_t < 0.5
-
-    if pommel_at_low:
-        grip_t = 0.52 * guard_t
-        blade_dir = np.zeros(3, dtype=np.float64)
-        blade_dir[axis] = 1.0
+        band = max(0.06, 2.0 / float(SLICE_COUNT))
+        mask = np.abs(t_vals - grip_t) <= band
+        if np.any(mask):
+            auto_grip_pt = verts[mask].mean(axis=0)
+        else:
+            auto_grip_pt = 0.5 * (lo + hi)
+        auto_grip_pt[axis] = lo[axis] + grip_t * length
+        auto_source = "crossguard_scan"
+    elif resolved_mode == "top_bail":
+        grip_t = 0.96
+        mask = verts[:, axis] >= (hi[axis] - 0.08 * length)
+        if np.any(mask):
+            auto_grip_pt = verts[mask].mean(axis=0)
+        else:
+            auto_grip_pt = 0.5 * (lo + hi)
+        auto_grip_pt[axis] = hi[axis] - 0.04 * length
+        auto_source = "top_bail"
     else:
-        grip_t = 1.0 - 0.52 * (1.0 - guard_t)
-        blade_dir = np.zeros(3, dtype=np.float64)
-        blade_dir[axis] = -1.0
+        grip_t = 0.5
+        mask = (t_vals >= 0.4) & (t_vals <= 0.6)
+        if np.any(mask):
+            auto_grip_pt = verts[mask].mean(axis=0)
+        else:
+            auto_grip_pt = 0.5 * (lo + hi)
+        auto_grip_pt[axis] = 0.5 * (lo[axis] + hi[axis])
+        auto_source = "center"
 
     explicit_grip = meta.get("grip_point_local")
     if explicit_grip is not None:
@@ -226,20 +279,14 @@ def _locate_grip_and_axis(prop_geom, meta):
         grip_pt = np.array([float(v) for v in explicit_grip], dtype=np.float64)
         source = "sidecar_explicit"
     else:
-        # Take centroid of vertices near grip_t; fall back to bbox center along cross-axes
-        band = max(0.06, 2.0 / float(SLICE_COUNT))
-        mask = np.abs(t_vals - grip_t) <= band
-        if np.any(mask):
-            grip_pt = verts[mask].mean(axis=0)
-        else:
-            grip_pt = 0.5 * (lo + hi)
-        grip_pt[axis] = lo[axis] + grip_t * length
-        source = "crossguard_scan"
+        grip_pt = auto_grip_pt
+        source = auto_source
 
     info = {
         "source": source,
+        "grip_mode": resolved_mode,
         "longest_axis": ["x", "y", "z"][axis],
-        "guard_t": float(guard_t),
+        "guard_t": float(guard_t) if guard_t is not None else None,
         "pommel_at_low": bool(pommel_at_low),
         "grip_t": float(grip_t),
         "grip_point_local": grip_pt.tolist(),
@@ -344,6 +391,9 @@ def main(argv=None):
     ap.add_argument("--socket-offset", default=None, help="Optional dx,dy,dz offset after refinement")
     ap.add_argument("--aim-dir", default="0,1,0",
                     help="Target world direction for pommel->tip vector (default 0,1,0)")
+    ap.add_argument("--grip-mode", default="auto",
+                    choices=("auto", "crossguard", "top_bail", "center"),
+                    help="Grip anchor mode (default: auto, falls back to sidecar or crossguard)")
     ap.add_argument("--json-out", default=None, help="Optional path for JSON mounting receipt")
     args = ap.parse_args(_normalize_negative_vec_flags(argv))
 
@@ -360,7 +410,9 @@ def main(argv=None):
     )
     aim_dir = _parse_vec3(args.aim_dir, "--aim-dir")
 
-    grip_pt, blade_dir, grip_info = _locate_grip_and_axis(prop_geom, meta)
+    grip_pt, blade_dir, grip_info = _locate_grip_and_axis(
+        prop_geom, meta, grip_mode=args.grip_mode
+    )
     socket_pt, socket_info = _resolve_socket(
         args.body_glb, body_geom, socket_spec, args.palm_radius, socket_offset
     )

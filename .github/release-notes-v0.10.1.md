@@ -1,0 +1,10 @@
+# Release v0.10.1
+
+Patch release resolving five defects uncovered during the local six-lane Charter Worlds RTX 5090 pilot (`nvdiffrast_used: false`).
+
+## Fixed
+- **Real 4-stage UniRig bootstrap (`tools/_unirig_bootstrap.py`, `tools/unirig_local.py`, `T114`)**: Replaces the missing `src.inference.runner.run_stage` call with the real four-stage `VAST-AI/UniRig` flow (`extract`, skeleton predict, skin predict, `merge`), adding a `bpy`-first DLL guard, `flash_attention_2` to `sdpa` patch, scoped checkpoint allowlist handling file-handle inputs, and `ARWriter` output hook.
+- **License-clean Open3D Embree PBR+AO rasterizer (`tools/reconstruct_mesh.py`, `T114`)**: Replaces the unconditional `o_voxel` import chain with a two-layer `_LicenceTripwire` and `_NvdiffrastBlocker` guard, Apache-2.0 Open3D Embree `RaycastingScene` UV rasterization (`baseColorTexture`, `metallicRoughnessTexture`, 16-ray `occlusionTexture`, 4 px EDT dilation), `transformers 5.27+` `rotary_emb` alias, `flip_v=False` default, and CUDA cache release prior to baking.
+- **Baked rest-pose export and raw-byte check (`tools/pose_rig.py`, `tools/_glb_pose_check.py`, `T113`, `T114`)**: Replaces silent rest-pose discarding under `--keep-rig` with `apply_armature_pose_as_rest` (DQS modifier apply, `pose.armature_apply`, re-attached `ARMATURE` modifier) plus a four-clause raw-byte GLB check wired directly into `--keep-rig` (including a `<= 2%` `cKDTree`/NumPy seam-split fallback).
+- **Grip mode selection for hanging props (`tools/prop_mount.py`, `T113`)**: Adds `--grip-mode {crossguard,top_bail,center}` so lanterns and other base-heavy props hang upright without custom sidecar coordinates.
+- **Creature anatomy naming and outer-wall needle cleanup (`tools/rig_anatomy.py`, `tools/mesh_clean.py`, `T112`)**: Resolves curved midline tails and sacral hubs in quadruped/winged-beast skeletons (`tail_*` and `hind_leg_*` instead of `pelvis_limb_0` / `tail_b*`), and adds a pure-Python GLB pruner removing floating micro-debris and canonical-axis outer-wall needles (default `--max-vert-frac 0.04`, `--min-dominant-area-frac 0.90`).
