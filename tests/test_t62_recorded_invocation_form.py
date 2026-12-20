@@ -66,6 +66,8 @@ RUNNABLE = (
     "diagnostics/e55_prompt_elements.py",
     "verify/anchor_compare.py",
     "verify/gate_mesh.py",
+    # v0.11.0-stage2a: lookdev_sheet.py carries a __main__ guard and argparse inside main().
+    "verify/lookdev_sheet.py",
     # E35 close: the protection-manifest walk. Same form again - a __main__ guard and an
     # argparse surface, so `--help` parses and exits before any tree is walked. Named
     # here deliberately, in the commit that adds the file.

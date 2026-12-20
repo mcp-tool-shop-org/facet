@@ -77,7 +77,9 @@ EXPECTED_PY_FILES = {
     # before any file is opened. prop_contact.py does NOT: its argparse is at module
     # level, which is this corpus's house style and the reason the invocable clause
     # holds on so few files.
-    "tools/verify": 12,
+    # 12 -> 13 at v0.11.0-stage2a: lookdev_sheet.py (3x2 Neutral-HDRI PBR sheet),
+    # judged `none` for axis G and added to T62's runnable set in the same commit.
+    "tools/verify": 13,
 }
 
 
