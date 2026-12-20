@@ -1,15 +1,17 @@
 # facet: how it works
 
-Mapped at 2026-12-20 from commit f4406a5 by Atlas 1.29.0.
+Mapped at 2026-12-20 from commit 3023260 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (497 files); code in Python (326), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (497 files); code in Python (327), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-20 (83c21bd)
+## What changed since 2026-12-20 (f4406a5)
 
-- tools/_blender_lod.py is now read by tools/kit_prepare.py.
-- 11 files added and 1 changed content, across 2 parts.
+- tests/test_t106_rig_anatomy_and_pose_flags.py is now read by docs/instrument-census.json.
+- tests/test_t110_wing_rig_append.py is now read by docs/instrument-census.json.
+- tests/test_t115_lookdev_and_lod.py is now read by docs/instrument-census.json.
+- 1 file added and 19 changed content, across 5 parts.
 
 ## What comes in
 
@@ -52,15 +54,15 @@ ci writes nothing this map can see.
 
 ## What tends to change together
 
-- **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 8 of 9 commits, and the tests part imports the tools part.
+- **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 10 commits, and the tests part imports the tools part.
 - **bin/facet.js** and **tools/record_mcp.py** changed together in 14 of 20 commits, though neither part imports the other.
-- **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 6 of 10 commits, inside the tests part.
+- **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 11 commits, inside the tests part.
+- **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
-- **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 5 of 10 commits, and the tests part imports the tools part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
