@@ -182,6 +182,32 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
+## Charter Worlds 7-lane toolkit (v0.10.0–v0.11.0)
+
+Local `$0.00` cloud-spend instruments for geometry cleanup, MIT auto-rigging, modular
+kits, ships, hero faces/hands, transmissive PBR, and neutral-HDRI lookdev sheets. All
+eight Gate B7 GLBs passed `charter_preflight.py --require-uv` on an RTX 5090 with
+Blender `5.2.6 LTS`.
+
+| tool | what it does |
+|---|---|
+| `unirig_local.py` | runs local MIT `VAST-AI/UniRig` (`bpy`-first Windows DLL guard, `sdpa`, scoped checkpoint allowlist) |
+| `rig_anatomy.py` | detects and renames skeletons across 7 archetypes (`biped`, `quadruped`, `winged`, `arachnid`, `serpentine`, `multi_arm`, `tentacled`) with `BIN` bytes untouched |
+| `mesh_clean.py` | prunes detached debris, slivers, and stalactite needles under explicit `--max-vert-frac` / `--max-area-frac` / `--min-dominant-area-frac` gates |
+| `base_pose_check.py` | measures horizontal X-slice axilla/pauldron clearance above `h = 0.70` before auto-rigging |
+| `prop_mount.py` | mounts `prop_scale.py`-calibrated props into hand sockets and checks clearance |
+| `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `_COL`, `COLOR_0` wind weights, LODs) |
+| `verify/_blender_lod.py` | headless Blender LOD1/LOD2 generator (`--glb`, `--out-lod1`, `--out-lod2`) with AABB drift receipts |
+| `ship_rig.py` | waterline alignment, `6` `socket_*` flags, analytic mast/yardarm/catenary ropes/billowing sail with `TEXCOORD_0`, and `5` `_COL` hulls |
+| `hand_face_rig.py` | checks `30` phalanges, opt-in `--repair-distal-tip-weights`, adds `jaw`/`socket_eye_{l,r}`, and builds `6` localized morph targets |
+| `pbr_material_pack.py` | embeds ORM + Sobel normal maps and `quad`/`cylinder` transmissive glass primitives with `[0,1]` `TEXCOORD_0` |
+| `charter_preflight.py` | enforces the 2-axis archetype + modifier preflight contract (`--require-uv`, `--require-pbr`, UV2/grid/LOD/socket/wearable/hand/face checks) |
+| `verify/lookdev_sheet.py` | renders `3x2` neutral-HDRI PBR lookdev sheets with `*_COL` collision hulls hidden |
+
+```bash
+python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
+```
+
 ## Superseded — kept because the failure is the lesson
 
 `tools/superseded/` is not an archive. It is the mechanism that stops a falsified

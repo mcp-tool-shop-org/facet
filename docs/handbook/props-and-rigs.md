@@ -155,11 +155,67 @@ not a conservative substitute for asking.**
 
 ---
 
+## Local rigging, hero face/hands, and the 7 Charter Worlds lanes (v0.9.0–v0.11.0)
+
+Releases `v0.9.0` through `v0.11.0` add local, `$0.00` cloud-spend rigging, mesh
+preparation, PBR packing, and 2-axis preflight across seven Charter Worlds asset lanes
+(exercised in Gate B7 on an RTX 5090 with Blender `5.2.6 LTS` and `nvdiffrast` blocked):
+
+- **`tools/unirig_local.py` (local MIT `VAST-AI/UniRig`):** Runs in `unirig-env` with a
+  Windows `bpy`-first DLL guard, `flash_attention_2 -> sdpa`, and a scoped checkpoint
+  allowlist. Rigged armored Drell (`34`/`28`/`34` joints), textured `A1` (`28` joints),
+  quadruped dragon (`27` joints), exotic arachnid (`39` joints), and hero captain
+  (`52` joints with all `30` phalanges).
+- **`tools/rig_anatomy.py`:** Detects and renames skeletons across seven archetypes —
+  biped, quadruped, winged quadruped, `arachnid`, `serpentine`, `multi_arm`, and
+  `tentacled` — without modifying GLB `BIN` bytes.
+- **`tools/pose_rig.py` (`--dqs --clavicle-split 0.25 --knn-smooth 2`):** Dual-quaternion
+  skinning with a `25%/75%` clavicle split and 3D welded-position Gaussian kNN weight
+  smoothing cut `>4x` stretched spike edges by `84.5%` (`1,888 -> 292`) and `p99.9`
+  stretch from `6.499x` to `3.272x` on the `-110 deg` `drell_wide` benchmark.
+- **`tools/mesh_clean.py`:** Prunes detached debris, slivers, and vertical stalactite
+  needles under explicit fraction bounds (refusing loudly when a mesh exceeds defaults).
+- **`tools/prop_mount.py`:** Attaches `prop_scale.py`-calibrated props into hand sockets
+  (measured `1,150 mm` longsword `min=0.00000`, `87.3 cm^2` contact; `340 mm` lantern
+  `0.0004 mm` contact).
+- **`tools/hand_face_rig.py`:** Checks all `30` phalanges (`finger_{l,r}_{thumb..pinky}_{0..2}`),
+  appends `jaw`, `socket_eye_l`, and `socket_eye_r`, and synthesizes `6` localized morph
+  targets (`blink_l`, `blink_r`, `jaw_open`, `smile`, `frown`, `brow_up`). Opt-in
+  `--repair-distal-tip-weights` transfers the outermost vertices of a middle phalange to
+  an unweighted leaf tip (recovering `151` vertices on `finger_l_ring_2` in Gate B7 to
+  reach `30/30` weighted) while keeping default gates strict.
+- **`tools/kit_prepare.py` & `tools/verify/_blender_lod.py`:** Prepares
+  `architecture_kit`, `environment_prop`, and `foliage` assets with ground pivots,
+  `0.5 m` grid snap, UV2 lightmap non-overlap checks, `_COL` collision hulls, `COLOR_0`
+  wind weights, and Blender `LOD0/1/2` decimation chains.
+- **`tools/ship_rig.py`:** Aligns bare hull meshes to a declared waterline, stamps `6`
+  `socket_*` flags (`buoyancy_pivot`, `mast_step_0`, `helm`, `lantern_bow`, `cargo_0`,
+  `rider_0`), generates analytic mast/yardarm/catenary ropes/billowing sail with
+  `TEXCOORD_0`, and builds `5` `_COL` hulls.
+- **`tools/pbr_material_pack.py`:** Embeds real `4096x4096` ORM + Sobel normal textures
+  and optional transmissive glass primitives (`quad`/`cylinder` with `[0,1]`
+  `TEXCOORD_0`), checked for interior enclosed vertices (`95,450` on the full-res
+  Gate B7 lantern) and non-constant ORM variance.
+- **`tools/charter_preflight.py` & `tools/verify/lookdev_sheet.py`:** Enforces a 2-axis
+  archetype + modifier contract with `--require-uv` (8/8 Gate B7 GLBs passed) and
+  renders `3x2` neutral-HDRI PBR lookdev sheets while hiding `*_COL` collision hulls.
+
+---
+
 ## What this stage does NOT claim
 
-- **No prop has been mounted and accepted.** Both contracts are tested against synthetic
-  meshes at a known separation. Nothing has been placed in a hand and ruled on at the
-  Director's zoom, so the contact gate has no scalp on a real asset.
-- **The rig question is open.** Four causes are eliminated; the fifth is not known.
-- **The second subject is not textured.** Geometry, rig and props are measured; the texture
-  route has not been run on it.
+- **No textured posed hero holding a mounted prop has closed a Director zoom ruling.**
+  `tools/prop_mount.py` mounted a calibrated `1,150 mm` longsword (`min=0.00000`,
+  `87.3 cm^2`) and `340 mm` lantern (`0.0004 mm` contact), and Gate B7 produced a
+  `rigid_socket` barbute helmet (`cavity_intrusion: 0.0`) plus a transmissive lantern;
+  Director acceptance on a textured posed hero remains the next bar.
+- **The cloud auto-rigger discriminator remains open.** Four causes are eliminated on
+  the cloud rigger (`canon/BASE-FIGURE.md`); local MIT `VAST-AI/UniRig` bypassed that
+  block on armored Drell, `A1`, dragon, arachnid, and hero captain.
+- **Deferred to `v0.11.1`:** TRELLIS.2 vertical stalactite curtains under thin splayed
+  arachnid limbs (`mesh_clean.py` pruned `421` needles / `474,892` faces, leaving ~15%
+  floor spikes; a relaxed `50`-joint re-rig grouped `27` joints under the spine hub, so
+  Gate B7 kept the `39`-joint / `12`-chain rig), strict `--require-same-shape` vertex
+  equality rejections on ~0.1-1.0% UV/normal seam splits, and UV-delimited decimation
+  micro-seams on dense kits/props (full-res `--target-tris 0` avoids them on
+  `lane12a`/`lane12b`).

@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'Four accepted assets · four subject classes · zero credits',
+    badge: 'v0.11.0 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -31,8 +31,8 @@ export const config: SiteConfig = {
         code: 'python tools/project_twins.py --prep prep/ --out state/',
       },
       {
-        label: 'Ask the record',
-        code: 'python tools/facet_index.py q "blade band"',
+        label: 'Preflight any Charter Worlds lane',
+        code: 'python tools/charter_preflight.py --glb asset.glb --archetype hero_face_hands --require-uv',
       },
     ],
   },
@@ -50,6 +50,58 @@ export const config: SiteConfig = {
         ['Galleon', 'vehicle · thin rigging', '2026-08-05', '36.89 / 6.87 / 56.24', 'E04 Ruling 29'],
         ['Dragon', 'beast · wing membranes', '2026-08-07', '44.15 / 3.07 / 52.78', 'E12 Ruling 28'],
         ['Longsword', 'prop · near-2D, grey-on-grey', '2026-08-08', '45.25 / 2.07 / 52.68', 'E14 Ruling 32'],
+      ],
+    },
+    {
+      kind: 'data-table',
+      id: 'charter-lanes',
+      title: 'Charter Worlds 7-lane toolkit (v0.11.0)',
+      subtitle:
+        'Seven local asset lanes exercised end-to-end on an RTX 5090 with Blender 5.2.6 LTS and zero nvdiffrast (Gate B7: 8/8 --require-uv preflight passes; Gate C3: armature external_rig + creature_arc C1 playback pass). Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured Gate B7 / C3 result'],
+      rows: [
+        [
+          'Architecture kit',
+          'architecture_kit',
+          'kit_prepare.py, _blender_lod.py, pbr_material_pack.py',
+          '84,000 verts; exact 2.0 x 2.5 x 0.5 m snap (0.5 m grid); 0 overlapped UV2 texels (59,725 covered); LOD0/1/2 28k/12.6k/5.6k; 4096 ORM + normal',
+        ],
+        [
+          'Props & foliage',
+          'environment_prop / foliage',
+          'kit_prepare.py, mesh_clean.py, _blender_lod.py',
+          'Prop: 91,628 verts, 1.05 m, _COL 96 tris, LOD0/1/2 80k/36k/16k. Foliage: 77,769 verts, 4.54 m, COLOR_0 wind weights, LOD0/1/2 35k/15.75k/7k',
+        ],
+        [
+          'Vehicle / ship',
+          'vehicle_ship',
+          'ship_rig.py, charter_preflight.py',
+          '78,856 verts, 8.02 m hull + analytic mast/ropes/sail (4 UV prims), 6/6 socket_* flags, 5 _COL hulls (74 tris); C3 ship_gentle_roll C1 wave',
+        ],
+        [
+          'Multi-limb exotic',
+          'multi_limb_exotic',
+          'unirig_local.py, rig_anatomy.py, mesh_clean.py',
+          '748,897 verts, 39j arachnid (12 leg chains), BIN SHA-256 identical; C3 arachnid_skitter 38 bones, 0 NaN, max mid 15.99 deg',
+        ],
+        [
+          'Hero face & hands',
+          'hero_face_hands',
+          'unirig_local.py, hand_face_rig.py',
+          '701,713 verts, 52j, 30/30 phalanges (151-vert opt-in tip repair), jaw + eye sockets, 6 morph targets; C3 idle_breathe 0 NaN, max mid 3.85 deg',
+        ],
+        [
+          'Wearable & glass PBR',
+          'wearable_modular / transparent_pbr',
+          'pbr_material_pack.py, charter_preflight.py',
+          'Full-res lantern: 828,191 verts, opaque + glass_transmissive, 95,450 interior verts. Barbute helmet: 696,608 verts, rigid_socket head, cavity intrusion 0.0',
+        ],
+        [
+          'PBR & lookdev sheets',
+          'pbr_lookdev',
+          'verify/lookdev_sheet.py, pbr_material_pack.py',
+          '3x2 neutral-HDRI PBR sheets with *_COL collision hulls hidden; real ORM std (lantern g=0.198, b=0.330; arch g=0.355, b=0.237) + Sobel normals',
+        ],
       ],
     },
     {
@@ -146,14 +198,14 @@ export const config: SiteConfig = {
           'A route-wide property — no volumetric predicate is valid on them',
         ],
         [
-          'One subject reconstructs cleanly and will not auto-rig',
-          'Four candidate causes eliminated by measurement — untextured input, component count, topology, pose. The one cause this repo did name was falsified the same hour, at a separation that moved the wrong way.',
-          'canon/BASE-FIGURE.md — the table stands, the discriminator does not',
+          'One subject reconstructs cleanly and will not cloud auto-rig',
+          'Four candidate causes eliminated by measurement on the cloud rigger; its discriminator stays open. Locally, MIT VAST-AI/UniRig (tools/unirig_local.py) rigged armored Drell (34/28/34 joints), A1 (28j), dragon (27j), arachnid (39j), and hero captain (52j, 30/30 phalanges). Open for v0.11.1: TRELLIS.2 arachnid stalactite curtains (421 needles pruned in mesh_clean.py) and UV-delimited decimation micro-seams on dense kits/props.',
+          'canon/BASE-FIGURE.md — cloud discriminator open; v0.11.1 local cleanup queued',
         ],
         [
-          'No prop has been mounted and accepted',
-          'The size contract and the contact gate are tested against synthetic meshes at a known separation. Nothing has been placed in a hand and ruled on at the Director’s zoom.',
-          'verify/prop_contact.py — an instrument with no scalp on a real asset',
+          'Prop mounting awaiting live textured hero zoom ruling',
+          'v0.9.0–v0.11.0 mounted a calibrated 1,150 mm longsword (min=0.00000, 87.3 cm^2) and 340 mm lantern (0.0004 mm contact) via tools/prop_mount.py, plus a rigid_socket barbute helmet (cavity intrusion 0.0) and a 95,450-interior-vert glass lantern. A Director zoom ruling on a textured posed hero holding a mounted prop remains the next bar.',
+          'verify/prop_contact.py — geometry measurements complete; hero zoom ruling pending',
         ],
       ],
     },
@@ -166,7 +218,7 @@ export const config: SiteConfig = {
       cards: [
         {
           title: 'In the chain',
-          code: 'SDXL              OpenRAIL++\nMV-Adapter        open\nopen3d            Apache-2.0\nspandrel          MIT\nRealESRGAN 6B     BSD-3\nBlender, numpy, scipy, trimesh',
+          code: 'TRELLIS.2         MIT\nVAST-AI/UniRig    MIT\nQwen-Image-2512   Apache-2.0\nQwen-Image-2511   Apache-2.0\nSDXL              OpenRAIL++\nMV-Adapter        open\nopen3d            Apache-2.0\nspandrel          MIT\nRealESRGAN 6B     BSD-3\nBlender, numpy, scipy, trimesh',
         },
         {
           title: 'Deliberately excluded',

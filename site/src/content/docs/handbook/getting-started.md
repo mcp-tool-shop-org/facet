@@ -36,6 +36,21 @@ The full suite is 1512 tests. The 57 it deselects are the *artifacts* tier — t
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 
+## Install & Charter Worlds lanes (v0.11.0)
+
+Install the published MCP servers and CLI directly from PyPI or npm:
+
+```bash
+pip install "facet-mcp[measure-full]"   # facet-mcp, facet-index, facet-measure
+npx @mcptoolshop/facet                  # zero-Python launcher
+```
+
+For the local `$0.00` Charter Worlds pipeline (Blender `5.2.x LTS`, MIT `TRELLIS.2`,
+and MIT `VAST-AI/UniRig` across `architecture_kit`, `environment_prop`/`foliage`,
+`vehicle_ship`, `multi_limb_exotic`, `hero_face_hands`,
+`wearable_modular`/`transparent_pbr`, and `pbr_lookdev`), see
+[Props and rigs](../props-and-rigs/) and [Tool reference](../reference/).
+
 ## The order the stages run in
 
 Each stage exists for a measured reason, and

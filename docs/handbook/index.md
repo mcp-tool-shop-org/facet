@@ -17,6 +17,15 @@ same class: the arc outran its status line, and the claims sweep cannot see it, 
 the sweep's families are ruling and handoff **counts**, not prose status. Keeping a
 status current is a duty, not a gate.*
 
+*Status update 2026-12-20 (`v0.11.0`):* Between `v0.9.0` and `v0.11.0`, the pipeline
+expanded beyond the four original clay-route assets across seven local Charter Worlds
+asset lanes (`architecture_kit`, `environment_prop`/`foliage`, `vehicle_ship`,
+`multi_limb_exotic`, `hero_face_hands`, `wearable_modular`/`transparent_pbr`, and
+`pbr_lookdev`) using local MIT `TRELLIS.2`, local MIT `VAST-AI/UniRig`, and the 2-axis
+`tools/charter_preflight.py` gate — 8/8 Gate B7 RTX 5090 GLBs passed `--require-uv`
+and Gate C3 `armature` handoff at `$0.00` cloud spend. See
+[Props and rigs](props-and-rigs.md).
+
 This handbook is the guide. [The README](../../README.md) is the measured state of every
 tool, and [docs/experiments](../experiments/) is the evidence — every claim here traces to
 a numbered experiment you can re-run. If this handbook and a ruling ever disagree, **the
@@ -339,8 +348,9 @@ knows about is not a recorded dependency.)
 
 ## Licence
 
-Every stage is local and commercially clean: SDXL (OpenRAIL++), MV-Adapter, open3d
-(Apache-2.0), spandrel (MIT), RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh.
+Every stage is local and commercially clean: TRELLIS.2 (MIT), VAST-AI/UniRig (MIT),
+SDXL (OpenRAIL++), MV-Adapter, open3d (Apache-2.0), spandrel (MIT), RealESRGAN anime6B
+(BSD-3), Blender, numpy, scipy, trimesh.
 
 Deliberately excluded with the reason: **nvdiffrast** (non-commercial — enforced by a
 structural tripwire, not by attestation), **Hunyuan3D-Paint** (licence void in the EU, UK
