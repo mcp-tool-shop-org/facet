@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 121
+    "test_files": 122
   },
   "rows": [
     {
@@ -3732,7 +3732,7 @@
       "parse_error": null
     },
     {
-      "a_add_argument": 10,
+      "a_add_argument": 14,
       "a_argparse": true,
       "a_main_guard": true,
       "a_parse_args_module_level": false,
@@ -3740,12 +3740,14 @@
       "anchored_basename_only": true,
       "anchored_in": [
         "tests/test_t115_lookdev_and_lod.py",
+        "tests/test_t121_v0111_quality_gates.py",
         "tests/test_t33_diagnostics_gates.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "anchored_in_basename_only": [
         "tests/test_t115_lookdev_and_lod.py",
+        "tests/test_t121_v0111_quality_gates.py",
         "tests/test_t33_diagnostics_gates.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
@@ -3770,7 +3772,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 352,
+      "lines": 373,
       "parse_error": null
     },
     {

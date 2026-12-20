@@ -164,50 +164,72 @@ not a conservative substitute for asking.**
 
 ---
 
-## Local rigging, hero face/hands, and the 7 Charter Worlds lanes (v0.9.0–v0.11.0)
+## Local rigging, hero face/hands, and the 7 Charter Worlds lanes (v0.9.0–v0.11.1)
 
-Releases `v0.9.0` through `v0.11.0` add local, `$0.00` cloud-spend rigging, mesh
-preparation, PBR packing, and 2-axis preflight across seven Charter Worlds asset lanes
-(exercised in Gate B7 on an RTX 5090 with Blender `5.2.6 LTS` and `nvdiffrast` blocked):
+Releases `v0.9.0` through `v0.11.1` add local, `$0.00` cloud-spend rigging, seam-welded
+mesh decimation, physical PBR packing, and 4-gate preflight across seven Charter Worlds
+asset lanes (repaired and verified in `v0.11.1` on an RTX 5090 with Blender `5.3.1`,
+`nvdiffrast` blocked, and an `8/8 PASS` blind `1024x1024` `1:1` visual audit):
 
+- **`tools/blender_norm_decimate.py` (`v0.11.1`):** Normalizes scale to meters first,
+  3D-welds split glTF UV seams (`1e-6 * bbox_diag`) before running Blender's UV/material-delimited
+  `DECIMATE (COLLAPSE)`, clamps QEM quadric-singularity outlier vertices against the
+  pre-decimation AABB, marks dihedral sharp edges, supports `--symmetrize-x` and UV2
+  copy/pack, enforces a post-decimation 3D-welded open-edge ratio ANDON gate (`R_open`),
+  and stamps `"blender_norm_decimate"` in `asset.extras.facet_stages` (dropping open-edge
+  ratios from `0.15-0.29` in `v0.11.0`'s unwelded `open3d` QEM path to `0.000103` on
+  `lane7`, `0.000417` on `lane8a`, and `0.005593` on `lane9`).
 - **`tools/unirig_local.py` (local MIT `VAST-AI/UniRig`):** Runs in `unirig-env` with a
   Windows `bpy`-first DLL guard, `flash_attention_2 -> sdpa`, and a scoped checkpoint
   allowlist. Rigged armored Drell (`34`/`28`/`34` joints), textured `A1` (`28` joints),
-  quadruped dragon (`27` joints), exotic arachnid (`39` joints), and hero captain
-  (`52` joints with all `30` phalanges).
+  quadruped dragon (`27` joints), repaired zero-stalactite arachnid (`23` joints, `8/8`
+  legs), and dark-fantasy frontier watch captain (`52` joints with all `30` phalanges).
 - **`tools/rig_anatomy.py`:** Detects and renames skeletons across seven archetypes —
   biped, quadruped, winged quadruped, `arachnid`, `serpentine`, `multi_arm`, and
-  `tentacled` — without modifying GLB `BIN` bytes.
+  `tentacled` — recursively expanding midline spine/abdomen hubs (`8/8`
+  `leg_<0..3>_<l|r>` chains in `v0.11.1`) without modifying GLB `BIN` bytes.
 - **`tools/pose_rig.py` (`--dqs --clavicle-split 0.25 --knn-smooth 2`):** Dual-quaternion
   skinning with a `25%/75%` clavicle split and 3D welded-position Gaussian kNN weight
   smoothing cut `>4x` stretched spike edges by `84.5%` (`1,888 -> 292`) and `p99.9`
   stretch from `6.499x` to `3.272x` on the `-110 deg` `drell_wide` benchmark.
-- **`tools/mesh_clean.py`:** Prunes detached debris, slivers, and vertical stalactite
-  needles under explicit fraction bounds (refusing loudly when a mesh exceeds defaults).
+- **`tools/mesh_clean.py`:** Prunes detached debris, slivers, and ventral floor-curtain
+  stalactites (`--prune-floor-curtains`, `--max-debris-area-frac`) while compacting custom
+  `_` attributes and morph-target `targets[*]` accessors in vertex lockstep (`n_stalks = 0`
+  on `lane10` and `lane11`).
 - **`tools/prop_mount.py`:** Attaches `prop_scale.py`-calibrated props into hand sockets
   (measured `1,150 mm` longsword `min=0.00000`, `87.3 cm^2` contact; `340 mm` lantern
   `0.0004 mm` contact).
-- **`tools/hand_face_rig.py`:** Checks all `30` phalanges (`finger_{l,r}_{thumb..pinky}_{0..2}`),
-  appends `jaw`, `socket_eye_l`, and `socket_eye_r`, and synthesizes `6` localized morph
-  targets (`blink_l`, `blink_r`, `jaw_open`, `smile`, `frown`, `brow_up`). Opt-in
-  `--repair-distal-tip-weights` transfers the outermost vertices of a middle phalange to
-  an unweighted leaf tip (recovering `151` vertices on `finger_l_ring_2` in Gate B7 to
-  reach `30/30` weighted) while keeping default gates strict.
-- **`tools/kit_prepare.py` & `tools/verify/_blender_lod.py`:** Prepares
-  `architecture_kit`, `environment_prop`, and `foliage` assets with ground pivots,
-  `0.5 m` grid snap, UV2 lightmap non-overlap checks, `_COL` collision hulls, `COLOR_0`
-  wind weights, and Blender `LOD0/1/2` decimation chains.
-- **`tools/ship_rig.py`:** Aligns bare hull meshes to a declared waterline, stamps `6`
-  `socket_*` flags (`buoyancy_pivot`, `mast_step_0`, `helm`, `lantern_bow`, `cargo_0`,
-  `rider_0`), generates analytic mast/yardarm/catenary ropes/billowing sail with
-  `TEXCOORD_0`, and builds `5` `_COL` hulls.
-- **`tools/pbr_material_pack.py`:** Embeds real `4096x4096` ORM + Sobel normal textures
-  and optional transmissive glass primitives (`quad`/`cylinder` with `[0,1]`
-  `TEXCOORD_0`), checked for interior enclosed vertices (`95,450` on the full-res
-  Gate B7 lantern) and non-constant ORM variance.
-- **`tools/charter_preflight.py` & `tools/verify/lookdev_sheet.py`:** Enforces a 2-axis
-  archetype + modifier contract with `--require-uv` (8/8 Gate B7 GLBs passed) and
-  renders `3x2` neutral-HDRI PBR lookdev sheets while hiding `*_COL` collision hulls.
+- **`tools/hand_face_rig.py` & `tools/hero_face_detail.py` (`v0.11.1`):** Checks all `30`
+  phalanges (`finger_{l,r}_{thumb..pinky}_{0..2}`), appends `jaw` and `socket_eye_{l,r}`,
+  synthesizes `6` localized morph targets (`blink_l`, `blink_r`, `jaw_open`, `smile`,
+  `frown`, `brow_up`), and splits front-visible head triangles into a dedicated `1024x1024`
+  `hero_head_detail` primitive (`JOINTS_0`, `WEIGHTS_0`, and all `6` morph targets
+  preserved) with palpebral eyelid-clipped irises/pupils/catchlights, directional beard
+  hair-strand normals, and V-neck throat AO.
+- **`tools/kit_prepare.py` & `tools/_blender_lod.py`:** Prepares `architecture_kit`,
+  `environment_prop`, and `foliage` assets with ground pivots, `0.5 m` grid snap, UV2
+  lightmap non-overlap checks, `_COL` collision hulls, custom `SCALAR` `FLOAT`
+  `_WIND_WEIGHT` foliage wind attributes (`0` `COLOR_0` tint bleed), and seam-welded
+  Blender `LOD0/1/2` decimation chains with live vertex-AABB drift guards (`0.000148` on
+  `lane7`, `0.00504` on `lane8b`).
+- **`tools/ship_rig.py` (`v0.11.1`):** Aligns bare hull meshes to a declared waterline,
+  optionally trims overhanging sternpost artifacts and fits a curved dark-oak stern
+  rudder/tiller (`--trim-stern-overhang`), stamps `6` `socket_*` flags, builds hull-matched
+  weathered oak mast/yardarm with iron ferrules, wooden parrel beads, gunwale
+  chainplates/deadeyes, 3-strand laid tarred-hemp stays, an asymmetrical `23 deg` canted
+  dipping-lug sail (`_CLOTH_PIN`, `0` `COLOR_0`), and walkable compound `_COL` hulls.
+- **`tools/pbr_material_pack.py` (`v0.11.1`):** Sanitizes embedded `TRELLIS.2` PBR textures
+  by `--surface-class {dielectric,metal,mixed}` (clamping dielectric stone/wood/cloth/chitin
+  metallic to `0.0`, lifting double-walled cavity AO to `[0.25, 1.0]`, and enforcing a
+  physical `F0 >= 0.22` reflectance floor on oiled forged steel), embeds `4096x4096` ORM +
+  Sobel normal textures, and adds transmissive glass primitives (`95,450` enclosed brass
+  burner vertices on `lane12a`).
+- **`tools/charter_preflight.py` & `tools/verify/lookdev_sheet.py` (`v0.11.1`):** Enforces
+  the 2-axis archetype + modifier contract plus hard Gates 1–4 (`R_open` & `R_micro`
+  boundary-loop topology, `N_stalks` & ventral shadow-curtain rejection, `COLOR_0` refusal
+  in favor of `_WIND_WEIGHT`/`_CLOTH_PIN`, and area-weighted triangle-UV `--surface-class`
+  PBR + `--require-stage` provenance), and renders `3x2` neutral-HDRI PBR lookdev sheets
+  alongside native `1024x1024` `--closeup-out` `1:1` inspection panels.
 
 ---
 
@@ -215,16 +237,21 @@ preparation, PBR packing, and 2-axis preflight across seven Charter Worlds asset
 
 - **No textured posed hero holding a mounted prop has closed a Director zoom ruling.**
   `tools/prop_mount.py` mounted a calibrated `1,150 mm` longsword (`min=0.00000`,
-  `87.3 cm^2`) and `340 mm` lantern (`0.0004 mm` contact), and Gate B7 produced a
-  `rigid_socket` barbute helmet (`cavity_intrusion: 0.0`) plus a transmissive lantern;
-  Director acceptance on a textured posed hero remains the next bar.
+  `87.3 cm^2`) and `340 mm` lantern (`0.0004 mm` contact), and `v0.11.1` produced a
+  `rigid_socket` oiled-steel barbute helmet (`metallic_median: 0.847`,
+  `cavity_intrusion: 0.0`), a transmissive lantern (`95,450` interior vertices), and a
+  `1024x1024`-head `52`-joint dark-fantasy frontier watch captain; Director acceptance on a
+  textured posed hero holding a mounted prop in Blender remains the next bar.
 - **The cloud auto-rigger discriminator remains open.** Four causes are eliminated on
   the cloud rigger (`canon/BASE-FIGURE.md`); local MIT `VAST-AI/UniRig` bypassed that
-  block on armored Drell, `A1`, dragon, arachnid, and hero captain.
-- **Deferred to `v0.11.1`:** TRELLIS.2 vertical stalactite curtains under thin splayed
-  arachnid limbs (`mesh_clean.py` pruned `421` needles / `474,892` faces, leaving ~15%
-  floor spikes; a relaxed `50`-joint re-rig grouped `27` joints under the spine hub, so
-  Gate B7 kept the `39`-joint / `12`-chain rig), strict `--require-same-shape` vertex
-  equality rejections on ~0.1-1.0% UV/normal seam splits, and UV-delimited decimation
-  micro-seams on dense kits/props (full-res `--target-tris 0` avoids them on
-  `lane12a`/`lane12b`).
+  block on armored Drell, `A1`, dragon, arachnid, and frontier watch captain.
+- **Closed in `v0.11.1` (previously deferred at `v0.11.0`):** TRELLIS.2 ventral stalactite
+  curtains under arachnid limbs (`n_stalks = 0` via hairless/shadowless chitin source plate
+  + `mesh_clean.py --prune-floor-curtains`, with `rig_anatomy.py` recursive midline-hub
+  expansion yielding `8/8` `leg_<0..3>_<l|r>` chains), unwelded `open3d` QEM Swiss-cheese
+  tearing (`R_open` dropped from `0.15-0.29` to `0.000103-0.005593` via
+  `blender_norm_decimate.py`), `COLOR_0` tint bleed (`_WIND_WEIGHT` and `_CLOTH_PIN`),
+  metallic stone/wood/chitin hallucinations (`--surface-class dielectric`), and `220x150`
+  baked blank-sclera hero eyes (`hero_face_detail.py` `1024x1024` head primitive).
+  `--require-same-shape` remains strict by design when UV/normal seam splits alter vertex
+  count.

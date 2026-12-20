@@ -325,13 +325,11 @@ def test_foliage_pass_and_refusal(tmp_path):
     glb_ok = tmp_path / "fern.glb"
     b = _GlbBuilder()
     pts = _box_tri_positions((-0.3, 0.0, -0.3), (0.3, 1.2, 0.3))
-    colors = np.zeros((len(pts), 4), dtype="<f4")
-    colors[:, 0] = np.clip(pts[:, 1] / 1.2, 0.0, 1.0)
-    colors[:, 3] = 1.0
+    wind = np.clip(pts[:, 1] / 1.2, 0.0, 1.0).astype("<f4")
     pos = b.add_accessor(pts, "VEC3", 5126, True)
-    col = b.add_accessor(colors, "VEC4", 5126)
+    wnd = b.add_accessor(wind, "SCALAR", 5126)
     b.materials.append({"name": "leaf", "alphaMode": "MASK", "doubleSided": True})
-    b.meshes.append({"primitives": [{"attributes": {"POSITION": pos, "COLOR_0": col}, "material": 0}]})
+    b.meshes.append({"primitives": [{"attributes": {"POSITION": pos, "_WIND_WEIGHT": wnd}, "material": 0}]})
     b.nodes.append({"name": "fern", "mesh": 0})
     b.write(glb_ok)
     res = _run(["--glb", str(glb_ok), "--archetype", "foliage"])
@@ -376,7 +374,7 @@ def test_vehicle_ship_pass_and_refusal(tmp_path):
     assert "socket_mast_step_0" in (res_bad.stderr + res_bad.stdout)
 
 
-def _write_skinned_glb(out_path, pts, joint_names, joints=None, weights=None, extra_nodes=None, morphs=None, root_extras=None, colors=None):
+def _write_skinned_glb(out_path, pts, joint_names, joints=None, weights=None, extra_nodes=None, morphs=None, root_extras=None, colors=None, cloth_pin=None):
     b = _GlbBuilder()
     n_v = len(pts)
     j_arr = np.asarray(joints, dtype="<u1") if joints is not None else np.zeros((n_v, 4), dtype="<u1")
@@ -387,6 +385,8 @@ def _write_skinned_glb(out_path, pts, joint_names, joints=None, weights=None, ex
     attrs = {"POSITION": pos_acc, "JOINTS_0": j_acc, "WEIGHTS_0": w_acc}
     if colors is not None:
         attrs["COLOR_0"] = b.add_accessor(np.asarray(colors, dtype="<f4"), "VEC4", 5126)
+    if cloth_pin is not None:
+        attrs["_CLOTH_PIN"] = b.add_accessor(np.asarray(cloth_pin, dtype="<f4").reshape(-1), "SCALAR", 5126)
     prim = {"attributes": attrs}
     mesh = {"primitives": [prim]}
     if morphs is not None:
@@ -532,19 +532,18 @@ def test_wearable_modular_rigid_and_cloth(tmp_path):
     assert res_int.returncode != 0
     assert "cavity intrusion" in (res_int.stderr + res_int.stdout)
 
-    # skinned_or_cloth with cloth_sim=True pass
+    # skinned_or_cloth with cloth_sim=True pass via _CLOTH_PIN (zero COLOR_0)
     glb_cloth = tmp_path / "cloak.glb"
     pts_c = np.array([[0.0, float(y), 0.0] for y in np.linspace(0.0, 1.0, 10)], dtype="<f4")
-    cols_c = np.zeros((10, 4), dtype="<f4")
-    cols_c[:6, 0] = 0.05  # free lower 60%
-    cols_c[6:8, 0] = 0.50
-    cols_c[8:, 0] = 0.95  # pinned top 20%
-    cols_c[:, 3] = 1.0
+    pins_c = np.zeros(10, dtype="<f4")
+    pins_c[:6] = 0.05  # free lower 60%
+    pins_c[6:8] = 0.50
+    pins_c[8:] = 0.95  # pinned top 20%
     _write_skinned_glb(
         glb_cloth,
         pts_c,
         ["spine", "hips"],
-        colors=cols_c,
+        cloth_pin=pins_c,
         root_extras={"wearable_bind_mode": "skinned_or_cloth", "cloth_sim": True},
     )
     assert _run(["--glb", str(glb_cloth), "--archetype", "wearable_modular"]).returncode == 0

@@ -22,11 +22,14 @@ active under python -O.
 import argparse
 import io
 import json
+import math
 import re
 import struct
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
 
 GLB_MAGIC = 0x46546C67
 GLB_VERSION = 2
@@ -90,7 +93,9 @@ SKINNED_ARCHETYPES = (
 
 EXOTIC_SUBTYPES = ("serpentine", "arachnid", "multi_arm", "floating")
 MATERIAL_PROFILES = ("opaque", "alpha_cutout", "glass_transmissive", "emissive")
+SURFACE_CLASSES = ("dielectric", "metal", "mixed")
 LOD_TIERS = ("none", "single", "lod0_2")
+MIN_INTEGRITY_TRIS = 64
 
 REQUIRED_SHIP_SOCKETS = (
     "socket_buoyancy_pivot",
@@ -823,6 +828,305 @@ def _read_color0_normalized(doc, bin_bytes, attrs, label):
     return arr
 
 
+def _read_scalar_or_channel0(doc, bin_bytes, attrs, key, label):
+    if key not in attrs:
+        return None
+    acc_idx = int(attrs[key])
+    acc = doc["accessors"][acc_idx]
+    arr = read_accessor(doc, bin_bytes, acc_idx).astype(np.float64)
+    comp = int(acc.get("componentType", 0))
+    if comp == COMP_UNSIGNED_BYTE:
+        arr = arr / 255.0
+    elif comp == COMP_UNSIGNED_SHORT:
+        arr = arr / 65535.0
+    if len(arr) == 0 or not np.all(np.isfinite(arr)):
+        raise SystemExit(f"ANDON: {label} {key} empty or non-finite")
+    return arr[:, 0] if arr.ndim == 2 else arr.reshape(-1)
+
+
+def _check_vertex_color_gate(doc, bin_bytes, primitives, allow_vertex_color=False):
+    """Gate 3: Refuse COLOR_0 shader-mask bleed unless explicitly authorized and tint-clean."""
+    checked_prims = 0
+    for m_idx, p_idx, attrs in primitives:
+        if "COLOR_0" not in attrs:
+            continue
+        label = f"mesh {m_idx} prim {p_idx}"
+        if not allow_vertex_color:
+            raise SystemExit(
+                f"ANDON: COLOR_0 present on {label}; shader weights must use _WIND_WEIGHT or _CLOTH_PIN"
+            )
+        col_arr = _read_color0_normalized(doc, bin_bytes, attrs, label)
+        if col_arr.shape[1] < 3:
+            raise SystemExit(f"ANDON: {label} COLOR_0 must have >= 3 RGB channels")
+        rgb = col_arr[:, :3]
+        meds = np.median(rgb, axis=0)
+        if float(np.min(meds)) < 0.05 and float(np.max(meds)) > 0.15:
+            raise SystemExit(
+                f"ANDON: {label} COLOR_0 dead-channel shader-mask bleed detected "
+                f"(medians={[round(float(x), 4) for x in meds]})"
+            )
+        min_ch = np.min(rgb, axis=1)
+        blackout_frac = float(np.mean(min_ch <= 0.005))
+        luma_mean = float(np.mean(0.2126 * rgb[:, 0] + 0.7152 * rgb[:, 1] + 0.0722 * rgb[:, 2]))
+        if blackout_frac > 0.10 or luma_mean < 0.25:
+            raise SystemExit(
+                f"ANDON: {label} COLOR_0 channel-zero blackout detected "
+                f"(zero_frac={blackout_frac:.4f}, mean_luma={luma_mean:.4f})"
+            )
+        checked_prims += 1
+    return {"color0_primitives_checked": checked_prims, "allow_vertex_color": bool(allow_vertex_color)}
+
+
+def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_stalactites=True):
+    """Gates 1 & 2: 3D-welded open-edge / Swiss-cheese micro-hole gate + stalactite curtain gate."""
+    meshes = doc.get("meshes") or []
+    mats = doc.get("materials") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+
+    solid_vs, solid_fs = [], []
+    solid_v_off = 0
+    cloth_stats = []
+    mask_stats = []
+
+    for m_idx, mesh in enumerate(meshes):
+        if m_idx in col_meshes:
+            continue
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                continue
+            v = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            f = _prim_faces(doc, bin_bytes, prim, len(v))
+            if len(f) == 0:
+                continue
+            mat_i = prim.get("material")
+            mat = mats[int(mat_i)] if (mat_i is not None and 0 <= int(mat_i) < len(mats)) else {}
+            alpha_mode = str(mat.get("alphaMode") or "OPAQUE")
+            if alpha_mode == "BLEND" or _material_matches_profile(mat, "glass_transmissive"):
+                continue
+            if "_CLOTH_PIN" in attrs:
+                cloth_stats.append((f"mesh {m_idx} prim {p_idx}", v, f))
+                continue
+            if alpha_mode == "MASK":
+                mask_stats.append((f"mesh {m_idx} prim {p_idx}", v, f))
+                continue
+            solid_vs.append(v)
+            solid_fs.append(f + solid_v_off)
+            solid_v_off += len(v)
+
+    def _measure_open_and_micro(verts, faces):
+        lo, hi = verts.min(axis=0), verts.max(axis=0)
+        diag = max(float(np.linalg.norm(hi - lo)), 1e-6)
+        tol = max(1e-7, 1e-5 * diag)
+        q = np.round((verts - lo) / tol).astype(np.int64)
+        _, first_i, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
+        wv = verts[first_i]
+        wf = inv[faces]
+        raw_tris = len(wf)
+        nondeg = (wf[:, 0] != wf[:, 1]) & (wf[:, 1] != wf[:, 2]) & (wf[:, 2] != wf[:, 0])
+        deg_frac = float(raw_tris - int(np.sum(nondeg))) / float(max(raw_tris, 1))
+        wf = wf[nondeg]
+        m_tris = len(wf)
+        if m_tris == 0:
+            return wv, wf, lo, hi, diag, 0.0, 0, 0.0, deg_frac
+        u = np.concatenate([wf[:, 0], wf[:, 1], wf[:, 2]])
+        w = np.concatenate([wf[:, 1], wf[:, 2], wf[:, 0]])
+        elo, ehi = np.minimum(u, w), np.maximum(u, w)
+        eh = (elo << np.int64(32)) | ehi
+        ue, cnt = np.unique(eh, return_counts=True)
+        open_eh = ue[cnt == 1]
+        r_open = float(len(open_eh)) / float(max(m_tris, 1))
+        n_micro = 0
+        if len(open_eh) > 0:
+            ou = (open_eh >> np.int64(32)).astype(np.int64)
+            ov = (open_eh & np.int64(0xFFFFFFFF)).astype(np.int64)
+            uv_ids, inv_o = np.unique(np.concatenate([ou, ov]), return_inverse=True)
+            m_o = len(open_eh)
+            ou_l, ov_l = inv_o[:m_o], inv_o[m_o:]
+            adj_o = csr_matrix(
+                (
+                    np.ones(2 * m_o, dtype=np.int8),
+                    (np.concatenate([ou_l, ov_l]), np.concatenate([ov_l, ou_l])),
+                ),
+                shape=(len(uv_ids), len(uv_ids)),
+            )
+            nc, lbl = connected_components(adj_o, directed=False)
+            edge_comp = lbl[ou_l]
+            ecounts = np.bincount(edge_comp, minlength=nc)
+            for cid in np.flatnonzero((ecounts >= 3) & (ecounts <= 24)):
+                pts_c = wv[uv_ids[lbl == cid]]
+                if float(np.linalg.norm(pts_c.max(axis=0) - pts_c.min(axis=0))) < 0.04 * diag:
+                    n_micro += 1
+        r_micro = float(n_micro) / max(float(m_tris) / 1000.0, 1.0)
+        return wv, wf, lo, hi, diag, r_open, n_micro, r_micro, deg_frac
+
+    out = {"label": label}
+
+    # Check single-sheet cloth/sail primitives: allow outer perimeter (R_open <= 0.22), zero interior pinholes
+    for cl_name, cv, cf in cloth_stats:
+        _wv, _wf, _lo, _hi, _d, r_op, n_mi, _r_mi, _df = _measure_open_and_micro(cv, cf)
+        if r_op > 0.22 or n_mi > 0:
+            raise SystemExit(
+                f"ANDON: {label} cloth sheet {cl_name} torn topology "
+                f"(R_open={r_op:.4f} > 0.22 or micro_holes={n_mi} > 0)"
+            )
+
+    # Check MASK foliage cards
+    for mk_name, mv, mf in mask_stats:
+        _wv, _wf, _lo, _hi, _d, r_op, _n_mi, _r_mi, _df = _measure_open_and_micro(mv, mf)
+        if r_op > 1.25:
+            raise SystemExit(
+                f"ANDON: {label} MASK foliage {mk_name} shredded open-edge ratio {r_op:.4f} > 1.25"
+            )
+
+    if not solid_vs:
+        return out
+
+    sv = np.vstack(solid_vs)
+    sf = np.vstack(solid_fs)
+    wv, wf, lo, hi, diag, r_open, n_micro, r_micro, deg_frac = _measure_open_and_micro(sv, sf)
+
+    has_glass = any(_material_matches_profile(m, "glass_transmissive") for m in mats)
+    if archetype in ("wearable_modular", "vehicle_ship") or has_glass:
+        max_r_open = 0.080
+        max_r_micro = 2.5
+    elif archetype == "foliage":
+        max_r_open = 0.350
+        max_r_micro = 85.0
+    else:
+        max_r_open = 0.030
+        max_r_micro = 1.5
+
+    if r_open > max_r_open or r_micro > max_r_micro:
+        raise SystemExit(
+            f"ANDON: {label} torn Swiss-cheese mesh topology failed Gate 1 "
+            f"(R_open={r_open:.4f} [max {max_r_open:.3f}], "
+            f"R_micro={r_micro:.2f}/1k tris [max {max_r_micro:.2f}], micro_holes={n_micro})"
+        )
+    out["r_open"] = round(r_open, 6)
+    out["n_micro"] = int(n_micro)
+    out["r_micro_per_1k"] = round(r_micro, 4)
+    out["degenerate_tri_frac"] = round(deg_frac, 6)
+
+    if not check_stalactites or len(wf) < MIN_INTEGRITY_TRIS:
+        return out
+
+    # Gate 2: Stalactite Barcode (Clause 2A) + Ventral Thin Shadow-Curtain Area Ratio (Clause 2B)
+    ext = hi - lo
+    h_y = max(float(ext[1]), 1e-6)
+    l_max = max(float(np.max(ext)), 1e-6)
+    p0, p1, p2 = wv[wf[:, 0]], wv[wf[:, 1]], wv[wf[:, 2]]
+    cr = np.cross(p1 - p0, p2 - p0)
+    areas = 0.5 * np.linalg.norm(cr, axis=1)
+    tot_area = max(float(np.sum(areas)), 1e-12)
+    fn = cr / np.maximum(2.0 * areas[:, np.newaxis], 1e-12)
+    fc = (p0 + p1 + p2) / 3.0
+
+    f_min_y = np.minimum(np.minimum(p0[:, 1], p1[:, 1]), p2[:, 1])
+    slab = np.flatnonzero(
+        (fc[:, 1] >= lo[1] + 0.02 * h_y)
+        & ((fc[:, 1] <= lo[1] + 0.25 * h_y) | ((fc[:, 1] <= lo[1] + 0.35 * h_y) & (f_min_y <= lo[1] + 0.10 * h_y)))
+    )
+    n_stalks = 0
+    if len(slab) > 0:
+        sf_sub = wf[slab]
+        m_s = len(sf_sub)
+        su = np.concatenate([sf_sub[:, 0], sf_sub[:, 1], sf_sub[:, 2]])
+        sw = np.concatenate([sf_sub[:, 1], sf_sub[:, 2], sf_sub[:, 0]])
+        fids = np.tile(np.arange(m_s, dtype=np.int64), 3)
+        seh_raw = (np.minimum(su, sw) << np.int64(32)) | np.maximum(su, sw)
+        order = np.argsort(seh_raw, kind="mergesort")
+        seh, sfi = seh_raw[order], fids[order]
+        same = np.flatnonzero(seh[:-1] == seh[1:])
+        fa, fb = sfi[same], sfi[same + 1]
+        neq = fa != fb
+        fa, fb = fa[neq], fb[neq]
+        adj_s = csr_matrix(
+            (np.ones(2 * len(fa), dtype=np.int8), (np.concatenate([fa, fb]), np.concatenate([fb, fa]))),
+            shape=(m_s, m_s),
+        )
+        nc, lbl = connected_components(adj_s, directed=False)
+        for cid in range(nc):
+            idx_local = np.flatnonzero(lbl == cid)
+            if len(idx_local) < 3:
+                continue
+            g_idx = slab[idx_local]
+            ca = areas[g_idx]
+            asum = float(np.sum(ca))
+            if asum <= 1e-12:
+                continue
+            mean_ny = float(np.sum(ca * np.abs(fn[g_idx, 1])) / asum)
+            if mean_ny > 0.22:
+                continue
+            c_pts = wv[np.unique(wf[g_idx].ravel())][:, [0, 2]]
+            if len(c_pts) < 3:
+                continue
+            c_cent = c_pts - c_pts.mean(axis=0)
+            eigv = np.linalg.eigvalsh((c_cent.T @ c_cent) / float(len(c_pts)))
+            w_min = 2.0 * math.sqrt(max(float(eigv[0]), 0.0))
+            if w_min <= 0.015 * l_max:
+                n_stalks += 1
+
+    max_stalks = 12 if archetype in ("multi_limb_exotic", "vehicle_ship", "foliage") else 6
+    if n_stalks > max_stalks:
+        raise SystemExit(
+            f"ANDON: {label} vertical stalactite barcode curtain failed Gate 2A "
+            f"(N_stalks={n_stalks} > max {max_stalks})"
+        )
+
+    # Clause 2B: Fused thin vertical shadow-curtain wall area ratio in lower 45% height
+    # Applies to elevated multi-limb / quadruped creatures whose ventral space sits above open ground
+    # (standing biped boot cuffs and tunic skirts legitimately occupy the lower 45% height band).
+    f_vert = np.flatnonzero((fc[:, 1] <= lo[1] + 0.45 * h_y) & (np.abs(fn[:, 1]) <= 0.15))
+    thin_curtain_area = 0.0
+    if len(f_vert) > 0 and archetype in ("multi_limb_exotic", "quadruped", "winged_beast"):
+        cell_h = max(0.015 * l_max, 1e-6)
+        q_c = np.floor((fc[f_vert] - lo[np.newaxis, :]) / cell_h).astype(np.int64)
+        vgrid = {}
+        for li, fid in enumerate(f_vert):
+            key = (int(q_c[li, 0]), int(q_c[li, 1]), int(q_c[li, 2]))
+            vgrid.setdefault(key, []).append(int(fid))
+        nxz = fn[:, [0, 2]]
+        nxz_u = nxz / np.maximum(np.linalg.norm(nxz, axis=1, keepdims=True), 1e-9)
+        for fid in f_vert:
+            c = fc[fid]
+            nh = nxz_u[fid]
+            probe = c.copy()
+            probe[0] -= 0.75 * cell_h * nh[0]
+            probe[2] -= 0.75 * cell_h * nh[1]
+            pk = np.floor((probe - lo) / cell_h).astype(np.int64)
+            hit = False
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    for gid in vgrid.get((int(pk[0]) + dx, int(pk[1]), int(pk[2]) + dz), ()):
+                        if gid != fid and float(np.dot(nh, nxz_u[gid])) <= -0.70:
+                            if math.hypot(float(fc[gid, 0] - c[0]), float(fc[gid, 2] - c[2])) <= 1.2 * cell_h:
+                                hit = True
+                                break
+                    if hit:
+                        break
+                if hit:
+                    break
+            if hit:
+                thin_curtain_area += float(areas[fid])
+
+    curtain_ratio = thin_curtain_area / tot_area
+    max_curtain_ratio = 0.095 if archetype == "multi_limb_exotic" else 0.030
+    if curtain_ratio > max_curtain_ratio:
+        raise SystemExit(
+            f"ANDON: {label} fused ventral shadow-curtain wall failed Gate 2B "
+            f"(curtain_area_ratio={curtain_ratio:.4f} > {max_curtain_ratio:.3f})"
+        )
+
+    out["n_stalks"] = int(n_stalks)
+    out["thin_curtain_area_ratio"] = round(curtain_ratio, 6)
+    return out
+
+
 def _check_foliage(doc, bin_bytes, primitives, pts_all):
     ground = _check_ground_pivot(pts_all, "foliage")
     mats = doc.get("materials") or []
@@ -836,18 +1140,20 @@ def _check_foliage(doc, bin_bytes, primitives, pts_all):
         )
     wind_checked = 0
     for m_idx, p_idx, attrs in primitives:
-        col_arr = _read_color0_normalized(doc, bin_bytes, attrs, f"foliage mesh {m_idx} prim {p_idx}")
-        if col_arr is not None:
-            if float(col_arr.min()) < -1e-6 or float(col_arr.max()) > 1.0 + 1e-6:
+        w_arr = _read_scalar_or_channel0(
+            doc, bin_bytes, attrs, "_WIND_WEIGHT", f"foliage mesh {m_idx} prim {p_idx}"
+        )
+        if w_arr is not None:
+            if float(w_arr.min()) < -1e-6 or float(w_arr.max()) > 1.0 + 1e-6:
                 raise SystemExit(
-                    f"ANDON: foliage mesh {m_idx} prim {p_idx} COLOR_0 wind weights outside [0, 1]"
+                    f"ANDON: foliage mesh {m_idx} prim {p_idx} _WIND_WEIGHT outside [0, 1]"
                 )
-            wind_checked += int(len(col_arr))
+            wind_checked += int(len(w_arr))
     col = _check_col_nodes(doc, bin_bytes, required=False, label="foliage")
     return {
         "archetype": "foliage",
         "ground_pivot": ground,
-        "wind_color_verts_checked": wind_checked,
+        "wind_verts_checked": wind_checked,
         "col": col,
     }
 
@@ -1007,7 +1313,13 @@ def _check_hero_face_hands(doc, bin_bytes, primitives, joint_names, low_names):
     for mesh in doc.get("meshes") or []:
         extras = mesh.get("extras") or {}
         t_names = list(extras.get("targetNames") or [])
-        for prim in mesh.get("primitives") or []:
+        prims = mesh.get("primitives") or []
+        if not t_names or not prims:
+            continue
+        mesh_disp = {tn: 0 for tn in MORPH_TARGET_NAMES}
+        mesh_tot = {tn: 0 for tn in MORPH_TARGET_NAMES}
+        mesh_seen = set()
+        for prim in prims:
             targets = prim.get("targets") or []
             if len(targets) != len(t_names):
                 continue
@@ -1024,13 +1336,18 @@ def _check_hero_face_hands(doc, bin_bytes, primitives, joint_names, low_names):
                         raise SystemExit(
                             f"ANDON: morph target {t_name} empty or non-finite"
                         )
-                    displaced = int(np.sum(np.linalg.norm(deltas, axis=1) > 1e-6))
-                    if displaced == 0 or displaced >= len(deltas):
-                        raise SystemExit(
-                            f"ANDON: morph target {t_name} is not localized "
-                            f"(displaced={displaced}/{len(deltas)})"
-                        )
-                    found_morphs[t_name] = displaced
+                    mesh_disp[t_name] += int(np.sum(np.linalg.norm(deltas, axis=1) > 1e-6))
+                    mesh_tot[t_name] += int(len(deltas))
+                    mesh_seen.add(t_name)
+        for t_name in mesh_seen:
+            displaced = mesh_disp[t_name]
+            tot_v = mesh_tot[t_name]
+            if displaced == 0 or displaced >= tot_v:
+                raise SystemExit(
+                    f"ANDON: morph target {t_name} is not localized "
+                    f"(displaced={displaced}/{tot_v})"
+                )
+            found_morphs[t_name] = displaced
 
     missing_morphs = [name for name in MORPH_TARGET_NAMES if name not in found_morphs]
     if missing_morphs:
@@ -1116,15 +1433,15 @@ def _check_wearable_modular(doc, bin_bytes, primitives, pts_all):
         r_vals = []
         y_vals = []
         for m_idx, p_idx, attrs in primitives:
-            col_arr = _read_color0_normalized(
-                doc, bin_bytes, attrs, f"wearable_modular mesh {m_idx} prim {p_idx}"
+            pin_arr = _read_scalar_or_channel0(
+                doc, bin_bytes, attrs, "_CLOTH_PIN", f"wearable_modular mesh {m_idx} prim {p_idx}"
             )
-            if col_arr is None:
+            if pin_arr is None:
                 raise SystemExit(
-                    f"ANDON: wearable_modular cloth_sim mesh {m_idx} prim {p_idx} missing COLOR_0 pin mask"
+                    f"ANDON: wearable_modular cloth_sim mesh {m_idx} prim {p_idx} missing _CLOTH_PIN pin mask"
                 )
             pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
-            r_vals.append(col_arr[:, 0])
+            r_vals.append(pin_arr)
             y_vals.append(pos[:, 1])
         r_all = np.concatenate(r_vals)
         y_all = np.concatenate(y_vals)
@@ -1259,8 +1576,225 @@ def _decode_embedded_image(doc, bin_bytes, tex_info, label):
     return arr
 
 
-def _check_pbr_and_materials(doc, bin_bytes, require_pbr=False, material_profile=None):
+def _weighted_quantile(values, weights, q):
+    if len(values) == 0:
+        return 0.0
+    order = np.argsort(values)
+    v_s = values[order]
+    w_s = np.maximum(weights[order], 0.0)
+    tot_w = float(np.sum(w_s))
+    if tot_w <= 1e-15:
+        return float(np.quantile(values, q))
+    cdf = np.cumsum(w_s) / tot_w
+    idx = int(np.searchsorted(cdf, float(q), side="left"))
+    return float(v_s[min(max(idx, 0), len(v_s) - 1)])
+
+
+def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
+    """Gate 4: Area-weighted triangle-UV PBR check for dielectric/metal/mixed + crushed AO."""
+    if surface_class not in SURFACE_CLASSES:
+        raise SystemExit(f"ANDON: unsupported --surface-class {surface_class!r}")
     mats = doc.get("materials") or []
+    meshes = doc.get("meshes") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+
+    tex_cache = {}
+
+    def get_tex(tex_info, lbl):
+        key = int(tex_info.get("index", -1))
+        if key not in tex_cache:
+            tex_cache[key] = _decode_embedded_image(doc, bin_bytes, tex_info, lbl)
+        return tex_cache[key]
+
+    all_areas = []
+    all_metal = []
+    all_rough = []
+    all_ao = []
+    all_luma = []
+
+    for m_idx, mesh in enumerate(meshes):
+        if m_idx in col_meshes:
+            continue
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                continue
+            mat_i = prim.get("material")
+            if mat_i is None or int(mat_i) < 0 or int(mat_i) >= len(mats):
+                raise SystemExit(
+                    f"ANDON: mesh {m_idx} prim {p_idx} missing assigned PBR material (untextured default white)"
+                )
+            mat = mats[int(mat_i)]
+            if _material_matches_profile(mat, "glass_transmissive"):
+                continue
+            if "TEXCOORD_0" not in attrs:
+                raise SystemExit(
+                    f"ANDON: mesh {m_idx} prim {p_idx} missing TEXCOORD_0 required by --surface-class"
+                )
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            uv = read_accessor(doc, bin_bytes, int(attrs["TEXCOORD_0"])).astype(np.float64)
+            faces = _prim_faces(doc, bin_bytes, prim, len(pos))
+            if len(faces) == 0:
+                continue
+            p0, p1, p2 = pos[faces[:, 0]], pos[faces[:, 1]], pos[faces[:, 2]]
+            areas = 0.5 * np.linalg.norm(np.cross(p1 - p0, p2 - p0), axis=1)
+            valid = areas > 1e-14
+            if not np.any(valid):
+                continue
+            faces_v = faces[valid]
+            areas_v = areas[valid]
+            uv_c = (uv[faces_v[:, 0]] + uv[faces_v[:, 1]] + uv[faces_v[:, 2]]) / 3.0
+            u_wrap = np.mod(uv_c[:, 0], 1.0)
+            v_wrap = np.mod(uv_c[:, 1], 1.0)
+
+            pbr = mat.get("pbrMetallicRoughness") or {}
+            m_fac = float(pbr.get("metallicFactor", 1.0))
+            r_fac = float(pbr.get("roughnessFactor", 1.0))
+            bcf = pbr.get("baseColorFactor") or [1.0, 1.0, 1.0, 1.0]
+
+            if "baseColorTexture" in pbr:
+                bc_img = get_tex(pbr["baseColorTexture"], "baseColor")
+                bh, bw = bc_img.shape[:2]
+                bx = np.clip((u_wrap * bw).astype(np.int64), 0, bw - 1)
+                by = np.clip((v_wrap * bh).astype(np.int64), 0, bh - 1)
+                bc_s = bc_img[by, bx, :3] * np.asarray(bcf[:3], dtype=np.float64)[np.newaxis, :]
+            else:
+                bc_s = np.tile(np.asarray(bcf[:3], dtype=np.float64), (len(areas_v), 1))
+            luma_s = 0.2126 * bc_s[:, 0] + 0.7152 * bc_s[:, 1] + 0.0722 * bc_s[:, 2]
+
+            if "metallicRoughnessTexture" in pbr:
+                mr_img = get_tex(pbr["metallicRoughnessTexture"], "metallicRoughness")
+                mh, mw = mr_img.shape[:2]
+                mx = np.clip((u_wrap * mw).astype(np.int64), 0, mw - 1)
+                my = np.clip((v_wrap * mh).astype(np.int64), 0, mh - 1)
+                rough_s = mr_img[my, mx, 1] * r_fac
+                metal_s = mr_img[my, mx, 2] * m_fac
+                ao_raw_s = mr_img[my, mx, 0]
+            else:
+                rough_s = np.full(len(areas_v), r_fac, dtype=np.float64)
+                metal_s = np.full(len(areas_v), m_fac, dtype=np.float64)
+                ao_raw_s = np.ones(len(areas_v), dtype=np.float64)
+
+            if "occlusionTexture" in mat:
+                occ_info = mat["occlusionTexture"]
+                occ_str = float(occ_info.get("strength", 1.0))
+                occ_img = get_tex(occ_info, "occlusion")
+                oh, ow = occ_img.shape[:2]
+                ox = np.clip((u_wrap * ow).astype(np.int64), 0, ow - 1)
+                oy = np.clip((v_wrap * oh).astype(np.int64), 0, oh - 1)
+                ao_s = 1.0 + occ_str * (occ_img[oy, ox, 0] - 1.0)
+            else:
+                ao_s = ao_raw_s
+
+            all_areas.append(areas_v)
+            all_metal.append(metal_s)
+            all_rough.append(rough_s)
+            all_ao.append(ao_s)
+            all_luma.append(luma_s)
+
+    if not all_areas:
+        raise SystemExit("ANDON: --surface-class found zero opaque/cutout surface triangles")
+
+    w = np.concatenate(all_areas)
+    m_eff = np.concatenate(all_metal)
+    r_eff = np.concatenate(all_rough)
+    ao_eff = np.concatenate(all_ao)
+    luma = np.concatenate(all_luma)
+
+    ao_p10 = _weighted_quantile(ao_eff, w, 0.10)
+    ao_med = _weighted_quantile(ao_eff, w, 0.50)
+    m_med = _weighted_quantile(m_eff, w, 0.50)
+    m_p95 = _weighted_quantile(m_eff, w, 0.95)
+    r_med = _weighted_quantile(r_eff, w, 0.50)
+    l_med = _weighted_quantile(luma, w, 0.50)
+    l_p90 = _weighted_quantile(luma, w, 0.90)
+
+    if ao_p10 < 0.20 or ao_med < 0.45:
+        raise SystemExit(
+            f"ANDON: crushed ambient occlusion failed Gate 4 "
+            f"(ao_p10={ao_p10:.4f} [min 0.20], ao_median={ao_med:.4f} [min 0.45])"
+        )
+
+    if surface_class == "dielectric":
+        if m_p95 > 0.08 or m_med > 0.04:
+            raise SystemExit(
+                f"ANDON: dielectric chrome-metallic hallucination failed Gate 4 "
+                f"(metal_median={m_med:.4f} [max 0.04], metal_p95={m_p95:.4f} [max 0.08])"
+            )
+        if not (0.35 <= r_med <= 0.96):
+            raise SystemExit(
+                f"ANDON: dielectric roughness median {r_med:.4f} outside [0.35, 0.96]"
+            )
+        if l_med < 0.12 or l_p90 < 0.24:
+            raise SystemExit(
+                f"ANDON: under-exposed tar-black dielectric albedo failed Gate 4 "
+                f"(luma_median={l_med:.4f} [min 0.12], luma_p90={l_p90:.4f} [min 0.24])"
+            )
+    elif surface_class == "metal":
+        if m_med < 0.70:
+            raise SystemExit(f"ANDON: metal surface_class median metallic {m_med:.4f} < 0.70")
+        if not (0.12 <= r_med <= 0.72):
+            raise SystemExit(f"ANDON: metal surface_class median roughness {r_med:.4f} outside [0.12, 0.72]")
+        if l_med < 0.22:
+            raise SystemExit(f"ANDON: metal surface_class F0 albedo luma median {l_med:.4f} < 0.22")
+    elif surface_class == "mixed":
+        dark_mask = luma < 0.18
+        if np.any(dark_mask) and float(np.sum(w[dark_mask])) > 0.02 * float(np.sum(w)):
+            dark_m_p90 = _weighted_quantile(m_eff[dark_mask], w[dark_mask], 0.90)
+            if dark_m_p90 > 0.10:
+                raise SystemExit(
+                    f"ANDON: mixed dark-albedo chrome hallucination failed Gate 4 "
+                    f"(p90 metallic on luma<0.18 = {dark_m_p90:.4f} > 0.10)"
+                )
+
+    return {
+        "surface_class": surface_class,
+        "ao_p10": round(ao_p10, 6),
+        "ao_median": round(ao_med, 6),
+        "metallic_median": round(m_med, 6),
+        "metallic_p95": round(m_p95, 6),
+        "roughness_median": round(r_med, 6),
+        "albedo_luma_median": round(l_med, 6),
+        "albedo_luma_p90": round(l_p90, 6),
+    }
+
+
+def _check_pbr_and_materials(
+    doc,
+    bin_bytes,
+    require_pbr=False,
+    material_profile=None,
+    surface_class=None,
+    require_uv=False,
+):
+    mats = doc.get("materials") or []
+    meshes = doc.get("meshes") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+    if require_pbr or require_uv or surface_class:
+        tot_r_tris = 0
+        unassigned = []
+        for m_idx, mesh in enumerate(meshes):
+            if m_idx in col_meshes:
+                continue
+            for p_idx, prim in enumerate(mesh.get("primitives") or []):
+                tc = _prim_tri_count(doc, bin_bytes, prim)
+                tot_r_tris += tc
+                mat_i = prim.get("material")
+                if mat_i is None or int(mat_i) < 0 or int(mat_i) >= len(mats):
+                    unassigned.append(f"mesh {m_idx} prim {p_idx}")
+        if unassigned and (surface_class or (require_pbr and tot_r_tris >= MIN_INTEGRITY_TRIS)):
+            raise SystemExit(
+                f"ANDON: untextured default-white render primitives missing material: {', '.join(unassigned[:5])}"
+            )
+
     result = {}
 
     if require_pbr:
@@ -1288,6 +1822,9 @@ def _check_pbr_and_materials(doc, bin_bytes, require_pbr=False, material_profile
             "orm_std_b": round(std_b, 6),
             "has_normal_texture": True,
         }
+
+    if surface_class:
+        result["surface_pbr"] = _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class)
 
     if material_profile:
         requested = [p.strip() for p in material_profile.split(",") if p.strip()]
@@ -1375,7 +1912,7 @@ def _glb_tri_count_and_aabb(doc, bin_bytes):
     return int(tris), pts.min(axis=0), pts.max(axis=0)
 
 
-def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None):
+def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None, archetype="environment_prop"):
     if lod_tier == "none":
         return {"lod_tier": "none"}
     if lod_tier == "single":
@@ -1408,6 +1945,11 @@ def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None):
     if drift2 > 0.02:
         raise SystemExit(f"ANDON: LOD2 AABB drift {drift2:.4f} > 0.02")
 
+    if t1 >= MIN_INTEGRITY_TRIS:
+        _check_mesh_integrity_gates(doc1, bin1, archetype, label="LOD1", check_stalactites=False)
+    if t2 >= MIN_INTEGRITY_TRIS:
+        _check_mesh_integrity_gates(doc2, bin2, archetype, label="LOD2", check_stalactites=False)
+
     return {
         "lod_tier": "lod0_2",
         "lod0_tris": t0,
@@ -1428,9 +1970,14 @@ def run_preflight(
     min_texel_density=0.0,
     require_pbr=False,
     material_profile=None,
+    surface_class=None,
     lod_tier="none",
     lod1_path=None,
     lod2_path=None,
+    allow_vertex_color=False,
+    check_mesh_integrity=False,
+    skip_mesh_integrity=False,
+    require_stage=None,
 ):
     """Run all Charter preflight gates and return the certificate dict."""
     if archetype not in ARCHETYPES:
@@ -1442,8 +1989,22 @@ def run_preflight(
         )
 
     doc, bin_bytes = read_glb(glb_path)
+    if require_stage:
+        req_stages = [s.strip() for s in str(require_stage).split(",") if s.strip()]
+        asset_extras = (doc.get("asset") or {}).get("extras") or {}
+        have_stages = set(asset_extras.get("facet_stages") or [])
+        missing_stages = [s for s in req_stages if s not in have_stages]
+        if missing_stages:
+            raise SystemExit(
+                f"ANDON: GLB missing required stage receipt(s) {missing_stages} "
+                f"(found {sorted(have_stages)})"
+            )
+
     include_col = archetype in SKINNED_ARCHETYPES or archetype == "prop"
     primitives = _collect_primitives(doc, include_col=include_col)
+    color_gate_info = _check_vertex_color_gate(
+        doc, bin_bytes, primitives, allow_vertex_color=allow_vertex_color
+    )
     pts_all, geo = _check_geometry_and_uv(
         doc,
         bin_bytes,
@@ -1488,8 +2049,31 @@ def run_preflight(
         bin_bytes,
         require_pbr=require_pbr,
         material_profile=material_profile,
+        surface_class=surface_class,
+        require_uv=require_uv,
     )
-    lod_info = _check_lod_tier(doc, bin_bytes, lod_tier, lod1_path=lod1_path, lod2_path=lod2_path)
+    modifiers["vertex_color_gate"] = color_gate_info
+
+    meshes = doc.get("meshes") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+    total_render_tris = sum(
+        _prim_tri_count(doc, bin_bytes, prim)
+        for mi, m in enumerate(meshes)
+        if mi not in col_meshes
+        for prim in (m.get("primitives") or [])
+    )
+    if not skip_mesh_integrity and (check_mesh_integrity or total_render_tris >= MIN_INTEGRITY_TRIS):
+        modifiers["mesh_integrity"] = _check_mesh_integrity_gates(
+            doc, bin_bytes, archetype, label="LOD0", check_stalactites=True
+        )
+
+    lod_info = _check_lod_tier(
+        doc, bin_bytes, lod_tier, lod1_path=lod1_path, lod2_path=lod2_path, archetype=archetype
+    )
     modifiers["lod"] = lod_info
 
     return {
@@ -1553,6 +2137,32 @@ def build_arg_parser():
         help="Axis 2: comma-separated required slots from opaque,alpha_cutout,glass_transmissive,emissive.",
     )
     parser.add_argument(
+        "--surface-class",
+        default=None,
+        choices=SURFACE_CLASSES,
+        help="Axis 2: area-weighted PBR metallic, roughness, exposure, and AO gate.",
+    )
+    parser.add_argument(
+        "--allow-vertex-color",
+        action="store_true",
+        help="Allow non-bleeding COLOR_0 vertex colors (default refuses COLOR_0 in favor of _WIND_WEIGHT/_CLOTH_PIN).",
+    )
+    parser.add_argument(
+        "--check-mesh-integrity",
+        action="store_true",
+        help="Force 3D-welded open-edge, Swiss-cheese micro-hole, and stalactite gates even below 64 tris.",
+    )
+    parser.add_argument(
+        "--skip-mesh-integrity",
+        action="store_true",
+        help="Skip 3D-welded topology and stalactite gates (synthetic test override only).",
+    )
+    parser.add_argument(
+        "--require-stage",
+        default=None,
+        help="Comma-separated required asset.extras.facet_stages stage entries (e.g. mesh_clean).",
+    )
+    parser.add_argument(
         "--lod-tier",
         default="none",
         choices=LOD_TIERS,
@@ -1588,9 +2198,14 @@ def main(argv=None):
         min_texel_density=args.min_texel_density,
         require_pbr=args.require_pbr,
         material_profile=args.material_profile,
+        surface_class=args.surface_class,
         lod_tier=args.lod_tier,
         lod1_path=args.lod1,
         lod2_path=args.lod2,
+        allow_vertex_color=args.allow_vertex_color,
+        check_mesh_integrity=args.check_mesh_integrity,
+        skip_mesh_integrity=args.skip_mesh_integrity,
+        require_stage=args.require_stage,
     )
     if args.json_out:
         out_path = Path(args.json_out)

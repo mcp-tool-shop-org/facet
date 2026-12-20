@@ -878,12 +878,21 @@ def _classify_exotic(skel, up, lat, fwd, subtype):
     elif subtype == "arachnid":
         rename_map[root] = "core_0"
         lateral_chains = []
-        # Collect lateral chains directly from root or along a short central trunk
+        lat_vals = [float(p[lat]) for p in positions.values()]
+        lat_span = max(max(lat_vals) - min(lat_vals), 1e-3) if lat_vals else 1.0
+
+        # Expand midline multi-child spine/abdomen hubs BEFORE evaluating _subtree_tip_pos,
+        # so asymmetric leg counts under a central hub never misclassify the hub as 1 leg.
         def collect_arachnid_hub(hub, depth=0):
             for c in children[hub]:
+                c_lat_off = abs(float(positions[c][lat] - root_pos[lat]))
+                if c_lat_off <= 0.08 * lat_span and len(children[c]) >= 2:
+                    rename_map[c] = "spine_%d" % depth
+                    collect_arachnid_hub(c, depth + 1)
+                    continue
                 tip = _subtree_tip_pos(c, children, positions)
                 slat = float(tip[lat] - positions[hub][lat])
-                if abs(slat) > 0.05:
+                if abs(slat) > min(0.05, 0.05 * lat_span):
                     lateral_chains.append((c, slat))
                 else:
                     rename_map[c] = "spine_%d" % depth

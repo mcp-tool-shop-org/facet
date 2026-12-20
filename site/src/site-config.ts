@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.11.0 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
+    badge: 'v0.11.1 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,52 +55,52 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane toolkit (v0.11.0)',
+      title: 'Charter Worlds 7-lane toolkit (v0.11.1)',
       subtitle:
-        'Seven local asset lanes exercised end-to-end on an RTX 5090 with Blender 5.2.6 LTS and zero nvdiffrast (Gate B7: 8/8 --require-uv preflight passes; Gate C3: armature external_rig + creature_arc C1 playback pass). Cloud spend: $0.00.',
-      columns: ['Lane', 'Archetype', 'Tools', 'Measured Gate B7 / C3 result'],
+        'Seven local asset lanes repaired and verified end-to-end on an RTX 5090 with Blender 5.3.1 and zero nvdiffrast (v0.11.1 Gates 1-4: R_open seam-weld topology, N_stalks=0 stalactites, custom _WIND_WEIGHT/_CLOTH_PIN with 0 COLOR_0, physical dielectric/metal PBR, 8/8 blind 1024x1024 visual audit PASS, plus armature v0.8.0 Gate C3 playback). Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1 Gate 1-4 / C3 result'],
       rows: [
         [
           'Architecture kit',
           'architecture_kit',
-          'kit_prepare.py, _blender_lod.py, pbr_material_pack.py',
-          '84,000 verts; exact 2.0 x 2.5 x 0.5 m snap (0.5 m grid); 0 overlapped UV2 texels (59,725 covered); LOD0/1/2 28k/12.6k/5.6k; 4096 ORM + normal',
+          'blender_norm_decimate.py, kit_prepare.py, _blender_lod.py, pbr_material_pack.py',
+          '517,053 verts (r_open=0.000103); exact 2.0 x 2.5 x 0.5 m snap; UV2 overlap 0.000042; LOD0/1/2 720k/324k/144k tris (drift 0.000148); dielectric granite PBR (metallic_med=0.0, ao_med=0.820)',
         ],
         [
           'Props & foliage',
           'environment_prop / foliage',
-          'kit_prepare.py, mesh_clean.py, _blender_lod.py',
-          'Prop: 91,628 verts, 1.05 m, _COL 96 tris, LOD0/1/2 80k/36k/16k. Foliage: 77,769 verts, 4.54 m, COLOR_0 wind weights, LOD0/1/2 35k/15.75k/7k',
+          'blender_norm_decimate.py, kit_prepare.py, mesh_clean.py, _blender_lod.py',
+          'Prop: 193,610 verts (r_open=0.000417), 1.05 m, _COL hull, LOD0/1/2 240k/108k/48k. Foliage: 900,664 verts (r_open=0.05539), 4.5 m, _WIND_WEIGHT (0 COLOR_0), LOD0/1/2 517k/233k/121k (drift 0.00504)',
         ],
         [
           'Vehicle / ship',
           'vehicle_ship',
-          'ship_rig.py, charter_preflight.py',
-          '78,856 verts, 8.02 m hull + analytic mast/ropes/sail (4 UV prims), 6/6 socket_* flags, 5 _COL hulls (74 tris); C3 ship_gentle_roll C1 wave',
+          'blender_norm_decimate.py, ship_rig.py, charter_preflight.py',
+          '814,352 verts (r_open=0.005593), 7.83 m hull + curved oak stern rudder/tiller + weathered oak mast/deadeyes/3-strand hemp stays/23 deg canted dipping-lug sail (_CLOTH_PIN, 0 COLOR_0), 6/6 socket_*; C3 ship_gentle_roll',
         ],
         [
           'Multi-limb exotic',
           'multi_limb_exotic',
           'unirig_local.py, rig_anatomy.py, mesh_clean.py',
-          '748,897 verts, 39j arachnid (12 leg chains), BIN SHA-256 identical; C3 arachnid_skitter 38 bones, 0 NaN, max mid 15.99 deg',
+          '702,322 verts (r_open=0.000003, n_stalks=0), 23j arachnid (8/8 leg_<0..3>_<l|r> chains), dielectric chitin PBR, BIN SHA-256 identical; C3 arachnid_skitter 22 bones, 0 NaN, max mid 15.91 deg',
         ],
         [
           'Hero face & hands',
           'hero_face_hands',
-          'unirig_local.py, hand_face_rig.py',
-          '701,713 verts, 52j, 30/30 phalanges (151-vert opt-in tip repair), jaw + eye sockets, 6 morph targets; C3 idle_breathe 0 NaN, max mid 3.85 deg',
+          'unirig_local.py, hand_face_rig.py, hero_face_detail.py',
+          '730,078 verts (r_open=0.000025, n_stalks=0), 52j (30/30 phalanges, jaw + eye sockets, 6 morph targets), dedicated 1024x1024 hero_head_detail (eyelid-clipped irises + hair-strand beard + V-neck AO); C3 idle_breathe 0 NaN',
         ],
         [
           'Wearable & glass PBR',
           'wearable_modular / transparent_pbr',
           'pbr_material_pack.py, charter_preflight.py',
-          'Full-res lantern: 828,191 verts, opaque + glass_transmissive, 95,450 interior verts. Barbute helmet: 696,608 verts, rigid_socket head, cavity intrusion 0.0',
+          'Full-res lantern: 828,191 verts, KHR_materials_transmission glass cylinder enclosing 95,450 brass burner verts (ao_med=0.608). Barbute helmet: 696,608 verts, rigid_socket head, oiled-steel PBR (metallic_med=0.847, intrusion 0.0)',
         ],
         [
           'PBR & lookdev sheets',
           'pbr_lookdev',
-          'verify/lookdev_sheet.py, pbr_material_pack.py',
-          '3x2 neutral-HDRI PBR sheets with *_COL collision hulls hidden; real ORM std (lantern g=0.198, b=0.330; arch g=0.355, b=0.237) + Sobel normals',
+          'verify/lookdev_sheet.py, charter_preflight.py',
+          '3x2 neutral-HDRI PBR lookdev sheets + native 1024x1024 --closeup-out 1:1 inspection renders with *_COL hidden, cavity-shaded clay, and 8/8 blind AI Studio Carbon audit PASS (8.51/10 mean)',
         ],
       ],
     },
@@ -165,7 +165,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1512 tests passing at two seats’ hands, with paths-gated CI on the 1455 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1520 tests passing at two seats’ hands, with paths-gated CI on the 1463 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

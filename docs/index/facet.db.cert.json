@@ -2,11 +2,11 @@
  "andon": [],
  "corpus": {
   "files": 452,
-  "id": "e8a342bc702b230225a764d875897c1779869fdb2dfa710d27693a89995995aa",
+  "id": "2f1e14009ca33135d5fb40d09a02aad9eae942f6a32e2e55441fb02b52453fe1",
   "manifest": {
    "CLAUDE.md": "b9eb2e9ea94ec7f6f6519c25e4c69167eea4810061268d9a7d5094a0620b4217",
-   "README.md": "a733b36abb9b749956a76a79f6bf187bc9c5205696144adee6386a986cd3f018",
-   "docs/advisor-kickoff.md": "35fd0eb60cabccafe535fe8ec997fad20a33c04b1857790a16f35729b3c1174e",
+   "README.md": "d93be0dd3f28cfc896df42570eaa51c006f11d0144b2dcaa444ffd4d4e802c33",
+   "docs/advisor-kickoff.md": "3661b11eafb30aa4a804825c1c724f24c03a1dace046dd5aeecd367dd69fabc0",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "81f425b6a101135b43463b35468f08a2db37af39c856c01f7fbdb6ce66598226",
    "docs/comfy-consult-1-brief.md": "3ffe0b6744a757c27bf2c8d30c02829e36ce257672c011cffee353c09536a6c2",
@@ -428,12 +428,12 @@
    "docs/grok-consult-8-brief.md": "28fe85d03d58db0dc2b1513abf8056fcf6c9ce6d0a82476ab1a4bc8853037d2e",
    "docs/grok-consult-9-brief.md": "6949d973886753af336c3f1fd5251aae06920ace2f4c8c5499008ec5ed95949d",
    "docs/grok-session-handoff.md": "ff7c005edb095a91a545df52347b0c0ff68e280429f811fd69efaacb303d6b31",
-   "docs/handbook/index.md": "4189f1d3de7d8afd07e344176432a0fe5ad48f74f5a9ebf477480d01d467646a",
+   "docs/handbook/index.md": "a2ebe9670f0938d5b39ddc3f0ffb90b6bbdba5adb93105da1f3a4e13b219bbac",
    "docs/handbook/profiles.md": "411d6c7cbe44cda94d969e05e9d3d8882d898334208c949551857b90b336165b",
-   "docs/handbook/props-and-rigs.md": "e97bae85a047259fb37ffa9cc31f18e4182e043cffda3e394b687b6126ad2b93",
+   "docs/handbook/props-and-rigs.md": "1cd9a71772526df5a84c03ca6752dd0b69905fb2a6e6e4c374315ea29e732d5c",
    "docs/handbook/subjects.md": "89da60508e3b4d9b706b4c4ef432e70fc4cffe837ce838e2bfaf0d097e019445",
-   "docs/instrument-census.md": "7f1af175651f7af0ad19084e63259279a02e0cc520e9bf52fad9ae63ecf4b5d8",
-   "docs/known-defects.md": "0cbf806fcda31ffbb314237545a1319b1e78c0c63c7c5a049a0d49e46f053c97",
+   "docs/instrument-census.md": "da54b7c5acceeb0298fc483a60cb8602cc5bacd4816eb15f649ea4f6cfbfb6ee",
+   "docs/known-defects.md": "26f906867e1e7107c64ef85a1f32c8c1e52b757301af84950f9dd2613beb7116",
    "docs/measurement-conventions.md": "a89e766ef7e35e7e2d2ffb9533eb5dcb68f3c6d74fd56a6ddfdaf270771b1c60",
    "docs/profiles-design.md": "926c5f767cbdd043ab2740abfbf40d3cc79a9cc765aea57b3ddc46d2202c4339",
    "docs/research/E35-speck-research-grounding.md": "8a61b222be36b22dd88248e723e5208078da1240973d8461c97d80631c07d7b6",
@@ -453,9 +453,9 @@
    "docs/specs/tree-manifest-guard-spec.md": "fe10ae92b045d513832aa88a398ba39a6b6278ee9b4f2479b5635893eae0d099",
    "docs/style-registers.md": "e50cf95d28b3c1c79e1ed8200a39b543732b013da71c3b6d14d35b88f661a41f",
    "docs/tools.md": "c1c13f2c4968c48958ba9507722a4f741fed613ddb792b7b494b54a4a9cff242",
-   "profiles/beast.json": "bd353ec610c20b720f91a322a35968d6fb8997e7fc72583707087222977fc531",
-   "profiles/character.json": "0faeec237e22865546147fa102a082dd4687a50677fe938a23af33e6f7a5f9ec",
-   "profiles/ship.json": "88043e4e680befb7e9ab2e18fd4ea332ba04fa0670a83b7c3f3cc91a85a2aafd"
+   "profiles/beast.json": "dfdac8d7643a3115be871d376edf458d6df0782757b808502a3fd61c3fb8dc6e",
+   "profiles/character.json": "eec52164323741ac8538b4d25f87aff7b1425be3fd9a7ada48c42e4611f21fab",
+   "profiles/ship.json": "2b0bed857158a199e83501f327ba14f648559a3a490bf38aa9127a6115d8f7d9"
   }
  },
  "counts": {
@@ -470,9 +470,9 @@
   "rulings": 768
  },
  "db": {
-  "bytes": 17018880,
+  "bytes": 17022976,
   "path": "docs/index/facet.db",
-  "sha256": "6e73e2410dc9e2d2cb4f44c828c0f5f94dce7c345594d105f9026036679b9a5e"
+  "sha256": "9695b25532fe65d67c99b457b97a4a37193af6dd1dce49b202a4480f1f1c2cc5"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -484,7 +484,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.9.0",
+ "server_version": "0.11.1",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -492,7 +492,7 @@
   "==============================================================================",
   "",
   "[leg 1] determinism - two builds from an unchanged record",
-  "  BYTE-IDENTICAL   17018880 bytes, both builds",
+  "  BYTE-IDENTICAL   17022976 bytes, both builds",
   "",
   "[corpus] ruling documents discovered by the sorted glob",
   "  E01-ruling-gate1.md                            arc E01                0 rows - prose only",
@@ -670,7 +670,7 @@
   "",
   "[vocabulary] what each declared vocabulary did not recognise",
   "             REPORT ONLY - this section never fails the run",
-  "  artifact kinds         recognised  7274   unrecognised    0",
+  "  artifact kinds         recognised  7276   unrecognised    0",
   "  experiment status      recognised   110   unrecognised   36",
   "      not recognised: **PLAN SUPERSEDED IN PLACE; S0 AND S1 R\u2026, **RUN** \u2192 [E51-fill-repair-report](E51-\u2026, **RUN; A CLEAN NEGATIVE, AND THE ARM IS\u2026, **RUN; ABSENT** \u2192 [E53-n11-spec-arm-rep\u2026, **RUN; ALL FOUR CELLS REJECTED BY THE D\u2026, **RUN; THE DIRECTOR ACCEPTS THE SHEETS\u2026, **RUN; THE DIRECTOR RULES IT A CLEAR ST\u2026, **deprioritised by E07's ruling** \u2014 den\u2026  (+28 more occurrence(s))",
   "  law paid_for_by        recognised    80   unrecognised    0",
@@ -689,7 +689,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-19T16:07:02Z",
+ "verified_utc": "2026-12-20T10:00:40Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

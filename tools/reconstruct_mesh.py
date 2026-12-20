@@ -351,8 +351,8 @@ def _rasterize_uv_open3d(vertices_np, faces_np, uvs_np, texture_size, flip_v=Fal
     return mask, valid_rows, valid_cols, valid_pos, valid_nrm
 
 
-def bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos, valid_nrm, n_rays=16, bias=1e-3, max_dist=0.15, chunk=131072):
-    """Compute cosine-weighted hemisphere ambient occlusion on valid texels via Embree."""
+def bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos, valid_nrm, n_rays=16, bias=1e-3, max_dist=0.12, chunk=131072):
+    """Compute range-capped backface-ignoring hemisphere AO via Embree (double-wall safe)."""
     import numpy as np
     import open3d as o3d
 
@@ -360,10 +360,22 @@ def bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos, valid_nrm, n_ray
     if n_valid == 0:
         return np.zeros((0,), dtype=np.uint8)
 
+    v_f32 = vertices_np.astype(np.float32)
+    f_u32 = faces_np.astype(np.uint32)
+    ext = v_f32.max(axis=0) - v_f32.min(axis=0)
+    l_max = max(float(np.max(ext)), 1e-4)
+    r_max = max(float(max_dist) * l_max, 1e-4)
+
+    p0 = v_f32[f_u32[:, 0]]
+    p1 = v_f32[f_u32[:, 1]]
+    p2 = v_f32[f_u32[:, 2]]
+    tri_nrm = np.cross(p1 - p0, p2 - p0)
+    tri_nrm /= np.maximum(np.linalg.norm(tri_nrm, axis=1, keepdims=True), 1e-12)
+
     scene = o3d.t.geometry.RaycastingScene()
     scene.add_triangles(
-        o3d.core.Tensor(vertices_np.astype(np.float32), o3d.core.Dtype.Float32),
-        o3d.core.Tensor(faces_np.astype(np.uint32), o3d.core.Dtype.UInt32),
+        o3d.core.Tensor(v_f32, o3d.core.Dtype.Float32),
+        o3d.core.Tensor(f_u32, o3d.core.Dtype.UInt32),
     )
 
     # Deterministic Fibonacci hemisphere directions in local tangent space (+Z normal).
@@ -373,24 +385,42 @@ def bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos, valid_nrm, n_ray
     r_local = np.sqrt(np.maximum(0.0, 1.0 - z_local * z_local))
     dirs_local = np.stack([r_local * np.cos(phi), r_local * np.sin(phi), z_local], axis=1)
 
+    eff_bias = max(float(bias) * l_max, 1e-4)
     ao_out = np.ones((n_valid,), dtype=np.float32)
+    inv_gid = int(o3d.t.geometry.RaycastingScene.INVALID_ID)
     for start in range(0, n_valid, chunk):
         end = min(n_valid, start + chunk)
         p = valid_pos[start:end]
         n = valid_nrm[start:end]
-        up_ref = np.where(np.abs(n[:, 2:3]) < 0.9, np.array([[0.0, 0.0, 1.0]], dtype=np.float32), np.array([[1.0, 0.0, 0.0]], dtype=np.float32))
+        up_ref = np.where(
+            np.abs(n[:, 2:3]) < 0.9,
+            np.array([[0.0, 0.0, 1.0]], dtype=np.float32),
+            np.array([[1.0, 0.0, 0.0]], dtype=np.float32),
+        )
         t1 = np.cross(up_ref, n)
         t1 /= np.maximum(np.linalg.norm(t1, axis=1, keepdims=True), 1e-12)
         t2 = np.cross(n, t1)
         occ = np.zeros((end - start,), dtype=np.float32)
-        orig = p + n * float(bias)
+        orig = p + n * eff_bias
         for ri in range(n_rays):
             dl = dirs_local[ri]
             d = dl[0] * t1 + dl[1] * t2 + dl[2] * n
             rays = np.concatenate([orig, d], axis=1).astype(np.float32)
-            t_hit = scene.cast_rays(o3d.core.Tensor(rays, o3d.core.Dtype.Float32))["t_hit"].numpy()
-            occ += (t_hit < float(max_dist)).astype(np.float32)
-        ao_out[start:end] = 1.0 - (occ / float(n_rays))
+            ans = scene.cast_rays(o3d.core.Tensor(rays, o3d.core.Dtype.Float32))
+            t_hit = ans["t_hit"].numpy()
+            prim_id = ans["primitive_ids"].numpy()
+            hit_mask = (t_hit < r_max) & (prim_id != inv_gid) & (prim_id < len(tri_nrm))
+            if np.any(hit_mask):
+                hit_idx = np.flatnonzero(hit_mask)
+                hn = tri_nrm[prim_id[hit_idx]]
+                # Ignore backface hits inside double-walled TRELLIS shells (dot(ray, tri_nrm) > 0).
+                front_hit = np.sum(d[hit_idx] * hn, axis=1) <= 0.0
+                if np.any(front_hit):
+                    fh_idx = hit_idx[front_hit]
+                    ratio = t_hit[fh_idx] / r_max
+                    occ[fh_idx] += np.maximum(0.0, 1.0 - ratio * ratio)
+        ao_raw = 1.0 - (occ / float(n_rays))
+        ao_out[start:end] = 0.25 + 0.75 * ao_raw
 
     return np.clip(ao_out * 255.0, 0.0, 255.0).astype(np.uint8)
 
