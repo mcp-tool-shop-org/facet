@@ -11,10 +11,10 @@
         "dir": "tools/verify",
         "non_py_files": 0,
         "non_py_names": [],
-        "py_files": 12
+        "py_files": 13
       }
     ],
-    "py_files_total": 117
+    "py_files_total": 118
   },
   "provenance": {
     "corpus_files": 439,
@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 106
+    "test_files": 120
   },
   "rows": [
     {
@@ -3732,6 +3732,46 @@
       "parse_error": null
     },
     {
+      "a_add_argument": 10,
+      "a_argparse": true,
+      "a_main_guard": true,
+      "a_parse_args_module_level": false,
+      "anchored": true,
+      "anchored_basename_only": true,
+      "anchored_in": [
+        "tests/test_t115_lookdev_and_lod.py",
+        "tests/test_t33_diagnostics_gates.py",
+        "tests/test_t41_instrument_census.py",
+        "tests/test_t62_recorded_invocation_form.py"
+      ],
+      "anchored_in_basename_only": [
+        "tests/test_t115_lookdev_and_lod.py",
+        "tests/test_t33_diagnostics_gates.py",
+        "tests/test_t41_instrument_census.py",
+        "tests/test_t62_recorded_invocation_form.py"
+      ],
+      "b1_literals": [],
+      "b2_literals": [],
+      "cited_count": 0,
+      "cited_count_raw": 0,
+      "cited_in": [],
+      "dir": "tools/verify",
+      "docstring_line1": "Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy).",
+      "file": "lookdev_sheet.py",
+      "flag_surface": true,
+      "g_proposal": "measure_report",
+      "import_safe": "true",
+      "import_safe_modes": {
+        "-O": "clean",
+        "PYTHONOPTIMIZE=1": "clean",
+        "normal": "clean"
+      },
+      "import_safe_reason": "",
+      "invocable": true,
+      "lines": 347,
+      "parse_error": null
+    },
+    {
       "a_add_argument": 9,
       "a_argparse": true,
       "a_main_guard": false,
@@ -3918,11 +3958,15 @@
       "anchored_basename_only": true,
       "anchored_in": [
         "tests/test_t101_rig_report.py",
+        "tests/test_t106_rig_anatomy_and_pose_flags.py",
+        "tests/test_t110_wing_rig_append.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "anchored_in_basename_only": [
         "tests/test_t101_rig_report.py",
+        "tests/test_t106_rig_anatomy_and_pose_flags.py",
+        "tests/test_t110_wing_rig_append.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
@@ -4194,24 +4238,24 @@
     }
   ],
   "totals": {
-    "anchored": 65,
-    "anchored_basename_only": 65,
-    "any_add_argument": 111,
-    "argparse": 111,
+    "anchored": 66,
+    "anchored_basename_only": 66,
+    "any_add_argument": 112,
+    "argparse": 112,
     "cited": 99,
     "cited_raw": 115,
-    "flag_surface": 111,
+    "flag_surface": 112,
     "flag_surface_unguarded": 98,
     "g_ambiguous": 18,
-    "g_mapped": 28,
+    "g_mapped": 29,
     "g_no_opinion": 3,
     "g_none": 68,
-    "has_docstring": 117,
+    "has_docstring": 118,
     "import_safe_false": 0,
     "import_safe_na": 104,
-    "import_safe_true": 13,
-    "invocable": 13,
-    "main_guard": 14,
+    "import_safe_true": 14,
+    "invocable": 14,
+    "main_guard": 15,
     "parse_args_module_level": 100,
     "parse_errors": 0,
     "subject_bound_b1": 11,

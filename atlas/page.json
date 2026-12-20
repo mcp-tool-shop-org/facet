@@ -22,32 +22,32 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 7,
+      "added": 11,
       "assigned": 0,
-      "changed": 27,
+      "changed": 1,
       "moved": 0,
-      "parts": 7,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": "tools/_unirig_bootstrap.py is now read by tools/unirig_local.py.",
+        "sentence": "tools/_blender_lod.py is now read by tools/kit_prepare.py.",
         "subjects": [
-          "tools/_unirig_bootstrap.py",
-          "tools/unirig_local.py"
+          "tools/_blender_lod.py",
+          "tools/kit_prepare.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "7 files added and 27 changed content, across 7 parts.",
+        "sentence": "11 files added and 1 changed content, across 2 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d82aed3f8ad8402bd3da5ff425b87ff8d7e4de70",
-      "generatedAt": "2026-12-19T23:01:53.635Z"
+      "commit": "83c21bdb64086cd2bfba0c33c0f05412c1629533",
+      "generatedAt": "2026-12-20T00:39:33.384Z"
     },
     "unchanged": false
   },
@@ -70,7 +70,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 19,
+      "either": 20,
       "partLabels": [
         "bin",
         "tools"
@@ -80,7 +80,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 13
+      "shared": 14
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -133,9 +133,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "83c21bdb64086cd2bfba0c33c0f05412c1629533",
+  "commit": "f4406a532c388737e7572bc4bf174011e514d3e1",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (497 files); code in Python (315), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (497 files); code in Python (326), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -164,12 +164,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 115
+          "files": 120
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 197
+          "files": 203
         }
       ],
       "runs": [
@@ -207,7 +207,7 @@
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 123
+          "files": 124
         }
       ],
       "runs": [
@@ -417,12 +417,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-20T00:39:33.384Z",
+  "generatedAt": "2026-12-20T01:14:45.110Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "95 writes and 58 reads use paths built at run time and are not named here.",
+    "96 writes and 58 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "473 writes and 146 reads go to a path their caller passes, not to this repository.",
+    "484 writes and 152 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -453,13 +453,13 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 146,
+  "testFiles": 151,
   "testedBy": {
     "bin": 0,
-    "tools": 61
+    "tools": 66
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 95,
+  "unnamedWrites": 96,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",

@@ -160,6 +160,9 @@ _G = {
         # opinion`: line 1 says exactly what it measures, so nothing had to be
         # inferred from the body.
         "e55_prompt_elements.py",
+        # v0.11.0-stage2a: 3x2 Neutral-HDRI PBR + flat + clay lookdev sheet builder
+        # (same comparison-sheet precedent as e33_register_sheet.py / gate0_sheet.py).
+        "lookdev_sheet.py",
     ],
     "mesh_stats": [
         "mesh_stats.py",
