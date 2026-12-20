@@ -22,32 +22,48 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 11,
+      "added": 1,
       "assigned": 0,
-      "changed": 1,
+      "changed": 19,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": "tools/_blender_lod.py is now read by tools/kit_prepare.py.",
+        "sentence": "tests/test_t106_rig_anatomy_and_pose_flags.py is now read by docs/instrument-census.json.",
         "subjects": [
-          "tools/_blender_lod.py",
-          "tools/kit_prepare.py"
+          "tests/test_t106_rig_anatomy_and_pose_flags.py",
+          "docs/instrument-census.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tests/test_t110_wing_rig_append.py is now read by docs/instrument-census.json.",
+        "subjects": [
+          "tests/test_t110_wing_rig_append.py",
+          "docs/instrument-census.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tests/test_t115_lookdev_and_lod.py is now read by docs/instrument-census.json.",
+        "subjects": [
+          "tests/test_t115_lookdev_and_lod.py",
+          "docs/instrument-census.json"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "11 files added and 1 changed content, across 2 parts.",
+        "sentence": "1 file added and 19 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "83c21bdb64086cd2bfba0c33c0f05412c1629533",
-      "generatedAt": "2026-12-20T00:39:33.384Z"
+      "commit": "f4406a532c388737e7572bc4bf174011e514d3e1",
+      "generatedAt": "2026-12-20T01:14:45.110Z"
     },
     "unchanged": false
   },
@@ -55,7 +71,7 @@
     {
       "a": "tests/test_t41_instrument_census.py",
       "b": "tools/instrument_census.py",
-      "either": 9,
+      "either": 10,
       "partLabels": [
         "tests",
         "tools"
@@ -65,7 +81,7 @@
         "tools"
       ],
       "relation": "a-imports-b",
-      "shared": 8
+      "shared": 9
     },
     {
       "a": "bin/facet.js",
@@ -85,7 +101,7 @@
     {
       "a": "tests/test_t41_instrument_census.py",
       "b": "tests/test_t62_recorded_invocation_form.py",
-      "either": 10,
+      "either": 11,
       "partLabels": [
         "tests",
         "tests"
@@ -95,6 +111,21 @@
         "tests"
       ],
       "relation": "inside",
+      "shared": 7
+    },
+    {
+      "a": "tests/test_t62_recorded_invocation_form.py",
+      "b": "tools/instrument_census.py",
+      "either": 11,
+      "partLabels": [
+        "tests",
+        "tools"
+      ],
+      "parts": [
+        "tests",
+        "tools"
+      ],
+      "relation": "a-imports-b",
       "shared": 6
     },
     {
@@ -111,31 +142,16 @@
       ],
       "relation": "a-imports-b",
       "shared": 7
-    },
-    {
-      "a": "tests/test_t62_recorded_invocation_form.py",
-      "b": "tools/instrument_census.py",
-      "either": 10,
-      "partLabels": [
-        "tests",
-        "tools"
-      ],
-      "parts": [
-        "tests",
-        "tools"
-      ],
-      "relation": "a-imports-b",
-      "shared": 5
     }
   ],
   "changesTogetherNote": [
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 10 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "f4406a532c388737e7572bc4bf174011e514d3e1",
+  "commit": "3023260a6401e855951df761dab9fd93abc0af94",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (497 files); code in Python (326), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (497 files); code in Python (327), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -164,7 +180,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 120
+          "files": 121
         },
         {
           "boundary": "tools",
@@ -417,7 +433,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-20T01:14:45.110Z",
+  "generatedAt": "2026-12-20T01:49:20.548Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "96 writes and 58 reads use paths built at run time and are not named here.",
@@ -453,7 +469,7 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 151,
+  "testFiles": 152,
   "testedBy": {
     "bin": 0,
     "tools": 66
