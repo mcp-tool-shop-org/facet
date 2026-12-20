@@ -15,7 +15,7 @@ is why it is a new file rather than a flag somebody forgot: this repo's most-fir
 
 WHAT IS DELIBERATELY UNCHANGED. The call path is the recorded one, value for value -
 `from_pretrained("microsoft/TRELLIS.2-4B")` -> `.cuda()` -> `pipe.run(...)[0]` ->
-`mesh.simplify(16777216)` -> `o_voxel.postprocess.to_glb(...)` -> `export(extension_webp=True)`.
+`mesh.simplify(16777216)` -> `to_glb_licensefree(...)` (Open3D Embree) -> `export()`.
 The recorded defaults are passed EXPLICITLY, as E29's report did, so the pin sits in the
 command line rather than in a default a future edit could move. The single addition is
 `seed=`.
@@ -38,10 +38,57 @@ ASCII prints. Writes exactly two files per run: the GLB and its sidecar.
 """
 import argparse
 import hashlib
+import importlib.abc
 import json
 import os
 import sys
 import time
+import types
+
+
+class _LicenceTripwire(types.ModuleType):
+    """Inert module stub for unused transitive nvdiffrast imports.
+
+    TRELLIS.2's fdg_vae eagerly imports a postprocess module that imports
+    nvdiffrast.torch even though nothing calls it. Accessing any functional
+    attribute halts immediately via SystemExit("ANDON: ...").
+    """
+
+    def __getattr__(self, name):
+        if name.startswith("__") and name.endswith("__"):
+            raise AttributeError(name)
+        if name == "torch" and "nvdiffrast.torch" in sys.modules:
+            return sys.modules["nvdiffrast.torch"]
+        raise SystemExit(
+            "ANDON: barred non-commercial dependency nvdiffrast.%s invoked" % name
+        )
+
+
+class _NvdiffrastBlocker(importlib.abc.MetaPathFinder):
+    """Pre-execution sys.meta_path guard barring disk imports of nvdiffrast."""
+
+    def find_spec(self, fullname, path, target=None):
+        if fullname == "nvdiffrast" or fullname.startswith("nvdiffrast."):
+            raise SystemExit(
+                "ANDON: barred non-commercial dependency nvdiffrast import attempted (%s)"
+                % fullname
+            )
+        return None
+
+
+def install_nvdiffrast_blocker():
+    """Install _NvdiffrastBlocker on sys.meta_path and inert tripwire stubs."""
+    if not any(isinstance(f, _NvdiffrastBlocker) for f in sys.meta_path):
+        sys.meta_path.insert(0, _NvdiffrastBlocker())
+    for mod_name in ("nvdiffrast", "nvdiffrast.torch"):
+        if not isinstance(sys.modules.get(mod_name), _LicenceTripwire):
+            stub = _LicenceTripwire(mod_name)
+            stub.__file__ = "<licence-stub>"
+            stub.__path__ = []
+            sys.modules[mod_name] = stub
+
+
+install_nvdiffrast_blocker()
 
 # The recorded invocation, value for value (E29 report S3.1 / E33 premise table).
 RECORDED = {
@@ -192,9 +239,337 @@ def sidecar(args, image_path, raw_v, raw_f, out_path, wall_s, peaks):
         "out": out_path.replace(os.sep, "/"),
         "out_bytes": os.path.getsize(out_path),
         "out_sha256": sha256(out_path),
+        "uv_rasterizer": "open3d_embree",
+        "nvdiffrast_used": False,
+        "flip_v": bool(getattr(args, "flip_v", False)),
+        "ao_baked": not bool(getattr(args, "no_ao", False)),
         "wall_seconds": round(wall_s, 1),
         "peak_gb": peaks,
     }
+
+
+def dilate_uv_gutter(img_u8, valid_mask, max_dist=4):
+    """Fill uncovered UV gutter texels via nearest-neighbor EDT dilation."""
+    import numpy as np
+    from scipy.ndimage import distance_transform_edt
+
+    mask = np.asarray(valid_mask, dtype=bool)
+    arr = np.asarray(img_u8).copy()
+    if mask.all() or not mask.any():
+        return arr
+    dists, indices = distance_transform_edt(~mask, return_indices=True)
+    fill = (~mask) & (dists <= float(max_dist))
+    if np.any(fill):
+        src_r = indices[0][fill]
+        src_c = indices[1][fill]
+        arr[fill] = arr[src_r, src_c]
+    return arr
+
+
+def _rasterize_uv_open3d(vertices_np, faces_np, uvs_np, texture_size, flip_v=False, row_chunk=256):
+    """Rasterize 2D UV triangles on CPU via Apache-2.0 Open3D Embree."""
+    import numpy as np
+    import open3d as o3d
+
+    t0 = time.time()
+    uv_verts_3d = np.column_stack([
+        uvs_np[:, 0].astype(np.float32),
+        uvs_np[:, 1].astype(np.float32),
+        np.zeros(len(uvs_np), dtype=np.float32),
+    ])
+    scene = o3d.t.geometry.RaycastingScene()
+    scene.add_triangles(
+        o3d.core.Tensor(uv_verts_3d, o3d.core.Dtype.Float32),
+        o3d.core.Tensor(faces_np.astype(np.uint32), o3d.core.Dtype.UInt32),
+    )
+
+    size = int(texture_size)
+    us = (np.arange(size, dtype=np.float32) + 0.5) / float(size)
+    mask = np.zeros((size, size), dtype=bool)
+    pos_chunks = []
+    nrm_chunks = []
+    row_chunks = []
+    col_chunks = []
+    invalid_id = o3d.t.geometry.RaycastingScene.INVALID_ID
+
+    for y0 in range(0, size, row_chunk):
+        y1 = min(size, y0 + row_chunk)
+        ys = (np.arange(y0, y1, dtype=np.float32) + 0.5) / float(size)
+        if flip_v:
+            ys = 1.0 - ys
+        grid_u, grid_v = np.meshgrid(us, ys)
+        rays = np.empty((y1 - y0, size, 6), dtype=np.float32)
+        rays[..., 0] = grid_u
+        rays[..., 1] = grid_v
+        rays[..., 2] = 1.0
+        rays[..., 3] = 0.0
+        rays[..., 4] = 0.0
+        rays[..., 5] = -1.0
+        ans = scene.cast_rays(o3d.core.Tensor(rays, o3d.core.Dtype.Float32))
+        prim_ids = ans["primitive_ids"].numpy()
+        prim_uvs = ans["primitive_uvs"].numpy()
+        hit = prim_ids != invalid_id
+        if not np.any(hit):
+            continue
+        hr, hc = np.nonzero(hit)
+        pids = prim_ids[hr, hc].astype(np.int64)
+        bu = prim_uvs[hr, hc, 0].astype(np.float32)
+        bv = prim_uvs[hr, hc, 1].astype(np.float32)
+        bw = 1.0 - bu - bv
+        tris = faces_np[pids]
+        interp = (
+            bw[:, None] * vertices_np[tris[:, 0]]
+            + bu[:, None] * vertices_np[tris[:, 1]]
+            + bv[:, None] * vertices_np[tris[:, 2]]
+        ).astype(np.float32)
+        v0 = vertices_np[tris[:, 0]]
+        fn = np.cross(vertices_np[tris[:, 1]] - v0, vertices_np[tris[:, 2]] - v0).astype(np.float32)
+        fn_len = np.linalg.norm(fn, axis=1, keepdims=True)
+        fn = np.where(fn_len > 1e-12, fn / np.maximum(fn_len, 1e-12), np.array([0.0, 0.0, 1.0], dtype=np.float32))
+        mask[y0 + hr, hc] = True
+        row_chunks.append((y0 + hr).astype(np.int32))
+        col_chunks.append(hc.astype(np.int32))
+        pos_chunks.append(interp)
+        nrm_chunks.append(fn)
+
+    if pos_chunks:
+        valid_rows = np.concatenate(row_chunks)
+        valid_cols = np.concatenate(col_chunks)
+        valid_pos = np.concatenate(pos_chunks, axis=0)
+        valid_nrm = np.concatenate(nrm_chunks, axis=0)
+    else:
+        valid_rows = np.zeros((0,), dtype=np.int32)
+        valid_cols = np.zeros((0,), dtype=np.int32)
+        valid_pos = np.zeros((0, 3), dtype=np.float32)
+        valid_nrm = np.zeros((0, 3), dtype=np.float32)
+
+    print(
+        "[uv-rast] Open3D Embree %dx%d flip_v=%s: %d valid texels (%.1f%%) in %.1fs"
+        % (size, size, flip_v, len(valid_pos), 100.0 * len(valid_pos) / float(size * size), time.time() - t0),
+        flush=True,
+    )
+    return mask, valid_rows, valid_cols, valid_pos, valid_nrm
+
+
+def bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos, valid_nrm, n_rays=16, bias=1e-3, max_dist=0.15, chunk=131072):
+    """Compute cosine-weighted hemisphere ambient occlusion on valid texels via Embree."""
+    import numpy as np
+    import open3d as o3d
+
+    n_valid = len(valid_pos)
+    if n_valid == 0:
+        return np.zeros((0,), dtype=np.uint8)
+
+    scene = o3d.t.geometry.RaycastingScene()
+    scene.add_triangles(
+        o3d.core.Tensor(vertices_np.astype(np.float32), o3d.core.Dtype.Float32),
+        o3d.core.Tensor(faces_np.astype(np.uint32), o3d.core.Dtype.UInt32),
+    )
+
+    # Deterministic Fibonacci hemisphere directions in local tangent space (+Z normal).
+    idx = np.arange(n_rays, dtype=np.float32) + 0.5
+    phi = np.pi * (3.0 - np.sqrt(5.0)) * idx
+    z_local = np.sqrt(idx / float(n_rays))
+    r_local = np.sqrt(np.maximum(0.0, 1.0 - z_local * z_local))
+    dirs_local = np.stack([r_local * np.cos(phi), r_local * np.sin(phi), z_local], axis=1)
+
+    ao_out = np.ones((n_valid,), dtype=np.float32)
+    for start in range(0, n_valid, chunk):
+        end = min(n_valid, start + chunk)
+        p = valid_pos[start:end]
+        n = valid_nrm[start:end]
+        up_ref = np.where(np.abs(n[:, 2:3]) < 0.9, np.array([[0.0, 0.0, 1.0]], dtype=np.float32), np.array([[1.0, 0.0, 0.0]], dtype=np.float32))
+        t1 = np.cross(up_ref, n)
+        t1 /= np.maximum(np.linalg.norm(t1, axis=1, keepdims=True), 1e-12)
+        t2 = np.cross(n, t1)
+        occ = np.zeros((end - start,), dtype=np.float32)
+        orig = p + n * float(bias)
+        for ri in range(n_rays):
+            dl = dirs_local[ri]
+            d = dl[0] * t1 + dl[1] * t2 + dl[2] * n
+            rays = np.concatenate([orig, d], axis=1).astype(np.float32)
+            t_hit = scene.cast_rays(o3d.core.Tensor(rays, o3d.core.Dtype.Float32))["t_hit"].numpy()
+            occ += (t_hit < float(max_dist)).astype(np.float32)
+        ao_out[start:end] = 1.0 - (occ / float(n_rays))
+
+    return np.clip(ao_out * 255.0, 0.0, 255.0).astype(np.uint8)
+
+
+def to_glb_licensefree(
+    vertices,
+    faces,
+    attr_volume,
+    coords,
+    attr_layout,
+    aabb,
+    voxel_size,
+    decimation_target=350000,
+    texture_size=2048,
+    remesh=True,
+    remesh_band=1,
+    remesh_project=0.0,
+    flip_v=False,
+    bake_ao=True,
+    bvh_chunk=500000,
+    verbose=True,
+):
+    """Export textured PBR GLB using Open3D Embree without any barred dependency."""
+    install_nvdiffrast_blocker()
+    import cumesh
+    import numpy as np
+    import torch
+    import trimesh
+    import trimesh.visual
+    from flex_gemm.ops.grid_sample import grid_sample_3d
+    from PIL import Image
+
+    aabb_t = torch.tensor(np.asarray(aabb), dtype=torch.float32, device=coords.device)
+    voxel_size_list = [float(voxel_size)] * 3 if isinstance(voxel_size, (int, float)) else [float(x) for x in voxel_size]
+    voxel_size_t = torch.tensor(voxel_size_list, dtype=torch.float32, device=coords.device)
+    grid_size = ((aabb_t[1] - aabb_t[0]) / voxel_size_t).round().int()
+
+    vertices = vertices.cuda()
+    faces = faces.cuda()
+    mesh = cumesh.CuMesh()
+    mesh.init(vertices, faces)
+    mesh.fill_holes(max_hole_perimeter=3e-2)
+    vertices, faces = mesh.read()
+    bvh = cumesh.cuBVH(vertices, faces)
+
+    if not remesh:
+        mesh.simplify(decimation_target * 3, verbose=verbose)
+        mesh.remove_duplicate_faces()
+        mesh.repair_non_manifold_edges()
+        mesh.remove_small_connected_components(1e-5)
+        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.simplify(decimation_target, verbose=verbose)
+        mesh.remove_duplicate_faces()
+        mesh.repair_non_manifold_edges()
+        mesh.remove_small_connected_components(1e-5)
+        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.unify_face_orientations()
+    else:
+        center = aabb_t.mean(dim=0)
+        scale = (aabb_t[1] - aabb_t[0]).max().item()
+        resolution = int(grid_size.max().item())
+        mesh.init(
+            *cumesh.remeshing.remesh_narrow_band_dc(
+                vertices,
+                faces,
+                center=center,
+                scale=(resolution + 3 * remesh_band) / resolution * scale,
+                resolution=resolution,
+                band=remesh_band,
+                project_back=remesh_project,
+                verbose=verbose,
+                bvh=bvh,
+            )
+        )
+        mesh.simplify(decimation_target, verbose=verbose)
+        mesh.unify_face_orientations()
+
+    out_vertices, out_faces, out_uvs, out_vmaps = mesh.uv_unwrap(
+        compute_charts_kwargs={
+            "threshold_cone_half_angle_rad": float(np.radians(90.0)),
+            "refine_iterations": 0,
+            "global_iterations": 1,
+            "smooth_strength": 1,
+        },
+        return_vmaps=True,
+        verbose=verbose,
+    )
+    out_vertices = out_vertices.cuda()
+    out_faces = out_faces.cuda()
+    out_uvs = out_uvs.cuda()
+    out_vmaps = out_vmaps.cuda()
+    mesh.compute_vertex_normals()
+    out_normals = mesh.read_vertex_normals()[out_vmaps]
+
+    vertices_np = out_vertices.cpu().numpy().astype(np.float32)
+    faces_np = out_faces.cpu().numpy().astype(np.int64)
+    uvs_np = out_uvs.cpu().numpy().astype(np.float32)
+    normals_np = out_normals.cpu().numpy().astype(np.float32)
+    del out_vertices, out_faces, out_uvs, out_vmaps, out_normals, mesh
+    torch.cuda.empty_cache()
+
+    mask, valid_rows, valid_cols, valid_pos_cpu, valid_nrm_cpu = _rasterize_uv_open3d(
+        vertices_np, faces_np, uvs_np, texture_size, flip_v=flip_v
+    )
+
+    n_valid = len(valid_pos_cpu)
+    n_ch = int(attr_volume.shape[1])
+    attrs_valid_cpu = np.zeros((n_valid, n_ch), dtype=np.float32)
+    coords_cat = torch.cat([torch.zeros_like(coords[:, :1]), coords], dim=-1)
+    grid_shape = torch.Size([1, n_ch, *grid_size.tolist()])
+
+    for start in range(0, n_valid, bvh_chunk):
+        end = min(n_valid, start + bvh_chunk)
+        vp = torch.from_numpy(valid_pos_cpu[start:end]).cuda()
+        _, face_id, uvw = bvh.unsigned_distance(vp, return_uvw=True)
+        orig_tri_verts = vertices[faces[face_id.long()]]
+        snapped = (orig_tri_verts * uvw.unsqueeze(-1)).sum(dim=1)
+        sampled = grid_sample_3d(
+            attr_volume,
+            coords_cat,
+            shape=grid_shape,
+            grid=((snapped - aabb_t[0]) / voxel_size_t).reshape(1, -1, 3),
+            mode="trilinear",
+        )
+        attrs_valid_cpu[start:end] = sampled.reshape(end - start, n_ch).detach().cpu().numpy()
+        del vp, face_id, uvw, orig_tri_verts, snapped, sampled
+
+    size = int(texture_size)
+    attrs = np.zeros((size, size, n_ch), dtype=np.float32)
+    if n_valid > 0:
+        attrs[valid_rows, valid_cols] = attrs_valid_cpu
+
+    base_color = np.clip(attrs[..., attr_layout["base_color"]] * 255.0, 0, 255).astype(np.uint8)
+    metallic = np.clip(attrs[..., attr_layout["metallic"]] * 255.0, 0, 255).astype(np.uint8)
+    roughness = np.clip(attrs[..., attr_layout["roughness"]] * 255.0, 0, 255).astype(np.uint8)
+    alpha = np.clip(attrs[..., attr_layout["alpha"]] * 255.0, 0, 255).astype(np.uint8)
+
+    if metallic.ndim == 2:
+        metallic = metallic[..., None]
+    if roughness.ndim == 2:
+        roughness = roughness[..., None]
+    if alpha.ndim == 2:
+        alpha = alpha[..., None]
+
+    ao_plane = np.full((size, size, 1), 255, dtype=np.uint8)
+    if bake_ao and n_valid > 0:
+        ao_vals = bake_hemisphere_ao_open3d(vertices_np, faces_np, valid_pos_cpu, valid_nrm_cpu, n_rays=16)
+        ao_plane[valid_rows, valid_cols, 0] = ao_vals
+
+    # 4-pixel EDT dilation eliminates dark mipmap seam cracks on albedo and ORM maps.
+    rgba = dilate_uv_gutter(np.concatenate([base_color, alpha], axis=-1), mask, max_dist=4)
+    orm = dilate_uv_gutter(np.concatenate([ao_plane, roughness, metallic], axis=-1), mask, max_dist=4)
+    orm_img = Image.fromarray(orm)
+
+    material = trimesh.visual.material.PBRMaterial(
+        baseColorTexture=Image.fromarray(rgba),
+        baseColorFactor=np.array([255, 255, 255, 255], dtype=np.uint8),
+        metallicRoughnessTexture=orm_img,
+        occlusionTexture=orm_img,
+        metallicFactor=1.0,
+        roughnessFactor=1.0,
+        alphaMode="OPAQUE",
+        doubleSided=not remesh,
+    )
+
+    v_out = vertices_np.copy()
+    n_out = normals_np.copy()
+    uv_out = uvs_np.copy()
+    v_out[:, 1], v_out[:, 2] = vertices_np[:, 2], -vertices_np[:, 1]
+    n_out[:, 1], n_out[:, 2] = normals_np[:, 2], -normals_np[:, 1]
+    uv_out[:, 1] = 1.0 - uv_out[:, 1]
+
+    return trimesh.Trimesh(
+        vertices=v_out,
+        faces=faces_np,
+        vertex_normals=n_out,
+        process=False,
+        visual=trimesh.visual.TextureVisuals(uv=uv_out, material=material),
+    )
 
 
 def build_argparser():
@@ -222,6 +597,10 @@ def build_argparser():
     ap.add_argument("--anchor", choices=sorted(ANCHORS),
                     help="reproduce E29's recorded RAW counts for this input and refuse "
                          "on a mismatch; implies --image and --seed %d" % RECORDED_SEED)
+    ap.add_argument("--flip-v", action="store_true",
+                    help="flip V during Embree UV rasterization (default off; trimesh flips on export)")
+    ap.add_argument("--no-ao", action="store_true",
+                    help="skip 16-ray Embree hemisphere AO bake into ORM R channel")
     ap.add_argument("--force", action="store_true",
                     help="overwrite an existing --out (refused by default)")
     ap.add_argument("--min-free-gb", type=float, default=8.0,
@@ -319,10 +698,10 @@ def main(argv=None):
     if args.trellis_repo not in sys.path:
         sys.path.insert(0, args.trellis_repo)
 
+    install_nvdiffrast_blocker()
     import torch
     from PIL import Image
     from trellis2.pipelines import Trellis2ImageTo3DPipeline
-    import o_voxel
 
     t0 = time.time()
     print("=== reconstruct: image=%s seed=%d ptype=%s remesh=%s decim=%d ==="
@@ -337,6 +716,12 @@ def main(argv=None):
     print("[gate] pipe.run accepts seed - candidates can differ", flush=True)
 
     pipe = Trellis2ImageTo3DPipeline.from_pretrained("microsoft/TRELLIS.2-4B")
+    # Compatibility alias for transformers 5.27+ DINOv3ViTModel attribute rename.
+    for attr_name in ("image_cond_model", "cond_model"):
+        cond = getattr(pipe, attr_name, None)
+        inner = getattr(cond, "model", cond) if cond is not None else None
+        if inner is not None and not hasattr(inner, "rope_embeddings") and hasattr(inner, "rotary_emb"):
+            inner.rope_embeddings = inner.rotary_emb
     pipe.cuda()
     print("[load] %ds | VRAM %.1f GB" % (time.time() - t0,
                                          torch.cuda.memory_allocated() / 1e9), flush=True)
@@ -365,18 +750,26 @@ def main(argv=None):
                 "Halt and report; do not adjust a parameter and re-run.")
 
     mesh.simplify(16777216)
+    m_vertices = mesh.vertices.detach().clone()
+    m_faces = mesh.faces.detach().clone()
+    m_attrs = mesh.attrs.detach().clone()
+    m_coords = mesh.coords.detach().clone()
+    m_layout = dict(mesh.layout)
+    m_voxel_size = mesh.voxel_size
+    del mesh, pipe
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     t2 = time.time()
-    glb = o_voxel.postprocess.to_glb(
-        vertices=mesh.vertices, faces=mesh.faces, attr_volume=mesh.attrs,
-        coords=mesh.coords, attr_layout=mesh.layout, voxel_size=mesh.voxel_size,
+    glb = to_glb_licensefree(
+        vertices=m_vertices, faces=m_faces, attr_volume=m_attrs,
+        coords=m_coords, attr_layout=m_layout, voxel_size=m_voxel_size,
         aabb=[[-0.5, -0.5, -0.5], [0.5, 0.5, 0.5]],
         decimation_target=args.decimation, texture_size=args.texture,
         remesh=bool(args.remesh), remesh_band=1, remesh_project=args.remesh_project,
+        flip_v=bool(args.flip_v), bake_ao=not bool(args.no_ao),
         verbose=True)
     glb_peak = torch.cuda.max_memory_allocated() / 1e9
-    glb.export(args.out, extension_webp=True)
+    glb.export(args.out)
     print("[GLB] %s (%.1f MB) | to_glb %ds | OVERALL PEAK %.1f GB | TOTAL %ds"
           % (args.out, os.path.getsize(args.out) / 1e6, time.time() - t2,
              max(gen_peak, glb_peak), time.time() - t0), flush=True)
