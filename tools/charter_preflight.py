@@ -128,8 +128,8 @@ DEFAULT_MAX_OVERLAP = 0.005
 DEFAULT_TEX_RES = 1024
 
 GENERIC_BONE_RE = re.compile(r"^bone_\d+$")
-LEG_CHAIN_RE = re.compile(r"^(?:leg|limb|front_leg|hind_leg|fore_leg|rear_leg)_([a-z0-9]+)(?:_\d+)?$")
-ARM_CHAIN_RE = re.compile(r"^(?:arm|upper_arm|forearm|hand)_([a-z0-9]+)(?:_\d+)?$")
+LEG_CHAIN_RE = re.compile(r"^(?:leg|limb|front_leg|hind_leg|fore_leg|rear_leg)_([a-z0-9]+(?:_[lr])?)(?:_\d+)?$")
+ARM_CHAIN_RE = re.compile(r"^(?:arm|upper_arm|forearm|hand)_((?:upper|lower)_[lr]|[a-z0-9]+(?:_[lr])?)(?:_\d+)?$")
 
 
 def read_glb(path):

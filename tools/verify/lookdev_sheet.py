@@ -123,7 +123,12 @@ def compose_3x2_sheet(panels, out_sheet, title, subtitle="", cell=640):
 
 
 def _is_helper_object(name):
-    return name.startswith("Icosphere") or name.startswith("glTF_not_exported")
+    return (
+        name.startswith("Icosphere")
+        or name.startswith("glTF_not_exported")
+        or name.endswith("_COL")
+        or "_COL_" in name
+    )
 
 
 def render_sheet_blender(args):

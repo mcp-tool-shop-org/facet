@@ -272,3 +272,19 @@ def test_alpha_cutout_and_emissive_slot_checks(tmp_path):
     with pytest.raises(SystemExit) as exc:
         pmp.check_pbr_channels(glb, material_profiles=["glass_transmissive"])
     assert "ANDON:" in str(exc.value)
+
+
+def test_insert_glass_primitive_emits_uv0(tmp_path):
+    for shape in ("quad", "cylinder"):
+        glb = tmp_path / f"lantern_{shape}.glb"
+        _write_lantern_with_wick_glb(glb, include_wick=True)
+        doc, bin_b = pmp.read_glb(glb)
+        prefix_len = len(bin_b)
+        prefix_bytes = bytes(bin_b)
+        pmp.insert_glass_primitive(doc, bin_b, shape=shape)
+        assert bytes(bin_b[:prefix_len]) == prefix_bytes
+        glass_prim = doc["meshes"][0]["primitives"][-1]
+        assert "TEXCOORD_0" in glass_prim["attributes"]
+        uv = pmp._read_accessor(doc, bin_b, glass_prim["attributes"]["TEXCOORD_0"])
+        assert uv.shape[1] == 2
+        assert float(uv.min()) >= 0.0 and float(uv.max()) <= 1.0

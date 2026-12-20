@@ -227,3 +227,26 @@ def test_validate_ship_glb_refuses_unaligned_and_missing_sockets(tmp_path):
     with pytest.raises(SystemExit) as exc2:
         sr.validate_ship_glb(aligned)
     assert "ANDON:" in str(exc2.value)
+
+
+def test_rigging_meshes_emit_uv0_while_col_stays_position_only(tmp_path):
+    hull = tmp_path / "hull.glb"
+    out = tmp_path / "ship.glb"
+    _make_open_hull_glb(hull)
+    subprocess.run(
+        [sys.executable, str(TOOL), "--glb", str(hull), "--out", str(out), "--align-waterline", "--add-rigging", "--add-col"],
+        check=True,
+        capture_output=True,
+    )
+    doc, bin_b = sr.read_glb(out)
+    for node in doc["nodes"]:
+        if "mesh" not in node:
+            continue
+        name = node.get("name", "")
+        attrs = doc["meshes"][node["mesh"]]["primitives"][0]["attributes"]
+        if name in ("ship_mast", "ship_rigging_ropes", "ship_sail"):
+            assert "TEXCOORD_0" in attrs
+            uv = sr.read_accessor(doc, bin_b, attrs["TEXCOORD_0"])
+            assert uv.shape[1] == 2 and float(uv.min()) >= 0.0 and float(uv.max()) <= 1.0
+        elif name.endswith("_COL"):
+            assert "TEXCOORD_0" not in attrs

@@ -671,11 +671,11 @@ def invoke_blender_lod(in_glb, out_lod1, out_lod2, blender_exe="blender"):
         "--python",
         str(script),
         "--",
-        "--in-glb",
+        "--glb",
         str(in_glb),
-        "--lod1-out",
+        "--out-lod1",
         str(out_lod1),
-        "--lod2-out",
+        "--out-lod2",
         str(out_lod2),
     ]
     res = subprocess.run(cmd, capture_output=True, text=True, check=False)

@@ -10,38 +10,38 @@
 |---|---|
 | `.py` files in `tools/diagnostics` | **105** |
 | — files of any other extension there | 0 |
-| `.py` files in `tools/verify` | **12** |
+| `.py` files in `tools/verify` | **13** |
 | — files of any other extension there | 0 |
-| **total members** | **117** |
+| **total members** | **118** |
 | corpus files read for axis D | 439 |
-| test files read for axis E | 106 |
+| test files read for axis E | 121 |
 | probe interpreter | `E:\AI-Models\facet-env\Scripts\python.exe` (3.12.16) |
 
 ## Totals
 
 | axis | measure | count | of |
 |---|---|---:|---:|
-| A | **invocable** (argparse **and** ≥1 `add_argument` **and** a `__main__` guard) | **13** | 117 |
-| A | — imports `argparse` | 111 | 117 |
-| A | — has ≥1 `add_argument` | 111 | 117 |
-| A | — has a `__main__` guard | 14 | 117 |
-| A | — **flag surface** (argparse **and** ≥1 `add_argument`, guard not required) | **111** | 117 |
-| A | — calls `parse_args()` at module level | 100 | 117 |
-| A | — **flag surface but UNGUARDED** (the house style) | **98** | 117 |
-| B1 | **subject-bound**, module-level literal | **11** | 117 |
-| B2 | subject marker in any non-docstring literal | 11 | 117 |
-| C | has a docstring | 117 | 117 |
-| D | **cited** in ≥1 corpus file | **99** | 117 |
-| D | — with this arc's own documents left IN (the contaminated read) | 115 | 117 |
-| E | **anchored** — basename *or* module name as literal text under `tests/` | **65** | 117 |
-| E | — basename-with-`.py` only (the stricter read) | 65 | 117 |
-| F | **import-safe** in all three modes | **13** | 117 |
-| F | — not clean in some mode | 0 | 117 |
-| F | — **`n/a`**, property not defined (reason per row) | 104 | 117 |
-| G | *proposed* to answer one of the spec's eight | *28* | 117 |
-| G | *proposed* `none` | *68* | 117 |
-| G | *proposed* `ambiguous` | *18* | 117 |
-| G | *`no opinion`* | *3* | 117 |
+| A | **invocable** (argparse **and** ≥1 `add_argument` **and** a `__main__` guard) | **14** | 118 |
+| A | — imports `argparse` | 112 | 118 |
+| A | — has ≥1 `add_argument` | 112 | 118 |
+| A | — has a `__main__` guard | 15 | 118 |
+| A | — **flag surface** (argparse **and** ≥1 `add_argument`, guard not required) | **112** | 118 |
+| A | — calls `parse_args()` at module level | 100 | 118 |
+| A | — **flag surface but UNGUARDED** (the house style) | **98** | 118 |
+| B1 | **subject-bound**, module-level literal | **11** | 118 |
+| B2 | subject marker in any non-docstring literal | 11 | 118 |
+| C | has a docstring | 118 | 118 |
+| D | **cited** in ≥1 corpus file | **99** | 118 |
+| D | — with this arc's own documents left IN (the contaminated read) | 115 | 118 |
+| E | **anchored** — basename *or* module name as literal text under `tests/` | **66** | 118 |
+| E | — basename-with-`.py` only (the stricter read) | 66 | 118 |
+| F | **import-safe** in all three modes | **14** | 118 |
+| F | — not clean in some mode | 0 | 118 |
+| F | — **`n/a`**, property not defined (reason per row) | 104 | 118 |
+| G | *proposed* to answer one of the spec's eight | *29* | 118 |
+| G | *proposed* `none` | *68* | 118 |
+| G | *proposed* `ambiguous` | *18* | 118 |
+| G | *`no opinion`* | *3* | 118 |
 
 ## Axis G — the proposal, by tool
 
@@ -54,7 +54,7 @@
 | `offsurface_rate` | `e10_offsurface.py`, `e12_offsurface.py` |
 | `texel_provenance` | `texel_provenance.py` |
 | `anchor_check` | `anchor_compare.py` |
-| `measure_report` | `e04_g7_sheet.py`, `e04_sheet_renders.py`, `e12_ab_sheet.py`, `e12_head_sheet.py`, `e12_n_sheet.py`, `e12_pair_sheet.py`, `e13_gate1_sheet.py`, `e13_payoff_sheet.py`, `e14_pair_sheet.py`, `e33_register_sheet.py`, `e55_prompt_elements.py`, `gate0_sheet.py`, `gate1_sheet.py`, `head_crop.py` |
+| `measure_report` | `e04_g7_sheet.py`, `e04_sheet_renders.py`, `e12_ab_sheet.py`, `e12_head_sheet.py`, `e12_n_sheet.py`, `e12_pair_sheet.py`, `e13_gate1_sheet.py`, `e13_payoff_sheet.py`, `e14_pair_sheet.py`, `e33_register_sheet.py`, `e55_prompt_elements.py`, `gate0_sheet.py`, `gate1_sheet.py`, `head_crop.py`, `lookdev_sheet.py` |
 
 ## Every file
 
@@ -169,16 +169,17 @@
 | 105 | `head_render.py` | verify | no | 11 | no | 19 | yes | n/a | none | Head-framed close-up renders of a GLB — the Director-zoom verification camera. |
 | 106 | `head_yaw.py` | diagnostics | no | 6 | no | 0 | no | n/a | none | Locate the direction a MESH's head actually faces, by mirror symmetry. |
 | 107 | `keyed_outside.py` | diagnostics | no | 9 | no | 3 | yes | n/a | ambiguous | How much of each twin's keyed paint sits on no surface at all? |
-| 108 | `mesh_stats.py` | verify | no | 9 | no | 27 | yes | n/a | mesh_stats | Identical measurement of any mesh — the numeric half of a comparison. |
-| 109 | `montage.py` | verify | no | 7 | no | 7 | no | n/a | ambiguous | Contact sheet + per-view figure brightness readout. |
-| 110 | `prep_front.py` | diagnostics | no | 0 | **yes** | 0 | no | n/a | none | Prepare the front render for the paint pass. |
-| 111 | `prop_contact.py` | verify | no | 7 | no | 2 | yes | n/a | none | Contact gate for a held prop. A NUMBER, not an eye. |
-| 112 | `rig_report.py` | verify | yes | 9 | no | 2 | yes | yes | none | What came back from an auto-rig: is it OUR mesh, and what skeleton is on it? |
-| 113 | `silhouette_agree.py` | diagnostics | no | 8 | no | 4 | yes | n/a | ambiguous | Is project_twins' LIVE raycast silhouette the same object as the shipped sidecar mask? |
-| 114 | `texel_provenance.py` | diagnostics | no | 17 | no | 15 | yes | n/a | texel_provenance | Where did this pixel's colour actually come from? |
-| 115 | `texpass_metrics.py` | diagnostics | no | 7 | no | 2 | no | n/a | no opinion | E05 — one metric table, computed identically for every arm. |
-| 116 | `tree_manifest.py` | verify | yes | 7 | no | 9 | yes | yes | none | Protection manifests for the read-only trees: verify one, or emit a new one. |
-| 117 | `turn_render.py` | verify | no | 15 | no | 43 | yes | n/a | none | Matched-framing turnaround render of a GLB. |
+| 108 | `lookdev_sheet.py` | verify | yes | 10 | no | 0 | yes | yes | measure_report | Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy). |
+| 109 | `mesh_stats.py` | verify | no | 9 | no | 27 | yes | n/a | mesh_stats | Identical measurement of any mesh — the numeric half of a comparison. |
+| 110 | `montage.py` | verify | no | 7 | no | 7 | no | n/a | ambiguous | Contact sheet + per-view figure brightness readout. |
+| 111 | `prep_front.py` | diagnostics | no | 0 | **yes** | 0 | no | n/a | none | Prepare the front render for the paint pass. |
+| 112 | `prop_contact.py` | verify | no | 7 | no | 2 | yes | n/a | none | Contact gate for a held prop. A NUMBER, not an eye. |
+| 113 | `rig_report.py` | verify | yes | 9 | no | 2 | yes | yes | none | What came back from an auto-rig: is it OUR mesh, and what skeleton is on it? |
+| 114 | `silhouette_agree.py` | diagnostics | no | 8 | no | 4 | yes | n/a | ambiguous | Is project_twins' LIVE raycast silhouette the same object as the shipped sidecar mask? |
+| 115 | `texel_provenance.py` | diagnostics | no | 17 | no | 15 | yes | n/a | texel_provenance | Where did this pixel's colour actually come from? |
+| 116 | `texpass_metrics.py` | diagnostics | no | 7 | no | 2 | no | n/a | no opinion | E05 — one metric table, computed identically for every arm. |
+| 117 | `tree_manifest.py` | verify | yes | 7 | no | 9 | yes | yes | none | Protection manifests for the read-only trees: verify one, or emit a new one. |
+| 118 | `turn_render.py` | verify | no | 15 | no | 43 | yes | n/a | none | Matched-framing turnaround render of a GLB. |
 
 ## Axis F — every `n/a` and every `false`, with its reason
 
