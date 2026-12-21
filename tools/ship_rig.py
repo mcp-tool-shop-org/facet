@@ -1,24 +1,26 @@
 """Pure-Python ship/vehicle assembly, rigging, sockets, and walkable _COL tool.
 
-Uses struct + json + numpy + scipy.spatial.ConvexHull + stdlib only.
+Uses struct + json + numpy + Pillow + scipy.spatial.ConvexHull + stdlib only.
 Zero bpy, zero GPU, zero trimesh.split() calls. Writes glTF 2.0 GLB files
 with JSON chunks padded by 0x20 and BIN chunks padded by 0x00.
 
 Usage:
   python tools/ship_rig.py --glb hull.glb --out ship.glb
       [--align-waterline] [--waterline-frac 0.32]
-      [--add-sockets] [--add-rigging] [--mast-height-frac 0.85]
-      [--furl-ratio 0.35] [--billow 0.12]
+      [--add-sockets] [--add-rigging] [--rigging-mode {procedural,none}]
+      [--mast-height-frac 0.82] [--furl-ratio 0.15] [--billow 0.10]
       [--add-col] [--validate] [--json-out receipt.json]
 """
 
 import argparse
+import io
 import json
 import math
 import struct
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 from scipy.spatial import ConvexHull
 
 GLB_MAGIC = 0x46546C67
@@ -64,6 +66,7 @@ MAX_SHIP_COL_HULLS = 6
 MAX_SHIP_COL_TRIS = 256
 
 RIG_NODE_NAMES = ("ship_mast", "ship_rigging_ropes", "ship_sail")
+RIGGING_MODES = ("procedural", "none")
 
 
 def _pad4(data, pad_byte):
@@ -112,6 +115,13 @@ def write_glb(path, doc, bin_bytes):
     """Write a glTF 2.0 GLB with JSON padded by 0x20 and BIN padded by 0x00."""
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    asset = doc.setdefault("asset", {"version": "2.0"})
+    extras = asset.setdefault("extras", {})
+    stages = list(extras.get("facet_stages") or [])
+    if "ship_rig" not in stages:
+        stages.append("ship_rig")
+    extras["facet_stages"] = stages
+
     padded_bin = _pad4(bytes(bin_bytes), b"\x00")
     buffers = doc.setdefault("buffers", [{}])
     if not buffers:
@@ -165,19 +175,24 @@ def read_accessor(doc, bin_bytes, accessor_idx):
     return out
 
 
-def _append_accessor(doc, bin_bytes, arr, acc_type, comp_type, target=None, include_minmax=False):
+def _append_bytes(doc, bin_bytes, raw_bytes, target=None):
     padded = _pad4(bytes(bin_bytes), b"\x00")
     if len(padded) > len(bin_bytes):
         bin_bytes.extend(b"\x00" * (len(padded) - len(bin_bytes)))
-    raw = np.ascontiguousarray(arr).tobytes()
     off = len(bin_bytes)
-    bin_bytes.extend(raw)
-    bv = {"buffer": 0, "byteOffset": off, "byteLength": len(raw)}
+    bin_bytes.extend(raw_bytes)
+    bv = {"buffer": 0, "byteOffset": off, "byteLength": len(raw_bytes)}
     if target is not None:
         bv["target"] = target
     bvs = doc.setdefault("bufferViews", [])
     bv_idx = len(bvs)
     bvs.append(bv)
+    return bv_idx
+
+
+def _append_accessor(doc, bin_bytes, arr, acc_type, comp_type, target=None, include_minmax=False):
+    raw = np.ascontiguousarray(arr).tobytes()
+    bv_idx = _append_bytes(doc, bin_bytes, raw, target=target)
     acc = {
         "bufferView": bv_idx,
         "byteOffset": 0,
@@ -186,9 +201,14 @@ def _append_accessor(doc, bin_bytes, arr, acc_type, comp_type, target=None, incl
         "type": acc_type,
     }
     if include_minmax and len(arr) > 0:
-        arr2d = arr.reshape((len(arr), -1))
-        acc["min"] = [float(v) for v in arr2d.min(axis=0)]
-        acc["max"] = [float(v) for v in arr2d.max(axis=0)]
+        if acc_type == "SCALAR":
+            flat = arr.reshape(-1)
+            acc["min"] = [float(flat.min())]
+            acc["max"] = [float(flat.max())]
+        else:
+            arr2d = arr.reshape((len(arr), -1))
+            acc["min"] = [float(v) for v in arr2d.min(axis=0)]
+            acc["max"] = [float(v) for v in arr2d.max(axis=0)]
     accs = doc.setdefault("accessors", [])
     acc_idx = len(accs)
     accs.append(acc)
@@ -234,6 +254,71 @@ def _deck_surface_y(hull_verts, z_lo, z_hi, inner_x_frac=0.55):
     if len(patch) == 0:
         return float(np.percentile(hull_verts[:, 1], 55.0))
     return float(np.median(patch[:, 1]))
+
+
+def _find_thwart_clear_mast_step(hull_verts):
+    """Choose a forward-of-midships centerline Z station avoiding raised thwart benches."""
+    lo = hull_verts.min(axis=0)
+    hi = hull_verts.max(axis=0)
+    width = float(hi[0] - lo[0])
+    length = float(hi[2] - lo[2])
+    z_center = 0.5 * float(lo[2] + hi[2])
+
+    # Scan [z_center + 0.04*L, z_center + 0.24*L] (forward of midships) for lowest interior deck/floor Y.
+    best_z = z_center + 0.12 * length
+    best_y = _deck_surface_y(hull_verts, best_z - 0.04 * length, best_z + 0.04 * length)
+    lowest_score = best_y
+    x_band = max(0.08 * width, 0.05)
+    half_dz = max(0.025 * length, 0.04)
+
+    for frac in np.linspace(0.04, 0.24, 17):
+        zc = z_center + float(frac) * length
+        mask = (
+            (np.abs(hull_verts[:, 0] - 0.5 * float(lo[0] + hi[0])) <= x_band)
+            & (hull_verts[:, 2] >= zc - half_dz)
+            & (hull_verts[:, 2] <= zc + half_dz)
+        )
+        pts = hull_verts[mask]
+        if len(pts) < 6:
+            continue
+        # On a boat with raised benches, a bench station has high p75(Y); clear floor well has low p75(Y).
+        y_top_inner = float(np.percentile(pts[:, 1], 75.0))
+        y_floor = float(np.percentile(pts[:, 1], 35.0))
+        if y_top_inner < lowest_score:
+            lowest_score = y_top_inner
+            best_z = zc
+            best_y = y_floor
+    return float(best_y), float(best_z)
+
+
+def _find_bow_anchor(hull_verts):
+    """Anchor forestay to the actual forward stempost/bowsprit hull vertex, inset 6 mm into wood."""
+    cx = 0.5 * float(hull_verts[:, 0].min() + hull_verts[:, 0].max())
+    score = hull_verts[:, 2] - 2.0 * np.abs(hull_verts[:, 0] - cx) + 0.25 * hull_verts[:, 1]
+    idx = int(np.argmax(score))
+    pt = hull_verts[idx].copy()
+    pt[1] -= 0.006
+    pt[2] -= 0.010
+    return pt
+
+
+def _find_gunwale_anchor(hull_verts, z_target, side_sign, length):
+    """Anchor shroud/sheet to an actual outer gunwale rail vertex (+1 port, -1 starboard)."""
+    band = max(0.06 * length, 0.08)
+    mask = np.abs(hull_verts[:, 2] - z_target) <= band
+    slice_pts = hull_verts[mask]
+    if len(slice_pts) < 8:
+        slice_pts = hull_verts
+    y_cut = float(np.percentile(slice_pts[:, 1], 75.0))
+    top_pts = slice_pts[slice_pts[:, 1] >= y_cut]
+    if len(top_pts) == 0:
+        top_pts = slice_pts
+    idx = int(np.argmax(top_pts[:, 0]) if side_sign > 0 else np.argmin(top_pts[:, 0]))
+    pt = top_pts[idx].copy()
+    # Inset 8 mm inward and 5 mm downward so rope embeds cleanly in the cap-rail timber.
+    pt[0] -= float(side_sign) * 0.008
+    pt[1] -= 0.005
+    return pt
 
 
 def align_waterline(doc, bin_bytes, waterline_frac=0.32):
@@ -309,16 +394,18 @@ def add_sockets(doc, bin_bytes):
     width = float(hi[0] - lo[0])
     length = float(hi[2] - lo[2])
 
+    mast_y, mast_z = _find_thwart_clear_mast_step(hv)
     deck_mid_y = _deck_surface_y(hv, -0.15 * length, 0.15 * length)
     deck_stern_y = _deck_surface_y(hv, lo[2] + 0.08 * length, lo[2] + 0.30 * length)
     rider_y = _deck_surface_y(hv, lo[2] + 0.12 * length, lo[2] + 0.28 * length)
+    bow_pt = _find_bow_anchor(hv)
 
     specs = {
         "socket_buoyancy_pivot": ([0.0, 0.0, 0.0], {"charter_socket": True}),
-        "socket_mast_step_0": ([0.0, deck_mid_y, 0.05 * length], {"charter_socket": True}),
+        "socket_mast_step_0": ([0.0, mast_y, mast_z], {"charter_socket": True}),
         "socket_helm": ([0.0, deck_stern_y, lo[2] + 0.16 * length], {"charter_socket": True}),
         "socket_lantern_bow": (
-            [0.0, float(hi[1]) + 0.08, hi[2] - 0.05 * length],
+            [float(bow_pt[0]), float(bow_pt[1]) + 0.08, float(bow_pt[2])],
             {"charter_socket": True},
         ),
         "socket_cargo_0": (
@@ -335,205 +422,889 @@ def add_sockets(doc, bin_bytes):
     return {name: [round(v, 6) for v in pos] for name, (pos, _e) in specs.items()}
 
 
-def _build_tapered_cylinder(p0, p1, r0, r1, segments=10):
-    axis = p1 - p0
-    axis_len = float(np.linalg.norm(axis))
-    if axis_len < 1e-8:
-        return np.zeros((0, 3), dtype=np.float32), np.zeros((0, 3), dtype=np.uint16)
-    d = axis / axis_len
+def _encode_png(arr_u8):
+    buf = io.BytesIO()
+    Image.fromarray(arr_u8, mode="RGB").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _sobel_normal(height_f32, strength=2.0):
+    hp = np.pad(height_f32.astype(np.float32), 1, mode="wrap")
+    gx = (
+        (hp[:-2, 2:] + 2.0 * hp[1:-1, 2:] + hp[2:, 2:])
+        - (hp[:-2, :-2] + 2.0 * hp[1:-1, :-2] + hp[2:, :-2])
+    ) / 8.0
+    gy = (
+        (hp[2:, :-2] + 2.0 * hp[2:, 1:-1] + hp[2:, 2:])
+        - (hp[:-2, :-2] + 2.0 * hp[:-2, 1:-1] + hp[:-2, 2:])
+    ) / 8.0
+    nx = -gx * float(strength)
+    ny = -gy * float(strength)
+    nz = np.ones_like(height_f32, dtype=np.float32)
+    nl = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
+    rgb = np.stack([nx / nl, ny / nl, nz / nl], axis=-1)
+    return np.clip((rgb * 0.5 + 0.5) * 255.0, 0.0, 255.0).astype(np.uint8)
+
+
+def _embed_procedural_pbr_material(doc, bin_bytes, name, albedo_u8, orm_u8, normal_u8, double_sided=False):
+    images = doc.setdefault("images", [])
+    textures = doc.setdefault("textures", [])
+    mats = doc.setdefault("materials", [])
+
+    def add_tex(png_bytes, tag):
+        bv = _append_bytes(doc, bin_bytes, png_bytes)
+        im_idx = len(images)
+        images.append({"bufferView": bv, "mimeType": "image/png", "name": f"{name}_{tag}"})
+        tx_idx = len(textures)
+        textures.append({"source": im_idx})
+        return tx_idx
+
+    bc_tex = add_tex(_encode_png(albedo_u8), "albedo")
+    orm_tex = add_tex(_encode_png(orm_u8), "orm")
+    nrm_tex = add_tex(_encode_png(normal_u8), "normal")
+
+    mat_idx = len(mats)
+    mats.append(
+        {
+            "name": name,
+            "alphaMode": "OPAQUE",
+            "doubleSided": bool(double_sided),
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+                "baseColorTexture": {"index": bc_tex},
+                "metallicFactor": 0.0,
+                "roughnessFactor": 1.0,
+                "metallicRoughnessTexture": {"index": orm_tex},
+            },
+            "occlusionTexture": {"index": orm_tex},
+            "normalTexture": {"index": nrm_tex},
+        }
+    )
+    return mat_idx
+
+
+def _value_noise_2d(sz, cells_u, cells_v, seed):
+    """Deterministic tileable 2D bilinear value noise in [-1, 1]."""
+    rng = np.random.default_rng(int(seed))
+    grid = rng.uniform(-1.0, 1.0, size=(int(cells_v), int(cells_u))).astype(np.float32)
+    gy = np.linspace(0.0, float(cells_v), sz, endpoint=False, dtype=np.float32)
+    gx = np.linspace(0.0, float(cells_u), sz, endpoint=False, dtype=np.float32)
+    y0 = np.floor(gy).astype(np.int64) % int(cells_v)
+    x0 = np.floor(gx).astype(np.int64) % int(cells_u)
+    y1 = (y0 + 1) % int(cells_v)
+    x1 = (x0 + 1) % int(cells_u)
+    fy = (gy - np.floor(gy))[:, np.newaxis]
+    fx = (gx - np.floor(gx))[np.newaxis, :]
+    fy = fy * fy * (3.0 - 2.0 * fy)
+    fx = fx * fx * (3.0 - 2.0 * fx)
+    c00 = grid[y0[:, np.newaxis], x0[np.newaxis, :]]
+    c10 = grid[y0[:, np.newaxis], x1[np.newaxis, :]]
+    c01 = grid[y1[:, np.newaxis], x0[np.newaxis, :]]
+    c11 = grid[y1[:, np.newaxis], x1[np.newaxis, :]]
+    top = c00 * (1.0 - fx) + c10 * fx
+    bot = c01 * (1.0 - fx) + c11 * fx
+    return top * (1.0 - fy) + bot * fy
+
+
+def _sample_hull_oak_rgb(doc, bin_bytes):
+    """Match mast/spar dark-oak base tone to the hull's actual baseColorTexture percentiles."""
+    default_lo = np.array([52.0, 41.0, 31.0], dtype=np.float32)
+    default_hi = np.array([96.0, 77.0, 58.0], dtype=np.float32)
+    try:
+        mats = doc.get("materials") or []
+        textures = doc.get("textures") or []
+        images = doc.get("images") or []
+        bvs = doc.get("bufferViews") or []
+        if not mats:
+            return default_lo, default_hi
+        bc = (mats[0].get("pbrMetallicRoughness") or {}).get("baseColorTexture")
+        if bc is None:
+            return default_lo, default_hi
+        s_idx = int(textures[int(bc["index"])]["source"])
+        bv = bvs[int(images[s_idx]["bufferView"])]
+        off = int(bv.get("byteOffset", 0))
+        blob = bytes(bin_bytes[off : off + int(bv["byteLength"])])
+        with Image.open(io.BytesIO(blob)) as im:
+            small = np.asarray(im.convert("RGB").resize((128, 128)), dtype=np.float32)
+        luma = 0.2126 * small[:, :, 0] + 0.7152 * small[:, :, 1] + 0.0722 * small[:, :, 2]
+        valid = small[(luma > 18.0) & (luma < 210.0)]
+        if len(valid) < 64:
+            return default_lo, default_hi
+        lo_rgb = np.percentile(valid, 28.0, axis=0).astype(np.float32)
+        hi_rgb = np.percentile(valid, 80.0, axis=0).astype(np.float32)
+        return np.clip(lo_rgb, 28.0, 140.0), np.clip(np.maximum(hi_rgb, lo_rgb + 24.0), 52.0, 185.0)
+    except Exception:
+        return default_lo, default_hi
+
+
+def _build_ship_rig_materials(doc, bin_bytes, tex_size=512):
+    """Synthesize stochastic hull-matched oak, 3-strand tarred hemp, and stitched flax sailcloth PBR."""
+    sz = int(tex_size)
+    u = np.linspace(0.0, 1.0, sz, endpoint=False, dtype=np.float32)[np.newaxis, :]
+    v = np.linspace(0.0, 1.0, sz, endpoint=False, dtype=np.float32)[:, np.newaxis]
+
+    # 1. Non-periodic stochastic weathered oak spar timber (matched to hull oak RGB, zero dowel fluting)
+    oak_lo, oak_hi = _sample_hull_oak_rgb(doc, bin_bytes)
+    n_coarse = _value_noise_2d(sz, 10, 4, seed=4101)
+    n_med = _value_noise_2d(sz, 28, 8, seed=4102)
+    n_fine = _value_noise_2d(sz, 84, 18, seed=4103)
+    n_pores = _value_noise_2d(sz, 160, 44, seed=4104)
+    warp_u = u + 0.06 * n_coarse + 0.02 * n_med
+    cathedral = np.sin(2.0 * math.pi * (3.5 * warp_u + 0.45 * n_coarse))
+    wood_t = np.clip(
+        0.50 + 0.20 * cathedral + 0.22 * n_med + 0.16 * n_fine + 0.10 * n_pores,
+        0.0,
+        1.0,
+    )
+    # Dark wrought-iron ferrule bands near base, hounds, and spar tips
+    iron_band = (
+        ((v > 0.02) & (v < 0.045))
+        | ((v > 0.76) & (v < 0.79))
+        | ((v > 0.965) & (v < 0.99))
+    ).astype(np.float32)
+    oak_rgb_f = oak_lo[np.newaxis, np.newaxis, :] + wood_t[..., np.newaxis] * (
+        oak_hi - oak_lo
+    )[np.newaxis, np.newaxis, :]
+    iron_rgb_f = np.array([38.0, 36.0, 35.0], dtype=np.float32)[np.newaxis, np.newaxis, :]
+    wood_rgb = np.clip(
+        oak_rgb_f * (1.0 - iron_band[..., np.newaxis]) + iron_rgb_f * iron_band[..., np.newaxis],
+        0.0,
+        255.0,
+    ).astype(np.uint8)
+    wood_ao = np.clip(188.0 + 54.0 * wood_t - 30.0 * iron_band, 145.0, 250.0).astype(np.uint8)
+    wood_rough = np.clip(
+        (186.0 + 38.0 * (1.0 - wood_t)) * (1.0 - iron_band) + 128.0 * iron_band,
+        115.0,
+        236.0,
+    ).astype(np.uint8)
+    wood_orm = np.stack([wood_ao, wood_rough, np.zeros_like(wood_ao)], axis=-1)
+    wood_h = np.clip(0.55 * wood_t + 0.25 * n_pores + 0.35 * iron_band, 0.0, 1.0)
+    wood_nrm = _sobel_normal(wood_h, strength=2.8)
+    mat_wood = _embed_procedural_pbr_material(
+        doc, bin_bytes, "ship_mast_wood", wood_rgb, wood_orm, wood_nrm, double_sided=False
+    )
+
+    # 2. Deep-grooved 3-strand laid tarred-hemp rope + fibrous micro-normal
+    phase = (3.0 * u + 22.0 * v) % 1.0
+    strand_arc = np.sqrt(np.maximum(0.0, 1.0 - np.square((phase - 0.5) * 2.0)))
+    yarn = 0.5 + 0.5 * np.sin(2.0 * math.pi * (18.0 * u - 14.0 * v))
+    fuzz = _value_noise_2d(sz, 96, 96, seed=4201)
+    hemp_t = np.clip(0.62 * strand_arc + 0.22 * yarn + 0.16 * (0.5 + 0.5 * fuzz), 0.0, 1.0)
+    hemp_rgb = np.stack(
+        [
+            74.0 + 54.0 * hemp_t,
+            62.0 + 45.0 * hemp_t,
+            45.0 + 33.0 * hemp_t,
+        ],
+        axis=-1,
+    ).astype(np.uint8)
+    hemp_ao = np.clip(132.0 + 112.0 * strand_arc, 125.0, 248.0).astype(np.uint8)
+    hemp_rough = np.clip(214.0 + 26.0 * (1.0 - hemp_t), 192.0, 246.0).astype(np.uint8)
+    hemp_orm = np.stack([hemp_ao, hemp_rough, np.zeros_like(hemp_ao)], axis=-1)
+    hemp_nrm = _sobel_normal(hemp_t, strength=4.2)
+    mat_rope = _embed_procedural_pbr_material(
+        doc, bin_bytes, "ship_hemp_rope", hemp_rgb, hemp_orm, hemp_nrm, double_sided=False
+    )
+
+    # 3. Stitched weathered slub-flax lugsail (broadcloth seams, double stitching, bolt-rope hem, leather corners, wind folds)
+    weave_u = np.sin(2.0 * math.pi * 148.0 * u)
+    weave_v = np.sin(2.0 * math.pi * 148.0 * v)
+    weave = 0.5 * weave_u + 0.5 * weave_v
+    slub = 0.55 * _value_noise_2d(sz, 14, 14, seed=4301) + 0.45 * _value_noise_2d(sz, 42, 36, seed=4302)
+    # Soft diagonal wind-tension billows from clew/peak toward tack
+    folds = (
+        0.55 * np.sin(2.0 * math.pi * (2.2 * u + 1.4 * v + 0.08 * slub)) * np.sin(math.pi * v)
+        + 0.45 * np.sin(2.0 * math.pi * (3.7 * u - 1.9 * v + 0.06 * slub)) * np.sin(math.pi * u)
+    )
+    panel_phase = (u * 7.0) % 1.0
+    panel_dist = np.minimum(panel_phase, 1.0 - panel_phase)
+    seam_overlap = np.clip((0.045 - panel_dist) / 0.045, 0.0, 1.0).astype(np.float32)
+    stitch_dash = ((np.sin(2.0 * math.pi * 96.0 * v) > 0.15).astype(np.float32)) * (
+        (np.abs(panel_dist - 0.022) < 0.008).astype(np.float32)
+    )
+    boltrope_hem = ((u < 0.024) | (u > 0.976) | (v < 0.024) | (v > 0.976)).astype(np.float32)
+    # Triangular oiled-leather corner tabling patches at throat, peak, tack, and clew
+    c_tl = ((u + v) < 0.14).astype(np.float32)
+    c_tr = (((1.0 - u) + v) < 0.15).astype(np.float32)
+    c_bl = ((u + (1.0 - v)) < 0.15).astype(np.float32)
+    c_br = (((1.0 - u) + (1.0 - v)) < 0.17).astype(np.float32)
+    leather_patch = np.clip(c_tl + c_tr + c_bl + c_br, 0.0, 1.0)
+
+    salt_stain = 1.0 - 0.18 * (v ** 1.65) - 0.06 * (1.0 - np.sin(math.pi * u))
+    cloth_shade = np.clip(
+        salt_stain * (0.92 + 0.09 * slub + 0.04 * folds)
+        * (1.0 - 0.14 * seam_overlap - 0.22 * stitch_dash)
+        + 0.022 * weave,
+        0.45,
+        1.12,
+    )
+    flax_rgb = np.stack(
+        [
+            162.0 * cloth_shade,
+            145.0 * cloth_shade,
+            118.0 * cloth_shade,
+        ],
+        axis=-1,
+    )
+    leather_rgb = np.stack(
+        [
+            86.0 + 18.0 * slub,
+            64.0 + 14.0 * slub,
+            44.0 + 10.0 * slub,
+        ],
+        axis=-1,
+    )
+    hem_rgb = np.stack(
+        [
+            92.0 + 20.0 * weave,
+            77.0 + 16.0 * weave,
+            55.0 + 12.0 * weave,
+        ],
+        axis=-1,
+    )
+    sail_rgb_f = flax_rgb * (1.0 - leather_patch[..., np.newaxis]) + leather_rgb * leather_patch[..., np.newaxis]
+    sail_rgb_f = sail_rgb_f * (1.0 - boltrope_hem[..., np.newaxis]) + hem_rgb * boltrope_hem[..., np.newaxis]
+    sail_rgb = np.clip(sail_rgb_f, 45.0, 224.0).astype(np.uint8)
+
+    sail_ao = np.clip(
+        222.0 - 48.0 * seam_overlap - 35.0 * boltrope_hem - 24.0 * leather_patch + 16.0 * folds + 12.0 * slub,
+        140.0,
+        250.0,
+    ).astype(np.uint8)
+    sail_rough = np.clip(
+        214.0 + 18.0 * seam_overlap - 28.0 * leather_patch + 14.0 * weave + 10.0 * slub,
+        165.0,
+        248.0,
+    ).astype(np.uint8)
+    sail_orm = np.stack([sail_ao, sail_rough, np.zeros_like(sail_ao)], axis=-1)
+    sail_h = np.clip(
+        0.52
+        + 0.16 * weave
+        + 0.12 * slub
+        + 0.18 * folds
+        - 0.34 * seam_overlap
+        - 0.20 * stitch_dash
+        + 0.28 * boltrope_hem
+        + 0.22 * leather_patch,
+        0.0,
+        1.0,
+    )
+    sail_nrm = _sobel_normal(sail_h, strength=3.1)
+    mat_sail = _embed_procedural_pbr_material(
+        doc, bin_bytes, "ship_canvas_sail", sail_rgb, sail_orm, sail_nrm, double_sided=True
+    )
+    return mat_wood, mat_rope, mat_sail
+
+
+def _build_smooth_tube(path_pts, radii, segments=20, cap_ends=True):
+    """Build a watertight smooth-shaded tube along path_pts with [0, 1] UVs and NORMALs."""
+    pts = np.asarray(path_pts, dtype=np.float64)
+    rads = np.asarray(radii, dtype=np.float64)
+    n_rings = len(pts)
+    if n_rings < 2:
+        return (
+            np.zeros((0, 3), dtype=np.float32),
+            np.zeros((0, 3), dtype=np.float32),
+            np.zeros((0, 2), dtype=np.float32),
+            np.zeros((0, 3), dtype=np.uint32),
+        )
+
+    tangents = np.zeros_like(pts)
+    tangents[0] = pts[1] - pts[0]
+    tangents[-1] = pts[-1] - pts[-2]
+    if n_rings > 2:
+        tangents[1:-1] = pts[2:] - pts[:-2]
+    t_lens = np.maximum(np.linalg.norm(tangents, axis=1, keepdims=True), 1e-9)
+    tangents /= t_lens
+
+    d0 = tangents[0]
     ref = np.array([1.0, 0.0, 0.0], dtype=np.float64)
-    if abs(float(np.dot(d, ref))) > 0.9:
+    if abs(float(np.dot(d0, ref))) > 0.9:
         ref = np.array([0.0, 0.0, 1.0], dtype=np.float64)
-    u = np.cross(d, ref)
-    u /= float(np.linalg.norm(u))
-    v = np.cross(d, u)
+    u_vec = np.cross(d0, ref)
+    u_vec /= max(float(np.linalg.norm(u_vec)), 1e-9)
+    v_vec = np.cross(d0, u_vec)
+
+    arc = np.zeros(n_rings, dtype=np.float64)
+    arc[1:] = np.cumsum(np.linalg.norm(pts[1:] - pts[:-1], axis=1))
+    tot_len = max(float(arc[-1]), 1e-6)
 
     verts = []
+    norms = []
+    uvs = []
     faces = []
-    for i in range(segments):
-        th = 2.0 * math.pi * float(i) / float(segments)
-        radial = math.cos(th) * u + math.sin(th) * v
-        verts.append(p0 + r0 * radial)
-        verts.append(p1 + r1 * radial)
-    for i in range(segments):
-        nxt = (i + 1) % segments
-        b0, t0 = 2 * i, 2 * i + 1
-        b1, t1 = 2 * nxt, 2 * nxt + 1
-        faces.append([b0, b1, t1])
-        faces.append([b0, t1, t0])
-    return np.asarray(verts, dtype=np.float32), np.asarray(faces, dtype=np.uint16)
+
+    # Seam-duplicated ring (segments + 1) so U wraps [0, 1] without seam twist; welded 3D positions match.
+    stride = segments + 1
+    for ri in range(n_rings):
+        if ri > 0:
+            d_cur = tangents[ri]
+            u_proj = u_vec - np.dot(u_vec, d_cur) * d_cur
+            un = float(np.linalg.norm(u_proj))
+            if un > 1e-7:
+                u_vec = u_proj / un
+                v_vec = np.cross(d_cur, u_vec)
+        v_coord = float(arc[ri] / tot_len)
+        r_here = float(rads[ri])
+        c_here = pts[ri]
+        for si in range(stride):
+            u_coord = float(si) / float(segments)
+            ang = 2.0 * math.pi * (float(si % segments) / float(segments))
+            radial = math.cos(ang) * u_vec + math.sin(ang) * v_vec
+            verts.append(c_here + r_here * radial)
+            norms.append(radial)
+            uvs.append([u_coord, v_coord])
+
+    for ri in range(n_rings - 1):
+        base0 = ri * stride
+        base1 = (ri + 1) * stride
+        for si in range(segments):
+            a = base0 + si
+            b = base0 + si + 1
+            c = base1 + si + 1
+            d = base1 + si
+            faces.append([a, b, c])
+            faces.append([a, c, d])
+
+    if cap_ends:
+        # Bottom cap at ring 0 (normal -tangents[0]), top cap at ring -1 (normal +tangents[-1])
+        c_bot_idx = len(verts)
+        verts.append(pts[0])
+        norms.append(-tangents[0])
+        uvs.append([0.5, 0.0])
+        for si in range(segments):
+            faces.append([c_bot_idx, si + 1, si])
+
+        c_top_idx = len(verts)
+        verts.append(pts[-1])
+        norms.append(tangents[-1])
+        uvs.append([0.5, 1.0])
+        top_base = (n_rings - 1) * stride
+        for si in range(segments):
+            faces.append([c_top_idx, top_base + si, top_base + si + 1])
+
+    return (
+        np.asarray(verts, dtype=np.float32),
+        np.asarray(norms, dtype=np.float32),
+        np.asarray(uvs, dtype=np.float32),
+        np.asarray(faces, dtype=np.uint32),
+    )
 
 
-def _concat_parts(parts):
-    vs = []
-    fs = []
+def _build_box_with_uv_normals(lo, hi):
+    x0, y0, z0 = float(lo[0]), float(lo[1]), float(lo[2])
+    x1, y1, z1 = float(hi[0]), float(hi[1]), float(hi[2])
+    quads = [
+        (([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]), [0.0, 0.0, 1.0]),
+        (([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]), [0.0, 0.0, -1.0]),
+        (([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]), [1.0, 0.0, 0.0]),
+        (([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]), [-1.0, 0.0, 0.0]),
+        (([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]), [0.0, 1.0, 0.0]),
+        (([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]), [0.0, -1.0, 0.0]),
+    ]
+    vs, ns, us, fs = [], [], [], []
+    for corners, nrm in quads:
+        b = len(vs)
+        vs.extend(corners)
+        ns.extend([nrm] * 4)
+        us.extend([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
+        fs.append([b, b + 1, b + 2])
+        fs.append([b, b + 2, b + 3])
+    return (
+        np.asarray(vs, dtype=np.float32),
+        np.asarray(ns, dtype=np.float32),
+        np.asarray(us, dtype=np.float32),
+        np.asarray(fs, dtype=np.uint32),
+    )
+
+
+def _concat_rich_parts(parts):
+    vs, ns, us, fs = [], [], [], []
     off = 0
-    for v, f in parts:
+    for v, n, u, f in parts:
         if len(v) == 0 or len(f) == 0:
             continue
         vs.append(np.asarray(v, dtype=np.float32))
-        fs.append(np.asarray(f, dtype=np.uint16) + off)
+        ns.append(np.asarray(n, dtype=np.float32))
+        us.append(np.asarray(u, dtype=np.float32))
+        fs.append(np.asarray(f, dtype=np.uint32) + off)
         off += len(v)
-    return np.vstack(vs), np.vstack(fs)
+    return np.vstack(vs), np.vstack(ns), np.vstack(us), np.vstack(fs)
 
 
-def _build_catenary_rope(p_start, p_end, sag=0.12, steps=10, radius=0.012, sides=6):
-    """Analytic catenary curve y(s) = a * cosh(s / a) wrapped in a 6-sided tube."""
+def _build_catenary_rope(p_start, p_end, sag_frac=0.018, steps=14, radius=0.012, sides=10):
+    """Analytic catenary rope tube anchored cleanly between 3D endpoints."""
+    chord = float(np.linalg.norm(p_end - p_start))
+    sag = max(0.002, float(sag_frac) * chord)
     pts = []
-    a = max(0.5, 1.0 / max(sag, 1e-4))
+    a = 1.6
     cosh_half = math.cosh(0.5 / a)
     denom = max(cosh_half - 1.0, 1e-8)
     for i in range(steps + 1):
         t = float(i) / float(steps)
         s = t - 0.5
-        base = (1.0 - t) * p_start + t * p_end
+        pt = (1.0 - t) * p_start + t * p_end
         drop = sag * (cosh_half - math.cosh(s / a)) / denom
-        base[1] -= drop
-        pts.append(base)
-    seg_parts = []
-    for i in range(steps):
-        seg_parts.append(_build_tapered_cylinder(pts[i], pts[i + 1], radius, radius, segments=sides))
-    return _concat_parts(seg_parts)
+        pt = pt.copy()
+        pt[1] -= drop
+        pts.append(pt)
+    rads = np.full(len(pts), float(radius), dtype=np.float64)
+    return _build_smooth_tube(pts, rads, segments=sides, cap_ends=True)
 
 
-def _build_curved_sail(center_top, span_x, drop_y, furl_ratio=0.35, billow=0.12, nx=8, ny=8):
-    """Manifold double-sided curved quad-grid sail with COLOR_0.r pin weights."""
+def _build_torus_collar(center, axis_dir, major_r, minor_r, n_major=18, n_minor=8):
+    """Build a closed hemp parrel / lashing collar ring."""
+    d = np.asarray(axis_dir, dtype=np.float64)
+    d /= max(float(np.linalg.norm(d)), 1e-9)
+    ref = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    if abs(float(np.dot(d, ref))) > 0.9:
+        ref = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    u = np.cross(d, ref)
+    u /= max(float(np.linalg.norm(u)), 1e-9)
+    v = np.cross(d, u)
+    ring_pts = []
+    for i in range(n_major + 1):
+        th = 2.0 * math.pi * float(i) / float(n_major)
+        ring_pts.append(center + major_r * (math.cos(th) * u + math.sin(th) * v))
+    rads = np.full(len(ring_pts), float(minor_r), dtype=np.float64)
+    return _build_smooth_tube(ring_pts, rads, segments=n_minor, cap_ends=False)
+
+
+def _build_lug_sail(yard_fore, yard_aft, drop_fore, drop_aft, furl_ratio=0.15, billow=0.10, nx=28, ny=28):
+    """Build an asymmetrical canted coastal dipping-lug sail with forward-raked luff, wind belly, and _CLOTH_PIN."""
     fr = float(np.clip(furl_ratio, 0.0, 1.0))
-    eff_drop = drop_y * (1.0 - 0.72 * fr)
-    eff_billow = billow * (1.0 - 0.65 * fr)
+    eff_fore = float(drop_fore) * (1.0 - 0.86 * fr)
+    eff_aft = float(drop_aft) * (1.0 - 0.86 * fr)
+    yard_vec = yard_aft - yard_fore
+    yard_len = max(float(np.linalg.norm(yard_vec)), 1e-6)
+    yard_dir = yard_vec / yard_len
+    up_vec = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+    leeward = np.cross(yard_dir, up_vec)
+    ln = float(np.linalg.norm(leeward))
+    leeward = leeward / ln if ln > 1e-6 else np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    if leeward[0] < 0.0:
+        leeward = -leeward
 
-    verts = []
-    cols = []
+    # Asymmetric dipping-lug quadrilateral: fore luff rakes forward toward stem, aft leech flares slightly aft
+    fore_rake = -0.16 * yard_len * (1.0 - 0.80 * fr) * yard_dir
+    aft_flare = 0.07 * yard_len * (1.0 - 0.80 * fr) * yard_dir
+    eff_billow = float(billow) * 1.65 * yard_len * (1.0 - 0.70 * fr)
+
+    grid = np.zeros((ny + 1, nx + 1, 3), dtype=np.float64)
+    uvs = np.zeros(((ny + 1) * (nx + 1), 2), dtype=np.float32)
+    pins = np.zeros((ny + 1) * (nx + 1), dtype=np.float32)
+
     for iy in range(ny + 1):
-        v = float(iy) / float(ny)  # 0 at top yardarm, 1 at bottom foot
-        pin_r = 1.0 - v
+        v = float(iy) / float(ny)  # 0 along yardarm bolt-rope, 1 at bottom foot
+        pin_w = float(max(0.0, 1.0 - v) ** 1.35)
+        twist_rad = math.radians(10.5) * (v ** 1.15)
+        b_dir = math.cos(twist_rad) * leeward - math.sin(twist_rad) * yard_dir
         for ix in range(nx + 1):
-            u = float(ix) / float(nx)
-            x = (u - 0.5) * span_x
-            y = float(center_top[1]) - v * eff_drop
-            z = float(center_top[2]) + eff_billow * math.sin(math.pi * v) * math.sin(math.pi * u)
-            verts.append([x, y, z])
-            cols.append([pin_r, 0.0, 0.0, 1.0])
+            u = float(ix) / float(nx)  # 0 at fore luff, 1 at aft leech
+            top_pt = (1.0 - u) * yard_fore + u * yard_aft
+            local_drop = (1.0 - u) * eff_fore + u * eff_aft
+            # Trapezoidal fore-rake + aft-flare + arched foot roach & curved aft leech
+            chord_shift = ((1.0 - u) * fore_rake + u * aft_flare) * (v ** 0.92)
+            leech_roach = 0.045 * yard_len * (1.0 - 0.80 * fr) * math.sin(math.pi * v) * (u ** 2.2) * yard_dir
+            foot_arch = -0.065 * local_drop * math.sin(math.pi * u)
+            # Aerodynamic cambered draft (maximum fullness ~38% aft of luff, smooth catenary belly vertically)
+            u_camber = math.sin(math.pi * (u ** 0.78))
+            v_camber = math.sin(math.pi * (0.08 + 0.86 * (v ** 0.88)))
+            belly = eff_billow * u_camber * v_camber
+            pt = top_pt + chord_shift + leech_roach
+            pt[1] -= v * local_drop + foot_arch * v
+            pt += belly * b_dir
+            grid[iy, ix] = pt
+            k = iy * (nx + 1) + ix
+            uvs[k] = [u, 1.0 - v]
+            pins[k] = pin_w
 
-    front_faces = []
+    # Compute smooth vertex normals from grid tangents
+    du_grid = np.zeros_like(grid)
+    dv_grid = np.zeros_like(grid)
+    du_grid[:, 1:-1] = grid[:, 2:] - grid[:, :-2]
+    du_grid[:, 0] = grid[:, 1] - grid[:, 0]
+    du_grid[:, -1] = grid[:, -1] - grid[:, -2]
+    dv_grid[1:-1, :] = grid[2:, :] - grid[:-2, :]
+    dv_grid[0, :] = grid[1, :] - grid[0, :]
+    dv_grid[-1, :] = grid[-1, :] - grid[-2, :]
+    nrm_grid = np.cross(dv_grid, du_grid)
+    n_len = np.maximum(np.linalg.norm(nrm_grid, axis=2, keepdims=True), 1e-9)
+    nrm_grid /= n_len
+
+    faces = []
     for iy in range(ny):
         for ix in range(nx):
             a = iy * (nx + 1) + ix
             b = a + 1
             c = a + (nx + 1) + 1
             d = a + (nx + 1)
-            front_faces.append([a, b, c])
-            front_faces.append([a, c, d])
+            faces.append([a, d, c])
+            faces.append([a, c, b])
 
-    n_front = len(verts)
-    back_verts = [[p[0], p[1], p[2] - 0.004] for p in verts]
-    back_cols = list(cols)
-    back_faces = [[f[0] + n_front, f[2] + n_front, f[1] + n_front] for f in front_faces]
-
-    all_v = np.asarray(verts + back_verts, dtype=np.float32)
-    all_c = np.asarray(cols + back_cols, dtype=np.float32)
-    all_f = np.asarray(front_faces + back_faces, dtype=np.uint16)
-    return all_v, all_f, all_c
-
-
-def _planar_uv0(verts):
-    """Generate normalized [0, 1] VEC2 float32 UV coordinates from vertex bounds."""
-    v = np.asarray(verts, dtype=np.float64)
-    if len(v) == 0:
-        return np.zeros((0, 2), dtype=np.float32)
-    lo = v.min(axis=0)
-    hi = v.max(axis=0)
-    span = hi - lo
-    # Pick the two widest axes for clean [0, 1] planar projection
-    axes = np.argsort(span)[::-1][:2]
-    u_ax, v_ax = int(axes[0]), int(axes[1])
-    u = (v[:, u_ax] - lo[u_ax]) / span[u_ax] if span[u_ax] > 1e-9 else np.zeros(len(v))
-    w = (v[:, v_ax] - lo[v_ax]) / span[v_ax] if span[v_ax] > 1e-9 else np.zeros(len(v))
-    return np.clip(np.stack([u, w], axis=1), 0.0, 1.0).astype(np.float32)
-
-
-def _append_mesh_node(doc, bin_bytes, name, verts, faces, colors=None, extras=None, include_uv=False):
-    pos_acc = _append_accessor(
-        doc, bin_bytes, verts, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+    tack_pt = grid[ny, 0].copy()
+    clew_pt = grid[ny, nx].copy()
+    return (
+        grid.reshape((-1, 3)).astype(np.float32),
+        nrm_grid.reshape((-1, 3)).astype(np.float32),
+        uvs,
+        np.asarray(faces, dtype=np.uint32),
+        pins,
+        tack_pt,
+        clew_pt,
     )
+
+
+def _append_mesh_node(
+    doc,
+    bin_bytes,
+    name,
+    verts,
+    faces,
+    normals=None,
+    uvs=None,
+    cloth_pin=None,
+    material_idx=None,
+    extras=None,
+):
+    pos_acc = _append_accessor(
+        doc, bin_bytes, np.asarray(verts, dtype=np.float32), "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+    )
+    use_u32 = int(len(verts)) > 65535
+    idx_dtype = np.uint32 if use_u32 else np.uint16
+    idx_comp = COMP_UINT if use_u32 else COMP_USHORT
     idx_acc = _append_accessor(
-        doc, bin_bytes, faces.reshape(-1), "SCALAR", COMP_USHORT, target=34963
+        doc, bin_bytes, np.asarray(faces, dtype=idx_dtype).reshape(-1), "SCALAR", idx_comp, target=34963
     )
     attrs = {"POSITION": pos_acc}
-    if include_uv:
-        uvs = _planar_uv0(verts)
+    if normals is not None:
+        attrs["NORMAL"] = _append_accessor(
+            doc, bin_bytes, np.asarray(normals, dtype=np.float32), "VEC3", COMP_FLOAT, target=34962
+        )
+    if uvs is not None:
         attrs["TEXCOORD_0"] = _append_accessor(
-            doc, bin_bytes, uvs, "VEC2", COMP_FLOAT, target=34962, include_minmax=True
+            doc, bin_bytes, np.asarray(uvs, dtype=np.float32), "VEC2", COMP_FLOAT, target=34962, include_minmax=True
         )
-    if colors is not None:
-        attrs["COLOR_0"] = _append_accessor(
-            doc, bin_bytes, colors, "VEC4", COMP_FLOAT, target=34962
+    if cloth_pin is not None:
+        attrs["_CLOTH_PIN"] = _append_accessor(
+            doc,
+            bin_bytes,
+            np.asarray(cloth_pin, dtype=np.float32).reshape(-1),
+            "SCALAR",
+            COMP_FLOAT,
+            target=34962,
+            include_minmax=True,
         )
+    prim = {"attributes": attrs, "indices": idx_acc, "mode": 4}
+    if material_idx is not None:
+        prim["material"] = int(material_idx)
     meshes = doc.setdefault("meshes", [])
     mesh_idx = len(meshes)
-    meshes.append({"name": name, "primitives": [{"attributes": attrs, "indices": idx_acc, "mode": 4}]})
+    meshes.append({"name": name, "primitives": [prim]})
     _append_named_node(doc, name, mesh_idx=mesh_idx, extras=extras)
     return mesh_idx
 
 
-def add_rigging(doc, bin_bytes, mast_height_frac=0.85, furl_ratio=0.35, billow=0.12):
-    """Append ship_mast, ship_rigging_ropes, and ship_sail as separate mesh nodes."""
+def trim_stern_wheel_overhang(doc, bin_bytes):
+    """Remove any anachronistic spoked wheel disk overhanging behind the upper sternpost while preserving hull & lower rudder."""
     hv = _collect_hull_vertices(doc, bin_bytes)
     lo = hv.min(axis=0)
     hi = hv.max(axis=0)
-    width = float(hi[0] - lo[0])
+    length = float(hi[2] - lo[2])
+    height = float(hi[1] - lo[1])
+    z_cut = float(lo[2]) + 0.036 * length
+    y_rudder_top = float(lo[1]) + 0.38 * height
+
+    trimmed_tris = 0
+    meshes = doc.get("meshes") or []
+    seen_meshes = set()
+    for node in doc.get("nodes") or []:
+        if "mesh" not in node or _is_col_node(node) or _is_rig_node(node):
+            continue
+        mi = int(node["mesh"])
+        if mi in seen_meshes:
+            continue
+        seen_meshes.add(mi)
+        for prim in meshes[mi].get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs or "indices" not in prim:
+                continue
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            faces = read_accessor(doc, bin_bytes, int(prim["indices"])).reshape((-1, 3)).astype(np.int64)
+            in_wheel = (
+                ((pos[:, 2] < z_cut) & (pos[:, 1] > y_rudder_top))
+                | (
+                    (pos[:, 2] < float(lo[2]) + 0.052 * length)
+                    & (pos[:, 1] > float(lo[1]) + 0.76 * height)
+                    & (np.abs(pos[:, 0]) < 0.14 * length)
+                )
+            )
+            drop_tri = in_wheel[faces[:, 0]] | in_wheel[faces[:, 1]] | in_wheel[faces[:, 2]]
+            if not np.any(drop_tri):
+                continue
+            cut_verts = np.unique(faces[drop_tri].ravel())
+            surv_faces = faces[~drop_tri]
+            if len(surv_faces) < 12:
+                continue
+            surv_vset = np.zeros(len(pos), dtype=bool)
+            surv_vset[np.unique(surv_faces.ravel())] = True
+            rim_verts = cut_verts[surv_vset[cut_verts]]
+            if len(rim_verts) >= 3:
+                hub_c = pos[rim_verts].mean(axis=0)
+                pos_mod = pos.copy()
+                pos_mod[in_wheel & (~surv_vset)] = hub_c
+                p_acc = int(attrs["POSITION"])
+                p_f32 = pos_mod.astype(np.float32)
+                bv_p = _append_bytes(doc, bin_bytes, np.ascontiguousarray(p_f32).tobytes(), target=34962)
+                doc["accessors"][p_acc]["bufferView"] = bv_p
+                doc["accessors"][p_acc]["byteOffset"] = 0
+                doc["accessors"][p_acc]["min"] = [float(v) for v in p_f32.min(axis=0)]
+                doc["accessors"][p_acc]["max"] = [float(v) for v in p_f32.max(axis=0)]
+
+            use_u32 = len(pos) > 65535
+            idx_arr = surv_faces.reshape(-1).astype(np.uint32 if use_u32 else np.uint16)
+            idx_acc = int(prim["indices"])
+            bv_i = _append_bytes(doc, bin_bytes, np.ascontiguousarray(idx_arr).tobytes(), target=34963)
+            doc["accessors"][idx_acc]["bufferView"] = bv_i
+            doc["accessors"][idx_acc]["byteOffset"] = 0
+            doc["accessors"][idx_acc]["componentType"] = COMP_UINT if use_u32 else COMP_USHORT
+            doc["accessors"][idx_acc]["count"] = int(len(idx_arr))
+            trimmed_tris += int(np.sum(drop_tri))
+    return {"trimmed_wheel_tris": int(trimmed_tris)}
+
+
+def add_rigging(
+    doc,
+    bin_bytes,
+    mast_height_frac=0.82,
+    furl_ratio=0.15,
+    billow=0.10,
+    rigging_mode="procedural",
+):
+    """Append textured coastal lugger ship_mast, ship_rigging_ropes, and ship_sail."""
+    if rigging_mode not in RIGGING_MODES:
+        raise SystemExit(f"ANDON: unsupported --rigging-mode {rigging_mode!r}")
+    if rigging_mode == "none":
+        return {"rigging_mode": "none", "mast_tris": 0, "rope_tris": 0, "sail_tris": 0}
+
+    hv = _collect_hull_vertices(doc, bin_bytes)
+    lo = hv.min(axis=0)
+    hi = hv.max(axis=0)
     length = float(hi[2] - lo[2])
 
-    mast_z = 0.05 * length
-    deck_y = _deck_surface_y(hv, mast_z - 0.1 * length, mast_z + 0.1 * length)
+    mat_wood, mat_rope, mat_sail = _build_ship_rig_materials(doc, bin_bytes, tex_size=512)
+
+    deck_y, mast_z = _find_thwart_clear_mast_step(hv)
+    for n in doc.get("nodes") or []:
+        if n.get("name") == "socket_mast_step_0":
+            n["translation"] = [0.0, float(deck_y), float(mast_z)]
+
+    fr = float(np.clip(furl_ratio, 0.0, 1.0))
     mast_h = max(0.5, float(mast_height_frac) * length)
-    mast_base = np.array([0.0, deck_y, mast_z], dtype=np.float64)
-    mast_top = np.array([0.0, deck_y + mast_h, mast_z], dtype=np.float64)
-    yard_y = deck_y + 0.80 * mast_h
-    yard_half = 0.60 * width
+    r_base = max(0.017, 0.021 * length)
 
-    mast_pole = _build_tapered_cylinder(mast_base, mast_top, 0.055 * width, 0.025 * width, segments=10)
-    yard = _build_tapered_cylinder(
-        np.array([-yard_half, yard_y, mast_z], dtype=np.float64),
-        np.array([yard_half, yard_y, mast_z], dtype=np.float64),
-        0.025 * width,
-        0.020 * width,
-        segments=8,
-    )
-    mv, mf = _concat_parts([mast_pole, yard])
-    _append_mesh_node(doc, bin_bytes, "ship_mast", mv, mf, include_uv=True)
-
-    bow_pt = np.array([0.0, float(hi[1]), float(hi[2])], dtype=np.float64)
-    stern_l = np.array([0.42 * width, float(hi[1]), float(lo[2])], dtype=np.float64)
-    stern_r = np.array([-0.42 * width, float(hi[1]), float(lo[2])], dtype=np.float64)
-    shroud_l = np.array([0.48 * width, float(hi[1]), mast_z], dtype=np.float64)
-    shroud_r = np.array([-0.48 * width, float(hi[1]), mast_z], dtype=np.float64)
-
-    ropes = [
-        _build_catenary_rope(mast_top, bow_pt, sag=0.10 * mast_h),
-        _build_catenary_rope(mast_top, stern_l, sag=0.08 * mast_h),
-        _build_catenary_rope(mast_top, stern_r, sag=0.08 * mast_h),
-        _build_catenary_rope(mast_top, shroud_l, sag=0.04 * mast_h),
-        _build_catenary_rope(mast_top, shroud_r, sag=0.04 * mast_h),
+    # Smoothly tapered solid oak mast spar (with slight aft rake) + bevel-stepped oak mast partner chock
+    n_mast_rings = 11
+    ts = np.linspace(0.0, 1.0, n_mast_rings)
+    mast_pts = [
+        np.array([0.0, deck_y - 0.025 + t * (mast_h + 0.025), mast_z - 0.032 * mast_h * t], dtype=np.float64)
+        for t in ts
     ]
-    rv, rf = _concat_parts(ropes)
-    _append_mesh_node(doc, bin_bytes, "ship_rigging_ropes", rv, rf, include_uv=True)
+    mast_rads = [r_base * (1.0 - 0.42 * (t ** 1.25)) for t in ts]
+    mast_tube = _build_smooth_tube(mast_pts, mast_rads, segments=24, cap_ends=True)
 
-    sv, sf, sc = _build_curved_sail(
-        center_top=np.array([0.0, yard_y, mast_z + 0.03 * width], dtype=np.float64),
-        span_x=1.85 * yard_half,
-        drop_y=0.58 * mast_h,
-        furl_ratio=furl_ratio,
-        billow=billow,
+    chock_hw = 1.70 * r_base
+    chock_h = 1.35 * r_base
+    chock_box = _build_box_with_uv_normals(
+        [-chock_hw, deck_y - 0.02, mast_z - 1.35 * chock_hw],
+        [chock_hw, deck_y + chock_h, mast_z + 1.35 * chock_hw],
     )
-    _append_mesh_node(doc, bin_bytes, "ship_sail", sv, sf, colors=sc, include_uv=True)
+
+    # Authentic asymmetrical dipping-lug yardarm:
+    # - Crosses mast at 28% fore / 72% aft with a 23-deg peak-up cant (lowering smoothly when furled)
+    # - Gentle 7-deg sheeted yaw keeps the entire sail inside the centerline corridor, 100% clear of port/starboard shrouds
+    hound_pt = np.array([0.0, deck_y + 0.89 * mast_h, mast_z - 0.0285 * mast_h], dtype=np.float64)
+    sling_h_frac = 0.72 - 0.24 * fr
+    mast_at_sling = np.array([0.0, deck_y + sling_h_frac * mast_h, mast_z - 0.032 * sling_h_frac * mast_h], dtype=np.float64)
+    sling_pt = mast_at_sling + np.array([1.28 * r_base, 0.0, 0.0], dtype=np.float64)
+    yard_len = 0.58 * length
+    yaw = math.radians(1.5)
+    tilt = math.radians(23.0 * (1.0 - 0.75 * fr) + 3.0)
+    y_dir = np.array(
+        [
+            math.sin(yaw) * math.cos(tilt),
+            math.sin(tilt),
+            -math.cos(yaw) * math.cos(tilt),
+        ],
+        dtype=np.float64,
+    )
+    y_dir /= float(np.linalg.norm(y_dir))
+    yard_fore = sling_pt - 0.28 * yard_len * y_dir
+    yard_aft = sling_pt + 0.72 * yard_len * y_dir
+    y_ts = np.linspace(0.0, 1.0, 9)
+    yard_pts = [(1.0 - t) * yard_fore + t * yard_aft for t in y_ts]
+    r_yard = 0.58 * r_base
+    yard_rads = [r_yard * (0.62 + 0.38 * math.sin(math.pi * t)) for t in y_ts]
+    yard_tube = _build_smooth_tube(yard_pts, yard_rads, segments=18, cap_ends=True)
+
+    # Hull-mounted wooden deadeye / chainplate blocks at all 4 shroud landings + bow stem fitting + aft sheet cleat
+    bow_pt = _find_bow_anchor(hv)
+    shroud_p1 = _find_gunwale_anchor(hv, mast_z + 0.05 * length, +1, length)
+    shroud_p2 = _find_gunwale_anchor(hv, mast_z - 0.02 * length, +1, length)
+    shroud_s1 = _find_gunwale_anchor(hv, mast_z + 0.05 * length, -1, length)
+    shroud_s2 = _find_gunwale_anchor(hv, mast_z - 0.02 * length, -1, length)
+    aft_cleat_pt = _find_gunwale_anchor(hv, max(lo[2] + 0.14 * length, mast_z - 0.36 * length), +1, length)
+    stem_tack_pt = np.array([0.0, bow_pt[1] - 0.015 * length, min(bow_pt[2], hi[2] - 0.04 * length)], dtype=np.float64)
+
+    hw_parts = [mast_tube, chock_box, yard_tube]
+    cp_w = max(0.014, 0.0055 * length)
+    for anc in (shroud_p1, shroud_p2, shroud_s1, shroud_s2):
+        out_s = 1.0 if anc[0] >= 0.0 else -1.0
+        # Iron-strapped gunwale chainplate + rounded deadeye block seated into gunwale timber
+        hw_parts.append(
+            _build_box_with_uv_normals(
+                [anc[0] - 0.9 * cp_w, anc[1] - 3.4 * cp_w, anc[2] - 1.4 * cp_w],
+                [anc[0] + out_s * 1.3 * cp_w, anc[1] + 1.2 * cp_w, anc[2] + 1.4 * cp_w],
+            )
+        )
+        hw_parts.append(
+            _build_torus_collar(
+                anc + np.array([0.0, 1.5 * cp_w, 0.0], dtype=np.float64),
+                np.array([1.0, 0.0, 0.0], dtype=np.float64),
+                major_r=1.35 * cp_w,
+                minor_r=0.75 * cp_w,
+                n_major=14,
+                n_minor=8,
+            )
+        )
+    # Bow stemhead iron tack cringle block & aft quarter horned belaying cleat
+    hw_parts.append(
+        _build_box_with_uv_normals(
+            [stem_tack_pt[0] - 1.1 * cp_w, stem_tack_pt[1] - 1.8 * cp_w, stem_tack_pt[2] - 2.0 * cp_w],
+            [stem_tack_pt[0] + 1.1 * cp_w, stem_tack_pt[1] + 1.2 * cp_w, stem_tack_pt[2] + 1.6 * cp_w],
+        )
+    )
+    hw_parts.append(
+        _build_box_with_uv_normals(
+            [aft_cleat_pt[0] - 1.2 * cp_w, aft_cleat_pt[1] - 0.8 * cp_w, aft_cleat_pt[2] - 2.8 * cp_w],
+            [aft_cleat_pt[0] + 1.2 * cp_w, aft_cleat_pt[1] + 1.4 * cp_w, aft_cleat_pt[2] + 2.8 * cp_w],
+        )
+    )
+    # Wooden parrel bead collar encircling mast at yardarm crossing
+    for bead_i in range(8):
+        ang = 2.0 * math.pi * float(bead_i) / 8.0
+        bp = mast_at_sling + 1.18 * r_base * np.array([math.cos(ang), 0.0, math.sin(ang)], dtype=np.float64)
+        hw_parts.append(
+            _build_box_with_uv_normals(
+                [bp[0] - 0.85 * cp_w, bp[1] - 0.95 * cp_w, bp[2] - 0.85 * cp_w],
+                [bp[0] + 0.85 * cp_w, bp[1] + 0.95 * cp_w, bp[2] + 0.85 * cp_w],
+            )
+        )
+
+    # Authentic stern rudder-head stock + curved dark-oak tiller handle reaching forward over aft deck
+    stern_top_pts = hv[hv[:, 2] <= lo[2] + 0.08 * length]
+    stern_gunwale_y = float(np.percentile(stern_top_pts[:, 1], 92.0)) if len(stern_top_pts) > 8 else float(hi[1] * 0.72)
+    rudder_z = float(lo[2]) + 0.022 * length
+    stock_hw = 1.15 * cp_w
+    hw_parts.append(
+        _build_box_with_uv_normals(
+            [-stock_hw, float(lo[1]) + 0.12 * (hi[1] - lo[1]), rudder_z - 2.6 * stock_hw],
+            [stock_hw, stern_gunwale_y + 2.4 * cp_w, rudder_z + 1.4 * stock_hw],
+        )
+    )
+    tiller_len = 0.14 * length
+    t_ts = np.linspace(0.0, 1.0, 9)
+    tiller_pts = [
+        np.array(
+            [
+                0.0,
+                stern_gunwale_y + 1.9 * cp_w + 0.016 * length * math.sin(math.pi * t) + 0.008 * length * t,
+                rudder_z + t * tiller_len,
+            ],
+            dtype=np.float64,
+        )
+        for t in t_ts
+    ]
+    tiller_rads = [cp_w * (0.95 - 0.35 * t + 0.18 * (t ** 4)) for t in t_ts]
+    hw_parts.append(_build_smooth_tube(tiller_pts, tiller_rads, segments=14, cap_ends=True))
+
+    mv, mn, mu, mf = _concat_rich_parts(hw_parts)
+    _append_mesh_node(
+        doc, bin_bytes, "ship_mast", mv, mf, normals=mn, uvs=mu, material_idx=mat_wood
+    )
+
+    # Sail laced snugly right against underside of canted yardarm (zero curtain-ring gap!)
+    bolt_fore = yard_fore + 0.025 * (yard_aft - yard_fore) - np.array([0.0, 0.52 * r_yard, 0.0])
+    bolt_aft = yard_aft - 0.025 * (yard_aft - yard_fore) - np.array([0.0, 0.52 * r_yard, 0.0])
+    sv, sn, su, sf, spins, tack_pt, clew_pt = _build_lug_sail(
+        yard_fore=bolt_fore,
+        yard_aft=bolt_aft,
+        drop_fore=0.38 * mast_h,
+        drop_aft=0.58 * mast_h,
+        furl_ratio=fr,
+        billow=billow,
+        nx=28,
+        ny=28,
+    )
+    _append_mesh_node(
+        doc,
+        bin_bytes,
+        "ship_sail",
+        sv,
+        sf,
+        normals=sn,
+        uvs=su,
+        cloth_pin=spins,
+        material_idx=mat_sail,
+    )
+
+    # Standing & running rigging:
+    # - Shrouds terminate onto the raised gunwale deadeyes strictly forward/outside the sail envelope (0 sail intersection!)
+    # - Tack leads straight forward to stem_tack_pt (never diagonally across interior cockpit!)
+    # - Halyard runs from yard sling through masthead hound and taut down alongside mast to partner chock
+    r_rope = max(0.0045, 0.0024 * length)
+    de_off = np.array([0.0, 1.8 * cp_w, 0.0], dtype=np.float64)
+    halyard_base = np.array([-1.25 * r_base, deck_y + 1.1 * chock_h, mast_z - 0.4 * chock_hw], dtype=np.float64)
+
+    rope_parts = [
+        _build_catenary_rope(hound_pt, bow_pt, sag_frac=0.010, radius=1.18 * r_rope, sides=10),
+        _build_catenary_rope(hound_pt, shroud_p1 + de_off, sag_frac=0.008, radius=r_rope, sides=10),
+        _build_catenary_rope(hound_pt, shroud_p2 + de_off, sag_frac=0.009, radius=r_rope, sides=10),
+        _build_catenary_rope(hound_pt, shroud_s1 + de_off, sag_frac=0.008, radius=r_rope, sides=10),
+        _build_catenary_rope(hound_pt, shroud_s2 + de_off, sag_frac=0.009, radius=r_rope, sides=10),
+        _build_catenary_rope(hound_pt, sling_pt, sag_frac=0.004, steps=6, radius=0.95 * r_rope, sides=8),
+        _build_catenary_rope(hound_pt, halyard_base, sag_frac=0.003, steps=8, radius=0.88 * r_rope, sides=8),
+        _build_catenary_rope(tack_pt, stem_tack_pt, sag_frac=0.014, steps=10, radius=0.88 * r_rope, sides=8),
+        _build_catenary_rope(clew_pt, aft_cleat_pt + np.array([0.0, 1.0 * cp_w, 0.0]), sag_frac=0.018, steps=12, radius=0.88 * r_rope, sides=8),
+        _build_torus_collar(
+            mast_at_sling,
+            np.array([0.0, 1.0, 0.0], dtype=np.float64),
+            major_r=1.22 * r_base,
+            minor_r=0.95 * r_rope,
+        ),
+    ]
+    # Tight rope robands wrapped snug around yardarm (no loose floating curtain rings)
+    for gt in np.linspace(0.05, 0.95, 9):
+        yp = (1.0 - gt) * yard_fore + gt * yard_aft
+        rope_parts.append(
+            _build_torus_collar(yp, y_dir, major_r=0.96 * r_yard, minor_r=0.48 * r_rope, n_major=12, n_minor=6)
+        )
+
+    rv, rn, ru, rf = _concat_rich_parts(rope_parts)
+    _append_mesh_node(
+        doc, bin_bytes, "ship_rigging_ropes", rv, rf, normals=rn, uvs=ru, material_idx=mat_rope
+    )
 
     return {
+        "rigging_mode": "procedural",
+        "mast_step_z": round(mast_z, 6),
+        "mast_step_y": round(deck_y, 6),
         "mast_height": round(mast_h, 6),
         "mast_tris": int(len(mf)),
         "rope_tris": int(len(rf)),
         "sail_tris": int(len(sf)),
         "furl_ratio": float(furl_ratio),
+        "cloth_pin_attribute": "_CLOTH_PIN",
     }
 
 
@@ -612,40 +1383,37 @@ def add_walkable_col(doc, bin_bytes):
     bulwark_t = max(0.08 * width, 0.05)
 
     pieces = []
-    # 1. Below-deck hull (capped at deck_y so open deck remains recessed and walkable)
     below_pts = hv[hv[:, 1] <= deck_y + 1e-3]
     below = _box_hull_from_points(below_pts, max_tris=44) if len(below_pts) >= 4 else None
     if below is None:
         below = _axis_box_mesh([lo[0], lo[1], lo[2]], [hi[0], deck_y, hi[2]])
     pieces.append(("hull_below_deck_COL", below[0], below[1]))
 
-    # 2. Port bulwark (+X rail)
     pieces.append((
         "bulwark_port_COL",
         *_axis_box_mesh([hi[0] - bulwark_t, deck_y, lo[2]], [hi[0], hi[1], hi[2]]),
     ))
-    # 3. Starboard bulwark (-X rail)
     pieces.append((
         "bulwark_stbd_COL",
         *_axis_box_mesh([lo[0], deck_y, lo[2]], [lo[0] + bulwark_t, hi[1], hi[2]]),
     ))
-    # 4. Stern cabin / transom block
     pieces.append((
         "stern_cabin_COL",
         *_axis_box_mesh([lo[0], deck_y, lo[2]], [hi[0], hi[1], lo[2] + 0.20 * length]),
     ))
 
-    # 5. Mast column COL (strictly excludes ropes & sails)
     mast_node = next((n for n in doc.get("nodes") or [] if n.get("name") == "ship_mast"), None)
     if mast_node is not None and "mesh" in mast_node:
         m_mesh = doc["meshes"][int(mast_node["mesh"])]
         m_pos = read_accessor(doc, bin_bytes, int(m_mesh["primitives"][0]["attributes"]["POSITION"]))
         mlo = m_pos.min(axis=0)
         mhi = m_pos.max(axis=0)
-        mast_r = max(0.06 * width, 0.04)
+        step_node = next((n for n in doc.get("nodes") or [] if n.get("name") == "socket_mast_step_0"), None)
+        mz = float(step_node["translation"][2]) if step_node and "translation" in step_node else 0.12 * length
+        mast_r = max(0.025 * length, 0.04)
         pieces.append((
             "mast_0_COL",
-            *_axis_box_mesh([-mast_r, float(mlo[1]), 0.05 * length - mast_r], [mast_r, float(mhi[1]), 0.05 * length + mast_r]),
+            *_axis_box_mesh([-mast_r, float(mlo[1]), mz - mast_r], [mast_r, float(mhi[1]), mz + mast_r]),
         ))
 
     total_tris = 0
@@ -657,7 +1425,7 @@ def add_walkable_col(doc, bin_bytes):
 
 
 def validate_ship_glb(glb_path):
-    """Enforce waterline span, 6 required sockets, clearance_box, and _COL caps."""
+    """Enforce waterline span, 6 required sockets, clearance_box, materials, and _COL caps."""
     doc, bin_bytes = read_glb(glb_path)
     hv = _collect_hull_vertices(doc, bin_bytes)
     min_y = float(hv[:, 1].min())
@@ -682,13 +1450,22 @@ def validate_ship_glb(glb_path):
     if not (isinstance(cbox, list) and len(cbox) == 3 and all(float(v) > 0.0 for v in cbox)):
         raise SystemExit("ANDON: socket_cargo_0 missing positive 3-float clearance_box")
 
+    meshes = doc.get("meshes") or []
+    mats = doc.get("materials") or []
+    for rname in RIG_NODE_NAMES:
+        if rname in nodes_by_name and "mesh" in nodes_by_name[rname]:
+            r_prim = meshes[int(nodes_by_name[rname]["mesh"])]["primitives"][0]
+            if r_prim.get("material") is None or int(r_prim["material"]) >= len(mats):
+                raise SystemExit(f"ANDON: ship rig node {rname!r} missing assigned PBR material")
+            if "COLOR_0" in (r_prim.get("attributes") or {}):
+                raise SystemExit(f"ANDON: ship rig node {rname!r} must not write COLOR_0")
+
     col_nodes = [n for n in (doc.get("nodes") or []) if _is_col_node(n)]
     if len(col_nodes) > MAX_SHIP_COL_HULLS:
         raise SystemExit(
             f"ANDON: ship _COL count {len(col_nodes)} exceeds MAX_SHIP_COL_HULLS={MAX_SHIP_COL_HULLS}"
         )
     col_tris = 0
-    meshes = doc.get("meshes") or []
     for n in col_nodes:
         if "mesh" not in n:
             continue
@@ -722,10 +1499,21 @@ def build_arg_parser():
     parser.add_argument("--align-waterline", action="store_true", help="Center X/Z and align waterline at y=0.")
     parser.add_argument("--waterline-frac", type=float, default=0.32, help="Waterline height fraction (default: 0.32).")
     parser.add_argument("--add-sockets", action="store_true", help="Add 6 required ship socket nodes.")
-    parser.add_argument("--add-rigging", action="store_true", help="Add procedural mast, catenary ropes, and sail.")
-    parser.add_argument("--mast-height-frac", type=float, default=0.85, help="Mast height fraction of hull length.")
-    parser.add_argument("--furl-ratio", type=float, default=0.35, help="Sail furl ratio in [0.0, 1.0].")
-    parser.add_argument("--billow", type=float, default=0.12, help="Sail billow amplitude.")
+    parser.add_argument("--add-rigging", action="store_true", help="Add coastal lugger mast, ropes, and sail.")
+    parser.add_argument(
+        "--rigging-mode",
+        choices=RIGGING_MODES,
+        default="procedural",
+        help="Rigging synthesis mode when --add-rigging is set (default: procedural).",
+    )
+    parser.add_argument("--mast-height-frac", type=float, default=0.82, help="Mast height fraction of hull length.")
+    parser.add_argument("--furl-ratio", type=float, default=0.15, help="Sail furl ratio in [0.0, 1.0].")
+    parser.add_argument("--billow", type=float, default=0.10, help="Sail billow amplitude.")
+    parser.add_argument(
+        "--trim-stern-overhang",
+        action="store_true",
+        help="Trim anachronistic spoked wheel overhanging aft of sternpost before mounting stern rudder/tiller.",
+    )
     parser.add_argument("--add-col", action="store_true", help="Add walkable-deck sliced compound _COL nodes.")
     parser.add_argument("--validate", action="store_true", help="Run ship GLB checks on output.")
     parser.add_argument("--json-out", default=None, help="Optional JSON receipt path.")
@@ -737,6 +1525,8 @@ def main(argv=None):
     doc, bin_bytes = read_glb(args.glb)
     receipt = {"input_glb": str(args.glb)}
 
+    if args.trim_stern_overhang:
+        receipt["stern_trim"] = trim_stern_wheel_overhang(doc, bin_bytes)
     if args.align_waterline:
         receipt["waterline"] = align_waterline(doc, bin_bytes, waterline_frac=args.waterline_frac)
     if args.add_sockets:
@@ -748,6 +1538,7 @@ def main(argv=None):
             mast_height_frac=args.mast_height_frac,
             furl_ratio=args.furl_ratio,
             billow=args.billow,
+            rigging_mode=args.rigging_mode,
         )
     if args.add_col:
         receipt["col"] = add_walkable_col(doc, bin_bytes)

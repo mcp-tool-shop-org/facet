@@ -593,7 +593,7 @@ def check_uv2_overlap(doc, bin_bytes, uv2_grid=DEFAULT_UV2_GRID, max_overlap=DEF
 
 
 def bake_wind_weights(doc, bin_bytes):
-    """Bake FLOAT VEC4 COLOR_0 wind weights on all non-_COL primitives."""
+    """Bake SCALAR FLOAT _WIND_WEIGHT wind weights on all non-_COL primitives (never COLOR_0)."""
     verts, _faces = _collect_geometry(doc, bin_bytes, include_col=False)
     min_y = float(verts[:, 1].min())
     max_y = float(verts[:, 1].max())
@@ -610,17 +610,23 @@ def bake_wind_weights(doc, bin_bytes):
             continue
         pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
         t = np.clip((pos[:, 1] - min_y) / height, 0.0, 1.0)
-        r = np.clip(0.5 * (1.0 - np.cos(math.pi * t)), 0.0, 1.0)
-        g = np.clip(np.hypot(pos[:, 0] - cx, pos[:, 2] - cz) / max_r, 0.0, 1.0)
-        col = np.ones((len(pos), 4), dtype=np.float32)
-        col[:, 0] = r.astype(np.float32)
-        col[:, 1] = g.astype(np.float32)
-        col_acc = _append_accessor(
-            doc, bin_bytes, col, "VEC4", COMP_FLOAT, target=34962, include_minmax=False
+        v_sway = np.clip(0.5 * (1.0 - np.cos(math.pi * t)), 0.0, 1.0)
+        r_reach = np.clip(np.hypot(pos[:, 0] - cx, pos[:, 2] - cz) / max_r, 0.0, 1.0)
+        raw_w = v_sway * (0.65 + 0.35 * r_reach)
+        w_hi = max(float(raw_w.max()), 1e-8)
+        wind = np.clip(raw_w / w_hi, 0.0, 1.0).astype(np.float32)
+        wind_acc = _append_accessor(
+            doc, bin_bytes, wind, "SCALAR", COMP_FLOAT, target=34962, include_minmax=True
         )
-        attrs["COLOR_0"] = col_acc
+        attrs.pop("COLOR_0", None)
+        attrs["_WIND_WEIGHT"] = wind_acc
         baked_prims += 1
-    return {"wind_primitives_baked": int(baked_prims), "height": round(height, 6), "max_r": round(max_r, 6)}
+    return {
+        "wind_primitives_baked": int(baked_prims),
+        "attribute": "_WIND_WEIGHT",
+        "height": round(height, 6),
+        "max_r": round(max_r, 6),
+    }
 
 
 def check_lods(lod0_path, lod1_path, lod2_path):
@@ -705,7 +711,7 @@ def build_arg_parser():
     parser.add_argument("--max-overlap", type=float, default=DEFAULT_MAX_OVERLAP, help="Max UV2 overlap ratio.")
     parser.add_argument("--min-texel-density", type=float, default=0.0, help="Min median px/m texel density.")
     parser.add_argument("--texture-res", type=int, default=None, help="Override texture resolution for density.")
-    parser.add_argument("--bake-wind-weights", action="store_true", help="Bake foliage COLOR_0 wind weights.")
+    parser.add_argument("--bake-wind-weights", action="store_true", help="Bake foliage _WIND_WEIGHT scalar weights.")
     parser.add_argument("--check-lods", nargs=2, metavar=("LOD1", "LOD2"), default=None, help="Check LOD1 and LOD2 GLBs.")
     parser.add_argument("--json-out", default=None, help="Optional JSON receipt output path.")
     parser.add_argument("--dry-run", action="store_true", help="Run checks without writing --out.")

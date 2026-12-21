@@ -182,27 +182,30 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
-## Charter Worlds 7-lane toolkit (v0.10.0–v0.11.0)
+## Charter Worlds 7-lane toolkit (v0.10.0–v0.11.1)
 
-Local `$0.00` cloud-spend instruments for geometry cleanup, MIT auto-rigging, modular
-kits, ships, hero faces/hands, transmissive PBR, and neutral-HDRI lookdev sheets. All
-eight Gate B7 GLBs passed `charter_preflight.py --require-uv` on an RTX 5090 with
-Blender `5.2.6 LTS`.
+Local `$0.00` cloud-spend instruments for seam-welded mesh decimation, geometry cleanup,
+MIT auto-rigging, modular kits, dipping-lug rigged ships, 1024px hero faces/hands,
+transmissive PBR, and neutral-HDRI lookdev sheets. All eight repaired `v0.11.1` GLBs
+passed `charter_preflight.py` Gates 1–4 (`R_open`, `N_stalks`, `0` `COLOR_0`, physical PBR)
+plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Blender `5.3.1`.
 
 | tool | what it does |
 |---|---|
+| `blender_norm_decimate.py` | meter-scale normalize -> 3D-weld UV seams -> UV/material-delimited QEM decimate with quadric-singularity outlier clamp, dihedral sharp-edge marking, optional `--symmetrize-x` / UV2, and open-edge ratio ANDON gate |
 | `unirig_local.py` | runs local MIT `VAST-AI/UniRig` (`bpy`-first Windows DLL guard, `sdpa`, scoped checkpoint allowlist) |
-| `rig_anatomy.py` | detects and renames skeletons across 7 archetypes (`biped`, `quadruped`, `winged`, `arachnid`, `serpentine`, `multi_arm`, `tentacled`) with `BIN` bytes untouched |
-| `mesh_clean.py` | prunes detached debris, slivers, and stalactite needles under explicit `--max-vert-frac` / `--max-area-frac` / `--min-dominant-area-frac` gates |
+| `rig_anatomy.py` | detects and renames skeletons across 7 archetypes (`biped`, `quadruped`, `winged`, `arachnid`, `serpentine`, `multi_arm`, `tentacled`), recursively expanding midline hubs (`8/8` arachnid leg chains) with `BIN` bytes untouched |
+| `mesh_clean.py` | prunes detached debris, slivers, and ventral floor-curtain stalactites while compacting custom `_` attributes and morph targets in vertex lockstep |
 | `base_pose_check.py` | measures horizontal X-slice axilla/pauldron clearance above `h = 0.70` before auto-rigging |
 | `prop_mount.py` | mounts `prop_scale.py`-calibrated props into hand sockets and checks clearance |
-| `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `_COL`, `COLOR_0` wind weights, LODs) |
-| `verify/_blender_lod.py` | headless Blender LOD1/LOD2 generator (`--glb`, `--out-lod1`, `--out-lod2`) with AABB drift receipts |
-| `ship_rig.py` | waterline alignment, `6` `socket_*` flags, analytic mast/yardarm/catenary ropes/billowing sail with `TEXCOORD_0`, and `5` `_COL` hulls |
+| `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `_COL`, custom `_WIND_WEIGHT` attribute with zero `COLOR_0` tint bleed, LODs) |
+| `_blender_lod.py` | headless Blender seam-welded LOD1/LOD2 generator (`--glb`, `--out-lod1`, `--out-lod2`) with live vertex-AABB drift & QEM outlier guards |
+| `ship_rig.py` | waterline alignment, optional stern overhang trim + curved oak tiller, `6` `socket_*` flags, hull-matched weathered oak mast/yardarm, gunwale deadeyes/chainplates, 3-strand hemp stays, canted dipping-lug sail (`_CLOTH_PIN`, `0` `COLOR_0`), and walkable compound `_COL` |
 | `hand_face_rig.py` | checks `30` phalanges, opt-in `--repair-distal-tip-weights`, adds `jaw`/`socket_eye_{l,r}`, and builds `6` localized morph targets |
-| `pbr_material_pack.py` | embeds ORM + Sobel normal maps and `quad`/`cylinder` transmissive glass primitives with `[0,1]` `TEXCOORD_0` |
-| `charter_preflight.py` | enforces the 2-axis archetype + modifier preflight contract (`--require-uv`, `--require-pbr`, UV2/grid/LOD/socket/wearable/hand/face checks) |
-| `verify/lookdev_sheet.py` | renders `3x2` neutral-HDRI PBR lookdev sheets with `*_COL` collision hulls hidden |
+| `hero_face_detail.py` | splits front-visible head triangles into a dedicated `1024x1024` `hero_head_detail` primitive (`JOINTS_0`/`WEIGHTS_0`/`6` morphs preserved) with palpebral eyelid-clipped irises/pupils/catchlights, directional beard hair-strand normals, and V-neck AO |
+| `pbr_material_pack.py` | sanitizes embedded PBR by `--surface-class {dielectric,metal,mixed}` (double-wall safe AO + oiled-steel `F0` cavity floor), embeds ORM + Sobel normal maps, and adds transmissive glass primitives with `[0,1]` `TEXCOORD_0` |
+| `charter_preflight.py` | enforces the 2-axis archetype + modifier contract plus `v0.11.1` Gates 1–4 (`R_open` & `R_micro`, `N_stalks` & ventral shadow curtains, `COLOR_0` refusal + `_WIND_WEIGHT`/`_CLOTH_PIN`, area-weighted `--surface-class` PBR + `--require-stage`) |
+| `verify/lookdev_sheet.py` | renders `3x2` neutral-HDRI PBR lookdev sheets and native `1024x1024` `--closeup-out` `1:1` panels with `*_COL` collision hulls hidden |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
@@ -226,5 +229,5 @@ same way.
 
 ```bash
 python tools/facet_index.py q "<anything>"   # ask the record
-python -m pytest -m "not artifacts"          # the 1455 hermetic tests CI runs
+python -m pytest -m "not artifacts"          # the 1463 hermetic tests CI runs
 ```

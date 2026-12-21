@@ -29,14 +29,14 @@ under the first. A tool that fails to import on one is usually being asked from 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet
 cd facet
-python -m pytest -m "not artifacts"   # the 1455 hermetic tests CI reproduces.
+python -m pytest -m "not artifacts"   # the 1463 hermetic tests CI reproduces.
 ```
 
-The full suite is 1512 tests. The 57 it deselects are the *artifacts* tier — they replay
+The full suite is 1520 tests. The 57 it deselects are the *artifacts* tier — they replay
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 
-## Install & Charter Worlds lanes (v0.11.0)
+## Install & Charter Worlds lanes (v0.11.1)
 
 Install the published MCP servers and CLI directly from PyPI or npm:
 

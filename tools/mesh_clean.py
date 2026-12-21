@@ -12,6 +12,7 @@ Usage:
 
 import argparse
 import json
+import math
 import struct
 from collections import deque
 from pathlib import Path
@@ -116,6 +117,12 @@ def write_glb(path, doc, bin_bytes):
     """Write a glTF 2.0 GLB with JSON padded by 0x20 and BIN padded by 0x00."""
     out_path = Path(path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    asset = doc.setdefault("asset", {"version": "2.0"})
+    extras = asset.setdefault("extras", {})
+    stages = list(extras.get("facet_stages") or [])
+    if "mesh_clean" not in stages:
+        stages.append("mesh_clean")
+    extras["facet_stages"] = stages
     padded_bin = _pad4(bytes(bin_bytes), b"\x00")
     buffers = doc.setdefault("buffers", [{}])
     if not buffers:
@@ -638,7 +645,156 @@ def _find_outer_slab_needle_candidates(
     return needles_pruned, needle_faces, cap_loops
 
 
-def _analyze_primitive(positions, faces, cap_scars=False):
+def _prune_floor_curtains(welded_pos, welded_faces, adj_f, keep_mask, areas, bmin, bmax, l_max):
+    """Prune 2D thin vertical shadow-curtain walls extruded beneath oblique limbs."""
+    surv = np.flatnonzero(keep_mask)
+    if len(surv) == 0:
+        return 0, 0
+
+    p0 = welded_pos[welded_faces[:, 0]]
+    p1 = welded_pos[welded_faces[:, 1]]
+    p2 = welded_pos[welded_faces[:, 2]]
+    raw_n = np.cross(p1 - p0, p2 - p0)
+    n_len = np.maximum(np.linalg.norm(raw_n, axis=1, keepdims=True), 1e-12)
+    f_nrm = raw_n / n_len
+    f_cen = (p0 + p1 + p2) / 3.0
+
+    height = max(float(bmax[1] - bmin[1]), 1e-6)
+    y_cut_max = float(bmin[1]) + 0.55 * height
+    vert_mask = keep_mask & (np.abs(f_nrm[:, 1]) <= 0.22) & (f_cen[:, 1] <= y_cut_max)
+    vert_idx = np.flatnonzero(vert_mask)
+    if len(vert_idx) == 0:
+        return 0, 0
+
+    # Quantize 3D voxel hash grid at h = 0.014 * l_max to detect opposing thin vertical walls.
+    cell_h = max(0.014 * l_max, 1e-6)
+    q_coords = np.floor((f_cen[vert_idx] - bmin[np.newaxis, :]) / cell_h).astype(np.int64)
+    grid = {}
+    for local_i, f_id in enumerate(vert_idx):
+        key = (int(q_coords[local_i, 0]), int(q_coords[local_i, 1]), int(q_coords[local_i, 2]))
+        grid.setdefault(key, []).append(int(f_id))
+
+    thin_wall_flag = np.zeros(len(welded_faces), dtype=bool)
+    nxz = f_nrm[:, [0, 2]]
+    nxz_len = np.maximum(np.linalg.norm(nxz, axis=1, keepdims=True), 1e-9)
+    nxz_unit = nxz / nxz_len
+
+    for f_id in vert_idx:
+        c = f_cen[f_id]
+        nh = nxz_unit[f_id]
+        found_opp = False
+        for step_scale in (0.45, 0.95):
+            probe = c.copy()
+            probe[0] -= step_scale * cell_h * nh[0]
+            probe[2] -= step_scale * cell_h * nh[1]
+            pk = np.floor((probe - bmin) / cell_h).astype(np.int64)
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    cand_list = grid.get((int(pk[0]) + dx, int(pk[1]), int(pk[2]) + dz))
+                    if not cand_list:
+                        continue
+                    for g_id in cand_list:
+                        if g_id == f_id:
+                            continue
+                        if float(np.dot(nh, nxz_unit[g_id])) <= -0.65:
+                            dist_xz = math.hypot(
+                                float(f_cen[g_id, 0] - c[0]),
+                                float(f_cen[g_id, 2] - c[2]),
+                            )
+                            if dist_xz <= 1.25 * cell_h:
+                                found_opp = True
+                                break
+                    if found_opp:
+                        break
+                if found_opp:
+                    break
+            if found_opp:
+                break
+        if found_opp:
+            thin_wall_flag[f_id] = True
+
+    cand_faces = np.flatnonzero(thin_wall_flag)
+    if len(cand_faces) == 0:
+        return 0, 0
+
+    # Grow by 1 face ring into adjacent plumb-vertical lower faces so narrow curtain caps/edges join.
+    indptr = adj_f.indptr
+    indices = adj_f.indices
+    for f_id in list(cand_faces):
+        for nb in indices[indptr[f_id] : indptr[f_id + 1]]:
+            nb_i = int(nb)
+            if keep_mask[nb_i] and not thin_wall_flag[nb_i]:
+                if abs(float(f_nrm[nb_i, 1])) <= 0.30 and float(f_cen[nb_i, 1]) <= y_cut_max:
+                    thin_wall_flag[nb_i] = True
+
+    cand_faces = np.flatnonzero(thin_wall_flag)
+    sub_adj = adj_f[cand_faces][:, cand_faces]
+    n_sub, sub_labels = connected_components(sub_adj, directed=False)
+
+    curtains_pruned = 0
+    curtain_faces = 0
+    for sid in range(n_sub):
+        comp_f = cand_faces[np.flatnonzero(sub_labels == sid)]
+        if len(comp_f) < 4:
+            continue
+        comp_set = set(int(x) for x in comp_f)
+        comp_verts = np.unique(welded_faces[comp_f].ravel())
+        pts = welded_pos[comp_verts]
+        min_y = float(pts[:, 1].min())
+        max_y = float(pts[:, 1].max())
+        span_y = max_y - min_y
+        if span_y < 2.2 * cell_h:
+            continue
+
+        # Collect cut boundary vertices shared with surviving non-curtain faces.
+        cut_ys = []
+        for f_id in comp_f:
+            for nb in indices[indptr[f_id] : indptr[f_id + 1]]:
+                nb_i = int(nb)
+                if keep_mask[nb_i] and nb_i not in comp_set:
+                    shared = set(int(v) for v in welded_faces[f_id]).intersection(
+                        int(v) for v in welded_faces[nb_i]
+                    )
+                    for sv in shared:
+                        cut_ys.append(float(welded_pos[sv, 1]))
+
+        near_floor = (min_y - float(bmin[1])) <= 0.08 * height
+        med_y = float(np.median(pts[:, 1]))
+        upper_hung = (len(cut_ys) == 0) or (float(np.mean(cut_ys)) >= med_y + 0.08 * span_y)
+        if near_floor or upper_hung:
+            keep_mask[comp_f] = False
+            curtains_pruned += 1
+            curtain_faces += len(comp_f)
+
+    # Secondary sweep: drop any small disconnected ventral fragments orphaned after curtain severance.
+    if curtains_pruned > 0:
+        rem_idx = np.flatnonzero(keep_mask)
+        if len(rem_idx) > 0:
+            rem_adj = adj_f[rem_idx][:, rem_idx]
+            n_rc, rc_labels = connected_components(rem_adj, directed=False)
+            if n_rc > 1:
+                rc_areas = np.zeros(n_rc, dtype=np.float64)
+                np.add.at(rc_areas, rc_labels, areas[rem_idx])
+                dom_rc = int(np.argmax(rc_areas))
+                tot_rem_area = max(float(np.sum(rc_areas)), 1e-12)
+                for rcid in range(n_rc):
+                    if rcid == dom_rc:
+                        continue
+                    if float(rc_areas[rcid]) < 0.02 * tot_rem_area:
+                        drop_f = rem_idx[np.flatnonzero(rc_labels == rcid)]
+                        keep_mask[drop_f] = False
+                        curtain_faces += len(drop_f)
+
+    return curtains_pruned, curtain_faces
+
+
+def _analyze_primitive(
+    positions,
+    faces,
+    cap_scars=False,
+    prune_floor_curtains=False,
+    max_debris_area_frac=0.0005,
+):
     welded_pos, inv, bmin, bmax, l_max = _weld_vertices(positions)
     welded_faces = inv[faces]
     adj_f = _build_face_adjacency(welded_faces)
@@ -657,6 +813,8 @@ def _analyze_primitive(positions, faces, cap_scars=False):
     dom_comp = int(np.argmax(comp_areas))
     dom_area_frac = float(comp_areas[dom_comp] / total_area)
 
+    debris_thresh = max(0.0, float(max_debris_area_frac)) * total_area
+    custom_debris = float(max_debris_area_frac) > 0.0005 + 1e-12
     micro_debris_faces = 0
     floating_sliver_faces = 0
     pruned_comps = 0
@@ -665,7 +823,7 @@ def _analyze_primitive(positions, faces, cap_scars=False):
             continue
         c_idx = np.flatnonzero(labels == cid)
         c_area = float(comp_areas[cid])
-        if c_area < 0.0005 * total_area and len(c_idx) < 500:
+        if c_area < debris_thresh and (custom_debris or len(c_idx) < 500):
             keep_mask[c_idx] = False
             micro_debris_faces += len(c_idx)
             pruned_comps += 1
@@ -741,6 +899,13 @@ def _analyze_primitive(positions, faces, cap_scars=False):
                         if loop is not None:
                             cap_loops.append(loop)
 
+    curtains_pruned = 0
+    curtain_faces = 0
+    if prune_floor_curtains and np.any(keep_mask):
+        curtains_pruned, curtain_faces = _prune_floor_curtains(
+            welded_pos, welded_faces, adj_f, keep_mask, areas, bmin, bmax, l_max
+        )
+
     kept_faces = faces[keep_mask]
     cap_tris = []
     if cap_scars and cap_loops:
@@ -769,6 +934,8 @@ def _analyze_primitive(positions, faces, cap_scars=False):
         "floating_sliver_faces": int(floating_sliver_faces),
         "needles_pruned": int(needles_pruned),
         "needle_faces": int(needle_faces),
+        "curtains_pruned": int(curtains_pruned),
+        "curtain_faces": int(curtain_faces),
     }
     return keep_mask, cap_tris, stats
 
@@ -787,7 +954,8 @@ def _compact_primitive(doc, bin_bytes, prim, kept_faces, cap_tris):
     remap[used_old] = np.arange(len(used_old), dtype=np.int64)
     new_faces = remap[all_faces]
 
-    for attr_name in COMPACT_ATTRS:
+    attr_keys = list(dict.fromkeys(list(COMPACT_ATTRS) + list(attrs.keys())))
+    for attr_name in attr_keys:
         if attr_name not in attrs:
             continue
         acc_idx = int(attrs[attr_name])
@@ -803,8 +971,13 @@ def _compact_primitive(doc, bin_bytes, prim, kept_faces, cap_tris):
             acc["min"] = [float(v) for v in compacted.min(axis=0)]
             acc["max"] = [float(v) for v in compacted.max(axis=0)]
         elif "min" in acc and "max" in acc and len(compacted) > 0:
-            acc["min"] = [float(v) for v in compacted.min(axis=0)]
-            acc["max"] = [float(v) for v in compacted.max(axis=0)]
+            if acc.get("type") == "SCALAR":
+                flat_c = compacted.reshape(-1)
+                acc["min"] = [float(flat_c.min())]
+                acc["max"] = [float(flat_c.max())]
+            else:
+                acc["min"] = [float(v) for v in compacted.min(axis=0)]
+                acc["max"] = [float(v) for v in compacted.max(axis=0)]
 
         # Post-check attribute invariants
         if attr_name == "WEIGHTS_0" and len(compacted) > 0:
@@ -817,6 +990,24 @@ def _compact_primitive(doc, bin_bytes, prim, kept_faces, cap_tris):
         if attr_name == "TEXCOORD_0" and len(compacted) > 0:
             if not np.all(np.isfinite(compacted)):
                 raise SystemExit("ANDON: non-finite TEXCOORD_0 after compaction")
+
+    # Compact morph target delta accessors in lockstep so targets[*].POSITION.count == POSITION.count
+    for tgt in prim.get("targets") or []:
+        for t_attr, t_acc_idx in list(tgt.items()):
+            t_acc = doc["accessors"][int(t_acc_idx)]
+            t_arr = read_accessor(doc, bin_bytes, int(t_acc_idx))
+            t_comp = t_arr[used_old]
+            t_bv = _append_buffer_view(doc, bin_bytes, t_comp.tobytes(), target=34962)
+            new_t_acc = dict(t_acc)
+            new_t_acc["bufferView"] = t_bv
+            new_t_acc["byteOffset"] = 0
+            new_t_acc["count"] = int(len(t_comp))
+            if len(t_comp) > 0 and ("min" in new_t_acc or t_attr == "POSITION"):
+                new_t_acc["min"] = [float(v) for v in t_comp.min(axis=0)]
+                new_t_acc["max"] = [float(v) for v in t_comp.max(axis=0)]
+            new_idx = len(doc["accessors"])
+            doc["accessors"].append(new_t_acc)
+            tgt[t_attr] = new_idx
 
     # Compact indices
     idx_acc_idx = int(prim["indices"])
@@ -838,6 +1029,8 @@ def clean_glb(
     max_area_frac=0.015,
     min_dominant_area_frac=0.90,
     cap_scars=False,
+    prune_floor_curtains=False,
+    max_debris_area_frac=0.0005,
     dry_run=False,
 ):
     """Run Stage 1 + Stage 2 cleanup across all indexed triangle primitives."""
@@ -868,7 +1061,13 @@ def clean_glb(
             if len(idx_arr) % 3 != 0:
                 raise SystemExit(f"ANDON: mesh {m_idx} prim {p_idx} index count not multiple of 3")
             faces = idx_arr.reshape((-1, 3))
-            keep_mask, cap_tris, stats = _analyze_primitive(pos_arr, faces, cap_scars=cap_scars)
+            keep_mask, cap_tris, stats = _analyze_primitive(
+                pos_arr,
+                faces,
+                cap_scars=cap_scars,
+                prune_floor_curtains=prune_floor_curtains,
+                max_debris_area_frac=max_debris_area_frac,
+            )
 
             total_verts += stats["total_verts"]
             total_removed_verts += stats["removed_verts"]
@@ -905,6 +1104,7 @@ def clean_glb(
     return {
         "dry_run": bool(dry_run),
         "cap_scars": bool(cap_scars),
+        "prune_floor_curtains": bool(prune_floor_curtains),
         "max_vert_frac": float(max_vert_frac),
         "max_area_frac": float(max_area_frac),
         "min_dominant_area_frac": float(min_dominant_area_frac),
@@ -950,6 +1150,17 @@ def build_arg_parser():
         help="Triangle-fan cap small boundary scars left by severed needles.",
     )
     parser.add_argument(
+        "--prune-floor-curtains",
+        action="store_true",
+        help="Prune 2D thin vertical shadow-curtain walls beneath elevated limbs.",
+    )
+    parser.add_argument(
+        "--max-debris-area-frac",
+        type=float,
+        default=0.0005,
+        help="Disconnected component area fraction threshold for debris removal (default: 0.0005).",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Analyze and emit receipt without writing --out.",
@@ -967,6 +1178,8 @@ def main(argv=None):
         max_area_frac=args.max_area_frac,
         min_dominant_area_frac=args.min_dominant_area_frac,
         cap_scars=args.cap_scars,
+        prune_floor_curtains=args.prune_floor_curtains,
+        max_debris_area_frac=args.max_debris_area_frac,
         dry_run=args.dry_run,
     )
     if args.json_out:

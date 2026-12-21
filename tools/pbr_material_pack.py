@@ -56,6 +56,7 @@ TYPE_COUNTS = {
 }
 
 MATERIAL_PROFILES = ("opaque", "alpha_cutout", "glass_transmissive", "emissive")
+SURFACE_CLASSES = ("unchanged", "dielectric", "metal", "mixed")
 EXT_TRANSMISSION = "KHR_materials_transmission"
 MIN_GLASS_INTERIOR_VERTS = 32
 CHANNEL_STD_FLOOR = 0.01
@@ -481,6 +482,238 @@ def _decode_embedded_image(doc, bin_bytes, tex_info, label):
         raise SystemExit(f"ANDON: failed to decode embedded {label} image: {exc}") from exc
 
 
+def _encode_png_rgb_or_rgba(arr_u8, mode="RGB"):
+    buf = io.BytesIO()
+    Image.fromarray(arr_u8, mode=mode).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _height_to_sobel_normal(height_f32, strength=2.2):
+    hp = np.pad(height_f32.astype(np.float32), 1, mode="edge")
+    gx = (
+        (hp[:-2, 2:] + 2.0 * hp[1:-1, 2:] + hp[2:, 2:])
+        - (hp[:-2, :-2] + 2.0 * hp[1:-1, :-2] + hp[2:, :-2])
+    ) / 8.0
+    gy = (
+        (hp[2:, :-2] + 2.0 * hp[2:, 1:-1] + hp[2:, 2:])
+        - (hp[:-2, :-2] + 2.0 * hp[:-2, 1:-1] + hp[:-2, 2:])
+    ) / 8.0
+    nx = -gx * float(strength)
+    ny = -gy * float(strength)
+    nz = np.ones_like(height_f32, dtype=np.float32)
+    nlen = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
+    rgb = np.stack([nx / nlen, ny / nlen, nz / nlen], axis=-1)
+    return np.clip((rgb * 0.5 + 0.5) * 255.0, 0.0, 255.0).astype(np.uint8)
+
+
+def sanitize_embedded_pbr(
+    doc,
+    bin_bytes,
+    surface_class="unchanged",
+    min_albedo_luma=0.0,
+    auto_normal=False,
+    normal_strength=2.2,
+):
+    """Sanitize embedded PBR ORM, albedo exposure, explicit glTF factors, and Sobel normal map."""
+    if surface_class not in SURFACE_CLASSES:
+        raise SystemExit(f"ANDON: unsupported --surface-class {surface_class!r}")
+    mats = doc.get("materials") or []
+    updated_mats = 0
+    ao_lifted_mats = 0
+    albedo_lifted_mats = 0
+    normals_added = 0
+
+    for mat in mats:
+        if _material_matches_profile(mat, "glass_transmissive"):
+            continue
+        pbr = mat.setdefault("pbrMetallicRoughness", {})
+        bc_arr = None
+        bc_rgba = None
+        bc_info = pbr.get("baseColorTexture")
+        if bc_info is not None:
+            textures = doc.get("textures") or []
+            images = doc.get("images") or []
+            bvs = doc.get("bufferViews") or []
+            t_idx = int(bc_info.get("index", -1))
+            if 0 <= t_idx < len(textures):
+                s_idx = int(textures[t_idx].get("source", -1))
+                if 0 <= s_idx < len(images) and images[s_idx].get("bufferView") is not None:
+                    bv = bvs[int(images[s_idx]["bufferView"])]
+                    blob = bytes(
+                        bin_bytes[int(bv.get("byteOffset", 0)) : int(bv.get("byteOffset", 0)) + int(bv["byteLength"])]
+                    )
+                    with Image.open(io.BytesIO(blob)) as raw_im:
+                        has_alpha = raw_im.mode in ("RGBA", "LA")
+                        bc_rgba = np.asarray(raw_im.convert("RGBA" if has_alpha else "RGB"), dtype=np.uint8)
+                        bc_arr = bc_rgba[:, :, :3].astype(np.float32) / 255.0
+
+        eff_min_luma = max(float(min_albedo_luma), 0.30 if surface_class == "metal" else 0.0)
+        if bc_arr is not None and eff_min_luma > 0.0:
+            luma = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+            active = luma > (0.002 if surface_class == "metal" else 0.02)
+            cur_med = float(np.median(luma[active])) if np.any(active) else float(np.median(luma))
+            tgt = float(eff_min_luma)
+            if cur_med < tgt:
+                # Gamma curve lift keeps highlights in [0, 1] and preserves mortar/grain contrast;
+                # metal surfaces also apply a physical F0 reflectance floor so hollow cavities never crush to black
+                # while keeping outer forged steel grounded in gritty oiled-steel reflectance.
+                safe_med = max(cur_med, 1e-3)
+                gamma = max(0.38, min(0.95, math.log(tgt) / math.log(safe_med)))
+                curved = np.power(np.clip(bc_arr, 0.0, 1.0), gamma)
+                if surface_class == "metal":
+                    curved = 0.22 + 0.64 * curved
+                lifted_rgb = np.clip(curved * 255.0, 0.0, 255.0).astype(
+                    np.uint8
+                )
+                if bc_rgba.shape[2] == 4:
+                    new_bc = np.concatenate([lifted_rgb, bc_rgba[:, :, 3:4]], axis=-1)
+                    png_b = _encode_png_rgb_or_rgba(new_bc, mode="RGBA")
+                else:
+                    png_b = _encode_png_rgb_or_rgba(lifted_rgb, mode="RGB")
+                new_bv = _append_bytes(doc, bin_bytes, png_b)
+                s_idx = int(doc["textures"][int(bc_info["index"])]["source"])
+                doc["images"][s_idx]["bufferView"] = new_bv
+                doc["images"][s_idx]["mimeType"] = "image/png"
+                bc_arr = lifted_rgb.astype(np.float32) / 255.0
+                albedo_lifted_mats += 1
+
+        mr_info = pbr.get("metallicRoughnessTexture")
+        orm_u8 = None
+        if mr_info is not None:
+            orm_f = _decode_embedded_image(doc, bin_bytes, mr_info, "metallicRoughness")
+            if "occlusionTexture" in mat and mat["occlusionTexture"].get("index") != mr_info.get("index"):
+                occ_f = _decode_embedded_image(doc, bin_bytes, mat["occlusionTexture"], "occlusion")
+                ao_ch = occ_f[:, :, 0].copy()
+            else:
+                ao_ch = orm_f[:, :, 0].copy()
+            rough_ch = orm_f[:, :, 1].copy()
+            metal_ch = orm_f[:, :, 2].copy()
+
+            if surface_class != "unchanged":
+                # Lift crushed hollow-shell AO (e.g. median 0.06 on double-walled TRELLIS shells).
+                if float(np.median(ao_ch)) < 0.48 or float(np.percentile(ao_ch, 10.0)) < 0.22:
+                    ao_ch = np.clip(0.48 + 0.52 * ao_ch, 0.28, 1.0)
+                    ao_lifted_mats += 1
+
+                if surface_class == "dielectric":
+                    # glTF 2.0 hardwires F0=0.04 Fresnel at metallic=0.0; non-zero mixes metal BRDF.
+                    metal_ch = np.zeros_like(metal_ch)
+                    r_lo, r_hi = float(np.percentile(rough_ch, 2.0)), float(np.percentile(rough_ch, 98.0))
+                    if r_hi - r_lo < 0.04:
+                        ref_var = bc_arr[:, :, 1] if (bc_arr is not None and bc_arr.shape[:2] == rough_ch.shape) else ao_ch
+                        rough_ch = np.clip(0.72 + 0.16 * (0.5 - ref_var), 0.45, 0.92)
+                    else:
+                        norm_r = np.clip((rough_ch - r_lo) / max(r_hi - r_lo, 1e-5), 0.0, 1.0)
+                        rough_ch = 0.46 + 0.44 * norm_r
+                    if float(np.std(rough_ch)) < 0.025:
+                        # Sparse UV atlases (e.g. branching foliage) can have >80% uniform gutter;
+                        # derive physically grounded bark-vs-leaf micro-roughness variation across [0.44, 0.90].
+                        if bc_arr is not None and bc_arr.shape[:2] == rough_ch.shape:
+                            # Greener foliage texels are waxier (lower roughness) than grey/brown bark
+                            green_excess = bc_arr[:, :, 1] - 0.5 * (bc_arr[:, :, 0] + bc_arr[:, :, 2])
+                            luma_v = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+                            mod_field = luma_v - 1.5 * green_excess
+                        else:
+                            mod_field = ao_ch
+                        m_lo, m_hi = float(np.min(mod_field)), float(np.max(mod_field))
+                        if m_hi - m_lo > 1e-4:
+                            m_norm = (mod_field - m_lo) / (m_hi - m_lo)
+                            rough_ch = np.clip(0.44 + 0.46 * m_norm, 0.42, 0.92)
+                        else:
+                            gy = np.linspace(0.0, 1.0, rough_ch.shape[0], dtype=np.float32)[:, np.newaxis]
+                            rough_ch = np.clip(0.56 + 0.24 * gy, 0.42, 0.92)
+                    pbr["metallicFactor"] = 0.0
+                    pbr["roughnessFactor"] = 1.0
+                elif surface_class == "metal":
+                    metal_ch = np.clip(np.maximum(metal_ch, 0.85), 0.0, 1.0)
+                    rough_ch = np.clip(0.20 + 0.45 * rough_ch, 0.16, 0.68)
+                    pbr["metallicFactor"] = 1.0
+                    pbr["roughnessFactor"] = 1.0
+                elif surface_class == "mixed":
+                    # Physical dark-albedo guard: real bare metals in glTF never have sRGB luma < 0.18.
+                    if bc_arr is not None:
+                        if bc_arr.shape[:2] != metal_ch.shape:
+                            bc_rs = np.asarray(
+                                Image.fromarray(np.clip(bc_arr * 255.0, 0, 255).astype(np.uint8)).resize(
+                                    (metal_ch.shape[1], metal_ch.shape[0]), Image.Resampling.BILINEAR
+                                ),
+                                dtype=np.float32,
+                            ) / 255.0
+                        else:
+                            bc_rs = bc_arr
+                        luma_rs = 0.2126 * bc_rs[:, :, 0] + 0.7152 * bc_rs[:, :, 1] + 0.0722 * bc_rs[:, :, 2]
+                        dark_mask = luma_rs < 0.18
+                        metal_ch = np.where(dark_mask, 0.0, metal_ch)
+                        # Also suppress mid-dark cloth/leather false-chrome unless distinctly bright specular metal
+                        mid_dark = (luma_rs >= 0.18) & (luma_rs < 0.30)
+                        metal_ch = np.where(mid_dark, metal_ch * 0.20, metal_ch)
+                    rough_ch = np.clip(0.24 + 0.68 * rough_ch, 0.22, 0.92)
+                    pbr["metallicFactor"] = 1.0
+                    pbr["roughnessFactor"] = 1.0
+
+                orm_u8 = np.clip(np.stack([ao_ch, rough_ch, metal_ch], axis=-1) * 255.0, 0.0, 255.0).astype(
+                    np.uint8
+                )
+                orm_png = _encode_png_rgb_or_rgba(orm_u8, mode="RGB")
+                orm_bv = _append_bytes(doc, bin_bytes, orm_png)
+                images = doc.setdefault("images", [])
+                textures = doc.setdefault("textures", [])
+                orm_img_idx = len(images)
+                images.append({"bufferView": orm_bv, "mimeType": "image/png", "name": "orm_sanitized"})
+                orm_tex_idx = len(textures)
+                textures.append({"source": orm_img_idx})
+                pbr["metallicRoughnessTexture"] = {"index": orm_tex_idx}
+                mat["occlusionTexture"] = {"index": orm_tex_idx}
+                updated_mats += 1
+            else:
+                orm_u8 = np.clip(np.stack([ao_ch, rough_ch, metal_ch], axis=-1) * 255.0, 0.0, 255.0).astype(
+                    np.uint8
+                )
+                pbr.setdefault("metallicFactor", 1.0)
+                pbr.setdefault("roughnessFactor", 1.0)
+        else:
+            if surface_class == "dielectric":
+                pbr["metallicFactor"] = 0.0
+                pbr.setdefault("roughnessFactor", 0.78)
+            elif surface_class == "metal":
+                pbr["metallicFactor"] = 0.90
+                pbr.setdefault("roughnessFactor", 0.35)
+            else:
+                pbr.setdefault("metallicFactor", 0.0)
+                pbr.setdefault("roughnessFactor", 0.80)
+
+        if auto_normal and "normalTexture" not in mat:
+            if bc_arr is not None:
+                luma_h = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+                if orm_u8 is not None and orm_u8.shape[:2] == luma_h.shape:
+                    h_field = 0.65 * luma_h + 0.35 * (orm_u8[:, :, 0].astype(np.float32) / 255.0)
+                else:
+                    h_field = luma_h
+            elif orm_u8 is not None:
+                h_field = orm_u8[:, :, 0].astype(np.float32) / 255.0
+            else:
+                h_field = None
+            if h_field is not None:
+                nrm_u8 = _height_to_sobel_normal(h_field, strength=normal_strength)
+                nrm_bv = _append_bytes(doc, bin_bytes, _encode_png_rgb_or_rgba(nrm_u8, mode="RGB"))
+                images = doc.setdefault("images", [])
+                textures = doc.setdefault("textures", [])
+                nrm_img_idx = len(images)
+                images.append({"bufferView": nrm_bv, "mimeType": "image/png", "name": "normal_sobel"})
+                nrm_tex_idx = len(textures)
+                textures.append({"source": nrm_img_idx})
+                mat["normalTexture"] = {"index": nrm_tex_idx}
+                normals_added += 1
+
+    return {
+        "surface_class": surface_class,
+        "materials_sanitized": int(updated_mats),
+        "ao_lifted_materials": int(ao_lifted_mats),
+        "albedo_lifted_materials": int(albedo_lifted_mats),
+        "normals_added": int(normals_added),
+    }
+
+
 def check_pbr_channels(glb_path, require_pbr=False, material_profiles=None):
     """Enforce PBR texture variance, material slot profiles, and glass interior geometry."""
     doc, bin_bytes = read_glb(glb_path)
@@ -591,6 +824,29 @@ def build_arg_parser():
     parser.add_argument("--roughness", default=None, help="Roughness PNG path.")
     parser.add_argument("--metallic", default=None, help="Metallic PNG path.")
     parser.add_argument("--normal-map", default=None, help="Tangent-space normal PNG path.")
+    parser.add_argument(
+        "--surface-class",
+        choices=SURFACE_CLASSES,
+        default="unchanged",
+        help="Sanitize embedded PBR channels for dielectric, metal, or mixed assets.",
+    )
+    parser.add_argument(
+        "--min-albedo-luma",
+        type=float,
+        default=0.0,
+        help="Optional minimum median sRGB albedo luma lift for under-exposed stone/wood.",
+    )
+    parser.add_argument(
+        "--auto-normal",
+        action="store_true",
+        help="Synthesize and embed Sobel normalTexture from albedo + AO if missing.",
+    )
+    parser.add_argument(
+        "--normal-strength",
+        type=float,
+        default=2.2,
+        help="Sobel normal strength when --auto-normal is set (default: 2.2).",
+    )
     parser.add_argument("--require-pbr", action="store_true", help="Require non-constant ORM + normal map.")
     parser.add_argument(
         "--material-profile",
@@ -624,6 +880,16 @@ def main(argv=None):
         Image.fromarray(np.stack([ao, rough, metal], axis=-1), mode="RGB").save(tmp_buf, format="PNG")
         nrm_bytes = Path(args.normal_map).read_bytes() if args.normal_map else None
         receipt["orm_embedded"] = embed_orm_and_normal(doc, bin_bytes, tmp_buf.getvalue(), nrm_bytes)
+
+    if args.surface_class != "unchanged" or args.min_albedo_luma > 0.0 or args.auto_normal:
+        receipt["sanitized"] = sanitize_embedded_pbr(
+            doc,
+            bin_bytes,
+            surface_class=args.surface_class,
+            min_albedo_luma=args.min_albedo_luma,
+            auto_normal=args.auto_normal,
+            normal_strength=args.normal_strength,
+        )
 
     target_path = args.out or args.glb
     if args.out:

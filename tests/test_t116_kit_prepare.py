@@ -295,15 +295,15 @@ def test_foliage_wind_weights_c1_bounds(tmp_path):
     )
     assert res.returncode == 0, res.stderr + res.stdout
     doc, bin_b = kp.read_glb(out_glb)
-    col_acc = doc["meshes"][0]["primitives"][0]["attributes"]["COLOR_0"]
-    col = kp.read_accessor(doc, bin_b, col_acc)
-    assert col.shape == (len(cyl.vertices), 4)
-    assert float(col[:, 0].min()) >= 0.0 and float(col[:, 0].max()) <= 1.0
-    assert float(col[:, 1].min()) >= 0.0 and float(col[:, 1].max()) <= 1.0
-    assert np.allclose(col[:, 2], 1.0)
-    assert np.allclose(col[:, 3], 1.0)
-    assert abs(float(col[:, 0].min())) < 1e-5
-    assert abs(float(col[:, 0].max()) - 1.0) < 1e-5
+    attrs = doc["meshes"][0]["primitives"][0]["attributes"]
+    assert "COLOR_0" not in attrs
+    wind_acc = attrs["_WIND_WEIGHT"]
+    assert doc["accessors"][wind_acc]["type"] == "SCALAR"
+    wind = kp.read_accessor(doc, bin_b, wind_acc).reshape(-1)
+    assert wind.shape == (len(cyl.vertices),)
+    assert float(wind.min()) >= 0.0 and float(wind.max()) <= 1.0
+    assert abs(float(wind.min())) < 1e-5
+    assert abs(float(wind.max()) - 1.0) < 1e-5
 
 
 def test_texel_density_floor_refusal(tmp_path):

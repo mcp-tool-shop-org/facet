@@ -147,12 +147,18 @@ def test_full_ship_assembly_and_validation_under_O(tmp_path):
         assert nodes[sname]["extras"]["charter_socket"] is True
     assert len(nodes["socket_cargo_0"]["extras"]["clearance_box"]) == 3
 
-    # Sail COLOR_0.r gradient: 1.0 along top yardarm, 0.0 along bottom foot
+    # Sail _CLOTH_PIN SCALAR gradient (1.0 along top yardarm, 0.0 along bottom foot; zero COLOR_0 bleed)
     sail_mesh = doc["meshes"][nodes["ship_sail"]["mesh"]]
-    col_acc = sail_mesh["primitives"][0]["attributes"]["COLOR_0"]
-    col = sr.read_accessor(doc, bin_b, col_acc)
-    assert abs(float(col[:, 0].max()) - 1.0) < 1e-5
-    assert abs(float(col[:, 0].min()) - 0.0) < 1e-5
+    sail_attrs = sail_mesh["primitives"][0]["attributes"]
+    assert "COLOR_0" not in sail_attrs
+    pin_acc = sail_attrs["_CLOTH_PIN"]
+    assert doc["accessors"][pin_acc]["type"] == "SCALAR"
+    pins = sr.read_accessor(doc, bin_b, pin_acc).reshape(-1)
+    assert abs(float(pins.max()) - 1.0) < 1e-5
+    assert abs(float(pins.min()) - 0.0) < 1e-5
+    for rname in ("ship_mast", "ship_rigging_ropes", "ship_sail"):
+        rprim = doc["meshes"][nodes[rname]["mesh"]]["primitives"][0]
+        assert rprim.get("material") is not None
 
     # Open walkable deck check: vertical probe at midship center (x=0.0, z=-0.3)
     # should NOT hit a bulwark or cabin roof above deck level.

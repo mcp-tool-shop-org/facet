@@ -21,6 +21,22 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-20
+
+### Added
+- **3D-welded Blender normalization and decimation (`tools/blender_norm_decimate.py`, `T121`)**: Meter-scale normalizes first, 3D-welds coincident UV-seam vertices (`1e-6 * bbox_diag`) prior to `DECIMATE (COLLAPSE)` (`delimit={'UV', 'MATERIAL'}` with `MATERIAL` fallback), guards against QEM quadric-singularity vertex explosions outside the pre-decimation AABB, marks dihedral sharp edges (`--sharp-angle-deg`), supports optional `--symmetrize-x` and affine-clamped `--lightmap-uv2`, enforces a post-decimation 3D-welded open-edge ratio ANDON gate, exports custom attributes (`export_attributes=True`), and stamps `"blender_norm_decimate"` in `asset.extras.facet_stages`.
+- **Dedicated `1024x1024` hero head/eye detail and V-neck AO upgrader (`tools/hero_face_detail.py`, `T121`)**: Smooths downward chin-beard voxel-drip spikes in welded 3D lockstep, splits front-head triangles into a lockstep `hero_head_detail` primitive (`JOINTS_0`, `WEIGHTS_0`, and all 6 morph targets preserved) with Z-buffered front-depth occlusion filtering, composites eyelid-framed palpebral almond eyes (warm shaded sclera, dark limbus, radial iris stroma fibers, black pupil, catchlight, `0.14` corneal roughness), synthesizes directional beard/mustache hair-strand normals, and shades V-neck throat skin with 3D sub-beard/collar ambient occlusion.
+- **Four physical & topological ANDON gates (`tools/charter_preflight.py`, `T121`)**: Added Gate 1 (3D-welded `R_open` and closed micro-hole density `R_micro` across `LOD0/1/2`), Gate 2 (vertical stalactite barcode `N_stalks` and ventral shadow-curtain area ratio), Gate 3 (`COLOR_0` tint-bleed refusal and `_WIND_WEIGHT` / `_CLOTH_PIN` checks), and Gate 4 (area-weighted triangle-UV `--surface-class {dielectric,metal,mixed}` metallic, roughness, albedo luma, crushed-AO, and untextured primitive refusal), plus multi-primitive morph target aggregation and `--require-stage`.
+
+### Fixed
+- **Welded LOD decimation & live vertex AABB (`tools/_blender_lod.py`, `T121`)**: Welds UV seams before `DECIMATE`, skips `*_COL` collision hulls, measures live evaluated vertex bounds instead of cached `obj.bound_box`, clamps QEM outlier vertices, and exports with `export_attributes=True` so `_WIND_WEIGHT` survives `LOD1`/`LOD2`.
+- **Custom glTF wind & cloth attributes (`tools/kit_prepare.py`, `tools/ship_rig.py`, `T116`, `T118`, `T121`)**: Migrated foliage wind weights to `_WIND_WEIGHT` and sail cloth pins to `_CLOTH_PIN` (`SCALAR` `FLOAT`), eliminating Blender `COLOR_0` baseColor multiplication tint bleed.
+- **Nautical coastal dipping-lug ship assembly (`tools/ship_rig.py`, `T118`, `T121`)**: Added `--rigging-mode {procedural,none}` and `--trim-stern-overhang`; upgraded `procedural` rigging with thwart-clear mast stepping, hull-matched stochastic 2D fBm oak spar grain with wrought-iron ferrule bands, parrel bead collar, gunwale chainplates & deadeyes, curved dark-oak stern rudder/tiller, 3-strand laid tarred-hemp rope normals, and an asymmetrical `23 deg` canted dipping-lug sail (`512x512` slub-flax weave, double-needle seam stitching, tarred bolt-rope hem, and oiled-leather corner tabling) routed clear of all shrouds.
+- **Double-wall safe Embree AO & PBR surface sanitizer (`tools/reconstruct_mesh.py`, `tools/pbr_material_pack.py`, `T121`)**: Range-capped backface-ignoring Embree hemisphere AO (`0.25 + 0.75 * ao_raw`) so double-walled shells never crush to black, and added `sanitize_embedded_pbr` (`--surface-class`, `--min-albedo-luma`, physical `metal` `F0` cavity floor, and `--auto-normal`).
+- **Lockstep morph/attribute compaction & arachnid midline hub expansion (`tools/mesh_clean.py`, `tools/rig_anatomy.py`, `T121`)**: `mesh_clean.py` compacts custom `_` attributes and morph-target `targets[*]` accessors in vertex lockstep and adds `--prune-floor-curtains` and `--max-debris-area-frac`; `rig_anatomy.py` recursively expands midline multi-child spine/abdomen hubs so 8-legged arachnids classify all 8 `leg_<0..3>_<l|r>` chains cleanly.
+- **1:1 full-zoom lookdev inspection (`tools/verify/lookdev_sheet.py`, `T121`)**: Mid-light `#7D8086` neutral backdrop, Workbench cavity shading, and `--closeup-out` native `1024x1024` `1:1` close-up output.
+- **Suite counts**: Updated `T34` count pins to 1520 total / 1463 hermetic tests across front-door surfaces.
+
 ## [0.11.0] - 2026-12-20
 
 ### Added
