@@ -21,6 +21,19 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-22
+
+### Added
+- **License-clean character backend registry (`tools/character_backends.py`, `T121`)**: Declarative commercial-license allowlist and fail-closed refusal matrix across local character 3D reconstruction stacks (`Pixal3D 1-view`, `TRELLIS.2-4B`, `MPFB2`, `Step1X-3D`), explicitly blocking non-commercial and transitive-NC dependencies (`nvdiffrast`, `briaai/RMBG-2.0`, `Seed3D/Puppeteer` / `PartField`).
+- **Dielectric PBR roughness calibrator (`tools/pbr_calibrate.py`, `T122`)**: Calibrates neural `metallicRoughnessTexture` dielectric roughness percentiles into physical skin/leather/cloth ranges without flattening metallic armor trim.
+- **Frequency-separated albedo delighter (`tools/albedo_delight.py`, `T123`)**: Attenuates baked studio shadows and directional highlights from single-view neural baseColor maps while preserving high-frequency facial and garment detail.
+- **Rigid armor skin-weight compiler (`tools/rigid_armor_weights.py`, `T124`)**: Stabilizes glTF `JOINTS_0`/`WEIGHTS_0` across metallic pauldrons and rigid plate shells so rigid armor does not rubber-stretch under animation.
+- **Blackwell `sm_120` `CuMesh` static preflight auditor (`tools/cumesh_preflight.py`, `T125`)**: Audits local `CuMesh` CUDA/Python trees (`--source-dir`) or installed `cumesh/remeshing.py` (`--remeshing-py`) for all five verified `sm_120` / Windows MSVC spike and VRAM defects (`PR_39_OOB_UDF_GUARD`, `PR_41_HOST_DEVICE_VEC3F`, `PR_44_INIT_CLEAR_CACHE`, `PR_45_REMESH_TEMP_RELEASE`, `PR_46_QUAD_SPLIT_NORMALS`), failing closed with `ANDON:` on unpatched builds.
+
+### Fixed
+- **Operator-identity docstring scrub (`tests/test_t28_frozen_runtime.py`, `tests/test_t61_frozen_instrument_invocation.py`)**: Replaced two workstation-specific temp paths in test docstrings with `%LOCALAPPDATA%\Temp\...` (`identity-scan.py`: `RESULT CLEAN`).
+- **Suite counts & full treatment**: Updated `T34` count pins to 1545 total / 1488 hermetic tests across README, 7 localized READMEs, `SHIP_GATE.md`, Starlight handbook, landing page, and `docs/advisor-kickoff.md`.
+
 ## [0.11.1] - 2026-12-20
 
 ### Added

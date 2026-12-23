@@ -182,7 +182,7 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
-## Charter Worlds 7-lane toolkit (v0.10.0–v0.11.1)
+## Charter Worlds 7-lane & character toolkit (v0.10.0–v0.12.0)
 
 Local `$0.00` cloud-spend instruments for seam-welded mesh decimation, geometry cleanup,
 MIT auto-rigging, modular kits, dipping-lug rigged ships, 1024px hero faces/hands,
@@ -206,6 +206,11 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `pbr_material_pack.py` | sanitizes embedded PBR by `--surface-class {dielectric,metal,mixed}` (double-wall safe AO + oiled-steel `F0` cavity floor), embeds ORM + Sobel normal maps, and adds transmissive glass primitives with `[0,1]` `TEXCOORD_0` |
 | `charter_preflight.py` | enforces the 2-axis archetype + modifier contract plus `v0.11.1` Gates 1–4 (`R_open` & `R_micro`, `N_stalks` & ventral shadow curtains, `COLOR_0` refusal + `_WIND_WEIGHT`/`_CLOTH_PIN`, area-weighted `--surface-class` PBR + `--require-stage`) |
 | `verify/lookdev_sheet.py` | renders `3x2` neutral-HDRI PBR lookdev sheets and native `1024x1024` `--closeup-out` `1:1` panels with `*_COL` collision hulls hidden |
+| `character_backends.py` | commercial-license backend registry (`Pixal3D`, `TRELLIS.2`, `MPFB2`, `Step1X-3D`) with fail-closed refusal of non-commercial/transitive-NC stacks |
+| `pbr_calibrate.py` | calibrates neural `metallicRoughnessTexture` dielectric roughness percentiles into physical skin/leather/cloth ranges while preserving metal trim |
+| `albedo_delight.py` | frequency-separated albedo delighter attenuating baked shading and glare without blurring fine facial or garment detail |
+| `rigid_armor_weights.py` | stabilizes glTF `JOINTS_0`/`WEIGHTS_0` across rigid pauldrons and plate armor shells to prevent soft-tissue stretching under articulation |
+| `cumesh_preflight.py` | static Blackwell `sm_120` / Windows MSVC auditor verifying all five `CuMesh` spike and VRAM fixes (`PR #39/#41/#44/#45/#46`) with `ANDON:` refusal |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
@@ -229,5 +234,5 @@ same way.
 
 ```bash
 python tools/facet_index.py q "<anything>"   # ask the record
-python -m pytest -m "not artifacts"          # the 1463 hermetic tests CI runs
+python -m pytest -m "not artifacts"          # the 1488 hermetic tests CI runs
 ```
