@@ -8,7 +8,7 @@ cap. `--print-tools` exits 0 and lists eight tools. A MEASUREMENT VERB does
 not run, and the failure names its own mechanism:
 
     facet-measure.exe: error: unrecognized arguments:
-      C:\\Users\\...\\Temp\\tools\\verify\\mesh_stats.py --glb ...
+      %LOCALAPPDATA%\\Temp\\tools\\verify\\mesh_stats.py --glb ...
 
 Two facts collide there. `run_instrument` spawns
 `[sys.executable, tool_path(rel)]`, and inside a one-file build

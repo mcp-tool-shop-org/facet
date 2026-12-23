@@ -1,7 +1,7 @@
 """T28 - the frozen-binary runtime contract.
 
 These ride the 0.1.1 fix. They exist because 0.1.0 shipped a binary whose own
-banner printed `db: C:\\Users\\...\\Temp\\docs/index/facet.db` and whose refusal
+banner printed `db: %LOCALAPPDATA%\\Temp\\docs/index/facet.db` and whose refusal
 hint told the operator to run `python tools/facet_index.py build` - a command
 with no tools/ directory to run it in, and possibly no Python at all.
 

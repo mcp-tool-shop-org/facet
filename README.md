@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
+</p>
+
 <!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
@@ -473,8 +477,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1520 passing at two seats' hands, with
-  paths-gated CI on the 1463 hermetic ones.
+- **Tests ride the commit that touches the code** — 1545 passing at two seats' hands, with
+  paths-gated CI on the 1488 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -495,9 +499,14 @@ next session read as established fact. Nothing in that loop was checkable.
 
 ## Licence position
 
-Every stage runs local and commercially clean: SDXL (OpenRAIL++), MV-Adapter (open),
-open3d (Apache-2.0), spandrel (MIT), RealESRGAN anime6B (BSD-3), Blender, numpy, scipy,
-trimesh.
+Every stage runs local and commercially clean: Pixal3D (MIT), TRELLIS.2 (MIT),
+VAST-AI/UniRig (MIT), SDXL (OpenRAIL++), MV-Adapter (open), open3d (Apache-2.0),
+spandrel (MIT), RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0,
+`tools/character_backends.py` enforces this commercial-license matrix mechanically,
+paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
+`tools/albedo_delight.py` (frequency-separated delighting),
+`tools/rigid_armor_weights.py` (rigid plate skin stabilization), and
+`tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` spike/VRAM static preflight).
 
 Deliberately excluded, with the reason: **nvdiffrast** (non-commercial — enforced here
 by a structural tripwire, not by attestation), **Hunyuan3D-Paint** (licence void in the
@@ -598,8 +607,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1520** tests and `python -m pytest -m "not artifacts"`
-runs the **1463** CI reproduces.
+Locally, `python -m pytest` runs all **1545** tests and `python -m pytest -m "not artifacts"`
+runs the **1488** CI reproduces.
 
 ---
 

@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.11.1 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
+    badge: 'v0.12.0 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,10 +55,10 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane toolkit (v0.11.1)',
+      title: 'Charter Worlds 7-lane & character toolkit (v0.12.0)',
       subtitle:
-        'Seven local asset lanes repaired and verified end-to-end on an RTX 5090 with Blender 5.3.1 and zero nvdiffrast (v0.11.1 Gates 1-4: R_open seam-weld topology, N_stalks=0 stalactites, custom _WIND_WEIGHT/_CLOTH_PIN with 0 COLOR_0, physical dielectric/metal PBR, 8/8 blind 1024x1024 visual audit PASS, plus armature v0.8.0 Gate C3 playback). Cloud spend: $0.00.',
-      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1 Gate 1-4 / C3 result'],
+        'Seven local asset lanes plus v0.12.0 license-clean character backends (Pixal3D + patched-CuMesh TRELLIS.2), dielectric PBR calibration, albedo delighting, rigid armor skinning, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.0 result'],
       rows: [
         [
           'Architecture kit',
@@ -101,6 +101,12 @@ export const config: SiteConfig = {
           'pbr_lookdev',
           'verify/lookdev_sheet.py, charter_preflight.py',
           '3x2 neutral-HDRI PBR lookdev sheets + native 1024x1024 --closeup-out 1:1 inspection renders with *_COL hidden, cavity-shaded clay, and 8/8 blind AI Studio Carbon audit PASS (8.51/10 mean)',
+        ],
+        [
+          'Character backends & preflight',
+          'hero_character (v0.12.0)',
+          'character_backends.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, cumesh_preflight.py',
+          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 registry (NC stacks refused); dielectric roughness calibration (p50 0.52->0.80); frequency-separated delighting; rigid armor weights; 5-fix Blackwell sm_120 CuMesh spike/VRAM preflight',
         ],
       ],
     },
@@ -165,7 +171,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1520 tests passing at two seats’ hands, with paths-gated CI on the 1463 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1545 tests passing at two seats’ hands, with paths-gated CI on the 1488 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },
@@ -218,7 +224,7 @@ export const config: SiteConfig = {
       cards: [
         {
           title: 'In the chain',
-          code: 'TRELLIS.2         MIT\nVAST-AI/UniRig    MIT\nQwen-Image-2512   Apache-2.0\nQwen-Image-2511   Apache-2.0\nSDXL              OpenRAIL++\nMV-Adapter        open\nopen3d            Apache-2.0\nspandrel          MIT\nRealESRGAN 6B     BSD-3\nBlender, numpy, scipy, trimesh',
+          code: 'Pixal3D           MIT\nTRELLIS.2         MIT\nVAST-AI/UniRig    MIT\nQwen-Image-2512   Apache-2.0\nQwen-Image-2511   Apache-2.0\nSDXL              OpenRAIL++\nMV-Adapter        open\nopen3d            Apache-2.0\nspandrel          MIT\nRealESRGAN 6B     BSD-3\nBlender, numpy, scipy, trimesh',
         },
         {
           title: 'Deliberately excluded',

@@ -1,0 +1,10 @@
+## facet v0.12.0
+
+### Highlights
+
+- **License-Clean Character Backend Registry (`tools/character_backends.py`, `T121`)**: Declarative, fail-closed commercial license registry across local character reconstruction backends (`Pixal3D 1-view`, `TRELLIS.2-4B`, `MPFB2`, `Step1X-3D`) with explicit refusal of non-commercial/transitive-NC stacks (`nvdiffrast`, `briaai/RMBG-2.0`, `Seed3D/Puppeteer` / `PartField`).
+- **Dielectric PBR Roughness Calibration (`tools/pbr_calibrate.py`, `T122`)**: Calibrates neural `metallicRoughnessTexture` green-channel dielectric roughness distributions into physical leather/cloth/skin ranges while preserving metallic accents and `EXT_texture_webp` / PNG image encodings.
+- **Albedo Specular & Shadow Delighting (`tools/albedo_delight.py`, `T123`)**: Pure-Python frequency-separated albedo delighter attenuating baked directional shading and harsh specular glare from single-view neural textures without blurring fine eye/cloth detail.
+- **Rigid Armor Skin-Weight Compiler (`tools/rigid_armor_weights.py`, `T124`)**: Pure-Python glTF 2.0 `JOINTS_0`/`WEIGHTS_0` stabilizer for pauldrons, cuirasses, and rigid metallic plates preventing soft-tissue stretching under articulation.
+- **Blackwell `sm_120` `CuMesh` Static Preflight Auditor (`tools/cumesh_preflight.py`, `T125`)**: Audits local `CuMesh` CUDA/Python source trees and installed `cumesh/remeshing.py` modules for all five verified Blackwell `sm_120` / Windows MSVC stalactite-spike and VRAM fixes (`PR_39_OOB_UDF_GUARD`, `PR_41_HOST_DEVICE_VEC3F`, `PR_44_INIT_CLEAR_CACHE`, `PR_45_REMESH_TEMP_RELEASE`, `PR_46_QUAD_SPLIT_NORMALS`), failing closed with `ANDON:` on unpatched builds.
+- **Operator Identity Scrub & Full Treatment**: Scrubbed two workstation-path docstrings in `tests/test_t28_frozen_runtime.py` and `tests/test_t61_frozen_instrument_invocation.py` (`identity-scan.py`: `RESULT CLEAN`), updated Starlight handbook/landing page and 8-language README translations, and pinned the 1,545-test / 1,488-hermetic suite across all T34 front-door surfaces.
