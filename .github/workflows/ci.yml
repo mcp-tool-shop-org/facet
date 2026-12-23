@@ -91,8 +91,11 @@ jobs:
       - name: Hermetic set (strict warnings)
         run: uv run --frozen --all-extras pytest -W error -W "ignore:Open3D was built with CUDA support:ImportWarning" -m "not artifacts"
 
+      # Pillow 13.0.0 is latest on PyPI and GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940
+      # (PIL.ImageMath integer div/mod SIGFPE) has fixed_in: []. facet never imports
+      # or calls PIL.ImageMath; remove this ignore once Pillow > 13.0.0 ships a fix.
       - name: Dependency scan - python (OSV)
-        run: uv run --frozen --all-extras pip-audit -s osv --skip-editable
+        run: uv run --frozen --all-extras pip-audit -s osv --skip-editable --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9
 
       - name: Dependency scan - npm (published surface)
         run: |
