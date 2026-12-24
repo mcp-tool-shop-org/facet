@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.12.0 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
+    badge: 'v0.12.1 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,7 +55,7 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane & character toolkit (v0.12.0)',
+      title: 'Charter Worlds 7-lane & character toolkit (v0.12.1)',
       subtitle:
         'Seven local asset lanes plus v0.12.0 license-clean character backends (Pixal3D + patched-CuMesh TRELLIS.2), dielectric PBR calibration, albedo delighting, rigid armor skinning, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
       columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.0 result'],
@@ -171,7 +171,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1545 tests passing at two seats’ hands, with paths-gated CI on the 1488 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1563 tests passing at two seats’ hands, with paths-gated CI on the 1506 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

@@ -101,6 +101,129 @@ RECORDED = {
 # The library default that every reconstruction in this record silently ran at.
 RECORDED_SEED = 42
 RECORDED_ATTN = "sdpa"
+MIT_BIREFNET_MODEL = "ZhengPeng7/BiRefNet"
+REMBG_POLICIES = ("pre_matted_only", "birefnet_mit", "upstream_default")
+
+
+class _PreMattedAlphaGuard(object):
+    """Zero-weight guard replacing TRELLIS.2's default briaai/RMBG-2.0 loader.
+
+    Intercepts Trellis2ImageTo3DPipeline.from_pretrained() so briaai/RMBG-2.0
+    (CC-BY-NC-4.0) weights never download or load, and halts with ANDON if
+    TRELLIS.2 attempts fallback background removal on an un-matted image.
+    """
+
+    def __init__(self, model_name="", *args, **kwargs):
+        self.intercepted_model_name = model_name
+        print(
+            "[licence-guard] Blocked eager load of rembg_model=%r; "
+            "enforcing pre-matted RGBA input." % (model_name,),
+            flush=True,
+        )
+
+    def to(self, _device):
+        return self
+
+    def cuda(self):
+        return self
+
+    def cpu(self):
+        return self
+
+    def eval(self):
+        return self
+
+    def __call__(self, _image):
+        raise SystemExit(
+            "ANDON: TRELLIS.2 attempted fallback background removal; "
+            "supply pre-matted RGBA or pass --rembg-policy birefnet_mit (%s) "
+            "so briaai/RMBG-2.0 (CC-BY-NC-4.0) is never loaded"
+            % MIT_BIREFNET_MODEL
+        )
+
+
+def install_pre_matted_rembg_guard(rembg_module=None):
+    """Monkeypatch trellis2.pipelines.rembg.BiRefNet with _PreMattedAlphaGuard."""
+    if rembg_module is None:
+        import trellis2.pipelines.rembg as rembg_module
+    rembg_module.BiRefNet = _PreMattedAlphaGuard
+    return _PreMattedAlphaGuard
+
+
+def validate_pre_matted_rgba(img):
+    """ANDON: require an RGBA image carrying a non-trivial alpha matte."""
+    mode = getattr(img, "mode", None)
+    if mode != "RGBA":
+        raise SystemExit(
+            "ANDON: --rembg-policy pre_matted_only requires an RGBA image with a "
+            "non-trivial alpha matte (got mode=%r). Pre-matte with MIT %s or pass "
+            "--rembg-policy birefnet_mit." % (mode, MIT_BIREFNET_MODEL)
+        )
+    alpha = img.getchannel("A")
+    lo, hi = alpha.getextrema()
+    if lo >= 255:
+        raise SystemExit(
+            "ANDON: --rembg-policy pre_matted_only requires an RGBA image with a "
+            "non-trivial alpha matte (alpha is uniformly 255 opaque). Pre-matte "
+            "with MIT %s or pass --rembg-policy birefnet_mit." % MIT_BIREFNET_MODEL
+        )
+    if hi <= 0:
+        raise SystemExit(
+            "ANDON: --rembg-policy pre_matted_only requires an RGBA image with a "
+            "non-trivial alpha matte (alpha is uniformly 0 empty)."
+        )
+    return True
+
+
+def matte_image_birefnet_mit(img, model_name=MIT_BIREFNET_MODEL):
+    """Pre-matte an image to RGBA using MIT BiRefNet before TRELLIS.2 loads."""
+    low_name = str(model_name or "").lower()
+    if "briaai" in low_name or "rmbg" in low_name:
+        raise SystemExit(
+            "ANDON: barred non-commercial rembg model requested (%s); "
+            "use MIT %s" % (model_name, MIT_BIREFNET_MODEL)
+        )
+    import numpy as np
+    import torch
+    from PIL import Image
+    from torchvision import transforms
+    from transformers import AutoModelForImageSegmentation
+
+    rgb = img.convert("RGB")
+    w, h = rgb.size
+    print("[birefnet-mit] Loading %s (MIT)..." % model_name, flush=True)
+    model = AutoModelForImageSegmentation.from_pretrained(
+        model_name,
+        trust_remote_code=True,
+    )
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model.eval().to(device)
+    model_dtype = next(model.parameters()).dtype
+    tfm = transforms.Compose(
+        [
+            transforms.Resize((1024, 1024)),
+            transforms.ToTensor(),
+            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
+        ]
+    )
+    inp = tfm(rgb).unsqueeze(0).to(device=device, dtype=model_dtype)
+    with torch.no_grad():
+        pred = model(inp)[-1].float().sigmoid().cpu()[0].squeeze().numpy()
+    del model, inp
+    if device == "cuda":
+        torch.cuda.empty_cache()
+    mask_u8 = (np.clip(pred, 0.0, 1.0) * 255.0).astype(np.uint8)
+    mask_pil = Image.fromarray(mask_u8).resize((w, h), Image.Resampling.BILINEAR)
+    fg_frac = float(np.mean(np.asarray(mask_pil, dtype=np.uint8) > 128))
+    if fg_frac < 0.05 or fg_frac > 0.95:
+        raise SystemExit(
+            "ANDON: BiRefNet alpha mask foreground fraction %.3f outside "
+            "[0.05, 0.95]" % fg_frac
+        )
+    rgba = rgb.copy()
+    rgba.putalpha(mask_pil)
+    validate_pre_matted_rgba(rgba)
+    return rgba
 
 def _anchor_image_path(filename):
     base = os.environ.get("FACET_ANCHOR_DIR")
@@ -241,6 +364,7 @@ def sidecar(args, image_path, raw_v, raw_f, out_path, wall_s, peaks):
         "out_sha256": sha256(out_path),
         "uv_rasterizer": "open3d_embree",
         "nvdiffrast_used": False,
+        "rembg_policy": getattr(args, "rembg_policy", "pre_matted_only"),
         "flip_v": bool(getattr(args, "flip_v", False)),
         "ao_baked": not bool(getattr(args, "no_ao", False)),
         "wall_seconds": round(wall_s, 1),
@@ -631,6 +755,15 @@ def build_argparser():
                     help="flip V during Embree UV rasterization (default off; trimesh flips on export)")
     ap.add_argument("--no-ao", action="store_true",
                     help="skip 16-ray Embree hemisphere AO bake into ORM R channel")
+    ap.add_argument("--rembg-policy", choices=REMBG_POLICIES,
+                    default="pre_matted_only",
+                    help="background-removal policy: pre_matted_only (default, requires "
+                         "non-trivial RGBA matte and blocks briaai/RMBG-2.0), birefnet_mit "
+                         "(pre-mattes via MIT BiRefNet and blocks briaai/RMBG-2.0), or "
+                         "upstream_default")
+    ap.add_argument("--birefnet-model", default=MIT_BIREFNET_MODEL,
+                    help="Hugging Face model id for --rembg-policy birefnet_mit "
+                         "(default: %s)" % MIT_BIREFNET_MODEL)
     ap.add_argument("--force", action="store_true",
                     help="overwrite an existing --out (refused by default)")
     ap.add_argument("--min-free-gb", type=float, default=8.0,
@@ -711,6 +844,19 @@ def main(argv=None):
         check_anchor_input(args.anchor, args.image)
     check_model_env(args)
 
+    from PIL import Image
+    with Image.open(args.image) as _src_img:
+        img = _src_img.copy()
+    if args.rembg_policy == "pre_matted_only":
+        validate_pre_matted_rgba(img)
+    elif args.rembg_policy == "birefnet_mit":
+        low_model = str(args.birefnet_model or "").lower()
+        if "briaai" in low_model or "rmbg" in low_model:
+            raise SystemExit(
+                "ANDON: barred non-commercial rembg model requested (%s); "
+                "use MIT %s" % (args.birefnet_model, MIT_BIREFNET_MODEL)
+            )
+
     # Scripts must create their own output directories - two runs in this repo died here.
     outdir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(outdir, exist_ok=True)
@@ -730,12 +876,12 @@ def main(argv=None):
 
     install_nvdiffrast_blocker()
     import torch
-    from PIL import Image
     from trellis2.pipelines import Trellis2ImageTo3DPipeline
 
     t0 = time.time()
-    print("=== reconstruct: image=%s seed=%d ptype=%s remesh=%s decim=%d ==="
-          % (args.image, args.seed, args.ptype, bool(args.remesh), args.decimation),
+    print("=== reconstruct: image=%s seed=%d ptype=%s remesh=%s decim=%d rembg=%s ==="
+          % (args.image, args.seed, args.ptype, bool(args.remesh), args.decimation,
+             args.rembg_policy),
           flush=True)
 
     # Before the 4B model loads, and before anything expensive: is there room.
@@ -744,6 +890,11 @@ def main(argv=None):
     # The gate runs on the CLASS before the 4B model loads: fail fast and free.
     check_seed_is_honoured(Trellis2ImageTo3DPipeline.run)
     print("[gate] pipe.run accepts seed - candidates can differ", flush=True)
+
+    if args.rembg_policy == "birefnet_mit":
+        img = matte_image_birefnet_mit(img, model_name=args.birefnet_model)
+    if args.rembg_policy in ("pre_matted_only", "birefnet_mit"):
+        install_pre_matted_rembg_guard()
 
     pipe = Trellis2ImageTo3DPipeline.from_pretrained("microsoft/TRELLIS.2-4B")
     # Compatibility alias for transformers 5.27+ DINOv3ViTModel attribute rename.
@@ -756,7 +907,6 @@ def main(argv=None):
     print("[load] %ds | VRAM %.1f GB" % (time.time() - t0,
                                          torch.cuda.memory_allocated() / 1e9), flush=True)
 
-    img = Image.open(args.image)
     torch.cuda.reset_peak_memory_stats()
     t1 = time.time()
     mesh = reconstruct(pipe, img, args)

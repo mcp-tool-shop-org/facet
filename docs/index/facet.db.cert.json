@@ -2,11 +2,11 @@
  "andon": [],
  "corpus": {
   "files": 452,
-  "id": "2f1e14009ca33135d5fb40d09a02aad9eae942f6a32e2e55441fb02b52453fe1",
+  "id": "7b35b855319b3292eaedeaf24d5aa2c694509495b7ef4b104d30f269a3ccb0c3",
   "manifest": {
    "CLAUDE.md": "b9eb2e9ea94ec7f6f6519c25e4c69167eea4810061268d9a7d5094a0620b4217",
-   "README.md": "d93be0dd3f28cfc896df42570eaa51c006f11d0144b2dcaa444ffd4d4e802c33",
-   "docs/advisor-kickoff.md": "3661b11eafb30aa4a804825c1c724f24c03a1dace046dd5aeecd367dd69fabc0",
+   "README.md": "96a8a7bbb0542f6d08d679ba8cab5329e2d9eb2172d214ec341333330512174a",
+   "docs/advisor-kickoff.md": "4c6b033d00066181eb2fd2d72d81a2cec488ac2fc034fc5e0bf4639d184239d4",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "81f425b6a101135b43463b35468f08a2db37af39c856c01f7fbdb6ce66598226",
    "docs/comfy-consult-1-brief.md": "3ffe0b6744a757c27bf2c8d30c02829e36ce257672c011cffee353c09536a6c2",
@@ -470,9 +470,9 @@
   "rulings": 768
  },
  "db": {
-  "bytes": 17022976,
+  "bytes": 17018880,
   "path": "docs/index/facet.db",
-  "sha256": "9695b25532fe65d67c99b457b97a4a37193af6dd1dce49b202a4480f1f1c2cc5"
+  "sha256": "514582ed05f662687903627943625d6e990ace10e9110af6725ffe0237b4bec5"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -484,7 +484,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.11.1",
+ "server_version": "0.12.1",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -492,7 +492,7 @@
   "==============================================================================",
   "",
   "[leg 1] determinism - two builds from an unchanged record",
-  "  BYTE-IDENTICAL   17022976 bytes, both builds",
+  "  BYTE-IDENTICAL   17018880 bytes, both builds",
   "",
   "[corpus] ruling documents discovered by the sorted glob",
   "  E01-ruling-gate1.md                            arc E01                0 rows - prose only",
@@ -689,7 +689,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-20T10:00:40Z",
+ "verified_utc": "2026-12-24T02:47:45Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }
