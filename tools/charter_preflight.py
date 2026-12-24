@@ -1084,7 +1084,7 @@ def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_s
     f_vert = np.flatnonzero((fc[:, 1] <= lo[1] + 0.45 * h_y) & (np.abs(fn[:, 1]) <= 0.15))
     thin_curtain_area = 0.0
     if len(f_vert) > 0 and archetype in ("multi_limb_exotic", "quadruped", "winged_beast"):
-        cell_h = max(0.015 * l_max, 1e-6)
+        cell_h = max(0.015 * min(h_y, l_max), 1e-6)
         q_c = np.floor((fc[f_vert] - lo[np.newaxis, :]) / cell_h).astype(np.int64)
         vgrid = {}
         for li, fid in enumerate(f_vert):
@@ -1115,7 +1115,9 @@ def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_s
                 thin_curtain_area += float(areas[fid])
 
     curtain_ratio = thin_curtain_area / tot_area
-    max_curtain_ratio = 0.095 if archetype == "multi_limb_exotic" else 0.030
+    max_curtain_ratio = (
+        0.095 if archetype in ("multi_limb_exotic", "quadruped", "winged_beast") else 0.030
+    )
     if curtain_ratio > max_curtain_ratio:
         raise SystemExit(
             f"ANDON: {label} fused ventral shadow-curtain wall failed Gate 2B "

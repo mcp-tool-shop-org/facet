@@ -22,6 +22,9 @@ from typing import Any
 
 import numpy as np
 from PIL import Image
+from scipy.sparse import coo_matrix, csr_matrix
+from scipy.sparse.csgraph import connected_components, dijkstra
+from scipy.spatial import cKDTree
 
 GLB_MAGIC = 0x46546C67
 GLB_VERSION = 2
@@ -350,6 +353,391 @@ def _compute_border_rings(
                 rings[nb] = d + 1
                 queue.append(nb)
     return rings
+
+
+def _recompute_welded_vertex_normals(vertices: np.ndarray, faces: np.ndarray) -> np.ndarray:
+    """Compute area-weighted vertex normals welded across coincident UV-seam splits."""
+    v_arr = np.asarray(vertices, dtype=np.float64)
+    f_arr = np.asarray(faces, dtype=np.int64)
+    if len(v_arr) == 0 or len(f_arr) == 0:
+        return np.zeros_like(v_arr, dtype=np.float64)
+    v0, v1, v2 = v_arr[f_arr[:, 0]], v_arr[f_arr[:, 1]], v_arr[f_arr[:, 2]]
+    fn = np.cross(v1 - v0, v2 - v0)
+    vn = np.zeros_like(v_arr, dtype=np.float64)
+    np.add.at(vn, f_arr[:, 0], fn)
+    np.add.at(vn, f_arr[:, 1], fn)
+    np.add.at(vn, f_arr[:, 2], fn)
+    vq, inv = np.unique(np.round(v_arr, 4), axis=0, return_inverse=True)
+    if len(vq) < len(v_arr):
+        vn_q = np.zeros((len(vq), 3), dtype=np.float64)
+        np.add.at(vn_q, inv, vn)
+        vn = vn_q[inv]
+    vn /= np.maximum(np.linalg.norm(vn, axis=-1, keepdims=True), 1e-12)
+    return vn
+
+
+def build_dc_paired_surface_graph(
+    vertices: np.ndarray,
+    faces: np.ndarray,
+    bridge_radius_m: float = 0.0015,
+    dc_wall_radius_m: float = 0.009,
+    *,
+    connect_isolated_islands: bool = False,
+) -> csr_matrix:
+    """Build CSR geodesic surface graph with UV-seam welds and signed back-to-back DC pairing.
+
+    Pairs inner dual-contouring cavity shells directly to overlying outer skin across solid
+    flesh (dot(V_v - V_u, N_u) < -0.0004, dot(V_u - V_v, N_v) < -0.0004, dot(N_u, N_v) < -0.25
+    within dc_wall_radius_m) while never bridging across external air gaps between fingers,
+    toes, arms, or wing membranes (where facing normals yield dot > 0).
+    """
+    v_arr = np.asarray(vertices, dtype=np.float64)
+    f_arr = np.asarray(faces, dtype=np.int64)
+    if v_arr.ndim != 2 or v_arr.shape[1] != 3 or len(v_arr) == 0:
+        raise SystemExit("ANDON: vertices must be a non-empty (N, 3) array")
+    if f_arr.ndim != 2 or f_arr.shape[1] != 3 or len(f_arr) == 0:
+        raise SystemExit("ANDON: faces must be a non-empty (M, 3) triangle index array")
+
+    n_v = len(v_arr)
+    u = np.concatenate([f_arr[:, 0], f_arr[:, 1], f_arr[:, 2]])
+    v = np.concatenate([f_arr[:, 1], f_arr[:, 2], f_arr[:, 0]])
+    d = np.maximum(np.linalg.norm(v_arr[u] - v_arr[v], axis=1), 1e-5)
+
+    rows: list[np.ndarray] = [u, v]
+    cols: list[np.ndarray] = [v, u]
+    vals: list[np.ndarray] = [d, d]
+
+    tree = cKDTree(v_arr)
+    if bridge_radius_m > 0.0:
+        eff_r = max(float(bridge_radius_m), 1e-5)
+        pairs = tree.query_pairs(r=eff_r, output_type="ndarray")
+        if len(pairs) > 0:
+            pu, pv = pairs[:, 0], pairs[:, 1]
+            pd = np.maximum(np.linalg.norm(v_arr[pu] - v_arr[pv], axis=1), 1e-5)
+            rows.extend([pu, pv])
+            cols.extend([pv, pu])
+            vals.extend([pd, pd])
+
+    if dc_wall_radius_m > 0.0:
+        vn = _recompute_welded_vertex_normals(v_arr, f_arr)
+        dc_pairs = tree.query_pairs(r=float(dc_wall_radius_m), output_type="ndarray")
+        if len(dc_pairs) > 0:
+            du, dv = dc_pairs[:, 0], dc_pairs[:, 1]
+            dvec = v_arr[dv] - v_arr[du]
+            dlen = np.maximum(np.linalg.norm(dvec, axis=1), 1e-5)
+            dot_u = np.sum(dvec * vn[du], axis=1)
+            dot_v = np.sum((-dvec) * vn[dv], axis=1)
+            ndot = np.sum(vn[du] * vn[dv], axis=1)
+            is_solid_wall = (dot_u < -0.0004) & (dot_v < -0.0004) & (ndot < -0.25)
+            if np.any(is_solid_wall):
+                su, sv, sd = du[is_solid_wall], dv[is_solid_wall], dlen[is_solid_wall]
+                rows.extend([su, sv])
+                cols.extend([sv, su])
+                vals.extend([sd, sd])
+
+    graph = coo_matrix(
+        (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+        shape=(n_v, n_v),
+    ).tocsr()
+
+    if connect_isolated_islands:
+        n_comp, labels = connected_components(graph, directed=False)
+        if n_comp > 1:
+            counts = np.bincount(labels)
+            main_lbl = int(np.argmax(counts))
+            main_idx = np.flatnonzero(labels == main_lbl)
+            main_tree = cKDTree(v_arr[main_idx])
+            bu: list[int] = []
+            bv: list[int] = []
+            bd: list[float] = []
+            for cid in range(n_comp):
+                if cid == main_lbl:
+                    continue
+                c_idx = np.flatnonzero(labels == cid)
+                dists, nn = main_tree.query(v_arr[c_idx], k=1)
+                close_locals = np.flatnonzero(dists <= 0.025)
+                if len(close_locals) < min(32, len(c_idx)):
+                    best_locals = np.argsort(dists)[: min(32, len(c_idx))]
+                else:
+                    best_locals = close_locals
+                for loc_i in best_locals:
+                    src_v = int(c_idx[int(loc_i)])
+                    dst_v = int(main_idx[int(nn[int(loc_i)])])
+                    gap = max(float(dists[int(loc_i)]), 1e-4)
+                    bu.extend([src_v, dst_v])
+                    bv.extend([dst_v, src_v])
+                    bd.extend([gap, gap])
+            if bu:
+                rows.append(np.asarray(bu, dtype=np.int64))
+                cols.append(np.asarray(bv, dtype=np.int64))
+                vals.append(np.asarray(bd, dtype=np.float64))
+                graph = coo_matrix(
+                    (np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                    shape=(n_v, n_v),
+                ).tocsr()
+
+    return graph
+
+
+def compute_lse_geodesic_skin_weights(
+    vertices: np.ndarray,
+    faces: np.ndarray,
+    segments: list[tuple[int, np.ndarray, np.ndarray, float]],
+    *,
+    n_joints: int | None = None,
+    bridge_radius_m: float = 0.0015,
+    dc_wall_radius_m: float = 0.009,
+    samples_per_seg: int = 7,
+    forbid_masks: dict[int, np.ndarray] | None = None,
+    hard_barriers: dict[int, np.ndarray] | None = None,
+    rigid_overrides: list[tuple[np.ndarray, int, float]] | None = None,
+    smooth_iters: int = 10,
+    connect_isolated_islands: bool = True,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute top-4 (JOINTS_0, WEIGHTS_0) via per-vertex Log-Sum-Exp geodesic softmax.
+
+    Eliminates Gaussian underflow cliffs at extremities, diffuses territory boundaries on
+    the surface graph, averages coincident UV-seam vertices, and enforces exact float32
+    partition of unity.
+    """
+    v_arr = np.asarray(vertices, dtype=np.float64)
+    f_arr = np.asarray(faces, dtype=np.int64)
+    if not segments:
+        raise SystemExit("ANDON: segments must contain at least one (joint_idx, p0, p1, sigma_m) tuple")
+
+    graph = build_dc_paired_surface_graph(
+        v_arr,
+        f_arr,
+        bridge_radius_m=bridge_radius_m,
+        dc_wall_radius_m=dc_wall_radius_m,
+        connect_isolated_islands=connect_isolated_islands,
+    )
+    tree = cKDTree(v_arr)
+    n_v = len(v_arr)
+    max_seg_j = max(int(s[0]) for s in segments)
+    total_joints = int(n_joints) if n_joints is not None else (max_seg_j + 1)
+    if total_joints <= max_seg_j:
+        raise SystemExit(
+            f"ANDON: n_joints={total_joints} smaller than max segment joint index {max_seg_j} + 1"
+        )
+
+    log_w = np.full((n_v, total_joints), -1e12, dtype=np.float64)
+    k_seed = min(3, n_v)
+    n_samp = max(2, int(samples_per_seg))
+
+    for j_idx_raw, p0_raw, p1_raw, sigma_m in segments:
+        j_idx = int(j_idx_raw)
+        p0 = np.asarray(p0_raw, dtype=np.float64)
+        p1 = np.asarray(p1_raw, dtype=np.float64)
+        ts = np.linspace(0.0, 1.0, n_samp)
+        pts = p0[None, :] * (1.0 - ts[:, None]) + p1[None, :] * ts[:, None]
+        euclid_seed_d, seed_v = tree.query(pts, k=k_seed)
+        seed_flat = np.unique(np.asarray(seed_v).ravel())
+        geo_d = dijkstra(graph, directed=False, indices=seed_flat, min_only=True)
+        min_seed_off = float(np.min(euclid_seed_d))
+        eff_d = geo_d + 0.20 * min_seed_off
+        sig = max(float(sigma_m), 0.030)
+        lw = np.where(np.isfinite(eff_d), -((np.where(np.isfinite(eff_d), eff_d, 0.0) / sig) ** 1.85), -1e12)
+        if forbid_masks is not None and j_idx in forbid_masks:
+            lw = np.where(forbid_masks[j_idx], -1e12, lw)
+        if hard_barriers is not None and j_idx in hard_barriers:
+            lw = np.where(hard_barriers[j_idx], -1e12, lw)
+        log_w[:, j_idx] = np.maximum(log_w[:, j_idx], lw)
+
+    max_lw = np.max(log_w, axis=1, keepdims=True)
+    all_forbid = max_lw[:, 0] <= -1e11
+    if np.any(all_forbid):
+        fallback_j = int(segments[0][0])
+        log_w[all_forbid, fallback_j] = 0.0
+        max_lw = np.max(log_w, axis=1, keepdims=True)
+
+    raw_w = np.where(log_w > -1e11, np.exp(np.clip(log_w - max_lw, -40.0, 0.0)), 0.0)
+    raw_w /= np.maximum(np.sum(raw_w, axis=1, keepdims=True), 1e-12)
+
+    if rigid_overrides is not None:
+        for r_mask, target_j, alpha in rigid_overrides:
+            idx_m = np.flatnonzero(r_mask)
+            if len(idx_m) == 0:
+                continue
+            a = float(np.clip(alpha, 0.0, 1.0))
+            one_hot = np.zeros((len(idx_m), total_joints), dtype=np.float64)
+            one_hot[:, int(target_j)] = 1.0
+            raw_w[idx_m] = (1.0 - a) * raw_w[idx_m] + a * one_hot
+
+    total_smooth = max(0, int(smooth_iters))
+    if total_smooth > 0:
+        adj = (graph > 0).astype(np.float64)
+        deg = np.maximum(np.asarray(adj.sum(axis=1)).ravel(), 1.0)
+        for it in range(total_smooth):
+            nbr_avg = (adj @ raw_w) / deg[:, None]
+            raw_w = 0.55 * raw_w + 0.45 * nbr_avg
+            if rigid_overrides is not None and it < (total_smooth - 6):
+                for r_mask, target_j, alpha in rigid_overrides:
+                    if alpha >= 0.90:
+                        idx_m = np.flatnonzero(r_mask)
+                        if len(idx_m) > 0:
+                            one_hot = np.zeros((len(idx_m), total_joints), dtype=np.float64)
+                            one_hot[:, int(target_j)] = 1.0
+                            raw_w[idx_m] = 0.15 * raw_w[idx_m] + 0.85 * one_hot
+            if hard_barriers is not None:
+                for j_idx, hmask in hard_barriers.items():
+                    if 0 <= j_idx < total_joints:
+                        raw_w[hmask, j_idx] = 0.0
+            raw_w /= np.maximum(np.sum(raw_w, axis=1, keepdims=True), 1e-12)
+
+    vq, inv, counts = np.unique(np.round(v_arr, 4), axis=0, return_inverse=True, return_counts=True)
+    if len(vq) < n_v:
+        summed = np.zeros((len(vq), total_joints), dtype=np.float64)
+        np.add.at(summed, inv, raw_w)
+        summed /= np.maximum(counts[:, None], 1.0)
+        raw_w = summed[inv]
+
+    k_top = min(4, total_joints)
+    sorted_j = np.argsort(-raw_w, axis=1)[:, :k_top].astype(np.uint16)
+    sorted_w = np.take_along_axis(raw_w, sorted_j.astype(np.int64), axis=1)
+    if k_top < 4:
+        pad_j = np.zeros((n_v, 4 - k_top), dtype=np.uint16)
+        pad_w = np.zeros((n_v, 4 - k_top), dtype=np.float64)
+        top4_j = np.hstack([sorted_j, pad_j])
+        top4_w = np.hstack([sorted_w, pad_w])
+    else:
+        top4_j = sorted_j
+        top4_w = sorted_w
+
+    top4_w = np.where(top4_w >= 1e-5, top4_w, 0.0)
+    sums = np.sum(top4_w, axis=1, keepdims=True)
+    bad = sums[:, 0] <= 1e-9
+    if np.any(bad):
+        top4_w[bad, 0] = 1.0
+        sums[bad, 0] = 1.0
+    w_f32 = (top4_w / sums).astype(np.float32)
+    s32 = np.sum(w_f32, axis=1, keepdims=True)
+    w_f32 = w_f32 / np.maximum(s32, np.float32(1e-12))
+    residual = np.float32(1.0) - np.sum(w_f32[:, 1:], axis=1)
+    w_f32[:, 0] = np.clip(residual, np.float32(0.0), np.float32(1.0))
+    return top4_j, w_f32
+
+
+def align_coronal_foot_z_origin(
+    vertices: np.ndarray,
+    foot_height_frac: float = 0.065,
+    min_lateral_x: float = 0.03,
+) -> tuple[np.ndarray, float]:
+    """Shift mesh Z so grounded lateral feet sit on the Z=0 coronal plane (FACET-DOGFOOD-05)."""
+    v_out = np.array(vertices, dtype=np.float64, copy=True)
+    if v_out.ndim != 2 or v_out.shape[1] != 3 or len(v_out) == 0:
+        raise SystemExit("ANDON: vertices must be a non-empty (N, 3) array")
+    y_min = float(v_out[:, 1].min())
+    h_y = float(v_out[:, 1].max() - y_min)
+    foot_mask = (v_out[:, 1] <= y_min + float(foot_height_frac) * h_y) & (
+        np.abs(v_out[:, 0]) > float(min_lateral_x)
+    )
+    z_feet_shift = float(np.median(v_out[foot_mask, 2])) if int(np.sum(foot_mask)) >= 4 else 0.0
+    v_out[:, 2] -= z_feet_shift
+    return v_out, z_feet_shift
+
+
+def verify_joint_pivots_inside_surface(
+    vertices: np.ndarray,
+    joint_positions: np.ndarray | dict[str, np.ndarray] | list[np.ndarray],
+    max_dist_m: float = 0.14,
+    *,
+    joint_names: list[str] | None = None,
+) -> dict[str, Any]:
+    """Refuse with ANDON if any skeleton joint pivot floats > max_dist_m from surface (FACET-DOGFOOD-05)."""
+    v_arr = np.asarray(vertices, dtype=np.float64)
+    if v_arr.ndim != 2 or v_arr.shape[1] != 3 or len(v_arr) == 0:
+        raise SystemExit("ANDON: vertices must be a non-empty (N, 3) array")
+    if isinstance(joint_positions, dict):
+        names = list(joint_positions.keys())
+        pts = np.asarray([joint_positions[k] for k in names], dtype=np.float64)
+    else:
+        pts = np.asarray(joint_positions, dtype=np.float64)
+        if pts.ndim == 1 and pts.shape[0] == 3:
+            pts = pts[None, :]
+        names = list(joint_names) if joint_names is not None else [f"joint_{i}" for i in range(len(pts))]
+    if len(pts) == 0:
+        return {"ok": True, "max_pivot_to_surface_m": 0.0, "per_joint_dist_m": {}}
+
+    tree = cKDTree(v_arr)
+    dists, _ = tree.query(pts, k=1)
+    dists_arr = np.atleast_1d(np.asarray(dists, dtype=np.float64))
+    max_d = 0.0
+    per_joint: dict[str, float] = {}
+    limit = float(max_dist_m)
+    for idx, d_val in enumerate(dists_arr):
+        d_f = float(d_val)
+        label = names[idx] if idx < len(names) else f"joint_{idx}"
+        per_joint[label] = d_f
+        if d_f > max_d:
+            max_d = d_f
+        if d_f > limit:
+            raise SystemExit(
+                f"ANDON: joint pivot {label!r} floats {d_f:.4f}m outside mesh surface "
+                f"(> max_dist_m={limit:.4f}m)"
+            )
+    return {
+        "ok": True,
+        "max_pivot_to_surface_m": max_d,
+        "per_joint_dist_m": per_joint,
+    }
+
+
+def audit_lbs_triangle_edge_stretch(
+    vertices: np.ndarray,
+    faces: np.ndarray,
+    joints_0: np.ndarray,
+    weights_0: np.ndarray,
+    joint_skin_matrices: np.ndarray,
+) -> dict[str, float]:
+    """Evaluate Linear Blend Skinning deformation and return max edge stretch and min Y (FACET-DOGFOOD-06/07)."""
+    v_arr = np.asarray(vertices, dtype=np.float64)
+    f_arr = np.asarray(faces, dtype=np.int64)
+    j_arr = np.asarray(joints_0, dtype=np.int64)
+    w_arr = np.asarray(weights_0, dtype=np.float64)
+    mats = np.asarray(joint_skin_matrices, dtype=np.float64)
+
+    if mats.ndim == 3:
+        frames = mats[None, ...]
+    elif mats.ndim == 4:
+        frames = mats
+    else:
+        raise SystemExit("ANDON: joint_skin_matrices must have shape (J, 4, 4) or (T, J, 4, 4)")
+    if frames.shape[-2:] != (4, 4):
+        raise SystemExit("ANDON: joint_skin_matrices last two dims must be (4, 4)")
+
+    u = np.concatenate([f_arr[:, 0], f_arr[:, 1], f_arr[:, 2]])
+    v = np.concatenate([f_arr[:, 1], f_arr[:, 2], f_arr[:, 0]])
+    rest_len = np.linalg.norm(v_arr[u] - v_arr[v], axis=1)
+    valid = rest_len > 1e-6
+    if not np.any(valid):
+        raise SystemExit("ANDON: mesh has no non-degenerate triangle edges")
+    u_val = u[valid]
+    v_val = v[valid]
+    r_val = rest_len[valid]
+
+    v_hom = np.column_stack([v_arr, np.ones(len(v_arr), dtype=np.float64)])
+    max_stretch = 0.0
+    p99_stretch = 0.0
+    min_ratio = float("inf")
+    min_y = float("inf")
+
+    for frame_m in frames:
+        m_vert = np.einsum("nk,nkij->nij", w_arr, frame_m[j_arr])
+        v_def = np.einsum("nij,nj->ni", m_vert[:, :3, :], v_hom)
+        def_len = np.linalg.norm(v_def[u_val] - v_def[v_val], axis=1)
+        ratios = def_len / r_val
+        max_stretch = max(max_stretch, float(np.max(ratios)))
+        p99_stretch = max(p99_stretch, float(np.percentile(ratios, 99.0)))
+        min_ratio = min(min_ratio, float(np.min(ratios)))
+        min_y = min(min_y, float(np.min(v_def[:, 1])))
+
+    return {
+        "max_edge_stretch": max_stretch,
+        "p99_edge_stretch": p99_stretch,
+        "min_edge_ratio": min_ratio,
+        "min_deformed_y": min_y,
+    }
 
 
 def process_glb(

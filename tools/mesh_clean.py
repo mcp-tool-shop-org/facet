@@ -794,6 +794,7 @@ def _analyze_primitive(
     cap_scars=False,
     prune_floor_curtains=False,
     max_debris_area_frac=0.0005,
+    keep_dominant_shell_only=False,
 ):
     welded_pos, inv, bmin, bmax, l_max = _weld_vertices(positions)
     welded_faces = inv[faces]
@@ -817,12 +818,18 @@ def _analyze_primitive(
     custom_debris = float(max_debris_area_frac) > 0.0005 + 1e-12
     micro_debris_faces = 0
     floating_sliver_faces = 0
+    dominant_shell_pruned_faces = 0
     pruned_comps = 0
     for cid in range(n_comp):
         if cid == dom_comp:
             continue
         c_idx = np.flatnonzero(labels == cid)
         c_area = float(comp_areas[cid])
+        if keep_dominant_shell_only:
+            keep_mask[c_idx] = False
+            dominant_shell_pruned_faces += len(c_idx)
+            pruned_comps += 1
+            continue
         if c_area < debris_thresh and (custom_debris or len(c_idx) < 500):
             keep_mask[c_idx] = False
             micro_debris_faces += len(c_idx)
@@ -932,6 +939,7 @@ def _analyze_primitive(
         "components_pruned": int(pruned_comps),
         "micro_debris_faces": int(micro_debris_faces),
         "floating_sliver_faces": int(floating_sliver_faces),
+        "dominant_shell_pruned_faces": int(dominant_shell_pruned_faces),
         "needles_pruned": int(needles_pruned),
         "needle_faces": int(needle_faces),
         "curtains_pruned": int(curtains_pruned),
@@ -1031,6 +1039,7 @@ def clean_glb(
     cap_scars=False,
     prune_floor_curtains=False,
     max_debris_area_frac=0.0005,
+    keep_dominant_shell_only=False,
     dry_run=False,
 ):
     """Run Stage 1 + Stage 2 cleanup across all indexed triangle primitives."""
@@ -1067,6 +1076,7 @@ def clean_glb(
                 cap_scars=cap_scars,
                 prune_floor_curtains=prune_floor_curtains,
                 max_debris_area_frac=max_debris_area_frac,
+                keep_dominant_shell_only=keep_dominant_shell_only,
             )
 
             total_verts += stats["total_verts"]
@@ -1105,6 +1115,7 @@ def clean_glb(
         "dry_run": bool(dry_run),
         "cap_scars": bool(cap_scars),
         "prune_floor_curtains": bool(prune_floor_curtains),
+        "keep_dominant_shell_only": bool(keep_dominant_shell_only),
         "max_vert_frac": float(max_vert_frac),
         "max_area_frac": float(max_area_frac),
         "min_dominant_area_frac": float(min_dominant_area_frac),
@@ -1161,6 +1172,11 @@ def build_arg_parser():
         help="Disconnected component area fraction threshold for debris removal (default: 0.0005).",
     )
     parser.add_argument(
+        "--keep-dominant-shell-only",
+        action="store_true",
+        help="Prune all non-dominant welded-3D components regardless of debris area fraction.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Analyze and emit receipt without writing --out.",
@@ -1180,6 +1196,7 @@ def main(argv=None):
         cap_scars=args.cap_scars,
         prune_floor_curtains=args.prune_floor_curtains,
         max_debris_area_frac=args.max_debris_area_frac,
+        keep_dominant_shell_only=args.keep_dominant_shell_only,
         dry_run=args.dry_run,
     )
     if args.json_out:

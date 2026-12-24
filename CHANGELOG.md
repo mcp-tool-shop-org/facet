@@ -21,6 +21,18 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-23
+
+### Added
+- **Commercial-clean `rembg` policy guard (`tools/reconstruct_mesh.py`, `FACET-DOGFOOD-01`, `T126`)**: Adds `--rembg-policy {pre_matted_only,birefnet_mit,upstream_default}` (default `pre_matted_only`) and `--birefnet-model` (`ZhengPeng7/BiRefNet`), `validate_pre_matted_rgba` refusal on un-matted RGB or uniform-255 alpha inputs, and `install_pre_matted_rembg_guard` / `_PreMattedAlphaGuard` monkeypatching `trellis2.pipelines.rembg.BiRefNet` before `Trellis2ImageTo3DPipeline.from_pretrained()` so `briaai/RMBG-2.0` (`CC-BY-NC-4.0`) weights never load (`"rembg_policy"` recorded in sidecar JSON).
+- **Dominant welded-3D shell cleanup (`tools/mesh_clean.py`, `FACET-DOGFOOD-04`, `T126`)**: Adds `--keep-dominant-shell-only` (`keep_dominant_shell_only` in receipt) pruning 1-10% area disconnected back-projection ghost shells in Stage 1 while preserving `max_vert_frac`, `max_area_frac`, and `min_dominant_area_frac` `ANDON:` gates.
+- **Signed DC-wall surface graph & Log-Sum-Exp geodesic skinning (`tools/rigid_armor_weights.py`, `FACET-DOGFOOD-05..07`, `T126`)**: Adds `build_dc_paired_surface_graph` (signed back-to-back normal solid-wall dual-contouring pairing across flesh with zero external air-gap bridges), `compute_lse_geodesic_skin_weights` (per-vertex Log-Sum-Exp geodesic softmax + Laplacian diffusion + UV-seam coincident-vertex welding -> exact `float32` partition of unity), `align_coronal_foot_z_origin`, `verify_joint_pivots_inside_surface` (`<= 0.14 m`), and `audit_lbs_triangle_edge_stretch`.
+- **Living Pipeline Stack & license manifest validator (`tools/pipeline_stack_audit.py`, `T126`)**: Pure-stdlib auditor enforcing commercial-clean SPDX allowlists, exit-4 `ANDON:` refusals on unblocked non-commercial licenses or `in_process` `GPL`-lineage subtrees (`UniRig`, `SkinTokens`), 40-hex HF revision / git commit pins, 64-hex SHA-256 checkpoint pins, optional `--verify-disk` / `--verify-hashes`, and `--as-of` `re_audit_due` staleness warnings.
+
+### Fixed
+- **Slender-limb Clause 2B calibration (`tools/charter_preflight.py`, `FACET-DOGFOOD-03`, `T126`)**: Scales Gate 2B's XZ thin-wall probe against `min(h_y, l_max)` (`cell_h = max(0.015 * min(h_y, l_max), 1e-6)`) and aligns `max_curtain_ratio = 0.095` across `multi_limb_exotic`, `quadruped`, and `winged_beast`, preventing long tails or wingspans from false-triggering on slender single-shell digitigrade legs while still halting real fused ventral shadow-curtain walls.
+- **Suite counts**: Updated `T34` count pins to 1563 total / 1506 hermetic tests across front-door surfaces.
+
 ## [0.12.0] - 2026-12-22
 
 ### Added

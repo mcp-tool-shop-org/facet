@@ -1,15 +1,17 @@
 # facet: how it works
 
-Mapped at 2026-12-20 from commit 3ad3fb3 by Atlas 1.29.0.
+Mapped at 2026-12-24 from commit 04c1ccb by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (499 files); code in Python (330), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-20 (3023260)
+## What changed since 2026-12-20 (3ad3fb3)
 
-- tests/test_t121_v0111_quality_gates.py is now read by docs/instrument-census.json.
-- 5 files added and 45 changed content, across 7 parts.
+- .github/dependabot.yml is now read by tests/test_t126_sprint90_dogfood.py.
+- tools/character_backends.py is now read by tests/test_t121_character_backends.py.
+- tools/pbr_calibrate.py is now read by tests/test_t122_pbr_calibrate.py.
+- 14 files added and 29 changed content, across 7 parts.
 
 ## What comes in
 
@@ -53,7 +55,7 @@ ci writes nothing this map can see.
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 10 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 15 of 21 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 17 of 23 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 11 commits, inside the tests part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
@@ -85,7 +87,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .claude/, .github/, canon/, profiles/ and the repository root; 99 writes with paths built at run time may land here.
+People write .claude/, .github/, canon/, profiles/ and the repository root; 102 writes with paths built at run time may land here.
 
 ## Where to start
 
@@ -96,9 +98,9 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 ## What this map cannot see
 
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
-- 99 writes and 58 reads use paths built at run time and are not named here.
+- 102 writes and 58 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 489 writes and 154 reads go to a path their caller passes, not to this repository.
+- 498 writes and 159 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

@@ -22,9 +22,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 5,
+      "added": 14,
       "assigned": 0,
-      "changed": 45,
+      "changed": 29,
       "moved": 0,
       "parts": 7,
       "removed": 0,
@@ -33,21 +33,37 @@
     "items": [
       {
         "kind": "landing",
-        "sentence": "tests/test_t121_v0111_quality_gates.py is now read by docs/instrument-census.json.",
+        "sentence": ".github/dependabot.yml is now read by tests/test_t126_sprint90_dogfood.py.",
         "subjects": [
-          "tests/test_t121_v0111_quality_gates.py",
-          "docs/instrument-census.json"
+          ".github/dependabot.yml",
+          "tests/test_t126_sprint90_dogfood.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/character_backends.py is now read by tests/test_t121_character_backends.py.",
+        "subjects": [
+          "tools/character_backends.py",
+          "tests/test_t121_character_backends.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/pbr_calibrate.py is now read by tests/test_t122_pbr_calibrate.py.",
+        "subjects": [
+          "tools/pbr_calibrate.py",
+          "tests/test_t122_pbr_calibrate.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "5 files added and 45 changed content, across 7 parts.",
+        "sentence": "14 files added and 29 changed content, across 7 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "3023260a6401e855951df761dab9fd93abc0af94",
-      "generatedAt": "2026-12-20T01:49:20.548Z"
+      "commit": "3ad3fb3b7fec3627acf0e336787f680e21397bb2",
+      "generatedAt": "2026-12-20T10:12:57.935Z"
     },
     "unchanged": false
   },
@@ -70,7 +86,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 21,
+      "either": 23,
       "partLabels": [
         "bin",
         "tools"
@@ -80,7 +96,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 15
+      "shared": 17
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -133,9 +149,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "3ad3fb3b7fec3627acf0e336787f680e21397bb2",
+  "commit": "04c1ccb2db1eb282eae7a90f75848dd7e7a11727",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (499 files); code in Python (330), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -164,12 +180,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 122
+          "files": 128
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 205
+          "files": 211
         }
       ],
       "runs": [
@@ -417,12 +433,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-20T10:12:57.935Z",
+  "generatedAt": "2026-12-24T02:49:25.469Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "99 writes and 58 reads use paths built at run time and are not named here.",
+    "102 writes and 58 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "489 writes and 154 reads go to a path their caller passes, not to this repository.",
+    "498 writes and 159 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -453,13 +469,13 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 153,
+  "testFiles": 159,
   "testedBy": {
     "bin": 0,
-    "tools": 68
+    "tools": 73
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 99,
+  "unnamedWrites": 102,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",
