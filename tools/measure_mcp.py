@@ -1606,7 +1606,12 @@ def _print_tools():
     print("sealed recorded trees: %s ($%s)" % (sealed_root(), ASSETS_ENV))
     for name in TOOL_ORDER:
         fn = globals()[name]
-        head = (fn.__doc__ or "").strip().splitlines()[0]
+        first_para = []
+        for ln in (fn.__doc__ or "").strip().splitlines():
+            if not ln.strip():
+                break
+            first_para.append(ln.strip())
+        head = " ".join(first_para)
         wrapped = WRAPPED[name] or "REFUSES - no in-scope instrument"
         print("  %-18s %s" % (name, head))
         print("  %-18s   wraps: %s" % ("", wrapped))

@@ -524,7 +524,7 @@ def validate_manifest(
 def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description="Audit a Living Pipeline Stack JSON manifest for commercial license and pin hygiene.",
-        epilog="Exit codes: 0 (pass), 1 (CLI usage), 4 (ANDON: policy refusal).",
+        epilog="Exit codes: 0 (pass), 2 (CLI usage error), 4 (ANDON: policy refusal).",
     )
     ap.add_argument("--manifest", required=True, help="Path to PIPELINE_STACK.json manifest.")
     ap.add_argument(
