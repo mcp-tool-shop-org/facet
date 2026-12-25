@@ -14,6 +14,9 @@ import re
 import subprocess
 import sys
 
+import pytest
+from mcp.server.mcpserver.exceptions import ToolError
+
 from conftest import REPO, TOOLS
 from measure_support import (MESHES, call, list_tools, measure_mcp, payload)
 
@@ -124,3 +127,88 @@ def test_t35_every_ratio_names_numerator_and_denominator():
     for key, pair in ratios.items():
         assert pair.get("numerator"), "%s names no numerator" % key
         assert pair.get("denominator"), "%s names no denominator" % key
+
+
+def test_t35_instrument_json_guards_spawn_errors_and_print_tools_joining(
+    tmp_path, monkeypatch, capsys
+):
+    # 1. _read_instrument_json rejects missing, empty, invalid, and non-dict JSON.
+    missing_json = tmp_path / "does_not_exist.json"
+    empty_json = tmp_path / "empty.json"
+    empty_json.write_text("", encoding="utf-8")
+    invalid_json = tmp_path / "invalid.json"
+    invalid_json.write_text("{broken", encoding="utf-8")
+    array_json = tmp_path / "array.json"
+    array_json.write_text("[1, 2, 3]", encoding="utf-8")
+    valid_json = tmp_path / "valid.json"
+    valid_json.write_text('{"ok": 1}', encoding="utf-8")
+
+    for bad_path, expected_msg in (
+        (missing_json, "unreadable or invalid JSON"),
+        (empty_json, "unreadable or invalid JSON"),
+        (invalid_json, "unreadable or invalid JSON"),
+        (array_json, "JSON root is not an object"),
+    ):
+        with pytest.raises(ToolError) as exc:
+            measure_mcp._read_instrument_json(
+                str(bad_path), "test_tool", "tools/verify/dummy.py"
+            )
+        text = str(exc.value)
+        assert "INSTRUMENT_FAILED" in text
+        assert expected_msg in text
+
+    assert measure_mcp._read_instrument_json(
+        str(valid_json), "test_tool", "tools/verify/dummy.py"
+    ) == {"ok": 1}
+
+    # 2. run_instrument silent non-zero exit produces the OOM/watchdog hint.
+    silent_script = tmp_path / "silent_exit.py"
+    silent_script.write_text("import sys\nsys.exit(7)\n", encoding="ascii")
+    monkeypatch.setattr(measure_mcp, "tool_path", lambda _rel: str(silent_script))
+    with pytest.raises(ToolError) as e_silent:
+        measure_mcp.run_instrument("verify/silent_exit.py", [], timeout=30)
+    silent_msg = str(e_silent.value)
+    assert "INSTRUMENT_FAILED" in silent_msg
+    assert "exited 7" in silent_msg
+    assert "produced no stdout/stderr" in silent_msg
+    assert "possible OOM kill" in silent_msg
+
+    # 3. run_instrument negative signal exit includes signal number in hint.
+    monkeypatch.setattr(
+        measure_mcp.subprocess,
+        "run",
+        lambda *_a, **_kw: subprocess.CompletedProcess(
+            args=[], returncode=-9, stdout=b"", stderr=b""
+        ),
+    )
+    with pytest.raises(ToolError) as e_sig:
+        measure_mcp.run_instrument("verify/sig_exit.py", [], timeout=30)
+    sig_msg = str(e_sig.value)
+    assert "INSTRUMENT_FAILED" in sig_msg
+    assert "terminated by signal 9" in sig_msg
+    assert "produced no stdout/stderr" in sig_msg
+
+    # 4. run_instrument spawn OSError raises structured INSTRUMENT_FAILED.
+    def _raise_spawn_oserror(*_a, **_kw):
+        raise OSError("cannot spawn interpreter")
+
+    monkeypatch.setattr(measure_mcp.subprocess, "run", _raise_spawn_oserror)
+    with pytest.raises(ToolError) as e_os:
+        measure_mcp.run_instrument("verify/missing.py", [], timeout=30)
+    os_msg = str(e_os.value)
+    assert "INSTRUMENT_FAILED" in os_msg
+    assert "could not execute" in os_msg
+    assert "cannot spawn interpreter" in os_msg
+
+    # 5. _print_tools() joins multi-line first-paragraph summaries into one line.
+    rc = measure_mcp._print_tools()
+    assert rc == 0
+    printed = capsys.readouterr().out
+    assert (
+        "Where did this pixel's colour come from - projected, synthesised, or dilated?"
+        in printed
+    )
+    assert (
+        "Does this recorded output still reproduce from its recorded parameters? - the COMPARE half."
+        in printed
+    )

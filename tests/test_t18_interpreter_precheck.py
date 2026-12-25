@@ -24,7 +24,7 @@ import sys
 import pytest
 
 from conftest import (REPO, REQUIRED_CHILD_MODULES, interpreter_refusal,
-                      probe_child_modules)
+                      probe_child_modules, probe_child_modules_detail)
 
 
 def test_t18_probe_passes_on_this_interpreter():
@@ -101,3 +101,57 @@ def test_t18_required_set_is_not_silently_empty():
     # pair" conftest's table names as the reason a wrong interpreter reads as a
     # partial green rather than an obvious environment error.
     assert "record_index" in REQUIRED_CHILD_MODULES
+
+
+def test_t18_probe_failure_reports_probe_error_not_all_modules(monkeypatch):
+    """When the probe subprocess itself fails, report the probe failure cleanly
+    instead of claiming every individual module failed import."""
+    import conftest as ct
+
+    def _raise_oserror(*_args, **_kwargs):
+        raise OSError("missing binary")
+
+    monkeypatch.setattr(ct.subprocess, "run", _raise_oserror)
+    missing, details = probe_child_modules_detail(r"C:\bad\python.exe")
+    assert missing == ("__probe__",)
+    assert "__probe__" in details and "OSError" in details["__probe__"]
+    msg = interpreter_refusal(r"C:\bad\python.exe", missing, details=details)
+    assert "ANDON: could not probe this interpreter for required modules" in msg
+    assert "missing binary" in msg
+    assert "cannot import numpy" not in msg
+    assert "E17 Ruling 2" in msg
+
+    def _raise_timeout(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(cmd=["python"], timeout=5)
+
+    monkeypatch.setattr(ct.subprocess, "run", _raise_timeout)
+    missing_to, details_to = probe_child_modules_detail(r"C:\slow\python.exe", timeout=5)
+    assert missing_to == ("__probe__",)
+    assert "TimeoutExpired after 5s" in details_to["__probe__"]
+
+    monkeypatch.setattr(
+        ct.subprocess,
+        "run",
+        lambda *_a, **_kw: subprocess.CompletedProcess(
+            args=["python"], returncode=2, stdout=b"", stderr=b"fatal init error"
+        ),
+    )
+    missing_rc, details_rc = probe_child_modules_detail(r"C:\broken\python.exe")
+    assert missing_rc == ("__probe__",)
+    assert "child exited 2: fatal init error" in details_rc["__probe__"]
+
+    monkeypatch.setattr(
+        ct.subprocess,
+        "run",
+        lambda *_a, **_kw: subprocess.CompletedProcess(
+            args=["python"], returncode=0, stdout=b"not-json", stderr=b""
+        ),
+    )
+    missing_bad, details_bad = probe_child_modules_detail(r"C:\garbled\python.exe")
+    assert missing_bad == ("__probe__",)
+    assert "unparseable probe output: not-json" in details_bad["__probe__"]
+    msg_bad = interpreter_refusal(
+        r"C:\garbled\python.exe", missing_bad, details=details_bad
+    )
+    assert "ANDON: could not probe this interpreter for required modules" in msg_bad
+    assert "unparseable probe output: not-json" in msg_bad

@@ -19,6 +19,7 @@ for _p in (_FUZZ, _TOOLS):
 import canon_gate  # noqa: E402
 import canon_worksheet  # noqa: E402
 import fuzz_facet  # noqa: E402
+import pipeline_stack_audit  # noqa: E402
 import subject_profile  # noqa: E402
 
 
@@ -81,6 +82,46 @@ def test_fuzz_corpus_valid_and_edge_inputs():
             },
         }),
         _payload(4, {"CLAUDE.md": "abc", "README.md": "def"}),
+        _payload(5, {
+            "schema_version": "1.0.0",
+            "updated_at": "2026-12-24T00:00:00Z",
+            "owner_policy": {
+                "allowed_spdx": ["MIT", "Apache-2.0"],
+                "conditional_tracked_spdx": [],
+                "denied_spdx": ["CC-BY-NC-4.0"],
+                "territorial_exclusions": ["EU"],
+                "require_separate_code_and_weights_audit": True,
+                "gpl_isolation_mode": "os_subprocess_only",
+            },
+            "hf_checkpoints": [{
+                "id": "demo_hf",
+                "status": "active",
+                "revision": "a" * 40,
+                "license_code": "MIT",
+                "license_weights": "MIT",
+                "commercial_ok": True,
+                "files": [{"path": "m.safetensors", "sha256": "b" * 64}],
+                "re_audit_due": "2099-01-01",
+            }],
+            "local_checkpoints": [{
+                "id": "demo_local",
+                "sha256": "c" * 64,
+                "license_weights": "Apache-2.0",
+                "commercial_ok": True,
+                "re_audit_due": "2099-01-01",
+            }],
+            "research_repos": [{
+                "id": "demo_repo",
+                "spdx": "MIT",
+                "isolation": "in_process",
+                "head_sha": "d" * 40,
+                "re_audit_due": "2099-01-01",
+            }],
+            "toolchains": [],
+            "dependabot_sync": {"repos": []},
+            "audit_gates": {"on_expired_reaudit": "warn_bridge_task"},
+            "dogfood_findings": [],
+        }),
         bytes([16]) + (
             "## NAMED\n| N1 | **a steel blade** |\n## NOTES\n"
             "[leg 1] determinism\n[leg 2] counts\n[leg 3] pointers\n"
@@ -212,4 +253,104 @@ def test_fuzz_deterministic_pseudo_random_bytes():
     for length in range(1, 129):
         buf = bytes(rng.choice(alphabet) for _ in range(length))
         fuzz_facet.TestOneInput(buf)
-        fuzz_facet.TestOneInput(bytes([length % 5]) + buf)
+        fuzz_facet.TestOneInput(bytes([length % 6]) + buf)
+
+
+def test_fuzz_malformed_pipeline_stack_manifests_refuse_with_exit_4(monkeypatch):
+    base = {
+        "schema_version": "1.0.0",
+        "updated_at": "2026-12-24T00:00:00Z",
+        "owner_policy": {
+            "allowed_spdx": ["MIT"],
+            "conditional_tracked_spdx": [],
+            "denied_spdx": ["CC-BY-NC-4.0"],
+            "territorial_exclusions": ["EU"],
+            "require_separate_code_and_weights_audit": True,
+            "gpl_isolation_mode": "os_subprocess_only",
+        },
+        "hf_checkpoints": [],
+        "local_checkpoints": [],
+        "research_repos": [],
+        "toolchains": [],
+        "dependabot_sync": {"repos": []},
+        "audit_gates": {},
+        "dogfood_findings": [],
+    }
+    assert pipeline_stack_audit.validate_manifest(base)["ok"] is True
+    fuzz_facet.TestOneInput(_payload(5, base))
+
+    malformed_manifests = [
+        None,
+        42,
+        "manifest",
+        ["not-a-dict"],
+        {},
+        dict(base, schema_version="2.0.0"),
+        dict(base, owner_policy="not-a-dict"),
+        dict(base, hf_checkpoints="not-a-list"),
+        dict(base, local_checkpoints=123),
+        dict(base, research_repos={"bad": True}),
+        dict(base, toolchains="bad"),
+        dict(base, dogfood_findings="bad"),
+        dict(base, audit_gates=["bad"]),
+        dict(base, dependabot_sync=["bad"]),
+        dict(base, hf_checkpoints=["not-a-dict"]),
+        dict(base, local_checkpoints=["not-a-dict"]),
+        dict(base, research_repos=["not-a-dict"]),
+        dict(base, dependabot_sync={"repos": ["not-a-dict"]}),
+        dict(base, owner_policy=dict(base["owner_policy"], allowed_spdx="MIT")),
+        dict(
+            base,
+            hf_checkpoints=[{
+                "id": "bad_rev",
+                "revision": "not-40-hex",
+                "license_code": "MIT",
+                "license_weights": "MIT",
+                "commercial_ok": True,
+                "files": [],
+            }],
+        ),
+        dict(
+            base,
+            hf_checkpoints=[{
+                "id": "bad_files_item",
+                "revision": "a" * 40,
+                "license_code": "MIT",
+                "license_weights": "MIT",
+                "commercial_ok": True,
+                "files": ["not-a-dict"],
+                "re_audit_due": "2099-01-01",
+            }],
+        ),
+        dict(
+            base,
+            research_repos=[{
+                "id": "gpl_inproc",
+                "spdx": "MIT",
+                "isolation": "in_process",
+                "dependency_flags": ["gpl3-subtree:x"],
+                "head_sha": "a" * 40,
+            }],
+        ),
+    ]
+    for bad in malformed_manifests:
+        fuzz_facet.TestOneInput(_payload(5, bad))
+        with pytest.raises(SystemExit) as exc:
+            pipeline_stack_audit.validate_manifest(bad)
+        assert exc.value.code == 4
+
+    # Can-fail proof: selector 5 must NOT swallow unexpected exceptions or non-4 exits.
+    def _raise_type_error(_doc):
+        raise TypeError("simulated unexpected bug")
+
+    monkeypatch.setattr(pipeline_stack_audit, "validate_manifest", _raise_type_error)
+    with pytest.raises(TypeError, match="simulated unexpected bug"):
+        fuzz_facet.TestOneInput(_payload(5, base))
+
+    def _raise_exit_2(_doc):
+        raise SystemExit(2)
+
+    monkeypatch.setattr(pipeline_stack_audit, "validate_manifest", _raise_exit_2)
+    with pytest.raises(SystemExit) as e2:
+        fuzz_facet.TestOneInput(_payload(5, base))
+    assert e2.value.code == 2

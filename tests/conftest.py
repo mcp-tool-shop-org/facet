@@ -126,13 +126,13 @@ def probe_child_modules_detail(interpreter, modules=REQUIRED_CHILD_MODULES,
         p = subprocess.run([str(interpreter), "-c", _PROBE_SRC, *modules],
                            capture_output=True, timeout=timeout)
     except OSError as exc:
-        return tuple(modules), {"__probe__": "OSError: %s" % exc}
+        return ("__probe__",), {"__probe__": "OSError: %s" % exc}
     except subprocess.TimeoutExpired:
-        return tuple(modules), {
+        return ("__probe__",), {
             "__probe__": "TimeoutExpired after %ds" % timeout}
     if p.returncode != 0:
         err = _ascii_tail(p.stderr) or _ascii_tail(p.stdout) or "(no output)"
-        return tuple(modules), {
+        return ("__probe__",), {
             "__probe__": "child exited %d: %s" % (p.returncode, err)}
     try:
         data = json.loads(p.stdout.decode("ascii", errors="replace"))
@@ -142,7 +142,7 @@ def probe_child_modules_detail(interpreter, modules=REQUIRED_CHILD_MODULES,
             raise ValueError("unexpected probe payload types")
     except (ValueError, KeyError, TypeError):
         raw = _ascii_tail(p.stdout) or _ascii_tail(p.stderr) or "(empty)"
-        return tuple(modules), {
+        return ("__probe__",), {
             "__probe__": "unparseable probe output: %s" % raw}
     return tuple(str(m) for m in miss), {str(k): str(v) for k, v in errs.items()}
 
@@ -159,9 +159,25 @@ def interpreter_refusal(interpreter, missing, details=None):
     if details:
         lines = ["    %s: %s" % (k, details[k]) for k in sorted(details)]
         detail_block = "  details:\n" + "\n".join(lines) + "\n"
+    is_probe_failure = (
+        (details is not None and "__probe__" in details)
+        or tuple(missing) == ("__probe__",)
+    )
+    if is_probe_failure:
+        probe_err = (details or {}).get("__probe__", "unknown probe error")
+        headline = (
+            "ANDON: could not probe this interpreter for required modules "
+            "(%s), so the tools this suite tests cannot run at all."
+            % probe_err
+        )
+    else:
+        headline = (
+            "ANDON: this interpreter cannot import %s, so the tools this suite "
+            "tests cannot run at all."
+            % ", ".join(missing)
+        )
     return (
-        "ANDON: this interpreter cannot import %s, so the tools this suite "
-        "tests cannot run at all.\n"
+        "%s\n"
         "  interpreter: %s\n"
         "%s"
         "  Run with the project environment instead:\n"
@@ -176,7 +192,7 @@ def interpreter_refusal(interpreter, missing, details=None):
         "  with import tracebacks - 7 failed / 20 passed, measured at two\n"
         "  seats. That reads as a suite defect instead of an environment one.\n"
         "  [E17 Ruling 2]"
-        % (", ".join(missing), interpreter, detail_block))
+        % (headline, interpreter, detail_block))
 
 
 def pytest_sessionstart(session):
