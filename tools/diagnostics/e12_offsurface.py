@@ -76,6 +76,8 @@ else:
     v_ext = ext[2] * args.margin
     how = "fit-axis height: v_ext = z extent %.6f * margin %.4f" % (ext[2], args.margin)
 one_px = v_ext / H
+if one_px <= 0.0:
+    raise SystemExit("ANDON: derived emit pixel size one_px <= 0 (degenerate mesh extent)")
 lab = args.label or os.path.basename(os.path.abspath(args.prep))
 print("[off] %s | canonical extent %s" % (lab, [round(float(x), 5) for x in ext]), flush=True)
 print("[off] %s" % how, flush=True)
@@ -89,6 +91,8 @@ pos = np.asarray(np.load(J(args.prep, "pos.npy"), mmap_mode="r"), dtype=np.float
 uv = np.asarray(np.load(J(args.prep, "mask.npy"), mmap_mode="r")[..., 0]) > 0.5
 lo, hi = np.array(meta["lo"]), np.array(meta["hi"])
 ys, xs = np.where(uv)
+if len(ys) == 0:
+    raise SystemExit("ANDON: mask.npy contains zero valid texels")
 k = np.random.default_rng(args.seed).choice(len(ys), min(args.sample, len(ys)), replace=False)
 P = (lo + pos[ys[k], xs[k]] * (hi - lo)) * s
 d = rs.compute_distance(o3d.core.Tensor(P.astype(np.float32))).numpy().astype(np.float64)

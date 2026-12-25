@@ -1,4 +1,4 @@
-"""The Gate 1 sheet — reference | asset | provenance | error, at the Director's zoom.
+"""The Gate 1 sheet - reference | asset | provenance | error, at the Director's zoom.
 
 The cheapest diagnostic in this repo and the one E07 ran four arms without: put the asset next
 to the thing it is supposed to look like, with where every texel came from and where it
@@ -23,7 +23,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--twins", required=True)
 ap.add_argument("--asset", required=True)
 ap.add_argument("--prov", required=True)
-ap.add_argument("--masks", required=True, help="exact silhouettes, for the error denominator")
+ap.add_argument("--masks", required=False, default=None,
+                help="exact silhouettes, for the error denominator (required unless --no-error)")
 ap.add_argument("--views", default="4,5,6",
                 help="row keys substituted into the patterns below. Integers on the "
                      "character path; any token works, so an elevated camera can be named "
@@ -53,6 +54,8 @@ ap.add_argument("--crop", default=None, help="y0,y1,x0,x1 in the 752x1024 frame"
 ap.add_argument("--scale", type=float, default=1.0)
 ap.add_argument("--out-json")
 args = ap.parse_args()
+if not args.no_error and not args.masks:
+    ap.error("--masks is required unless --no-error is passed")
 
 
 def lab(rgb):
@@ -68,7 +71,7 @@ def lab(rgb):
 
 
 def heat(d, vmax=40.0):
-    """ΔE -> perceptual ramp. Dark = agrees, white-hot = disagrees."""
+    """dE -> perceptual ramp. Dark = agrees, white-hot = disagrees."""
     t = np.clip(d / vmax, 0, 1)
     r = np.clip(2.2 * t, 0, 1)
     g = np.clip(2.2 * t - 0.7, 0, 1)
@@ -100,12 +103,22 @@ for k in VIEWS:
         dE = np.linalg.norm(lab(ast) - lab(ref), axis=-1)
         err = heat(dE)
         err[~sil] = 20                  # outside the silhouette is not the asset's business
-        stats[str(k)] = {"figure_px": int(sil.sum()),
-                         "dE_median": round(float(np.median(dE[sil])), 2),
-                         "dE_mean": round(float(dE[sil].mean()), 2),
-                         "dE_p90": round(float(np.percentile(dE[sil], 90)), 2),
-                         "pct_over_10": round(float((dE[sil] > 10).mean() * 100), 1),
-                         "pct_over_23": round(float((dE[sil] > 23).mean() * 100), 1)}
+        fig_px = int(sil.sum())
+        if fig_px == 0:
+            stats[str(k)] = {"figure_px": 0,
+                             "dE_median": None,
+                             "dE_mean": None,
+                             "dE_p90": None,
+                             "pct_over_10": None,
+                             "pct_over_23": None}
+        else:
+            vals = dE[sil]
+            stats[str(k)] = {"figure_px": fig_px,
+                             "dE_median": round(float(np.median(vals)), 2),
+                             "dE_mean": round(float(vals.mean()), 2),
+                             "dE_p90": round(float(np.percentile(vals, 90)), 2),
+                             "pct_over_10": round(float((vals > 10).mean() * 100), 1),
+                             "pct_over_23": round(float((vals > 23).mean() * 100), 1)}
         panels.append(err)
     if args.crop:
         y0, y1, x0, x1 = [int(v) for v in args.crop.split(",")]
@@ -126,17 +139,21 @@ if not args.no_error:
     cols.append("ERROR (dE heat)")
 print(f"[sheet] wrote {args.out}  {sheet.shape[1]}x{sheet.shape[0]}")
 print(f"[sheet] columns: {' | '.join(cols)}")
-print("[sheet] provenance: GREEN = reference/stage1 · BLUE = brush · ORANGE = dilation")
+print("[sheet] provenance: GREEN = reference/stage1 | BLUE = brush | ORANGE = dilation")
 if args.owner:
     print("[sheet] owner: one colour per camera, GREY = dilation (no owner)")
 if args.no_error:
-    print("[sheet] NO ERROR COLUMN — these cameras have no per-pixel reference, and a dE "
+    print("[sheet] NO ERROR COLUMN - these cameras have no per-pixel reference, and a dE "
           "against a different camera is not an error")
 print(f"[sheet] rows: views {', '.join(str(v) for v in VIEWS)}")
 for k, s in stats.items():
-    print(f"[sheet]   view {k}: dE median {s['dE_median']:>5}  mean {s['dE_mean']:>5}  "
-          f"p90 {s['dE_p90']:>5}  over-10 {s['pct_over_10']:>5}%  over-23 {s['pct_over_23']:>4}%")
+    if s["figure_px"] == 0:
+        print(f"[sheet]   view {k}: figure_px 0 (empty silhouette, no dE stats)")
+    else:
+        print(f"[sheet]   view {k}: dE median {s['dE_median']:>5}  mean {s['dE_mean']:>5}  "
+              f"p90 {s['dE_p90']:>5}  over-10 {s['pct_over_10']:>5}%  over-23 {s['pct_over_23']:>4}%")
 if args.out_json:
+    os.makedirs(os.path.dirname(os.path.abspath(args.out_json)), exist_ok=True)
     with open(args.out_json, "w") as _fh:
         json.dump(stats, _fh, indent=1)
     print(f"[sheet] wrote {args.out_json}")

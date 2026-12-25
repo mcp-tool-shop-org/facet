@@ -73,17 +73,25 @@ def read_glb(path):
     magic, version, total_len = struct.unpack_from("<III", raw, 0)
     if magic != GLB_MAGIC or version != GLB_VERSION:
         raise SystemExit(f"ANDON: invalid glTF 2.0 GLB: {p}")
-    end = min(total_len, len(raw))
+    if total_len < 12 or total_len > len(raw):
+        raise SystemExit(
+            f"ANDON: truncated GLB file (header length {total_len} vs {len(raw)} bytes): {p}"
+        )
     off = 12
     doc = None
     bin_chunk = b""
-    while off + 8 <= end:
+    while off + 8 <= total_len:
         clen, ctype = struct.unpack_from("<II", raw, off)
         off += 8
+        if off + clen > total_len:
+            raise SystemExit(f"ANDON: truncated GLB chunk in {p}")
         payload = raw[off : off + clen]
         off += clen
         if ctype == CHUNK_JSON:
-            doc = json.loads(payload.decode("utf-8"))
+            try:
+                doc = json.loads(payload.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise SystemExit(f"ANDON: invalid GLB JSON chunk in {p}: {exc}") from exc
         elif ctype == CHUNK_BIN:
             bin_chunk = payload
     if not isinstance(doc, dict):
@@ -122,18 +130,39 @@ def write_glb(path, doc, bin_bytes):
 def read_accessor(doc, bin_bytes, acc_idx):
     accs = doc.get("accessors") or []
     bvs = doc.get("bufferViews") or []
-    acc = accs[int(acc_idx)]
-    bv = bvs[int(acc["bufferView"])]
-    comp = int(acc["componentType"])
-    atype = acc["type"]
+    idx = int(acc_idx)
+    if idx < 0 or idx >= len(accs):
+        raise SystemExit(f"ANDON: accessor index out of range: {idx}")
+    acc = accs[idx]
+    bv_idx = acc.get("bufferView")
+    if bv_idx is None or int(bv_idx) < 0 or int(bv_idx) >= len(bvs):
+        raise SystemExit(f"ANDON: accessor {idx} missing valid bufferView")
+    bv = bvs[int(bv_idx)]
+    comp = acc.get("componentType")
+    atype = acc.get("type")
+    if comp not in COMP_DTYPES:
+        raise SystemExit(f"ANDON: unsupported componentType {comp}")
+    if atype not in TYPE_COUNTS:
+        raise SystemExit(f"ANDON: unsupported accessor type {atype}")
     dtype = COMP_DTYPES[comp]
     n_comp = TYPE_COUNTS[atype]
     count = int(acc.get("count", 0))
+    if count < 0:
+        raise SystemExit(f"ANDON: negative accessor count {count}")
     elem = dtype.itemsize * n_comp
     stride = int(bv.get("byteStride") or elem)
-    base = int(bv.get("byteOffset", 0)) + int(acc.get("byteOffset", 0))
+    if stride < elem:
+        raise SystemExit(f"ANDON: invalid byteStride {stride} < {elem}")
+    bv_off = int(bv.get("byteOffset", 0))
+    acc_off = int(acc.get("byteOffset", 0))
+    base = bv_off + acc_off
+    if bv_off < 0 or acc_off < 0 or base < 0:
+        raise SystemExit(f"ANDON: negative accessor byteOffset {base}")
     if count == 0:
         return np.zeros((0, n_comp), dtype=dtype)
+    end = base + (count - 1) * stride + elem
+    if end > len(bin_bytes):
+        raise SystemExit(f"ANDON: accessor {idx} extends past BIN length")
     if stride == elem:
         return np.frombuffer(bin_bytes, dtype=dtype, count=count * n_comp, offset=base).reshape((count, n_comp)).copy()
     out = np.empty((count, n_comp), dtype=dtype)

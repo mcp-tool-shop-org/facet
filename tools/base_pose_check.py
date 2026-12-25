@@ -155,6 +155,8 @@ def analyze_base_pose(glb_path):
         classification = "CLEAR_APOSE"
     elif (not hip_clear) and (not axilla_clear):
         classification = "HIP_AND_AXILLA_BRIDGE_RISK"
+    elif not hip_clear:
+        classification = "HIP_BRIDGE_RISK"
     else:
         classification = "AXILLA_BRIDGE_RISK"
 

@@ -6,8 +6,8 @@ importing open3d, lightning, torch, or UniRig modules:
   2. Attention backend rewrite: recursively rewrite flash_attention_2 to sdpa and
      patch AutoModelForCausalLM.from_config.
   3. Scoped torch.load allowlist: allow weights_only=False only for checkpoint files
-     whose resolved POSIX path sits under models--VAST-AI--UniRig, --unirig-repo,
-     or --model-dir (rejecting traversal segments and disallowed extensions).
+     whose resolved POSIX path sits under <trusted_hf_hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/...,
+     --unirig-repo, or --model-dir (rejecting traversal segments and disallowed extensions).
   4. ARWriter patch: force user_mode=False and output_dir=None so skeleton inference
      emits predict_skeleton.npz beside raw_data.npz.
 
@@ -22,10 +22,19 @@ import runpy
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 TRUSTED_EXTS = (".ckpt", ".safetensors", ".pt")
 TRUSTED_HUB_MARKER = "models--VAST-AI--UniRig"
+STUDIO_HF_CACHE_ROOTS = (
+    "C:/AI-Models/hf-cache-hot",
+    "C:/AI-Models/hf-cache-hot/hub",
+    "E:/AI-Models/hf-cache",
+    "E:/AI-Models/hf-cache/hub",
+    "E:/AI-Models/hf-cache-hot",
+    "E:/AI-Models/hf-cache-hot/hub",
+)
 
 
 def rewrite_attn_to_sdpa(cfg):
@@ -67,7 +76,58 @@ def _is_under_root(candidate_norm, root_str):
     return bool(root_norm) and cand_low.startswith(root_norm + "/")
 
 
-def is_trusted_unirig_checkpoint(path_str, unirig_repo=None, model_dir=None):
+def _trusted_hf_hub_roots(extra_roots=None):
+    """Return trusted Hugging Face hub cache root directories."""
+    roots = []
+    for env_key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            roots.append(val)
+    hf_home = os.environ.get("HF_HOME", "").strip()
+    if hf_home:
+        roots.append(os.path.join(hf_home, "hub"))
+        roots.append(hf_home)
+    try:
+        roots.append(str(Path.home() / ".cache" / "huggingface" / "hub"))
+    except (OSError, RuntimeError):
+        pass
+    roots.extend(STUDIO_HF_CACHE_ROOTS)
+    if extra_roots:
+        if isinstance(extra_roots, str):
+            roots.append(extra_roots)
+        else:
+            roots.extend(extra_roots)
+    out = []
+    seen = set()
+    for r in roots:
+        if not isinstance(r, str) or not r.strip() or _has_traversal(r):
+            continue
+        raw = posixpath.normpath(r.strip().replace("\\", "/")).rstrip("/")
+        for cand in (raw, _normalize_posix(raw).rstrip("/")):
+            key = cand.lower()
+            if cand and key not in seen:
+                seen.add(key)
+                out.append(cand)
+    return out
+
+
+def _is_under_trusted_hf_snapshot(candidate_norm, hub_roots):
+    """Require <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/<file>."""
+    cand_low = candidate_norm.rstrip("/").lower()
+    marker_low = TRUSTED_HUB_MARKER.lower()
+    for root in hub_roots:
+        prefix = root.rstrip("/").lower() + "/" + marker_low + "/"
+        if cand_low.startswith(prefix):
+            rel = cand_low[len(prefix):]
+            rel_parts = [p for p in rel.split("/") if p]
+            if len(rel_parts) >= 3 and rel_parts[0] == "snapshots" and rel_parts[1]:
+                return True
+    return False
+
+
+def is_trusted_unirig_checkpoint(
+    path_str, unirig_repo=None, model_dir=None, trusted_cache_roots=None
+):
     """Return True only for checkpoint files under allowed UniRig roots."""
     if not isinstance(path_str, str) or not path_str.strip():
         return False
@@ -91,9 +151,9 @@ def is_trusted_unirig_checkpoint(path_str, unirig_repo=None, model_dir=None):
     if _has_traversal(resolved):
         return False
 
+    hub_roots = _trusted_hf_hub_roots(trusted_cache_roots)
     for check_str in (cleaned, resolved):
-        parts = [p for p in check_str.split("/") if p]
-        if TRUSTED_HUB_MARKER in parts[:-1]:
+        if _is_under_trusted_hf_snapshot(check_str, hub_roots):
             return True
         if _is_under_root(check_str, unirig_repo):
             return True
@@ -223,6 +283,12 @@ def _run_high_level_stage(ns):
             ],
         )
         skel_fbx = stem_dir / "skeleton.fbx"
+        pred_npz = stem_dir / "predict_skeleton.npz"
+        if pred_npz.is_file():
+            pred_npz.unlink()
+        root_npz = cache_dir / "predict_skeleton.npz"
+        pre_root_mtime = root_npz.stat().st_mtime_ns if root_npz.is_file() else None
+        start_ns = time.time_ns()
         _run_child_stage(
             unirig_repo,
             model_dir,
@@ -236,15 +302,31 @@ def _run_high_level_stage(ns):
                 "--npz_dir=%s" % str(cache_dir),
             ],
         )
-        pred_npz = stem_dir / "predict_skeleton.npz"
         if not pred_npz.is_file():
-            for cand in cache_dir.rglob("predict_skeleton.npz"):
-                shutil.copy2(str(cand), str(pred_npz))
-                break
+            stem_cands = []
+            for cand in stem_dir.rglob("predict_skeleton.npz"):
+                try:
+                    mtime = cand.stat().st_mtime_ns
+                except OSError:
+                    continue
+                if mtime >= start_ns:
+                    stem_cands.append((mtime, str(cand), cand))
+            if stem_cands:
+                stem_cands.sort(key=lambda item: (item[0], item[1]), reverse=True)
+                shutil.copy2(str(stem_cands[0][2]), str(pred_npz))
+            elif root_npz.is_file():
+                try:
+                    root_mtime = root_npz.stat().st_mtime_ns
+                except OSError:
+                    root_mtime = None
+                if root_mtime is not None and (
+                    pre_root_mtime is None or root_mtime > pre_root_mtime
+                ):
+                    shutil.copy2(str(root_npz), str(pred_npz))
         if not pred_npz.is_file():
             raise SystemExit(
-                "ANDON: UniRig skeleton stage did not write predict_skeleton.npz under %s"
-                % cache_dir
+                "ANDON: UniRig skeleton stage did not write a fresh predict_skeleton.npz under %s"
+                % stem_dir
             )
         shutil.copy2(str(work_glb), str(ns.out_glb))
         return

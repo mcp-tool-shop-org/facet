@@ -155,7 +155,7 @@ REPO = facet_index.REPO
 
 # This server's own version, NOT the facet-mcp package version: the package
 # publishes the record server and its number is pinned across four sites by
-# T27. ⚑ CORRECTED 2026-08-09: this module IS in the wheel now. It read "this
+# T27. [!] CORRECTED 2026-08-09: this module IS in the wheel now. It read "this
 # module is deliberately NOT in the wheel - whether it joins a release is the
 # Director's", and he ruled it in ("facet-measure is what the publish is
 # waiting for"), so py-modules carries it alongside the instruments it invokes.
@@ -189,8 +189,8 @@ def sealed_root():
 
 
 def under_sealed_root(path):
-    root = sealed_root()
-    p = os.path.abspath(path)
+    root = os.path.normcase(os.path.realpath(sealed_root()))
+    p = os.path.normcase(os.path.realpath(path))
     try:
         return os.path.commonpath([root, p]) == root
     except ValueError:                     # different drives - not under it
@@ -342,7 +342,7 @@ def tool_path(rel):
     site-packages and `diagnostics/` and `verify/` sit in it too, because
     pyproject packages them. Nothing here asks where the record is.
 
-    ⚠ AND E24's OWN FIX IS THE WRONG REMEDY HERE - this is the distinction the
+    NOTE: AND E24's OWN FIX IS THE WRONG REMEDY HERE - this is the distinction the
     whole repair turns on. `facet_index.RECORD_MARKERS` keys on the CORPUS, and
     `facet_index.py` says in its own comment that neither marker can appear in
     an install: corpus cannot ship. INSTRUMENTS ARE CODE AND DO SHIP. Routing
@@ -378,7 +378,7 @@ def run_instrument(rel, args, timeout=3600):
             # installed caller wants, since it passes absolute subject paths.
             # In a checkout REPO is the repo root, so behaviour there is
             # unchanged. Deliberate, not incidental.
-            cwd=REPO, capture_output=True, timeout=timeout)
+            cwd=facet_index.REPO, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         _raise(MeasureError(
             "INSTRUMENT_FAILED",
@@ -553,7 +553,20 @@ def mesh_stats(
             "Its output shape changed under this server; run it directly."))
     blob_text = "\n".join(lines[starts[-1]:])
     end = blob_text.rfind("}")
-    blob = json.loads(blob_text[:end + 1])
+    if end < 0:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats printed an unterminated JSON blob",
+            "Its output shape changed under this server; run it directly."))
+    try:
+        blob = json.loads(blob_text[:end + 1])
+    except ValueError as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats printed invalid JSON: %s" % exc,
+            "Its output shape changed under this server; run it directly."))
+    if not isinstance(blob, dict):
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats JSON root is not an object",
+            "Its output shape changed under this server; run it directly."))
     if len(blob.get("meshes", [])) != 1:
         _raise(MeasureError(
             "INTERNAL",
@@ -916,6 +929,108 @@ def offsurface_rate(
     return doc
 
 
+def _resolve_regions_spec(regions):
+    """Accept inline 'name:cx,cy,r;...' or a JSON file path, returning (cli_spec, param_val)."""
+    raw = regions.strip()
+    if not raw:
+        _raise(MeasureError(
+            "BAD_ARGUMENT", "regions spec is empty",
+            "Pass 'name:cx,cy,r;...' or a JSON region file path, or omit regions."))
+    if raw.lower().endswith(".json") or os.path.isfile(raw):
+        _need_file(raw, "the regions JSON file",
+                   "Pass an existing region JSON file or an inline 'name:cx,cy,r;...' string.")
+        try:
+            with open(raw, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError) as exc:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "unreadable regions JSON %s: %s" % (raw, exc),
+                "Expected a JSON object {name: [cx, cy, r]} or list of "
+                "{name, cx, cy, r} entries."))
+        entries = []
+        if isinstance(data, dict):
+            for name, val in data.items():
+                if isinstance(val, (list, tuple)) and len(val) == 3:
+                    cx, cy, r = val
+                elif isinstance(val, dict):
+                    cx = val.get("cx", val.get("x"))
+                    cy = val.get("cy", val.get("y"))
+                    r = val.get("r", val.get("radius"))
+                else:
+                    _raise(MeasureError(
+                        "BAD_ARGUMENT", "invalid region entry for %r" % (name,),
+                        "Each region must specify [cx, cy, r] or {cx, cy, r}."))
+                entries.append((str(name), cx, cy, r))
+        elif isinstance(data, list):
+            for item in data:
+                if not isinstance(item, dict) or not item.get("name"):
+                    _raise(MeasureError(
+                        "BAD_ARGUMENT", "invalid region list item: %r" % (item,),
+                        "Each list item must be {name, cx, cy, r}."))
+                entries.append((
+                    str(item["name"]),
+                    item.get("cx", item.get("x")),
+                    item.get("cy", item.get("y")),
+                    item.get("r", item.get("radius")),
+                ))
+        else:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "regions JSON must be a dict or list",
+                "Expected {name: [cx, cy, r]} or [{name, cx, cy, r}]."))
+        if not entries:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "regions JSON contains no regions",
+                "Add at least one region or omit the regions argument."))
+        parts = []
+        for name, cx, cy, r in entries:
+            if not name or ":" in name or ";" in name:
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "invalid region name %r" % (name,),
+                    "Region names must be non-empty and exclude ':' and ';'."))
+            try:
+                cxf, cyf, rf = float(cx), float(cy), float(r)
+            except (TypeError, ValueError):
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "non-numeric coordinates for region %r" % (name,),
+                    "cx, cy, and r must be finite numbers with r > 0."))
+            if not (math.isfinite(cxf) and math.isfinite(cyf) and math.isfinite(rf) and rf > 0):
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "invalid coordinates for region %r" % (name,),
+                    "cx, cy, and r must be finite numbers with r > 0."))
+            parts.append("%s:%g,%g,%g" % (name, cxf, cyf, rf))
+        return ";".join(parts), os.path.abspath(raw)
+
+    parts = []
+    for tok in [s.strip() for s in raw.split(";") if s.strip()]:
+        if ":" not in tok:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid inline region spec %r" % (tok,),
+                "Use 'name:cx,cy,r;...' or pass an existing JSON region file path."))
+        name, rest = tok.split(":", 1)
+        coords = [c.strip() for c in rest.split(",")]
+        if not name.strip() or len(coords) != 3:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid inline region spec %r" % (tok,),
+                "Each region must have format 'name:cx,cy,r'."))
+        try:
+            cxf, cyf, rf = [float(c) for c in coords]
+        except ValueError:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "non-numeric coordinates in region spec %r" % (tok,),
+                "cx, cy, and r must be finite numbers with r > 0."))
+        if not (math.isfinite(cxf) and math.isfinite(cyf) and math.isfinite(rf) and rf > 0):
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid coordinates in region spec %r" % (tok,),
+                "cx, cy, and r must be finite numbers with r > 0."))
+        parts.append("%s:%g,%g,%g" % (name.strip(), cxf, cyf, rf))
+    if not parts:
+        _raise(MeasureError(
+            "BAD_ARGUMENT", "regions spec names no regions",
+            "Use 'name:cx,cy,r;...' or pass an existing JSON region file path."))
+    spec_str = ";".join(parts)
+    return spec_str, spec_str
+
+
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
 def texel_provenance(
     prep: Annotated[str, Field(description="Path to the bake-prep directory.")],
@@ -925,7 +1040,7 @@ def texel_provenance(
     facing_min: Annotated[float | None, Field(description="Optional surface-to-camera cosine floor override for replay.")] = None,
     edge_dist: Annotated[float | None, Field(description="Optional distance-transform peel threshold in pixels.")] = None,
     render: Annotated[str | None, Field(description="Optional head render path to sample through (writes claim.npy into state/; refused on sealed trees).")] = None,
-    regions: Annotated[str | None, Field(description="Optional region specification JSON path for per-region provenance breakdown.")] = None,
+    regions: Annotated[str | None, Field(description="Optional per-region breakdown spec: inline 'name:cx,cy,r;...' string or path to a JSON region file.")] = None,
     out_json: Annotated[str | None, Field(description="Optional output path to persist the raw provenance JSON.")] = None,
 ) -> dict:
     """Where did this pixel's colour come from - projected, synthesised, or
@@ -960,6 +1075,13 @@ def texel_provenance(
                             "Pass the stroke order, e.g. "
                             "'y+045_e+00,y+315_e+00'."))
     for k in keys:
+        if ("/" in k or "\\" in k or ".." in k or "\x00" in k
+                or k in (".", "..") or os.path.splitdrive(k)[0]):
+            _raise(MeasureError(
+                "BAD_ARGUMENT",
+                "invalid job key in order: %r" % (k,),
+                "Job keys must be plain directory tokens without path "
+                "separators or '..' segments."))
         jdir = os.path.join(state, "job_" + k)
         for member in ("cam.json", "inpainted.png", "mask.png"):
             _need_file(os.path.join(jdir, member),
@@ -975,6 +1097,13 @@ def texel_provenance(
             "The recorded trees are citable-only with no revert; copy the "
             "state to scratch (the harness's copy_state pattern) and point "
             "this tool at the copy."))
+    if out_json and under_sealed_root(out_json):
+        _raise(MeasureError(
+            "SEALED_TREE",
+            "out_json targets %s, which is under the sealed recorded trees "
+            "(%s)" % (os.path.abspath(out_json), sealed_root()),
+            "The recorded trees are citable-only; direct out_json to a "
+            "scratch or output directory outside FACET_ASSETS."))
 
     params = {"prep": os.path.abspath(prep),
               "state": os.path.abspath(state), "order": order}
@@ -989,8 +1118,9 @@ def texel_provenance(
         args += ["--render", render]
         params["render"] = os.path.abspath(render)
     if regions:
-        args += ["--regions", regions]
-        params["regions"] = regions
+        reg_cli, reg_param = _resolve_regions_spec(regions)
+        args += ["--regions", reg_cli]
+        params["regions"] = reg_param
     if out_json:
         args += ["--out-json", out_json]
         params["out_json"] = os.path.abspath(out_json)
@@ -1052,8 +1182,17 @@ def texel_provenance(
     census["valid_texels"] = total
     census["twins_largest_component"] = lcc["twins"]
     census["dilation_largest_component"] = lcc["dilation"]
+    lcc_strokes = lcc.get("strokes", {})
     for row in census["strokes"]:
-        row["largest_component"] = lcc.get("strokes", {}).get(row["stroke"])
+        if row["stroke"] not in lcc_strokes:
+            _raise(MeasureError(
+                "INSTRUMENT_FAILED",
+                "texel_provenance printed no largest-component line for "
+                "stroke %d (%s)" % (row["stroke"], row["key"]),
+                "The census and largest-component blocks disagreed on stroke "
+                "coverage; run the instrument directly and update the pinned "
+                "patterns WITH their tests."))
+        row["largest_component"] = lcc_strokes[row["stroke"]]
 
     ratios = {"census.*": {
         "numerator": "the class's texel count",
@@ -1230,14 +1369,18 @@ def measure_report(
                 "spec's identity law."))
 
         def leaves(d, prefix=""):
-            for k, v in d.items():
-                if k == "measure":
-                    continue
-                p = "%s.%s" % (prefix, k) if prefix else str(k)
-                if isinstance(v, dict):
+            if isinstance(d, dict):
+                for k, v in d.items():
+                    if not prefix and k == "measure":
+                        continue
+                    p = "%s.%s" % (prefix, k) if prefix else str(k)
                     yield from leaves(v, p)
-                elif isinstance(v, (int, float)) and not isinstance(v, bool):
-                    yield p, v
+            elif isinstance(d, list):
+                for idx, v in enumerate(d):
+                    p = "%s[%d]" % (prefix, idx)
+                    yield from leaves(v, p)
+            elif isinstance(d, (int, float)) and not isinstance(d, bool):
+                yield prefix, d
 
         lvals = dict(leaves(left))
         rvals = dict(leaves(right))
@@ -1270,17 +1413,35 @@ def measure_report(
         for k in ("twins", "asset", "prov") + (() if no_error else ("masks",)):
             _need_file(sheet[k], "sheet directory %r" % k,
                        "Every panel directory must exist.")
+        if under_sealed_root(sheet["out"]):
+            _raise(MeasureError(
+                "SEALED_TREE",
+                "sheet['out'] targets %s, which is under the sealed recorded "
+                "trees (%s)" % (os.path.abspath(sheet["out"]), sealed_root()),
+                "The recorded trees are citable-only; write the sheet PNG "
+                "outside FACET_ASSETS."))
+        if sheet.get("out_json") and under_sealed_root(sheet["out_json"]):
+            _raise(MeasureError(
+                "SEALED_TREE",
+                "sheet['out_json'] targets %s, which is under the sealed "
+                "recorded trees (%s)" % (os.path.abspath(sheet["out_json"]),
+                                         sealed_root()),
+                "The recorded trees are citable-only; write out_json outside "
+                "FACET_ASSETS."))
         args = ["--twins", sheet["twins"], "--asset", sheet["asset"],
                 "--prov", sheet["prov"], "--out", sheet["out"],
                 "--views", str(sheet.get("views", "4,5,6"))]
-        params = {k: sheet[k] for k in ("twins", "asset", "prov", "out")}
+        params = {k: os.path.abspath(sheet[k])
+                  for k in ("twins", "asset", "prov", "out")}
         params["views"] = str(sheet.get("views", "4,5,6"))
         if not no_error:
             args += ["--masks", sheet["masks"]]
-            params["masks"] = sheet["masks"]
+            params["masks"] = os.path.abspath(sheet["masks"])
         scratch_json = None
         out_json = sheet.get("out_json")
-        if not out_json:
+        if out_json:
+            params["out_json"] = os.path.abspath(out_json)
+        else:
             fd, scratch_json = tempfile.mkstemp(suffix=".json",
                                                 prefix="sheet_")
             os.close(fd)
@@ -1290,7 +1451,8 @@ def measure_report(
                      "prov_pattern", "owner_pattern", "crop"):
             if sheet.get(name) is not None:
                 args += ["--%s" % name.replace("_", "-"), str(sheet[name])]
-                params[name] = sheet[name]
+                params[name] = (os.path.abspath(sheet[name])
+                                if name == "owner" else sheet[name])
         if no_error:
             args += ["--no-error"]
             params["no_error"] = True
@@ -1301,11 +1463,18 @@ def measure_report(
             text, _ = run_instrument("verify/gate1_sheet.py", args)
             stats = {}
             if os.path.exists(out_json):
-                with open(out_json, encoding="utf-8") as fh:
-                    stats = json.load(fh)
+                try:
+                    with open(out_json, encoding="utf-8") as fh:
+                        stats = json.load(fh)
+                except ValueError as exc:
+                    _raise(MeasureError(
+                        "INSTRUMENT_FAILED",
+                        "gate1_sheet wrote invalid JSON: %s" % exc,
+                        "Run gate1_sheet.py directly to inspect its output."))
         finally:
             if scratch_json and os.path.exists(scratch_json):
                 os.remove(scratch_json)
+        stats, nan_paths = _sanitize_nan(stats)
         out["sheet"] = {"path": os.path.abspath(sheet["out"]),
                         "stats": stats,
                         "transcript": [ln for ln in text.splitlines()
@@ -1319,7 +1488,8 @@ def measure_report(
                 "sheet.stats.*.pct_over_*": {
                 "numerator": "silhouette pixels over the dE threshold",
                 "denominator": "figure_px (per view, in this payload)"}},
-            warnings=warning_lines(text))
+            warnings=warning_lines(text),
+            nan_paths=nan_paths)
 
     out["measure"] = sheet_env or envelope(
         "measure_report", None,

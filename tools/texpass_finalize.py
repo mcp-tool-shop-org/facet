@@ -1,7 +1,7 @@
-"""TEXTURE-SPACE PASS — finalize: fill the residual holes after the brush loop.
+"""TEXTURE-SPACE PASS - finalize: fill the residual holes after the brush loop.
 
 Remaining holes after the brush loop are undersides, crevices and the blade flank
-(excluded from diffusion BY POLICY — thin hard-surface props take dilated projected
+(excluded from diffusion BY POLICY - thin hard-surface props take dilated projected
 colour, never invented content).
 
 Two fills, selected by --surface-aware:
@@ -12,7 +12,7 @@ Two fills, selected by --surface-aware:
     ! The docstring here used to claim this was "valid-island-constrained". It is
       not, and never was: the write predicate is `~grown & (cnt > 0)` with no
       `& valid`, so gutter texels are filled on the first iteration and become
-      SOURCES on the second. E07 Gate 0 measured what that costs on E06's C1 —
+      SOURCES on the second. E07 Gate 0 measured what that costs on E06's C1 -
       74.9% of dilated texels take colour from another island, from a median
       0.177 away on a figure ~1.0 tall.
 
@@ -20,7 +20,7 @@ Two fills, selected by --surface-aware:
     Every hole texel takes the colour of its nearest painted texel IN 3D, by
     cKDTree over the baked positions. The atlas is an index; pos.npy is the
     neighbourhood. Measured on the same C1 state, the median source distance falls
-    to 0.00253 — below one triangle edge, a 70x shrink. The 16-step gutter
+    to 0.00253 - below one triangle edge, a 70x shrink. The 16-step gutter
     dilation still runs afterwards, into INVALID texels only, for mips; it cannot
     walk back into the surface because every valid texel already has colour.
 
@@ -47,12 +47,12 @@ ap.add_argument("--island-bounded", action="store_true",
                      "islands (valid & ~grown) without wrap-around so unpainted holes "
                      "never inherit colour across UV gutters from unrelated islands, "
                      "then run 16-step mip-gutter dilation into ~valid only")
-# The gate is on SOURCE DISTANCE, in median triangle edges — the failure mode itself.
+# The gate is on SOURCE DISTANCE, in median triangle edges - the failure mode itself.
 # It replaces a back-facing-normal threshold withdrawn at E07 Gate 0.5: normal
 # disagreement is a PROXY for "sourced from elsewhere on the figure", and the proxy
 # inverts. Measured on C1, the back-facing class is the CLOSEST class (0.77 edges vs
 # 1.16 for the agreeing class, 66.7% of it inside a single triangle), because a sheet
-# thinner than its own tessellation has its opposite face as the nearest surface — and
+# thinner than its own tessellation has its opposite face as the nearest surface - and
 # --thin-extent routes exactly that surface class here on purpose. Disagreement is
 # still reported. It is never a halt.
 ap.add_argument("--max-edge-median", type=float, default=3.0,
@@ -88,11 +88,12 @@ print(f"[finalize] filling {int(need.sum()):,} hole texels ({_mode_label})", flu
 rep = {"mode": _mode_key,
        "hole_texels": int(need.sum()), "painted_texels": int(have.sum())}
 
+if not (have.any()):
+    raise SystemExit(
+        "ANDON: nothing is painted - nowhere to source colour from")
+
 if args.surface_aware:
     from scipy.spatial import cKDTree
-    if not (have.any()):
-        raise AssertionError(
-            "ANDON: nothing is painted — nowhere to source colour from")
     with open(os.path.join(args.prep, "meta.json")) as _fh:
         meta = json.load(_fh)
     lo = np.array(meta["lo"])
@@ -110,7 +111,7 @@ if args.surface_aware:
     img.reshape(-1, 3)[tgt_i] = atlas.reshape(-1, 3)[pick]
 
     # Report the operation's FAILURE mode, not its success mode: how far away, on the
-    # actual surface, the colour came from. The scale must come from THIS mesh — a
+    # actual surface, the colour came from. The scale must come from THIS mesh - a
     # hardcoded constant is the same family as the blade pixel-rectangle the loop was
     # rewritten to remove, and it is load-bearing now that the gate is stated in edges.
     import trimesh
@@ -143,11 +144,11 @@ if args.surface_aware:
     print(f"[finalize]   beyond 5 edges {(dist>5*edge).mean()*100:5.2f}%   "
           f"beyond {args.beyond_edges:.0f} edges {beyond*100:5.3f}%")
     print(f"[finalize]   normal disagrees >60deg {over60*100:5.2f}%   back-facing "
-          f"{back*100:5.2f}%   (REPORTED, not gated — E07 Gate 0.5)")
+          f"{back*100:5.2f}%   (REPORTED, not gated - E07 Gate 0.5)")
     if not (med_e <= args.max_edge_median):
         raise AssertionError(
             f"ANDON: median source distance {med_e:.2f} edges, over the "
-            f"{args.max_edge_median} limit — colour is coming from elsewhere on the figure.")
+            f"{args.max_edge_median} limit - colour is coming from elsewhere on the figure.")
     if not (beyond <= args.max_frac_beyond):
         raise AssertionError(
             f"ANDON: {beyond*100:.2f}% of lookups source from beyond {args.beyond_edges:.0f} "
@@ -155,9 +156,6 @@ if args.surface_aware:
     grown = valid.copy()                 # every valid texel now carries colour
     STEPS = 16                           # gutter only, for mips
 elif args.island_bounded:
-    if not (have.any()):
-        raise AssertionError(
-            "ANDON: nothing is painted - nowhere to source colour from")
     grown = have.copy()
     island_steps = 0
     # Phase 1 (DEF-01): non-wrapping 4-neighbour flood strictly within valid UV islands.
@@ -297,8 +295,8 @@ if args.surface_aware:
     # every run regardless of the atlas. Three subjects quoted that zero as a
     # pass; the dragon's celebrated zero was structural, not earned. A check that
     # cannot fail is not a check, so this mode must not print the count as if it
-    # were informative. The value is still shown — a non-zero here would mean the
-    # construction above had changed and is worth being startled by — but it is
+    # were informative. The value is still shown - a non-zero here would mean the
+    # construction above had changed and is worth being startled by - but it is
     # labelled for what it is. The mode's real gate is the source-distance
     # distribution printed above, which IS gated, by the two ANDONs at 129/132.
     print(f"[finalize] done, mean fallback {left:,} - STRUCTURAL in surface-aware "

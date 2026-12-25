@@ -35,6 +35,14 @@ CHUNK_BIN = 0x004E4942
 
 TRUSTED_CKPT_EXTS = (".ckpt", ".safetensors", ".pt")
 TRUSTED_HUB_MARKER = "models--VAST-AI--UniRig"
+STUDIO_HF_CACHE_ROOTS = (
+    "C:/AI-Models/hf-cache-hot",
+    "C:/AI-Models/hf-cache-hot/hub",
+    "E:/AI-Models/hf-cache",
+    "E:/AI-Models/hf-cache/hub",
+    "E:/AI-Models/hf-cache-hot",
+    "E:/AI-Models/hf-cache-hot/hub",
+)
 SHAPE_BBOX_TOL = 1e-4
 
 _COMPONENT_SIZE = {
@@ -89,12 +97,68 @@ def _is_under_prefix(norm_path, norm_prefix):
     return p == base or p.startswith(base + "/")
 
 
-def is_trusted_unirig_checkpoint(path_str, unirig_repo=None, model_dir=None):
+def _trusted_hf_hub_roots(extra_roots=None):
+    """Return trusted Hugging Face hub cache root directories."""
+    roots = []
+    for env_key in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            roots.append(val)
+    hf_home = os.environ.get("HF_HOME", "").strip()
+    if hf_home:
+        roots.append(os.path.join(hf_home, "hub"))
+        roots.append(hf_home)
+    home = os.path.expanduser("~")
+    if home and home != "~":
+        roots.append(os.path.join(home, ".cache", "huggingface", "hub"))
+    roots.extend(STUDIO_HF_CACHE_ROOTS)
+    if extra_roots:
+        if isinstance(extra_roots, str):
+            roots.append(extra_roots)
+        else:
+            roots.extend(extra_roots)
+    out = []
+    seen = set()
+    for r in roots:
+        if not isinstance(r, str) or not r.strip() or _has_traversal_segment(r):
+            continue
+        raw = posixpath.normpath(_normalize_slash(r.strip())).rstrip("/")
+        res = (
+            os.path.realpath(raw).replace("\\", "/").rstrip("/")
+            if os.path.exists(raw)
+            else raw
+        )
+        for cand in (raw, res):
+            key = cand.lower()
+            if cand and key not in seen:
+                seen.add(key)
+                out.append(cand)
+    return out
+
+
+def _is_under_trusted_hf_snapshot(cand_norm, hub_roots):
+    """Require <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/<file>."""
+    cand_low = cand_norm.rstrip("/").lower()
+    marker_low = TRUSTED_HUB_MARKER.lower()
+    for root in hub_roots:
+        prefix = root.rstrip("/").lower() + "/" + marker_low + "/"
+        if cand_low.startswith(prefix):
+            rel = cand_low[len(prefix):]
+            rel_parts = [p for p in rel.split("/") if p]
+            if len(rel_parts) >= 3 and rel_parts[0] == "snapshots" and rel_parts[1]:
+                return True
+    return False
+
+
+def is_trusted_unirig_checkpoint(
+    path_str, unirig_repo=None, model_dir=None, trusted_cache_roots=None
+):
     """Return True only for .ckpt/.safetensors/.pt under allowed UniRig locations.
 
-    Accepts paths containing the models--VAST-AI--UniRig cache directory segment
-    or paths rooted inside unirig_repo or model_dir. Rejects traversal segments (..),
-    untrusted roots, and disallowed file extensions.
+    Accepts paths anchored under a trusted Hugging Face hub cache root at
+    <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/... or paths rooted
+    inside unirig_repo or model_dir. Rejects traversal segments (..), untrusted
+    roots, and disallowed file extensions.
     """
     if not isinstance(path_str, str) or not path_str.strip():
         return False
@@ -119,11 +183,10 @@ def is_trusted_unirig_checkpoint(path_str, unirig_repo=None, model_dir=None):
     if _has_traversal_segment(resolved):
         return False
 
+    hub_roots = _trusted_hf_hub_roots(trusted_cache_roots)
     for cand in (cleaned, resolved):
-        parts = [p for p in cand.split("/") if p]
-        for idx, seg in enumerate(parts[:-1]):
-            if seg == TRUSTED_HUB_MARKER and idx < len(parts) - 1:
-                return True
+        if _is_under_trusted_hf_snapshot(cand, hub_roots):
+            return True
         for root in (unirig_repo, model_dir):
             if root and isinstance(root, str) and root.strip():
                 if not _has_traversal_segment(root):

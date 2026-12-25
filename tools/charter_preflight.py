@@ -222,7 +222,12 @@ def read_accessor(doc, bin_bytes, accessor_idx):
 def _is_col_node(node):
     name = str(node.get("name") or "")
     extras = node.get("extras") or {}
-    return name.endswith("_COL") or "_COL_" in name or bool(extras.get("is_collider"))
+    return (
+        name.endswith("_COL")
+        or "_COL_" in name
+        or bool(extras.get("is_collider"))
+        or bool(extras.get("collision_hull"))
+    )
 
 
 def _collect_primitives(doc, include_col=True):
@@ -1939,6 +1944,8 @@ def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None, archet
         raise SystemExit(f"ANDON: LOD1 triangles {t1} > 0.50 * LOD0 ({t0})")
     if t2 > 0.25 * t0:
         raise SystemExit(f"ANDON: LOD2 triangles {t2} > 0.25 * LOD0 ({t0})")
+    if t1 > 0 and not (t2 < t1):
+        raise SystemExit(f"ANDON: LOD2 triangles {t2} must be strictly less than LOD1 ({t1})")
 
     drift1 = float(max(np.linalg.norm(lo1 - lo0), np.linalg.norm(hi1 - hi0)) / diag0)
     drift2 = float(max(np.linalg.norm(lo2 - lo0), np.linalg.norm(hi2 - hi0)) / diag0)

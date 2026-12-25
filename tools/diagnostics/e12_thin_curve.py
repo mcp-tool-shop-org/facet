@@ -150,7 +150,10 @@ if args.region_a or args.region_b:
     if not (aa != ab):
         raise AssertionError(
             "ANDON: both region views read world axis %s; need orthogonal views" % "xyz"[aa])
-    zd = max(abs(za[0] - zb[0]), abs(za[1] - zb[1])) / (bhi[2] - blo[2])
+    z_extent = float(bhi[2] - blo[2])
+    if z_extent <= 0.0:
+        raise SystemExit("ANDON: mesh has zero Z extent; cannot normalize region Z disagreement")
+    zd = max(abs(za[0] - zb[0]), abs(za[1] - zb[1])) / z_extent
     if not (zd <= args.z_tol):
         raise AssertionError(
             "ANDON: the two region views disagree about z by %.4f of height (tol %.4f): "
