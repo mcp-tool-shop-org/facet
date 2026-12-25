@@ -78,9 +78,9 @@ def _compute_world_mats(doc):
     return out
 
 
-def _sample_triangles(verts, faces, spacing_m=0.05):
+def _sample_triangles(verts, faces, spacing_m=0.05, *, include_all_verts=True):
     """Deterministically sample surface points across triangle interiors."""
-    pts = [verts]
+    pts = [verts] if include_all_verts else []
     for tri in faces:
         a, b, c = verts[tri[0]], verts[tri[1]], verts[tri[2]]
         lu = float(np.linalg.norm(b - a))
@@ -94,7 +94,17 @@ def _sample_triangles(verts, faces, spacing_m=0.05):
         u_f = gu[mask][:, None]
         v_f = gv[mask][:, None]
         pts.append(a[None, :] + u_f * (b - a)[None, :] + v_f * (c - a)[None, :])
+    if not pts:
+        return np.zeros((0, 3), dtype=np.float64)
     return np.vstack(pts)
+
+
+def _default_readiness_states():
+    return {
+        "numeric_diagnostics": "passed",
+        "captured_reconstruction": "not_evaluated",
+        "visual_acceptance": "pending_human_review",
+    }
 
 
 def parse_cw_room_collision_glb(glb_path):
@@ -239,6 +249,16 @@ def check_single_room_coregistration(
     floor_xz_tree = cKDTree(floor_samples[:, [0, 2]])
     wall_xz_tree = cKDTree(cw_wall_samples[:, [0, 2]])
 
+    tri_v = cw["wall_verts"][cw["wall_faces"]]
+    tri_ymin = np.min(tri_v[:, :, 1], axis=1)
+    tri_ymax = np.max(tri_v[:, :, 1], axis=1)
+    head_mask = (tri_ymax >= fy + 0.05) & (tri_ymin <= fy + ar.PLAYER_CAPSULE_HEIGHT_M)
+    head_faces = cw["wall_faces"][head_mask]
+    head_wall_samples = _sample_triangles(
+        cw["wall_verts"], head_faces, spacing_m=0.04, include_all_verts=False
+    )
+    head_wall_xz_tree = cKDTree(head_wall_samples[:, [0, 2]]) if len(head_wall_samples) > 0 else None
+
     # 3. CW_Spawn marker co-registration + walkability
     if "CW_Spawn" not in cw["markers"]:
         raise SystemExit("ANDON: room.collision.glb missing CW_Spawn marker")
@@ -306,18 +326,33 @@ def check_single_room_coregistration(
                 f"ANDON: {m_name} interior approach pad not walkable "
                 f"(floor_dist={float(ap_fd):.4f} m, wall_dist={float(ap_wd):.4f} m)"
             )
-        # Also verify doorway center itself is NOT sealed shut by an interior wall barrier when walkThroughEnabled
+        # Also check doorway threshold floor and full walk-through capsule sweep against CW_Wall_Collider
+        min_passage_clearance_m = None
         if pinfo.get("walk_through_enabled", True):
-            # Check that floor nav reaches within 0.15 m of doorway center
             dc_fd, _ = floor_xz_tree.query(cw_pp[[0, 2]], k=1)
             if float(dc_fd) > 0.15:
                 raise SystemExit(
                     f"ANDON: {m_name} threshold missing walkable CW_Floor_Nav cells (dist={float(dc_fd):.4f} m)"
                 )
+            if head_wall_xz_tree is not None and "approach_out_rub" in pinfo:
+                app_out = np.asarray(pinfo["approach_out_rub"], dtype=np.float64)
+                ts = np.linspace(0.0, 1.0, 25)[:, None]
+                sweep_xz = app_in[[0, 2]][None, :] * (1.0 - ts) + app_out[[0, 2]][None, :] * ts
+                sw_dists, _ = head_wall_xz_tree.query(sweep_xz, k=1)
+                min_passage_clearance_m = float(np.min(sw_dists))
+                if min_passage_clearance_m < ar.PLAYER_CAPSULE_RADIUS_M - 1e-6:
+                    raise SystemExit(
+                        f"ANDON: CW_Wall_Collider blocks walk-through passage for {m_name} "
+                        f"(min_headroom_clearance={min_passage_clearance_m:.4f} m < "
+                        f"{ar.PLAYER_CAPSULE_RADIUS_M:.4f} m)"
+                    )
         portal_reports[exit_id] = {
             "xz_drift_m": round(pp_xz, 6),
             "target_room_id": m_rec["extras"].get("targetRoomId"),
             "approach_wall_clearance_m": round(float(ap_wd), 6),
+            "passage_min_wall_clearance_m": (
+                round(min_passage_clearance_m, 6) if min_passage_clearance_m is not None else None
+            ),
         }
 
     return {
@@ -332,6 +367,7 @@ def check_single_room_coregistration(
         "spawn_xz_drift_m": round(sp_drift_xz, 6),
         "entries": entry_reports,
         "portals": portal_reports,
+        "readiness_states": _default_readiness_states(),
     }
 
 
@@ -397,6 +433,7 @@ def check_two_room_coregistration(
         "ok": True,
         "shared_exits": shared_exits,
         "cross_room_floor_step_m": round(step_dy, 6),
+        "readiness_states": _default_readiness_states(),
         "room_a": rep_a,
         "room_b": rep_b,
     }

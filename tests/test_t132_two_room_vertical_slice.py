@@ -173,48 +173,301 @@ def test_t132_parametric_kit_preflight_and_portal_aperture_falsification(tmp_pat
     assert "WalkGrid cell parity" in str(exc_parity.value)
 
 
+def _make_real_wf_project_bundle(*, zones, connections, schema_version="5.3.0"):
+    project = {
+        "id": "chapel-slice",
+        "name": "Chapel Two-Room Slice",
+        "description": "Producer-shaped World Forge 5.3 ProjectBundle golden.",
+        "version": "1.0.0",
+        "genre": "fantasy",
+        "tones": ["solemn"],
+        "difficulty": "standard",
+        "narratorTone": "measured",
+        "schemaVersion": schema_version,
+        "mode": "interior",
+        "map": {
+            "id": "map-chapel",
+            "name": "Chapel Threshold",
+            "description": "Interior floorplan",
+            "gridWidth": 24,
+            "gridHeight": 24,
+            "tileSize": 32,
+        },
+        "zones": zones,
+        "connections": connections,
+        "districts": [],
+        "landmarks": [],
+        "factionPresences": [],
+        "pressureHotspots": [],
+        "dialogues": [],
+        "progressionTrees": [],
+        "entityPlacements": [],
+        "itemPlacements": [],
+        "encounterAnchors": [],
+        "spawnPoints": [],
+        "craftingStations": [],
+        "marketNodes": [],
+        "tilesets": [],
+        "tileLayers": [],
+        "props": [],
+        "propPlacements": [],
+        "ambientLayers": [],
+        "assets": [],
+        "assetPacks": [],
+    }
+    return {
+        "bundleVersion": 1,
+        "exportedAt": "2026-12-25T22:00:00.000Z",
+        "name": project["name"],
+        "description": project["description"],
+        "version": project["version"],
+        "genre": project["genre"],
+        "mode": project["mode"],
+        "project": project,
+        "summary": {
+            "zones": len(zones),
+            "entities": 0,
+            "items": 0,
+            "dialogues": 0,
+            "districts": 0,
+            "spawns": 0,
+            "connections": len(connections),
+            "encounters": 0,
+            "assets": 0,
+            "assetPacks": 0,
+        },
+        "dependencies": {"assetPackIds": []},
+    }
+
+
+def _create_dir_link_or_junction(link_path, target_dir):
+    try:
+        os.symlink(str(target_dir), str(link_path), target_is_directory=True)
+        return True
+    except (OSError, NotImplementedError):
+        if os.name == "nt":
+            proc = subprocess.run(
+                ["cmd", "/c", "mklink", "/J", str(link_path), str(target_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=15,
+            )
+            return proc.returncode == 0
+        return False
+
+
 def test_t132_two_room_assembly_floor_offset_and_world_forge_compile(tmp_path):
     kit_dir = tmp_path / "kit"
     RC.build_parametric_kit(kit_dir, tex_res=64, portal_open_w_m=1.60)
 
-    wf_proj = {
-        "id": "chapel-slice",
-        "name": "Chapel Two-Room Slice",
-        "map": {
-            "zones": [
-                {"id": "chapel_narthex", "name": "Chapel Narthex"},
-                {"id": "chapel_choir", "name": "Chapel Choir"},
-            ],
-            "connections": [
-                {
-                    "id": "arch_narthex_choir",
-                    "fromZoneId": "chapel_narthex",
-                    "toZoneId": "chapel_choir",
-                    "bidirectional": True,
-                }
-            ],
-        },
-    }
+    wf_bundle = _make_real_wf_project_bundle(
+        zones=[
+            {
+                "id": "chapel_narthex",
+                "name": "Chapel Narthex",
+                "gridX": 0,
+                "gridY": 0,
+                "gridWidth": 8,
+                "gridHeight": 8,
+                "elevation": 0.0,
+            },
+            {
+                "id": "chapel_choir",
+                "name": "Chapel Choir",
+                "gridX": 0,
+                "gridY": 8,
+                "gridWidth": 8,
+                "gridHeight": 8,
+                "elevation": 0.10,
+            },
+        ],
+        connections=[
+            {
+                "fromZoneId": "chapel_narthex",
+                "toZoneId": "chapel_choir",
+                "kind": "door",
+                "label": "Choir Arch",
+                "bidirectional": True,
+            }
+        ],
+    )
     wf_path = tmp_path / "slice.wfproject.json"
-    wf_path.write_text(json.dumps(wf_proj, indent=2), encoding="ascii")
+    wf_path.write_text(json.dumps(wf_bundle, indent=2), encoding="ascii")
 
     slice_dir = tmp_path / "slice"
     sl = RC.compile_two_room_slice(
         slice_dir,
         kit_dir,
         wf_project_path=wf_path,
-        room_a_elevation_m=0.0,
-        room_b_elevation_m=0.10,
     )
     assert set(sl["rooms"].keys()) == {"chapel_narthex", "chapel_choir"}
+    assert sl["wf_import_ledger"]["envelope_kind"] == "ProjectBundle"
+    assert sl["wf_import_ledger"]["bundle_version"] == 1
+    assert sl["wf_import_ledger"]["source_schema_version"] == "5.3.0"
+    assert sl["rooms"]["chapel_choir"]["floor_elevation_m"] == 0.10
+    assert sl["readiness_states"] == {
+        "numeric_diagnostics": "passed",
+        "captured_reconstruction": "not_evaluated",
+        "visual_acceptance": "pending_human_review",
+    }
+
+    # Bare WorldProject envelope is also accepted when top-level zones[] & id are present
+    bare_path = tmp_path / "bare.world.json"
+    bare_path.write_text(json.dumps(wf_bundle["project"], indent=2), encoding="ascii")
+    sl_bare = RC.compile_two_room_slice(tmp_path / "slice_bare", kit_dir, wf_project_path=bare_path)
+    assert sl_bare["wf_import_ledger"]["envelope_kind"] == "WorldProject"
 
     for room_id, rinfo in sl["rooms"].items():
-        out_glb = slice_dir / room_id / "assembled_py.glb"
+        out_glb = Path(rinfo["spec_path"]).parent / "assembled_py.glb"
         rec = AR.assemble_and_check_room(rinfo["spec_path"], out_scene_glb=out_glb)
         assert rec["floor_top_max_err_m"] <= 1e-6
         assert rec["spawn_disc_clear"] is True
         assert rec["entry_discs_clear"] is True
         assert out_glb.is_file()
+
+    # Refusal 1: KitBundle (.wfkit.json) must be deliberately refused
+    kit_bundle_path = tmp_path / "starter.wfkit.json"
+    kit_bundle_path.write_text(
+        json.dumps(
+            {
+                "bundleVersion": 1,
+                "name": "Starter Kit",
+                "modes": ["interior"],
+                "presetRefs": {"region": [], "encounter": []},
+                "guideHints": {},
+                "project": wf_bundle["project"],
+            }
+        ),
+        encoding="ascii",
+    )
+    with pytest.raises(SystemExit) as exc_kit:
+        RC.compile_two_room_slice(tmp_path / "bad_kit", kit_dir, wf_project_path=kit_bundle_path)
+    assert "KitBundle" in str(exc_kit.value)
+
+    # Refusal 2: Disconnected zones must NOT invent a forced portal
+    disc_path = tmp_path / "disconnected.wfproject.json"
+    disc_path.write_text(
+        json.dumps(_make_real_wf_project_bundle(zones=wf_bundle["project"]["zones"], connections=[])),
+        encoding="ascii",
+    )
+    with pytest.raises(SystemExit) as exc_disc:
+        RC.compile_two_room_slice(tmp_path / "bad_disc", kit_dir, wf_project_path=disc_path)
+    assert "no connecting ZoneConnection" in str(exc_disc.value)
+
+    # Refusal 3: Unidirectional & conditional connections refuse by default, pass on explicit opt-in
+    uni_cond_path = tmp_path / "uni_cond.wfproject.json"
+    uni_cond_path.write_text(
+        json.dumps(
+            _make_real_wf_project_bundle(
+                zones=wf_bundle["project"]["zones"],
+                connections=[
+                    {
+                        "fromZoneId": "chapel_narthex",
+                        "toZoneId": "chapel_choir",
+                        "kind": "door",
+                        "bidirectional": False,
+                        "condition": "item:sanctum_key",
+                    }
+                ],
+            )
+        ),
+        encoding="ascii",
+    )
+    with pytest.raises(SystemExit) as exc_uni:
+        RC.compile_two_room_slice(tmp_path / "bad_uni", kit_dir, wf_project_path=uni_cond_path)
+    assert "unidirectional" in str(exc_uni.value)
+
+    with pytest.raises(SystemExit) as exc_cond:
+        RC.compile_two_room_slice(
+            tmp_path / "bad_cond",
+            kit_dir,
+            wf_project_path=uni_cond_path,
+            allow_unidirectional=True,
+        )
+    assert "conditions" in str(exc_cond.value)
+
+    sl_opt = RC.compile_two_room_slice(
+        tmp_path / "ok_uni_cond",
+        kit_dir,
+        wf_project_path=uni_cond_path,
+        allow_unidirectional=True,
+        allow_conditional=True,
+    )
+    assert sl_opt["wf_import_ledger"]["unmapped_conditions"] == ["item:sanctum_key"]
+
+    # Refusal 4: >2 zones without explicit --zone-a / --zone-b refuses rather than silently dropping
+    three_zones = list(wf_bundle["project"]["zones"]) + [{"id": "crypt_vault", "name": "Crypt Vault"}]
+    three_path = tmp_path / "three.wfproject.json"
+    three_path.write_text(
+        json.dumps(
+            _make_real_wf_project_bundle(
+                zones=three_zones,
+                connections=wf_bundle["project"]["connections"],
+            )
+        ),
+        encoding="ascii",
+    )
+    with pytest.raises(SystemExit) as exc_three:
+        RC.compile_two_room_slice(tmp_path / "bad_three", kit_dir, wf_project_path=three_path)
+    assert "--zone-a and --zone-b" in str(exc_three.value)
+
+    sl_pair = RC.compile_two_room_slice(
+        tmp_path / "ok_three",
+        kit_dir,
+        wf_project_path=three_path,
+        zone_a_id="chapel_narthex",
+        zone_b_id="chapel_choir",
+    )
+    assert sl_pair["wf_import_ledger"]["omitted_zone_ids"] == ["crypt_vault"]
+
+    # P0 Path-Containment Matrix: absolute, '..', separators, slug collision, and symlink/junction
+    for bad_comp in ("/etc/passwd", r"C:\Windows\System32", "..", "../escape", "a/b", r"a\b"):
+        with pytest.raises(SystemExit) as exc_comp:
+            RC._resolve_contained_path(slice_dir, bad_comp)
+        assert "ANDON:" in str(exc_comp.value)
+
+    hostile_cases = [
+        ("abs_unix", "/etc/passwd", r"C:\Windows\System32"),
+        ("dotdot", "../../escape_a", ".."),
+        ("separators", "wing/north", r"wing\south"),
+        ("collision", "chapel-hall", "chapel_hall"),
+    ]
+    sentinel_outside = tmp_path / "escape_a"
+    for label, id_a, id_b in hostile_cases:
+        h_path = tmp_path / f"hostile_{label}.wfproject.json"
+        h_path.write_text(
+            json.dumps(
+                _make_real_wf_project_bundle(
+                    zones=[{"id": id_a, "name": "Room A"}, {"id": id_b, "name": "Room B"}],
+                    connections=[{"fromZoneId": id_a, "toZoneId": id_b, "bidirectional": True}],
+                )
+            ),
+            encoding="ascii",
+        )
+        h_out = (tmp_path / f"out_{label}").resolve()
+        h_sl = RC.compile_two_room_slice(h_out, kit_dir, wf_project_path=h_path)
+        assert set(h_sl["rooms"].keys()) == {id_a, id_b}
+        slug_set = set()
+        for orig_id, rrec in h_sl["rooms"].items():
+            sp = Path(rrec["spec_path"]).resolve()
+            assert sp.is_relative_to(h_out)
+            assert sp.parent.parent == h_out
+            slug_set.add(rrec["dir_slug"])
+            loaded_spec = json.loads(sp.read_text(encoding="utf-8"))
+            assert loaded_spec["room_id"] == orig_id
+        assert len(slug_set) == 2
+    assert not sentinel_outside.exists()
+
+    outside_target = tmp_path / "outside_target"
+    outside_target.mkdir(parents=True, exist_ok=True)
+    sym_slice = tmp_path / "sym_slice"
+    sym_slice.mkdir(parents=True, exist_ok=True)
+    if _create_dir_link_or_junction(sym_slice / "vestibule", outside_target):
+        with pytest.raises(SystemExit) as exc_sym:
+            RC.compile_two_room_slice(sym_slice, kit_dir)
+        assert "ANDON:" in str(exc_sym.value)
+        assert not (outside_target / "room.spec.json").exists()
 
     # Falsification: placing 0.50 m Floor_Slab at Y = 0.0 instead of Y = -0.50 lifts walkable top to +0.50 m
     bad_spec_path = tmp_path / "bad_floor_offset.spec.json"
@@ -384,14 +637,27 @@ def test_t132_dual_collision_coregistration_and_falsification(tmp_path):
     assert rep["ok"] is True
     assert rep["room_a"]["wall_xz_p90_drift_m"] <= 0.05
     assert rep["room_b"]["wall_xz_p90_drift_m"] <= 0.05
+    assert rep["readiness_states"] == {
+        "numeric_diagnostics": "passed",
+        "captured_reconstruction": "not_evaluated",
+        "visual_acceptance": "pending_human_review",
+    }
 
-    # Falsification: shifting CW_Portal marker by +0.35 m (> 0.10 m WalkGrid cell) MUST fail
+    # Falsification 1: shifting CW_Portal marker by +0.35 m (> 0.10 m WalkGrid cell) MUST fail
     cw_a_shifted = tmp_path / "vestibule_shifted_portal.collision.glb"
     _write_synthetic_cw_collision_glb(cw_a_shifted, spec_a, shift_portal_x=0.35)
     with pytest.raises(SystemExit) as exc_shift:
         VDC.check_two_room_coregistration(spec_a_p, cw_a_shifted, spec_b_p, cw_b)
     assert "ANDON:" in str(exc_shift.value)
     assert "CW_Portal_" in str(exc_shift.value)
+
+    # Falsification 2: sealing CW_Wall_Collider across the doorway while CW_Floor_Nav and CW_Portal_* remain MUST fail
+    cw_a_sealed = tmp_path / "vestibule_sealed_portal.collision.glb"
+    _write_synthetic_cw_collision_glb(cw_a_sealed, spec_a, seal_portal=True)
+    with pytest.raises(SystemExit) as exc_sealed:
+        VDC.check_two_room_coregistration(spec_a_p, cw_a_sealed, spec_b_p, cw_b)
+    assert "ANDON:" in str(exc_sealed.value)
+    assert "blocks walk-through passage" in str(exc_sealed.value)
 
 
 def test_t132_blender53_border_lock_lod_and_capture_smoke(tmp_path):

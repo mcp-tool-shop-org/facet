@@ -25,6 +25,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -38,6 +39,138 @@ import kit_prepare as kp  # noqa: E402
 
 ROOM_SPEC_SCHEMA = "facet.room_spec.v1"
 SLICE_MANIFEST_SCHEMA = "facet.two_room_slice.v1"
+
+_WINDOWS_RESERVED_SLUGS = frozenset(
+    {
+        "con",
+        "prn",
+        "aux",
+        "nul",
+        *(f"com{i}" for i in range(1, 10)),
+        *(f"lpt{i}" for i in range(1, 10)),
+    }
+)
+
+
+def _default_readiness_states():
+    return {
+        "numeric_diagnostics": "passed",
+        "captured_reconstruction": "not_evaluated",
+        "visual_acceptance": "pending_human_review",
+    }
+
+
+def _is_link_or_junction(path_obj):
+    p = Path(path_obj)
+    if p.is_symlink():
+        return True
+    if hasattr(p, "is_junction"):
+        try:
+            if p.is_junction():
+                return True
+        except OSError:
+            return False
+    return False
+
+
+def _safe_filesystem_slug(raw_id, used_slugs, *, fallback="room"):
+    if not isinstance(raw_id, str) or not raw_id.strip() or "\x00" in raw_id:
+        raise SystemExit(f"ANDON: invalid zone or room identifier {raw_id!r}")
+    base = re.sub(r"[^a-z0-9]+", "-", raw_id.lower()).strip("-")[:48].strip("-")
+    if not base or base in _WINDOWS_RESERVED_SLUGS:
+        base = f"{fallback}-{base}".strip("-") if base else fallback
+    cand = base
+    suffix = 2
+    while cand in used_slugs:
+        cand = f"{base}-{suffix}"
+        suffix += 1
+    used_slugs.add(cand)
+    return cand
+
+
+def _resolve_contained_path(root_dir, *rel_parts, allow_root=False):
+    root_p = Path(root_dir)
+    if _is_link_or_junction(root_p):
+        raise SystemExit(f"ANDON: symlink or junction output root refused: {root_p}")
+    root_resolved = root_p.resolve()
+    cur = root_p
+    for part in rel_parts:
+        if not isinstance(part, str) or not part or "\x00" in part:
+            raise SystemExit(f"ANDON: invalid relative output path component {part!r}")
+        if (
+            Path(part).is_absolute()
+            or part in (".", "..")
+            or "/" in part
+            or "\\" in part
+            or ":" in part
+        ):
+            raise SystemExit(f"ANDON: unsafe path component {part!r} refused before filesystem join")
+        cur = cur / part
+        if _is_link_or_junction(cur):
+            raise SystemExit(f"ANDON: symlink or junction inside output root refused: {cur}")
+    target_resolved = cur.resolve()
+    try:
+        rel = target_resolved.relative_to(root_resolved)
+    except ValueError as exc:
+        raise SystemExit(
+            f"ANDON: resolved output path {target_resolved} escapes root {root_resolved}"
+        ) from exc
+    if not allow_root and rel == Path("."):
+        raise SystemExit(f"ANDON: expected child output path beneath {root_resolved}")
+    return target_resolved
+
+
+def parse_world_forge_project_doc(wf_doc):
+    """Unwrap and check a World Forge ProjectBundle (.wfproject.json) or bare WorldProject."""
+    if not isinstance(wf_doc, dict):
+        raise SystemExit("ANDON: World Forge JSON top-level value must be an object")
+    if "modes" in wf_doc and ("presetRefs" in wf_doc or "guideHints" in wf_doc):
+        raise SystemExit(
+            "ANDON: --wf-project received a World Forge KitBundle (.wfkit.json); "
+            "pass a ProjectBundle (.wfproject.json) or bare WorldProject instead"
+        )
+    if "bundleVersion" in wf_doc:
+        bv = wf_doc.get("bundleVersion")
+        if isinstance(bv, bool) or not isinstance(bv, int) or bv != 1:
+            raise SystemExit(
+                f"ANDON: unsupported World Forge ProjectBundle bundleVersion {bv!r} (expected 1)"
+            )
+        bname = wf_doc.get("name")
+        if not isinstance(bname, str) or not bname.strip():
+            raise SystemExit(
+                "ANDON: invalid World Forge ProjectBundle: non-empty top-level name required"
+            )
+        proj = wf_doc.get("project")
+        if not isinstance(proj, dict):
+            raise SystemExit(
+                "ANDON: invalid World Forge ProjectBundle: project object required"
+            )
+        envelope_kind = "ProjectBundle"
+        bundle_version = bv
+    else:
+        proj = wf_doc
+        envelope_kind = "WorldProject"
+        bundle_version = None
+
+    proj_id = proj.get("id")
+    if not isinstance(proj_id, str) or not proj_id.strip():
+        raise SystemExit(
+            "ANDON: invalid World Forge WorldProject: non-empty project id required"
+        )
+    zones = proj.get("zones")
+    if not isinstance(zones, list):
+        raise SystemExit(
+            "ANDON: invalid World Forge WorldProject: top-level zones[] array required"
+        )
+    if "connections" in proj and not isinstance(proj.get("connections"), list):
+        raise SystemExit(
+            "ANDON: invalid World Forge WorldProject: connections must be an array when present"
+        )
+    return {
+        "envelope_kind": envelope_kind,
+        "bundle_version": bundle_version,
+        "project": proj,
+    }
 
 DEFAULT_CAPTURE_WIDTH = 1600
 DEFAULT_CAPTURE_HEIGHT = 900
@@ -928,12 +1061,20 @@ def compile_two_room_slice(
     kit_dir,
     *,
     wf_project_path=None,
-    room_a_elevation_m=0.0,
-    room_b_elevation_m=0.0,
+    zone_a_id=None,
+    zone_b_id=None,
+    room_a_elevation_m=None,
+    room_b_elevation_m=None,
+    allow_unidirectional=False,
+    allow_conditional=False,
 ):
     """Compile a connected two-room vertical slice (World Forge JSON optional)."""
-    slice_dir = Path(out_dir)
-    slice_dir.mkdir(parents=True, exist_ok=True)
+    slice_raw = Path(out_dir)
+    if _is_link_or_junction(slice_raw):
+        raise SystemExit(f"ANDON: symlink or junction output root refused: {slice_raw}")
+    slice_raw.mkdir(parents=True, exist_ok=True)
+    slice_dir = _resolve_contained_path(slice_raw, allow_root=True)
+
     manifest_path = Path(kit_dir) / "kit_manifest.json"
     if not manifest_path.is_file():
         raise SystemExit(f"ANDON: kit_manifest.json not found at {manifest_path}; run build-kit first")
@@ -943,27 +1084,168 @@ def compile_two_room_slice(
     room_a_name = "Threshold Vestibule"
     room_b_id = "sanctum"
     room_b_name = "Inner Sanctum"
-    exit_id = "arch_vestibule_to_sanctum"
+    used_slugs = set()
+    wf_import_ledger = None
 
     if wf_project_path is not None:
         wf_p = Path(wf_project_path)
         if not wf_p.is_file():
             raise SystemExit(f"ANDON: --wf-project file not found: {wf_p}")
         wf_doc = json.loads(wf_p.read_text(encoding="utf-8"))
-        zones = list(((wf_doc.get("map") or {}).get("zones")) or wf_doc.get("zones") or [])
+        parsed_wf = parse_world_forge_project_doc(wf_doc)
+        proj = parsed_wf["project"]
+        zones = list(proj.get("zones") or [])
         if len(zones) < 2:
             raise SystemExit("ANDON: --wf-project requires at least 2 zones for a two-room slice")
-        room_a_id = str(zones[0].get("id") or room_a_id)
-        room_a_name = str(zones[0].get("name") or room_a_id)
-        room_b_id = str(zones[1].get("id") or room_b_id)
-        room_b_name = str(zones[1].get("name") or room_b_id)
-        conns = list(((wf_doc.get("map") or {}).get("connections")) or wf_doc.get("connections") or [])
-        if conns and conns[0].get("id"):
-            exit_id = str(conns[0]["id"])
-        else:
-            exit_id = f"portal_{room_a_id}_{room_b_id}"
 
-    step_dy = abs(float(room_b_elevation_m) - float(room_a_elevation_m))
+        zones_by_id = {}
+        zone_order = []
+        for idx, z_obj in enumerate(zones):
+            if not isinstance(z_obj, dict):
+                raise SystemExit(f"ANDON: World Forge zones[{idx}] must be an object")
+            zid = z_obj.get("id")
+            if not isinstance(zid, str) or not zid.strip() or "\x00" in zid:
+                raise SystemExit(f"ANDON: World Forge zones[{idx}] requires a non-empty string id")
+            if zid in zones_by_id:
+                raise SystemExit(f"ANDON: duplicate World Forge zone id {zid!r}")
+            zones_by_id[zid] = z_obj
+            zone_order.append(zid)
+
+        if (zone_a_id is None) != (zone_b_id is None):
+            raise SystemExit("ANDON: --zone-a and --zone-b must be provided together")
+        if zone_a_id is not None:
+            if zone_a_id == zone_b_id:
+                raise SystemExit("ANDON: --zone-a and --zone-b must name two distinct zones")
+            if zone_a_id not in zones_by_id:
+                raise SystemExit(f"ANDON: --zone-a {zone_a_id!r} not found in World Forge project")
+            if zone_b_id not in zones_by_id:
+                raise SystemExit(f"ANDON: --zone-b {zone_b_id!r} not found in World Forge project")
+            za = zones_by_id[zone_a_id]
+            zb = zones_by_id[zone_b_id]
+        else:
+            if len(zones) > 2:
+                raise SystemExit(
+                    f"ANDON: World Forge project has {len(zones)} zones (> 2); "
+                    "pass --zone-a and --zone-b explicitly so extra zones are not silently dropped"
+                )
+            za = zones[0]
+            zb = zones[1]
+
+        room_a_id = za["id"]
+        room_a_name = str(za.get("name") or room_a_id)
+        room_b_id = zb["id"]
+        room_b_name = str(zb.get("name") or room_b_id)
+
+        conns = list(proj.get("connections") or [])
+        ab_edges = [
+            c
+            for c in conns
+            if isinstance(c, dict)
+            and c.get("fromZoneId") == room_a_id
+            and c.get("toZoneId") == room_b_id
+        ]
+        ba_edges = [
+            c
+            for c in conns
+            if isinstance(c, dict)
+            and c.get("fromZoneId") == room_b_id
+            and c.get("toZoneId") == room_a_id
+        ]
+        if not ab_edges and not ba_edges:
+            raise SystemExit(
+                f"ANDON: zones {room_a_id!r} and {room_b_id!r} have no connecting "
+                "ZoneConnection in World Forge project"
+            )
+        bidi_edges = [c for c in (ab_edges + ba_edges) if c.get("bidirectional") is True]
+        has_reciprocal = bool(bidi_edges) or (bool(ab_edges) and bool(ba_edges))
+        if not has_reciprocal and not allow_unidirectional:
+            raise SystemExit(
+                f"ANDON: ZoneConnection between {room_a_id!r} and {room_b_id!r} is unidirectional "
+                "(bidirectional=false); pass --allow-unidirectional to compile a shared portal"
+            )
+        primary_conn = (bidi_edges or ab_edges or ba_edges)[0]
+
+        conds = [
+            str(c.get("condition")).strip()
+            for c in (ab_edges + ba_edges)
+            if isinstance(c.get("condition"), str) and str(c.get("condition")).strip()
+        ]
+        gated_zones = [
+            zid
+            for zid, z_obj in ((room_a_id, za), (room_b_id, zb))
+            if z_obj.get("entryGate")
+        ]
+        if (conds or gated_zones) and not allow_conditional:
+            raise SystemExit(
+                "ANDON: World Forge connection or zone carries runtime conditions/entryGate "
+                f"(conditions={conds}, gated_zones={gated_zones}); "
+                "pass --allow-conditional to compile static geometry and record drops"
+            )
+
+        wf_elev_a = za.get("elevation")
+        wf_elev_b = zb.get("elevation")
+        has_wf_elev_a = isinstance(wf_elev_a, (int, float)) and not isinstance(wf_elev_a, bool)
+        has_wf_elev_b = isinstance(wf_elev_b, (int, float)) and not isinstance(wf_elev_b, bool)
+        eff_elev_a = (
+            float(room_a_elevation_m)
+            if room_a_elevation_m is not None
+            else (float(wf_elev_a) if has_wf_elev_a else 0.0)
+        )
+        eff_elev_b = (
+            float(room_b_elevation_m)
+            if room_b_elevation_m is not None
+            else (float(wf_elev_b) if has_wf_elev_b else 0.0)
+        )
+
+        slug_a = _safe_filesystem_slug(room_a_id, used_slugs, fallback="room-a")
+        slug_b = _safe_filesystem_slug(room_b_id, used_slugs, fallback="room-b")
+        kind_raw = str(primary_conn.get("kind") or "portal")
+        kind_slug = _safe_filesystem_slug(kind_raw, set(), fallback="portal")
+        exit_id = f"{kind_slug}_{slug_a}_to_{slug_b}"
+
+        omitted_zone_ids = [zid for zid in zone_order if zid not in (room_a_id, room_b_id)]
+        unmapped_rects = {}
+        for zid, z_obj in ((room_a_id, za), (room_b_id, zb)):
+            unmapped_rects[zid] = {
+                k: z_obj.get(k)
+                for k in ("gridX", "gridY", "gridWidth", "gridHeight", "elevation")
+                if k in z_obj
+            }
+        raw_sv = proj.get("schemaVersion")
+        wf_import_ledger = {
+            "envelope_kind": parsed_wf["envelope_kind"],
+            "bundle_version": parsed_wf["bundle_version"],
+            "source_project_id": proj["id"],
+            "source_schema_version": (
+                raw_sv.strip() if isinstance(raw_sv, str) and raw_sv.strip() else "unversioned"
+            ),
+            "selected_zone_ids": [room_a_id, room_b_id],
+            "omitted_zone_ids": omitted_zone_ids,
+            "room_dir_slugs": {room_a_id: slug_a, room_b_id: slug_b},
+            "matched_connection": {
+                "fromZoneId": primary_conn.get("fromZoneId"),
+                "toZoneId": primary_conn.get("toZoneId"),
+                "kind": primary_conn.get("kind"),
+                "label": primary_conn.get("label"),
+                "bidirectional": bool(primary_conn.get("bidirectional")),
+                "condition": primary_conn.get("condition"),
+            },
+            "reciprocal_traversal": has_reciprocal,
+            "unmapped_conditions": conds,
+            "unmapped_entry_gate_zones": gated_zones,
+            "layout_template": "fixed_4x4m_two_room_vertical_slice",
+            "unmapped_zone_rectangles": unmapped_rects,
+        }
+    else:
+        if zone_a_id is not None or zone_b_id is not None:
+            raise SystemExit("ANDON: --zone-a/--zone-b require --wf-project")
+        eff_elev_a = float(room_a_elevation_m) if room_a_elevation_m is not None else 0.0
+        eff_elev_b = float(room_b_elevation_m) if room_b_elevation_m is not None else 0.0
+        slug_a = _safe_filesystem_slug(room_a_id, used_slugs, fallback="room-a")
+        slug_b = _safe_filesystem_slug(room_b_id, used_slugs, fallback="room-b")
+        exit_id = f"arch_{slug_a}_to_{slug_b}"
+
+    step_dy = abs(eff_elev_b - eff_elev_a)
     if step_dy > 0.30 + 1e-6:
         raise SystemExit(
             f"ANDON: cross-room floor step {step_dy:.3f} m exceeds Charter Worlds 0.30 m step limit"
@@ -976,7 +1258,7 @@ def compile_two_room_slice(
         room_name=room_a_name,
         z_interior_min=0.50,
         z_interior_max=4.50,
-        floor_elevation_m=float(room_a_elevation_m),
+        floor_elevation_m=eff_elev_a,
         portal_on_north=True,
         exit_id=exit_id,
         neighbor_room_id=room_b_id,
@@ -987,20 +1269,20 @@ def compile_two_room_slice(
         room_name=room_b_name,
         z_interior_min=-4.00,
         z_interior_max=0.00,
-        floor_elevation_m=float(room_b_elevation_m),
+        floor_elevation_m=eff_elev_b,
         portal_on_north=False,
         exit_id=exit_id,
         neighbor_room_id=room_a_id,
         kit_manifest=kit_manifest,
     )
 
-    dir_a = slice_dir / room_a_id
-    dir_b = slice_dir / room_b_id
+    dir_a = _resolve_contained_path(slice_dir, slug_a)
+    dir_b = _resolve_contained_path(slice_dir, slug_b)
     dir_a.mkdir(parents=True, exist_ok=True)
     dir_b.mkdir(parents=True, exist_ok=True)
 
-    spec_a_path = dir_a / "room.spec.json"
-    spec_b_path = dir_b / "room.spec.json"
+    spec_a_path = _resolve_contained_path(slice_dir, slug_a, "room.spec.json")
+    spec_b_path = _resolve_contained_path(slice_dir, slug_b, "room.spec.json")
     spec_a_path.write_text(json.dumps(spec_a, indent=2) + "\n", encoding="ascii")
     spec_b_path.write_text(json.dumps(spec_b, indent=2) + "\n", encoding="ascii")
 
@@ -1012,20 +1294,24 @@ def compile_two_room_slice(
         "coord_system": "rub",
         "kit_manifest": str(manifest_path),
         "shared_exit_id": exit_id,
+        "readiness_states": _default_readiness_states(),
+        "wf_import_ledger": wf_import_ledger,
         "rooms": {
             room_a_id: {
+                "dir_slug": slug_a,
                 "spec_path": str(spec_a_path),
-                "floor_elevation_m": float(room_a_elevation_m),
+                "floor_elevation_m": eff_elev_a,
                 **cap_a,
             },
             room_b_id: {
+                "dir_slug": slug_b,
                 "spec_path": str(spec_b_path),
-                "floor_elevation_m": float(room_b_elevation_m),
+                "floor_elevation_m": eff_elev_b,
                 **cap_b,
             },
         },
     }
-    slice_manifest_path = slice_dir / "slice_manifest.json"
+    slice_manifest_path = _resolve_contained_path(slice_dir, "slice_manifest.json")
     slice_manifest_path.write_text(json.dumps(slice_manifest, indent=2) + "\n", encoding="ascii")
     return slice_manifest
 
@@ -1050,8 +1336,12 @@ def build_arg_parser():
     p_slice.add_argument("--out-dir", required=True, help="Output directory for room specs and poses.")
     p_slice.add_argument("--kit-dir", required=True, help="Directory containing kit_manifest.json.")
     p_slice.add_argument("--wf-project", default=None, help="Optional World Forge .wfproject.json input.")
-    p_slice.add_argument("--room-a-elevation-m", type=float, default=0.0)
-    p_slice.add_argument("--room-b-elevation-m", type=float, default=0.0)
+    p_slice.add_argument("--zone-a", default=None, help="Explicit World Forge zone A id.")
+    p_slice.add_argument("--zone-b", default=None, help="Explicit World Forge zone B id.")
+    p_slice.add_argument("--room-a-elevation-m", type=float, default=None)
+    p_slice.add_argument("--room-b-elevation-m", type=float, default=None)
+    p_slice.add_argument("--allow-unidirectional", action="store_true")
+    p_slice.add_argument("--allow-conditional", action="store_true")
     return ap
 
 
@@ -1073,8 +1363,12 @@ def main(argv=None):
             args.out_dir,
             args.kit_dir,
             wf_project_path=args.wf_project,
+            zone_a_id=args.zone_a,
+            zone_b_id=args.zone_b,
             room_a_elevation_m=args.room_a_elevation_m,
             room_b_elevation_m=args.room_b_elevation_m,
+            allow_unidirectional=args.allow_unidirectional,
+            allow_conditional=args.allow_conditional,
         )
         print(
             f"ROOM COMPILER SLICE OK: rooms={','.join(sl['rooms'].keys())} "
