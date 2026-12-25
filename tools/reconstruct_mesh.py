@@ -42,6 +42,7 @@ import importlib.abc
 import json
 import os
 import sys
+import tempfile
 import time
 import types
 
@@ -735,12 +736,22 @@ def build_argparser():
     ap.add_argument("--seed", type=int, default=RECORDED_SEED,
                     help="passed to pipe.run; %d is the library default every recorded "
                          "reconstruction in this repo ran at" % RECORDED_SEED)
-    ap.add_argument("--ptype", default=RECORDED["ptype"])
-    ap.add_argument("--decimation", type=int, default=RECORDED["decimation"])
-    ap.add_argument("--texture", type=int, default=RECORDED["texture"])
-    ap.add_argument("--remesh", type=int, default=RECORDED["remesh"])
+    ap.add_argument("--ptype", default=RECORDED["ptype"],
+                    help="TRELLIS.2 pipeline type (recorded default: %s)"
+                         % RECORDED["ptype"])
+    ap.add_argument("--decimation", type=int, default=RECORDED["decimation"],
+                    help="target triangle count for mesh decimation (recorded default: %d)"
+                         % RECORDED["decimation"])
+    ap.add_argument("--texture", type=int, default=RECORDED["texture"],
+                    help="square PBR texture resolution in pixels (recorded default: %d)"
+                         % RECORDED["texture"])
+    ap.add_argument("--remesh", type=int, choices=(0, 1), default=RECORDED["remesh"],
+                    help="enable narrow-band dual-contouring remesh (1=on, 0=off; "
+                         "recorded default: %d)" % RECORDED["remesh"])
     ap.add_argument("--remesh-project", dest="remesh_project", type=int,
-                    default=RECORDED["remesh_project"])
+                    default=RECORDED["remesh_project"],
+                    help="project-back weight for narrow-band remeshing "
+                         "(recorded default: %d)" % RECORDED["remesh_project"])
     ap.add_argument("--trellis-repo", default=_default_models_subpath("TRELLIS.2-repo"),
                     help="prepended to sys.path (defaults to $FACET_MODELS/TRELLIS.2-repo; "
                          "refuses with exit 4 REFUSED when unset or missing)")
@@ -804,7 +815,11 @@ def check_anchor_input(anchor, image_path):
     subprocess - the leg that used to need one ran a 4B reconstruction to make its point.
     """
     if not os.path.isfile(image_path):
-        raise SystemExit("ANDON: anchor input missing - %s" % image_path)
+        raise SystemExit(
+            "ANDON: anchor input missing - %s. Set FACET_ANCHOR_DIR or "
+            "FACET_ASSETS to the recorded anchor directory, or pass --image "
+            "explicitly." % image_path
+        )
     got = sha256(image_path)
     want = ANCHORS[anchor]["sha256"]
     if got != want:
@@ -824,7 +839,9 @@ def check_model_env(args):
         raise SystemExit(4)
     if not os.path.isdir(args.trellis_repo):
         sys.stderr.write(
-            "ANDON: --trellis-repo directory does not exist: %s\n" % args.trellis_repo
+            "ANDON: --trellis-repo directory does not exist: %s. Set "
+            "FACET_MODELS=/path/to/models or pass --trellis-repo DIR.\n"
+            % args.trellis_repo
         )
         raise SystemExit(4)
     return True
@@ -883,6 +900,14 @@ def main(argv=None):
           % (args.image, args.seed, args.ptype, bool(args.remesh), args.decimation,
              args.rembg_policy),
           flush=True)
+
+    if not torch.cuda.is_available():
+        sys.stderr.write(
+            "ANDON: CUDA is not available on this host; TRELLIS.2 reconstruction "
+            "requires a CUDA GPU with active drivers. Check nvidia-smi and your "
+            "PyTorch CUDA install.\n"
+        )
+        raise SystemExit(4)
 
     # Before the 4B model loads, and before anything expensive: is there room.
     check_vram_headroom(*torch.cuda.mem_get_info(), min_free_gb=args.min_free_gb)
@@ -949,7 +974,20 @@ def main(argv=None):
         flip_v=bool(args.flip_v), bake_ao=not bool(args.no_ao),
         verbose=True)
     glb_peak = torch.cuda.max_memory_allocated() / 1e9
-    glb.export(args.out)
+    out_abs = os.path.abspath(args.out)
+    tmp_glb = None
+    try:
+        fd, tmp_glb = tempfile.mkstemp(prefix=".reconstruct_", suffix=".glb", dir=outdir)
+        os.close(fd)
+        glb.export(tmp_glb)
+        os.replace(tmp_glb, out_abs)
+    except BaseException:
+        if tmp_glb and os.path.exists(tmp_glb):
+            try:
+                os.unlink(tmp_glb)
+            except OSError:
+                pass
+        raise
     print("[GLB] %s (%.1f MB) | to_glb %ds | OVERALL PEAK %.1f GB | TOTAL %ds"
           % (args.out, os.path.getsize(args.out) / 1e6, time.time() - t2,
              max(gen_peak, glb_peak), time.time() - t0), flush=True)
@@ -957,8 +995,30 @@ def main(argv=None):
     side = os.path.splitext(args.out)[0] + ".json"
     payload = sidecar(args, args.image, raw_v, raw_f, args.out, time.time() - t0,
                       {"gen": round(gen_peak, 1), "to_glb": round(glb_peak, 1)})
-    with open(side, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=1)
+    side_abs = os.path.abspath(side)
+    tmp_side = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=os.path.dirname(side_abs) or ".",
+            prefix=".sidecar_",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_side = fh.name
+            json.dump(payload, fh, indent=1)
+            fh.write("\n")
+            fh.flush()
+        os.replace(tmp_side, side_abs)
+    except BaseException:
+        if tmp_side and os.path.exists(tmp_side):
+            try:
+                os.unlink(tmp_side)
+            except OSError:
+                pass
+        raise
     print("[sidecar] %s" % side, flush=True)
     print("=== MESH RUN COMPLETE ===", flush=True)
 

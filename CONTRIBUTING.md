@@ -52,11 +52,16 @@ The test suite has two tiers:
 
 - **Hermetic tier (runs anywhere and in CI):** exercises the index, MCP
   servers, schema/canon validators, fuzz corpus, and synthetic mesh fixtures
-  with warnings treated as errors:
+  with warnings treated as errors per `pytest.ini` (which keeps the CUDA
+  Open3D `ImportWarning` suppressed):
 
   ```bash
-  uv run --frozen pytest -W error -m "not artifacts"
+  uv run --frozen pytest -m "not artifacts"
   ```
+
+  If you are editing docs or corpus files while the suite is running, add
+  `and not fold` (`-m "not artifacts and not fold"`) so live-corpus index
+  checks do not race your edits.
 
 - **Artifacts tier (local recorded trees only):** replays recorded runs under
   `FACET_ASSETS` and skips automatically with an explicit reason when those
@@ -81,7 +86,7 @@ seed and edge-case corpus runs deterministically under `pytest` via
 2. Keep changes focused and ensure all gates (`ANDON:` raises, never bare
    `assert`) remain intact under `-O` and `PYTHONOPTIMIZE=1`.
 3. Verify `uv run --frozen ruff check .`, `npx --yes @dogfood-lab/atlas@1.29.0 check`,
-   and `uv run --frozen pytest -W error -m "not artifacts"` pass cleanly.
+   and `uv run --frozen pytest -m "not artifacts"` pass cleanly.
 4. Sign off commits under the [Developer Certificate of Origin (DCO)](https://developercertificate.org/)
    (`git commit -s` -> `Signed-off-by:`), follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
    and [GOVERNANCE.md](GOVERNANCE.md), and open a pull request against `main`

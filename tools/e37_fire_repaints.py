@@ -268,7 +268,7 @@ def cmd_composite(args):
     if moved:
         raise SystemExit(f"ANDON: {moved} px outside the mask moved in the composite")
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     Image.fromarray(comp).save(args.out)
 
     # ---- Ruling 26 proof: dE inside the mask, composite against the original.
@@ -363,7 +363,7 @@ def cmd_colormatch(args):
     if n:
         raise SystemExit(f"ANDON: colormatch moved {n} px outside the mask")
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     Image.fromarray(out8).save(args.out)
 
     lab_b, lab_a = rgb_to_lab(img), rgb_to_lab(out8)
@@ -417,7 +417,7 @@ def cmd_harmonize(args):
     if n:
         raise SystemExit(f"ANDON: harmonize moved {n} background px")
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     Image.fromarray(out8).save(args.out)
     lb, la = rgb_to_lab(src), rgb_to_lab(out8)
     rec = {"ref": os.path.basename(args.ref), "figure_px": int(fig.sum()),
@@ -459,7 +459,7 @@ def cmd_liftmask(args):
     if after["supp_px"] == 0:
         raise SystemExit("ANDON: intersection emptied the mask")
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     Image.fromarray((out * 255.0 + 0.5).astype(np.uint8), mode="L").save(args.out)
     rec = {"before": before, "after": after,
            "off_figure_support_before": off_before, "off_figure_support_after": off_after}
@@ -488,8 +488,17 @@ def cmd_locality(args):
     rep = np.asarray(Image.open(args.repaint).convert("RGB")).astype(np.uint8)
     m = np.asarray(Image.open(args.mask).convert("L")).astype(np.float64) / 255.0
 
+    if orig.shape != rep.shape:
+        raise SystemExit(f"ANDON: shape mismatch orig {orig.shape} vs repaint {rep.shape}")
+    if m.shape != orig.shape[:2]:
+        raise SystemExit(f"ANDON: mask shape {m.shape} vs image {orig.shape[:2]}")
+
     de = delta_e76(rgb_to_lab(orig), rgb_to_lab(rep))
     inside, outside = m > 0.0, m <= 0.0
+    if not inside.any():
+        raise SystemExit("ANDON: locality mask is empty (0 inside pixels)")
+    if not outside.any():
+        raise SystemExit("ANDON: locality mask covers entire frame (0 outside pixels)")
 
     ins_mean, out_mean = float(de[inside].mean()), float(de[outside].mean())
     ratio = ins_mean / out_mean if out_mean > 0 else float("inf")
@@ -510,6 +519,7 @@ def cmd_locality(args):
         "pct_of_hottest_0p5pct_inside_mask": hot_in,
     }
     if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, "w") as _fh:
             json.dump(rec, _fh, indent=1)
     print(f"[locality] {rec['mask']}  dE in {ins_mean:.3f} / out {out_mean:.3f} = {ratio:.1f}x  "
@@ -545,7 +555,7 @@ def cmd_lift(args):
     if moved:
         raise SystemExit(f"ANDON: {moved} px outside the lift mask moved")
 
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     Image.fromarray(out8).save(args.out)
 
     core = m >= 0.999

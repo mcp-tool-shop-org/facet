@@ -16,10 +16,23 @@ version** — `pyproject.toml`, `package.json`, `bin/facet.js` (which also pins 
 tag) and `tools/record_mcp.py`'s `SERVER_VERSION` — and `release.yml` **gates the
 release on all four matching the tag**, because drift ships an npm wrapper that 404s at
 a user's `npx` rather than failing in CI. `tests/test_t27_packaging_shape.py` has been
-testing that consistency the whole time. The sentence is kept here rather than deleted,
+testing that consistency the whole time (*updated at `v0.9.0`: `server.json` joined as the
+fifth synchronized version site; see `SHIP_GATE.md` item D*). The sentence is kept here rather than deleted,
 per this repo's corrections rule.
 
 ## [Unreleased]
+
+## [0.12.2] - 2026-12-25
+
+### Added
+- **Committed Living Pipeline Stack manifest & live drift auditor (`PIPELINE_STACK.json`, `tools/pipeline_stack_audit.py`, `fuzz/fuzz_facet.py`, `T127`)**: Commits a portable root `PIPELINE_STACK.json` pinning 5 commercial-clean Hugging Face checkpoints (64-hex SHA-256 + 40-hex snapshot revisions), 1 quarantined non-commercial checkpoint (`briaai/RMBG-2.0`), 8 research repositories (`UniRig` and `GEM-X` isolated `os_subprocess_only`), 6 toolchains, and `FACET-DOGFOOD-01..07`. Extends `tools/pipeline_stack_audit.py` with `toolchains[]` validation, `--check-env` / `--strict-env` live environment drift detection, structured exit-4 JSON refusal output, Atheris fuzzing selector 5, and automatic CI auditing.
+- **Upstream zero-clip rig deformation preflight (`tools/charter_preflight.py`, `tools/rigid_armor_weights.py`, `T127`)**: Adds `--check-rig-deformation` (`--max-pivot-dist`, `--max-dc-weight-diff`, `--max-lbs-stretch`) auditing world-space joint-pivot containment, back-to-back Dual-Contouring double-wall skin-weight agreement, metallic armor plate weight coherence, and synthetic 45-degree hinge-bend LBS triangle-edge stretch, plus automatic `"rigid_armor_weights"` stage stamping in `asset.extras.facet_stages`.
+- **MCP diagnostic CLI flags & enriched registry metadata (`tools/measure_mcp.py`, `tools/record_mcp.py`, `server.json`, `T21`, `T127`)**: Adds `--version` and `--self-check [--json]` to both `facet-measure` and `facet-mcp` (confined strictly to CLI startup in `T21`), enriches `server.json` (`websiteUrl`, `runtimeHint`, `packageArguments`, `environmentVariables`), and adds ready-to-paste `mcpServers` configurations to `README.md`, `site/`, and `docs/handbook/`.
+- **Wide `1200x630` social preview generator & site brand assets (`docs/brand/make_asset_sheet.py`, `site/public/favicon.svg`, `site/public/og-card.png`)**: Adds `--preset social` (`1200x630`), `--from-composite`, `--manifest-out`, and `--check-stale` to `make_asset_sheet.py`, plus custom SVG favicon, on-page 4-asset showcase, and full-frame `1200x630` Open Graph / Twitter card metadata.
+
+### Fixed
+- **Security, reliability & humanization hardening across 15 dogfood-swarm waves (`121` findings closed)**: Hardened `is_trusted_unirig_checkpoint` with `os.path.realpath` symlink containment, normalized relative paths via `os.path.abspath` at entry of all 8 `measure_mcp` tools, removed `eval()` from `diagnostics/e04_profile_check.py`, enforced `allow_nan=False` JSON outputs and atomic `.cert.json` sidecar writes, added cross-platform UI font resolution in `verify/lookdev_sheet.py`, added offline link-target verification in `docs/handbook/sync_to_site.py`, added `validate-dispatch` and `preflight-tag` workflow guards in `.github/workflows/release.yml`, cleared all `site/` npm advisories, and wired missing `_fixtures` pointers in `profiles/beast.json` and `profiles/prop.json`.
+- **Suite counts & full treatment**: Updated `T34` count pins to 1573 total / 1516 hermetic tests across README, 7 localized READMEs, `SHIP_GATE.md`, Starlight handbook, landing page, and `docs/advisor-kickoff.md`.
 
 ## [0.12.1] - 2026-12-23
 

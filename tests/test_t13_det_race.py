@@ -29,11 +29,26 @@ def test_t13_concurrent_verifies_do_not_collide(built_db):
     procs = [subprocess.Popen(cmd, cwd=str(REPO), stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE) for _ in range(2)]
     results = []
-    for p in procs:
-        out_b, err_b = p.communicate(timeout=1800)
-        results.append((p.returncode,
-                        out_b.decode("utf-8", errors="replace"),
-                        err_b.decode("utf-8", errors="replace")))
+    try:
+        for p in procs:
+            out_b, err_b = p.communicate(timeout=1800)
+            results.append((p.returncode,
+                            out_b.decode("utf-8", errors="replace"),
+                            err_b.decode("utf-8", errors="replace")))
+    finally:
+        for p in procs:
+            if p.poll() is None:
+                try:
+                    p.kill()
+                except OSError:
+                    pass
+                try:
+                    p.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    pass
+            for stream in (p.stdout, p.stderr):
+                if stream is not None:
+                    stream.close()
     for i, (rc, out, err) in enumerate(results):
         assert rc == 0, (
             "concurrent verify %d exited %d - the det temp collision is back?\n%s\n%s"

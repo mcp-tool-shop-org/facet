@@ -12,8 +12,7 @@ not fire. **Spend: 33 → 36 of 45.** The fourth job is unspent and returns to t
 
 ## 1. The walk — every visible class, before any number
 
-Full size and at 3× on the head ([E35_armslate_sheet.png](../../../../AI/training/facet_E35/diag/E35_armslate_sheet.png),
-`E35_armslate_head3x.png`, both under `facet_E35\diag\`).
+Full size and at 3× on the head (`E35_armslate_sheet.png`, `E35_armslate_head3x.png`, both under `facet_E35/diag/` under `$FACET_ASSETS`).
 
 **Identity.** **(b) is the same man. (a) and (c) are not.** (a) has a narrower, more angular
 jaw, a larger and more detailed ear, and its face is drawn in *hard graphic lines* — the brows

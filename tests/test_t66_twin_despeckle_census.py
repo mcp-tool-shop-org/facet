@@ -70,7 +70,7 @@ def _mask(path, size=(120, 160), inset=2):
 
 def _run(args):
     return subprocess.run([sys.executable, tool("twin_despeckle.py")] + args,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def _census(tmp_path, args):
@@ -291,7 +291,7 @@ def test_andon_survives_optimize(tmp_path, mode):
         env["PYTHONOPTIMIZE"] = "1"
     r = subprocess.run(cmd + [tool("twin_despeckle.py"), "--mode", "census",
                               "--images", str(img), "--masks", str(msk)],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert r.returncode != 0, "the ANDON was DELETED under %s - it is not a gate" % mode
     assert "ANDON" in (r.stdout + r.stderr)
 

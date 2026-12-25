@@ -19,7 +19,7 @@ import shutil
 import numpy as np
 import pytest
 
-from conftest import ASSETS_ENV, DEFAULT_ASSETS
+from conftest import need
 from measure_support import PREP, call, payload, refusal
 
 
@@ -109,17 +109,14 @@ def test_t45_missing_prep_member_refuses_naming_it(tmp_path):
 # ---------------------------------------------------------------------------
 
 @pytest.mark.artifacts
-def test_t45_served_tool_reproduces_e12s_recorded_offsurface():
+def test_t45_served_tool_reproduces_e12s_recorded_offsurface(assets):
     """E12-task2-report.md's validated table, dragon row: one emit px
     6.718107e-04, median distance 0.0013 px, >1 px 2.6430%, >5 px 2.4395%,
     max 377.6 px - measured with the instrument's own defaults (fixed seed 0,
     sample 200000, the subject's ruled framing), which is what this call
     passes. The ship row (2.5065% against E10 Ruling 4's ruled 2.5%) is the
     instrument's own validation anchor and stays in the record."""
-    root = os.environ.get(ASSETS_ENV, DEFAULT_ASSETS)
-    prep = os.path.join(root, "facet_next", "E12_prep")
-    if not os.path.exists(os.path.join(prep, "meta.json")):
-        pytest.skip("recorded tree absent: %s" % prep)
+    prep = str(need(assets, "facet_next/E12_prep/meta.json").parent)
     doc = payload(call("offsurface_rate", {"prep": prep}))
     assert doc["uv_valid_texels"] == 3240510
     assert round(doc["one_px"], 10) == round(6.718107e-04, 10)

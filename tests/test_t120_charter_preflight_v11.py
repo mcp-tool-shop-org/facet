@@ -168,7 +168,7 @@ def _run(args, optimize=False):
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOL)] + args)
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120)
 
 
 def _box_tri_positions(lo, hi):
@@ -688,10 +688,8 @@ def test_modifiers_pbr_glass_and_lod(tmp_path):
     assert "LOD1 triangles" in (res_lod_bad.stderr + res_lod_bad.stdout)
 
 
-def test_exotic_regex_accepts_rig_anatomy_indexed_sided_names():
-    import sys
-
-    sys.path.insert(0, str(REPO / "tools"))
+def test_exotic_regex_accepts_rig_anatomy_indexed_sided_names(monkeypatch):
+    monkeypatch.syspath_prepend(str(REPO / "tools"))
     import charter_preflight as cp
 
     for idx in range(6):

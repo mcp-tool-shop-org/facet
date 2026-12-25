@@ -61,8 +61,10 @@ def test_t98_headband_scope_default_reproduces_e68(assets, tmp_path):
     rc, out, err = _run(assets, extra=[
         "--headband-bg-withhold", "--out", str(tmp_path / "atlas.png")])
     assert rc == 1, "headband-scope should still halt on view 0 (rc %d)\n%s\n%s" % (rc, out, err)
-    assert ("head-band withhold — 4,380 of 146,546 head-band-accepted texels "
-            "(2.99%)" in out), "E68's own recorded withhold line moved:\n%s" % out
+    assert re.search(
+        r"head-band withhold (?:\u2014|--|-) 4,380 of 146,546 head-band-accepted texels \(2\.99%\)",
+        out,
+    ), "E68's own recorded withhold line moved:\n%s" % out
     assert "within dE 10 of it 4.56%" in out, (
         "E68's own recorded residual percentage moved:\n%s" % out)
 
@@ -85,7 +87,10 @@ def test_t98_scope_all_widens_beyond_headband_and_passes(assets, tmp_path):
     assert "WHOLE-FIGURE withhold" in out, "scope=all's own label missing:\n%s" % out
     assert "within dE 10 of it 0.00%" in out, (
         "P1's structural guarantee (exact zero residual) did not hold:\n%s" % out)
-    m = re.search(r"WHOLE-FIGURE withhold — ([\d,]+) of ([\d,]+) WHOLE-FIGURE-accepted", out)
+    m = re.search(
+        r"WHOLE-FIGURE withhold (?:\u2014|--|-) ([\d,]+) of ([\d,]+) WHOLE-FIGURE-accepted",
+        out,
+    )
     assert m, "could not find the WHOLE-FIGURE withhold count line:\n%s" % out
     n_withheld = int(m.group(1).replace(",", ""))
     n_accepted = int(m.group(2).replace(",", ""))

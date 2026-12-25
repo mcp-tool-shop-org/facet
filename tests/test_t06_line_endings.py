@@ -15,7 +15,7 @@ from conftest import REPO
 
 
 def _git(args):
-    p = subprocess.run(["git"] + args, cwd=str(REPO), capture_output=True)
+    p = subprocess.run(["git"] + args, cwd=str(REPO), capture_output=True, timeout=120)
     assert p.returncode == 0, "git %s failed: %s" % (args, p.stderr.decode("utf-8", "replace"))
     return p.stdout.decode("utf-8", "replace")
 

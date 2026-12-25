@@ -90,6 +90,25 @@ def read_glb(path: Path) -> tuple[dict[str, Any], bytes]:
 
 def write_glb(path: Path, js_doc: dict[str, Any], bin_bytes: bytes) -> None:
     """Serialize a GLB v2 container with 4-byte aligned JSON and BIN chunks."""
+    asset = js_doc.setdefault("asset", {"version": "2.0"})
+    if not isinstance(asset, dict):
+        asset = {"version": "2.0"}
+        js_doc["asset"] = asset
+    extras = asset.setdefault("extras", {})
+    if not isinstance(extras, dict):
+        extras = {}
+        asset["extras"] = extras
+    raw_stages = extras.get("facet_stages")
+    stages: list[str] = []
+    if isinstance(raw_stages, list):
+        for item in raw_stages:
+            s = str(item)
+            if s not in stages:
+                stages.append(s)
+    if "rigid_armor_weights" not in stages:
+        stages.append("rigid_armor_weights")
+    extras["facet_stages"] = stages
+
     js_raw = json.dumps(js_doc, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     js_pad = (4 - (len(js_raw) % 4)) % 4
     js_chunk = js_raw + (b" " * js_pad)

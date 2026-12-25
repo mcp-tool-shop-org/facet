@@ -197,8 +197,8 @@ def test_align_ground_grid_snap_and_col_hull(tmp_path):
             str(r_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(r_path.read_text(encoding="ascii"))
@@ -243,8 +243,8 @@ def test_uv2_copy_and_overlap_pass_and_fail_under_O(tmp_path):
             "128",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_ok.returncode == 0, res_ok.stderr + res_ok.stdout
 
@@ -264,8 +264,8 @@ def test_uv2_copy_and_overlap_pass_and_fail_under_O(tmp_path):
             "--dry-run",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_bad.returncode != 0
     assert "ANDON:" in (res_bad.stderr + res_bad.stdout)
@@ -290,8 +290,8 @@ def test_foliage_wind_weights_c1_bounds(tmp_path):
             "--bake-wind-weights",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     doc, bin_b = kp.read_glb(out_glb)

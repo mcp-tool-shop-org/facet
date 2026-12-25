@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -26,7 +27,7 @@ def _run_cli(args: list[str], *, optimize: bool = False) -> subprocess.Completed
     if optimize:
         cmd.append("-O")
     cmd.extend([str(SCRIPT), *args])
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120)
 
 
 def test_source_ascii_hygiene_and_banned_words() -> None:
@@ -40,9 +41,10 @@ def test_source_ascii_hygiene_and_banned_words() -> None:
     assert "import torch" not in lowered
     assert "import trimesh" not in lowered
     assert "nvdiffrast\n" not in lowered
-    for line in text.splitlines():
-        stripped = line.strip()
-        assert not (stripped.startswith("assert ") and "ANDON" in stripped)
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Assert):
+            rendered = ast.unparse(node)
+            assert "ANDON" not in rendered, f"ANDON written as a deletable assert: {rendered}"
 
 
 def test_registry_counts_and_fields() -> None:
@@ -205,3 +207,81 @@ def test_cli_list_and_dry_run(tmp_path: Path) -> None:
     )
     assert proc_bad.returncode != 0
     assert "ANDON:" in proc_bad.stderr
+
+
+def test_cli_recommend_mode_guards_tainted_dinov3_and_env_resolution(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # 1. --recommend CLI combinations.
+    r_lead = _run_cli(["--recommend", "cutscene_lead"])
+    assert r_lead.returncode == 0, r_lead.stderr
+    lead_names = [b["name"] for b in json.loads(r_lead.stdout)["backends"]]
+    assert "metahuman" not in lead_names
+
+    r_lead_eula = _run_cli(["--recommend", "cutscene_lead", "--allow-eula"])
+    assert r_lead_eula.returncode == 0, r_lead_eula.stderr
+    lead_eula_names = [b["name"] for b in json.loads(r_lead_eula.stdout)["backends"]]
+    assert lead_eula_names[0] == "metahuman"
+
+    r_boss_geo = _run_cli(["--recommend", "boss_sculpt", "--allow-geo-only"])
+    assert r_boss_geo.returncode == 0, r_boss_geo.stderr
+    boss_modes = [b["mode"] for b in json.loads(r_boss_geo.stdout)["backends"]]
+    assert "geo_only" in boss_modes
+
+    r_crowd_rig = _run_cli(["--recommend", "crowd_npc", "--require-rig"])
+    assert r_crowd_rig.returncode == 0, r_crowd_rig.stderr
+    crowd_names = [b["name"] for b in json.loads(r_crowd_rig.stdout)["backends"]]
+    assert crowd_names[0] == "mpfb2"
+
+    # 2. Zero-mode, dual-mode, and missing companion flag refusals under python -O.
+    refusal_cases = (
+        [],
+        ["--list", "--check", "pixal3d"],
+        ["--emit-pixal3d-config", "--out", str(tmp_path / "cfg.json")],
+        ["--emit-pixal3d-config", "--ckpts-dir", str(tmp_path)],
+        ["--dry-run", "--backend", "pixal3d", "--input", "plate.png"],
+        ["--dry-run", "--backend", "pixal3d", "--out", "hero.glb"],
+        ["--dry-run", "--input", "plate.png", "--out", "hero.glb"],
+    )
+    for argv in refusal_cases:
+        proc = _run_cli(argv, optimize=True)
+        assert proc.returncode != 0, f"expected refusal for {argv}"
+        assert "ANDON:" in proc.stderr, f"missing ANDON in stderr for {argv}: {proc.stderr}"
+
+    # 3. CLI tainted --dinov3-model refusal writes no config file.
+    tainted_out = tmp_path / "tainted_pixal3d.json"
+    r_taint = _run_cli(
+        [
+            "--emit-pixal3d-config",
+            "--ckpts-dir",
+            str(tmp_path / "ckpts"),
+            "--out",
+            str(tainted_out),
+            "--dinov3-model",
+            "briaai/RMBG-2.0",
+        ],
+        optimize=True,
+    )
+    assert r_taint.returncode != 0
+    assert "ANDON:" in r_taint.stderr
+    assert not tainted_out.exists()
+
+    # 4. resolve_backend() env-var resolution + whitespace/case normalization.
+    monkeypatch.setenv("FACET_PIXAL3D_VENV", "/opt/facet/pixal3d-venv")
+    monkeypatch.setenv("FACET_PIXAL3D_REPO", "/opt/facet/pixal3d-repo")
+    resolved = cb.resolve_backend("  PiXaL3D \t")
+    assert resolved["name"] == "pixal3d"
+    assert resolved["status"] == "cleared"
+    assert resolved["resolved_venv"] == "/opt/facet/pixal3d-venv"
+    assert resolved["resolved_repo"] == "/opt/facet/pixal3d-repo"
+
+    monkeypatch.delenv("FACET_TRELLIS2_VENV", raising=False)
+    monkeypatch.delenv("FACET_TRELLIS2_REPO", raising=False)
+    resolved_unset = cb.resolve_backend("TRELLIS2")
+    assert resolved_unset["name"] == "trellis2"
+    assert resolved_unset["resolved_venv"] is None
+    assert resolved_unset["resolved_repo"] is None
+
+    with pytest.raises(SystemExit) as e_empty:
+        cb.resolve_backend("   ")
+    assert "ANDON:" in str(e_empty.value)

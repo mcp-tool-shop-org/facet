@@ -11,7 +11,7 @@ published site handbook. The legs below pin the property that makes that safe:
 `record_markdown()` still does NOT reach any of them, so the index build, its
 FTS rows and verify's seeded rankings cannot move because a REPORT was widened.
 
-⚑ WHAT S02 MOVED, AND WHAT STAYED (2026-08-11). The two lists this file read
+[FLAG] WHAT S02 MOVED, AND WHAT STAYED (2026-08-11). The two lists this file read
 off the module - `SWEEP_EXTRA` and `SWEEP_EXTRA_DIRS` - are DECLARED fields now
 (`corpora.sweep_extra_files` and `corpora.sweep_extra_dirs` in
 `docs/index/conventions.json`), carrying the same four filenames and the same
@@ -113,7 +113,7 @@ def test_t05_changelog_splits_at_the_first_released_heading(facet_index_mod):
     forever, while `## [Unreleased]` above it is a current-state claim wearing a
     released entry's clothes. A file-scoped rule cannot express that.
 
-    ⚑ The SPLITTER is the package's and is pinned there on the package's own
+    [FLAG] The SPLITTER is the package's and is pinned there on the package's own
     fixture (`test_the_changelog_splits_at_its_first_release`); the SUBJECT here
     is facet's real CHANGELOG.md, which is what this leg is for and what that
     one cannot see. Calling the package's private locator is deliberate rather

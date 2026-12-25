@@ -169,7 +169,7 @@ def test_glb_rewrite_preserves_geometry_and_bakes_mr_ao(tmp_path: Path) -> None:
         ],
         check=True,
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace", timeout=120
     )
     if proc.returncode != 0:
         raise ValueError("non-zero exit code")

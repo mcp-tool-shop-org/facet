@@ -36,7 +36,7 @@ zero warnings. Watchdog alive throughout (1,894–1,899 MiB against the 31,200 c
 
 ## 1. Task 1 — A2's arithmetic, and the decision printed beside it
 
-Full record: [`E13_twins/a2/DECISION.md`](../../../training/facet_next/E13_twins/a2/DECISION.md)
+Full record: `E13_twins/a2/DECISION.md` (external training tree under `training/facet_next/E13_twins/a2/DECISION.md`, not in git)
 and `allocation.json`. The instrument is a committed tool
 ([`e13_a2_allocation.py`](../../tools/diagnostics/e13_a2_allocation.py)).
 

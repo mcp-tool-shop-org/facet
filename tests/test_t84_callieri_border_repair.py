@@ -250,7 +250,8 @@ V100_BLOB = "ecdcbacb6e6ec51f5baf5afbd9ebd285a993aa50"
 def test_t84_repair_diff_applies_to_the_v100_blob(tmp_path):
     src = subprocess.check_output(
         ["git", "cat-file", "blob", V100_BLOB],
-        cwd=str(REPO))
+        cwd=str(REPO),
+        timeout=60)
     work = tmp_path / "apply"
     (work / "tools").mkdir(parents=True)
     (work / "tools" / "callieri_border.py").write_bytes(src)
@@ -259,14 +260,14 @@ def test_t84_repair_diff_applies_to_the_v100_blob(tmp_path):
     (work / "repair.diff").write_bytes(diff)
     p = subprocess.run(
         ["git", "apply", "--check", "repair.diff"],
-        cwd=str(work), capture_output=True)
+        cwd=str(work), capture_output=True, timeout=120)
     assert p.returncode == 0, (
         "diff does not apply to HEAD callieri_border.py\n%s\n%s"
         % (p.stdout.decode("ascii", "replace"),
            p.stderr.decode("ascii", "replace")))
     p = subprocess.run(
         ["git", "apply", "repair.diff"],
-        cwd=str(work), capture_output=True)
+        cwd=str(work), capture_output=True, timeout=120)
     assert p.returncode == 0, p.stderr.decode("ascii", "replace")
     patched = (work / "tools" / "callieri_border.py").read_text(encoding="utf-8")
     assert 'TOOL_VERSION = "1.0.1"' in patched

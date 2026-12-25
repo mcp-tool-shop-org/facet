@@ -30,6 +30,9 @@ on:
       - "package-lock.json"
       - "bin/**"
       - "docs/index/conventions.json"
+      - "docs/handbook/**"
+      - "site/src/content/docs/handbook/**"
+      - "PIPELINE_STACK.json"
       - "atlas/**"
       - "CONTRIBUTING.md"
       - "CODE_OF_CONDUCT.md"
@@ -48,6 +51,7 @@ concurrency:
 jobs:
   hermetic:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       # fetch-depth: 0 is required for T84's git cat-file diff check against
       # the historical 1.0.0 blob of tools/callieri_border.py (ecdcbac).
@@ -77,6 +81,12 @@ jobs:
       - name: Sync locked Python dependencies
         run: uv sync --frozen --all-extras --dev
 
+      - name: Pipeline stack license & pin audit
+        run: uv run --frozen --all-extras python tools/pipeline_stack_audit.py --manifest PIPELINE_STACK.json
+
+      - name: Handbook sync check
+        run: uv run --frozen --all-extras python docs/handbook/sync_to_site.py --check
+
       # open3d 0.20.0's Linux manylinux_2_35 wheel dynamically links libusb-1.0.so.0,
       # libEGL.so.1, libGL.so.1, libX11.so.6, libidn2.so.0, and libudev.so.1.
       - name: Install headless Linux runtime libraries for Open3D 0.20.0
@@ -84,6 +94,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
           uv run --frozen --all-extras python -c "import open3d; print('open3d', open3d.__version__)"
+
+      - name: Five-site version & MCP registry parity
+        run: uv run --frozen --all-extras pytest tests/test_t27_packaging_shape.py -q
 
       - name: Ruff lint
         run: uv run --frozen --all-extras ruff check .

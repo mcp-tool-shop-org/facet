@@ -63,7 +63,7 @@ def _clean(tmp_path, img, extra=()):
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(img), "--masks", str(tmp_path / "m.png"),
                         "--out-dir", str(out), "--out-json", str(js)] + list(extra),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     return r, out, js
 
 
@@ -79,7 +79,7 @@ def test_everything_outside_the_flagged_blobs_is_byte_identical(tmp_path):
     got = np.asarray(Image.open(out / "t.png").convert("RGB"))
     changed = (got != src).any(axis=-1)
     # every changed pixel must sit inside a flagged blob's bbox
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         rep = json.load(_fh)
     boxes = [b["bbox"] for b in rep["images"][0]["blobs"]]
     allowed = np.zeros(changed.shape, bool)
@@ -103,9 +103,9 @@ def test_the_specks_are_gone_after_cleaning(tmp_path):
     r2 = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "census",
                          "--images", str(out / "t.png"),
                          "--masks", str(tmp_path / "m.png"), "--out-json", str(js2)],
-                        capture_output=True, text=True)
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r2.returncode == 0, r2.stderr
-    with open(js2) as _fh:
+    with open(js2, encoding="utf-8") as _fh:
         assert json.load(_fh)["images"][0]["count"] == 0, "specks survived the clean"
 
 
@@ -115,7 +115,7 @@ def test_corrected_area_is_tiny_relative_to_the_figure(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stderr
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         c = json.load(_fh)["images"][0]["clean"]
     assert c["corrected_px"] <= 13 + 8, c            # 9 + 4 planted, plus slack
     assert c["corrected_pct_of_figure"] < 0.2, c
@@ -123,21 +123,39 @@ def test_corrected_area_is_tiny_relative_to_the_figure(tmp_path):
 
 # --- leg 2: the invariant's check CAN fail --------------------------------------------
 
-def test_the_byte_identity_gate_fires_on_a_leaky_fill(tmp_path):
+def test_the_byte_identity_gate_fires_on_a_leaky_fill(tmp_path, monkeypatch):
     """Drives the tool's own gate with a corrector deliberately made leaky. Without this,
     leg 1 could be passing because the gate is inert."""
-    sys.path.insert(0, os.path.dirname(tool("twin_despeckle.py")))
+    monkeypatch.syspath_prepend(os.path.dirname(tool("twin_despeckle.py")))
     import twin_despeckle as T
 
-    src = _twin(str(tmp_path / "t.png"), dots=[(20, 30, 3)])
-    m = _mask(str(tmp_path / "m.png")) > 127
-    blobs, _, _ = T.detect(src, m, 36, 12.0, 8.0, 15, [1.0, 1.5, 2.0, 3.0], 8.0)
-    out, touched, _ = T.correct(src, blobs, m, 9)
-    # leak: change one pixel far from every footprint
-    out[5, 5] = (0, 0, 0)
-    outside = ~touched
-    assert not np.array_equal(out[outside], src[outside]), (
-        "the leak was not even representable - this fixture cannot test the gate")
+    img = tmp_path / "t.png"
+    mask = tmp_path / "m.png"
+    out_dir = tmp_path / "out"
+    _twin(str(img), dots=[(20, 30, 3)])
+    _mask(str(mask))
+    args = T.build_parser().parse_args([
+        "--mode", "clean",
+        "--images", str(img),
+        "--masks", str(mask),
+        "--out-dir", str(out_dir),
+    ])
+    row, _, _ = T.census_one(str(img), str(mask), args)
+
+    real_correct = T.correct
+
+    def leaky_correct(rgb, blobs, m, small_px2):
+        out, touched, notes = real_correct(rgb, blobs, m, small_px2)
+        assert not touched[5, 5], "leak pixel must sit outside the touched set"
+        out[5, 5] = (0, 0, 0)
+        return out, touched, notes
+
+    monkeypatch.setattr(T, "correct", leaky_correct)
+    with pytest.raises(SystemExit) as exc:
+        T.clean_one(str(img), row, args)
+    assert "ANDON" in str(exc.value)
+    assert "LEAKED" in str(exc.value)
+    assert not (out_dir / "t.png").exists(), "a leaked correction still wrote output"
 
 
 # --- leg 3: the refuse ANDONs, each firing, each with a companion ----------------------
@@ -169,7 +187,7 @@ def test_a_realistic_speck_density_passes_the_default_bound(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stdout + r.stderr
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         c = json.load(_fh)["images"][0]["clean"]
     assert c["blobs_corrected"] == 6, c
     assert c["corrected_pct_of_figure"] < 0.50, c
@@ -190,7 +208,7 @@ def test_clean_without_out_dir_HALTS(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(img), "--masks", str(tmp_path / "m.png")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode != 0
     assert "--out-dir" in (r.stdout + r.stderr)
 
@@ -248,7 +266,7 @@ def test_refuse_survives_optimize(tmp_path, mode):
     r = subprocess.run(cmd + [tool("twin_despeckle.py"), "--mode", "clean",
                               "--images", str(img), "--masks", str(tmp_path / "m.png"),
                               "--out-dir", str(tmp_path / "o"), "--max-blob-px2", "4"],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert r.returncode != 0, "the refuse ANDON was DELETED under %s" % mode
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -261,7 +279,7 @@ def test_sidecar_records_every_corrected_blob_and_its_bounds(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r, _, js = _clean(tmp_path, img)
     assert r.returncode == 0, r.stderr
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         c = json.load(_fh)["images"][0]["clean"]
     assert len(c["per_blob"]) == 2
     for n in c["per_blob"]:
@@ -297,7 +315,7 @@ def test_no_private_carriers_leak_into_the_report(tmp_path):
             for i, v in enumerate(o):
                 walk(v, "%s[%d]" % (path, i))
 
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         walk(json.load(_fh))
     assert not private, "private carriers serialised: %s" % private
 
@@ -311,7 +329,7 @@ def test_clean_does_not_write_into_the_recorded_tree(assets, tmp_path):
     before = (p.stat().st_size, p.stat().st_mtime_ns)
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(p), "--masks", str(m),
-                        "--out-dir", str(tmp_path / "o")], capture_output=True, text=True)
+                        "--out-dir", str(tmp_path / "o")], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
     assert (p.stat().st_size, p.stat().st_mtime_ns) == before
     assert (tmp_path / "o" / "twin_r3_v1.png").exists()

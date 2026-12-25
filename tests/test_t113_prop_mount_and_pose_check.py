@@ -236,8 +236,8 @@ def test_prop_mount_top_bail_keeps_lantern_upright(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(receipt_path.read_text(encoding="ascii"))
@@ -273,8 +273,8 @@ def test_prop_mount_center_mode(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(receipt_path.read_text(encoding="ascii"))
@@ -306,8 +306,8 @@ def test_prop_mount_sidecar_grip_mode_and_invalid_refusal(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(receipt_path.read_text(encoding="ascii"))
@@ -333,8 +333,8 @@ def test_prop_mount_sidecar_grip_mode_and_invalid_refusal(tmp_path):
             "0.25,1.0,0.0",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_bad.returncode != 0
     assert "ANDON:" in (res_bad.stderr + res_bad.stdout)
@@ -364,8 +364,8 @@ def test_prop_mount_explicit_grip_point_overrides_mode(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(receipt_path.read_text(encoding="ascii"))
@@ -431,8 +431,8 @@ def test_glb_pose_check_refuses_unchanged_rest_pose_normal_and_O(tmp_path):
                 "30.0",
             ],
             capture_output=True,
-            text=True,
-            check=False,
+            text=True, encoding="utf-8", errors="replace",
+            check=False, timeout=120
         )
         assert res.returncode != 0
         assert "ANDON:" in (res.stderr + res.stdout)

@@ -35,7 +35,7 @@ ap.add_argument("--tools", default="tools")
 ap.add_argument("--coverage", metavar="REFERENCE_PROFILE",
                 help="ALSO check what is ABSENT. Diffs this profile against the reference's "
                      "per-tool keys and requires an explicit decision for every key the "
-                     "reference has and this one does not — a value, a vacuous suspension, "
+                     "reference has and this one does not - a value, a vacuous suspension, "
                      "or `_not_on_route`. Silence is the failure this exists to catch: an "
                      "absent key means the tool uses ITS OWN default, which on this route is "
                      "the other subject's measurement. E04 Ruling 21.")
@@ -102,6 +102,58 @@ def defaults_of(path):
     return out
 
 
+def _safe_eval_node(node):
+    if isinstance(node, ast.Expression):
+        return _safe_eval_node(node.body)
+    if isinstance(node, ast.Constant):
+        return node.value
+    if isinstance(node, ast.UnaryOp):
+        val = _safe_eval_node(node.operand)
+        if not isinstance(val, (int, float)) or isinstance(val, bool):
+            raise ValueError("unsupported unary operand")
+        if isinstance(node.op, ast.UAdd):
+            return +val
+        if isinstance(node.op, ast.USub):
+            return -val
+        raise ValueError("unsupported unary op")
+    if isinstance(node, ast.BinOp):
+        left = _safe_eval_node(node.left)
+        right = _safe_eval_node(node.right)
+        if (not isinstance(left, (int, float)) or isinstance(left, bool)
+                or not isinstance(right, (int, float)) or isinstance(right, bool)):
+            raise ValueError("unsupported binary operand")
+        if isinstance(node.op, ast.Add):
+            return left + right
+        if isinstance(node.op, ast.Sub):
+            return left - right
+        if isinstance(node.op, ast.Mult):
+            return left * right
+        if isinstance(node.op, ast.Div):
+            return left / right
+        if isinstance(node.op, ast.FloorDiv):
+            return left // right
+        raise ValueError("unsupported binary op")
+    if isinstance(node, ast.Tuple):
+        return tuple(_safe_eval_node(e) for e in node.elts)
+    if isinstance(node, ast.List):
+        return [_safe_eval_node(e) for e in node.elts]
+    if isinstance(node, ast.Dict):
+        out_dict = {}
+        for k, v in zip(node.keys, node.values):
+            if k is None:
+                raise ValueError("dict unpacking not supported")
+            out_dict[_safe_eval_node(k)] = _safe_eval_node(v)
+        return out_dict
+    raise ValueError("non-constant default expression")
+
+
+def _safe_eval_default(raw):
+    try:
+        return ast.literal_eval(raw)
+    except Exception:
+        return _safe_eval_node(ast.parse(raw, mode="eval"))
+
+
 bad = []
 checked = 0
 for tool, block in prof["tools"].items():
@@ -122,13 +174,10 @@ for tool, block in prof["tools"].items():
             bad.append((tool, key, "flag has no default= in source (required arg?)"))
             continue
         try:
-            got = ast.literal_eval(raw)
+            got = _safe_eval_default(raw)
         except Exception:
-            try:
-                got = eval(raw, {"__builtins__": {}}, {})       # e.g. 1.0 / 3.0
-            except Exception:
-                bad.append((tool, key, "default %r not evaluable" % raw))
-                continue
+            bad.append((tool, key, "default %r not evaluable" % raw))
+            continue
         want = entry["value"]
         same = (got == want) or (
             isinstance(got, float) and isinstance(want, (int, float))
@@ -149,7 +198,7 @@ if bad:
 
 # ---------------------------------------------------------------- COVERAGE
 # THE SECOND QUESTION, and the one that cost three halts in one arc. The check above
-# compares values that are PRESENT. It is structurally blind to values that are ABSENT —
+# compares values that are PRESENT. It is structurally blind to values that are ABSENT -
 # and an absent key is not neutral: the tool falls back to its own default, which on this
 # route is the CHARACTER's measurement. Three instances in E04, the third one firing inside
 # project_twins and stopping the projection:
@@ -159,7 +208,7 @@ if bad:
 #   bg-de / bg-max-pct       absent, defaulted to W3's 10.0 / 2.0 and HALTED view 0
 #
 # So: diff the subject profile against a reference profile's per-tool keys and require every
-# absent key to carry an EXPLICIT decision. Three forms count as decided, per E04 Ruling 21 —
+# absent key to carry an EXPLICIT decision. Three forms count as decided, per E04 Ruling 21 -
 # a real value, a vacuous suspension (a value the tool receives that cannot fire, the
 # reg-iou-min 0.0 pattern), or `_not_on_route`. Silence does not count. That is the whole
 # point: the failure mode is a value nobody decided, not a value someone chose wrongly.
@@ -195,7 +244,7 @@ if args.coverage:
         skip.update(sblock.get("_per_invocation", {}))
         # `_NOT_CLEARED` is the FOURTH accepted form (E04 Ruling 22) and the STRONGEST: it
         # decides a whole tool by forbidding its use, rather than excusing a key. The
-        # lifecycle is the point — when a ruling lifts the block, the marker goes, its keys
+        # lifecycle is the point - when a ruling lifts the block, the marker goes, its keys
         # revert to undecided, and coverage fires again, so the ruling that clears the tool
         # must decide its keys as the price of clearing it.
         if "_NOT_CLEARED" in sblock:
@@ -211,7 +260,7 @@ if args.coverage:
             else:
                 rv = rblock[k]
                 rv = rv.get("value") if isinstance(rv, dict) else rv
-                undecided.append((tool, k, "absent — reference carries %r" % (rv,)))
+                undecided.append((tool, k, "absent - reference carries %r" % (rv,)))
     print("[cov] coverage against %s: %d reference keys decided, %d UNDECIDED"
           % (os.path.basename(args.coverage), decided, len(undecided)))
     if undecided:

@@ -75,6 +75,47 @@ def resolve_eevee_engine(enum_keys):
     )
 
 
+_UI_FONT_CANDIDATES = {
+    False: (
+        "C:/Windows/Fonts/segoeui.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+        "/Library/Fonts/Arial.ttf",
+        "DejaVuSans.ttf",
+        "LiberationSans-Regular.ttf",
+        "C:/Windows/Fonts/consola.ttf",
+    ),
+    True: (
+        "C:/Windows/Fonts/segoeuib.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+        "/System/Library/Fonts/SFNS.ttf",
+        "/System/Library/Fonts/Helvetica.ttc",
+        "/Library/Fonts/Arial Bold.ttf",
+        "DejaVuSans-Bold.ttf",
+        "LiberationSans-Bold.ttf",
+        "C:/Windows/Fonts/consolab.ttf",
+    ),
+}
+
+
+def _load_ui_font(image_font, size, bold=False):
+    """Load a cross-platform sans/mono font while preserving requested size."""
+    for candidate in _UI_FONT_CANDIDATES[bool(bold)]:
+        try:
+            return image_font.truetype(candidate, size)
+        except OSError:
+            continue
+    try:
+        return image_font.load_default(size=size)
+    except TypeError:
+        return image_font.load_default()
+
+
 def compose_3x2_sheet(panels, out_sheet, title, subtitle="", cell=640):
     """Compose a 3x2 labeled PNG sheet using Pillow."""
     from PIL import Image, ImageDraw, ImageFont
@@ -91,12 +132,9 @@ def compose_3x2_sheet(panels, out_sheet, title, subtitle="", cell=640):
     h = top_h + pad + rows * (cell + lbl_h + pad)
     canvas = Image.new("RGB", (w, h), (22, 24, 28))
     draw = ImageDraw.Draw(canvas)
-    try:
-        font_title = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 24)
-        font_sub = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 15)
-        font_lbl = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 14)
-    except OSError:
-        font_title = font_sub = font_lbl = ImageFont.load_default()
+    font_title = _load_ui_font(ImageFont, 24, bold=False)
+    font_sub = _load_ui_font(ImageFont, 15, bold=False)
+    font_lbl = _load_ui_font(ImageFont, 14, bold=True)
 
     draw.text((pad, 10), str(title), fill=(242, 244, 248), font=font_title)
     draw.text((pad, 42), str(subtitle), fill=(170, 178, 190), font=font_sub)

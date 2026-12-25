@@ -50,8 +50,8 @@ def _run(scene, *extra):
         p = subprocess.run(
             [sys.executable, str(TOOL), "--glb", str(glb), "--prop", "prop",
              "--json-out", str(out), *extra],
-            capture_output=True, text=True, stdin=subprocess.DEVNULL)
-        data = json.loads(out.read_text()) if out.exists() else None
+            capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
+        data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else None
         return p.returncode, p.stdout + p.stderr, data
 
 

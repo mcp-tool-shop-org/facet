@@ -278,13 +278,16 @@ def test_t21_there_is_no_skip_flag(tmp_path, built_db, monkeypatch):
     exception must not reach an operator as a raw traceback). It is admitted
     here on ONE condition, asserted in part 1b below and again structurally in
     T29: it decides whether a traceback is printed AFTER a failure has already
-    been decided, and no gate, refusal or measurement reads it. The allowlist
+    been decided, and no gate, refusal or measurement reads it. At v0.12.2
+    (Wave 14, F-92b74541) `--version` and `--self-check [--json]` join on the
+    same condition: both exit inside `_main` before `srv.run("stdio")`, and
+    no serving tool function reads `version` or `self_check`. The allowlist
     stays closed - the next flag has to argue for itself the same way.
     """
     import contextlib
     import io
 
-    # 1. the CLI offers exactly three options and none of them skips
+    # 1. the CLI offers only the closed diagnostic set and none of them skips
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         with pytest.raises(SystemExit):
@@ -298,13 +301,16 @@ def test_t21_there_is_no_skip_flag(tmp_path, built_db, monkeypatch):
         for tok in line.split():
             if tok.startswith("--"):
                 opts.add(tok.strip(",").split("=")[0])
-    assert opts <= {"--help", "--db", "--print-tools", "--debug"}, sorted(opts)
+    assert opts <= {
+        "--help", "--db", "--print-tools", "--debug",
+        "--version", "--self-check", "--json",
+    }, sorted(opts)
 
     # 1b. the widening is conditional, so the condition is CHECKED here and not
     #     only in the file that introduced it. `--debug` must not reach the gate
     #     at all: record_mcp's own source may name it (the flag is declared and
     #     its help text mentions it) but nothing in this module may branch on
-    #     it, and the gate below must fire with the flag set.
+    #     it, and `--version` / `--self-check` must stay confined to `_main`.
     import ast
     tree = ast.parse((REPO / "tools" / "record_mcp.py").read_text(encoding="utf-8"))
     branching = {n.name for n in tree.body
@@ -315,6 +321,15 @@ def test_t21_there_is_no_skip_flag(tmp_path, built_db, monkeypatch):
     assert not branching, (
         "record_mcp branches on --debug; a presentation flag that reaches "
         "logic is the skip flag this test forbids: %s" % sorted(branching))
+    cli_only_readers = {
+        n.name for n in tree.body
+        if isinstance(n, ast.FunctionDef)
+        for sub in ast.walk(n)
+        if isinstance(sub, ast.Attribute) and sub.attr in ("version", "self_check")
+    }
+    assert cli_only_readers <= {"_main"}, (
+        "--version / --self-check reached outside _main: %s"
+        % sorted(cli_only_readers - {"_main"}))
 
     # 2. no environment variable turns the gate off. The one env var this
     #    module reads selects WHICH derived index, never whether it is checked.

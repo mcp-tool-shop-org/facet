@@ -329,7 +329,7 @@ def test_t29_debug_is_read_only_where_a_failure_is_PRINTED():
     like a gate reads it") would pass on a tool where the guard itself grew a
     debug branch under some other name.
 
-    ⚑ RE-POINTED 2026-08-11 (S02). The contract moved into `record_index.cli`
+    [FLAG] RE-POINTED 2026-08-11 (S02). The contract moved into `record_index.cli`
     when the index was extracted, and this scan stayed pointed at
     `tools/facet_index.py` - where it returned the EMPTY SET, which a
     confinement check reads as "perfectly confined". It went red only because

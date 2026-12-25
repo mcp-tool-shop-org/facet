@@ -394,7 +394,7 @@ def test_t30_the_andon_exception_types_are_the_ones_e22_measured():
 
     Both populations are pinned, so a change to either is visible.
 
-    ⚑ `facet_index.py` WENT FROM 1 TO 0 ON 2026-08-11, AND THAT IS A MOVE
+    [FLAG] `facet_index.py` WENT FROM 1 TO 0 ON 2026-08-11, AND THAT IS A MOVE
     RATHER THAN A DELETION. S02 extracted the index to the `record-index`
     package, and the single ANDON here - the inverse discovery guard - went
     with it: it is `record_index/parse.py`'s
@@ -440,7 +440,7 @@ def test_t30_the_andon_exception_types_are_the_ones_e22_measured():
     # record_index/parse.py, so this file's row is now empty - see the docstring.
     want = {
         "texpass_iter.py": {"AssertionError": 9},
-        "texpass_finalize.py": {"AssertionError": 6},
+        "texpass_finalize.py": {"AssertionError": 5},
         "project_twins.py": {"AssertionError": 15, "SystemExit": 1},
         "e11_manifest.py": {"AssertionError": 35, "SystemExit": 1},
         "e11_export_turnaround.py": {"AssertionError": 24, "SystemExit": 1},
@@ -457,7 +457,7 @@ def test_t30_run_contract_still_keys_on_assertionerror():
     handler were ever narrowed or renamed, the type check would be guarding
     nothing.
 
-    ⚑ RE-POINTED 2026-08-11 (S02) at `record_index.cli`, which is where
+    [FLAG] RE-POINTED 2026-08-11 (S02) at `record_index.cli`, which is where
     `run_contract` lives now. It is kept here rather than left to the package's
     own copy of this test because the five files above are FACET'S tools: their
     ANDONs raise `AssertionError` and reach an operator through this handler, so
@@ -520,7 +520,7 @@ def test_t30_the_conversion_left_no_orphan_message():
     # having been deleted. Its message went with it and is still the one that
     # reaches an operator - the three subprocess legs above read it out of a
     # real refusal in all three interpreter modes.
-    want = {"texpass_iter.py": 9, "texpass_finalize.py": 6,
+    want = {"texpass_iter.py": 9, "texpass_finalize.py": 5,
             "project_twins.py": 16, "e11_manifest.py": 36,
             "e11_export_turnaround.py": 25, "facet_index.py": 0,
             "record_mcp.py": 0}

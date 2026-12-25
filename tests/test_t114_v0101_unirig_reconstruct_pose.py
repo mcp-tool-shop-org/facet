@@ -70,8 +70,8 @@ def test_t114_nvdiffrast_meta_path_blocker_fires_in_every_mode(mode, flags, envx
         [sys.executable] + list(flags) + [str(probe)],
         env=env,
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "STUB_BLOCKED True True" in proc.stdout, proc.stdout + proc.stderr

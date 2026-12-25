@@ -32,6 +32,7 @@ import copy
 import hashlib
 import json
 import math
+import os
 import py_compile
 import struct
 import subprocess
@@ -385,9 +386,9 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
                 "pre_matted_only",
             ],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.DEVNULL,
-            check=False,
+            check=False, timeout=120
         )
         assert proc.returncode != 0
         assert "ANDON:" in (proc.stderr + proc.stdout)
@@ -412,9 +413,9 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
             "briaai/RMBG-2.0",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert proc_barred.returncode != 0
     assert "ANDON:" in (proc_barred.stderr + proc_barred.stdout)
@@ -623,9 +624,9 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
             "--keep-dominant-shell-only",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert res_refused.returncode != 0
     assert "ANDON:" in (res_refused.stderr + res_refused.stdout)
@@ -651,9 +652,9 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
             "0.08",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert res_ok.returncode == 0, res_ok.stderr + res_ok.stdout
     rec = json.loads(rec_json.read_text(encoding="ascii"))
@@ -1059,7 +1060,7 @@ def _run_audit_cli(manifest_path: Path, *extra: str, optimize: bool = False) -> 
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOLS / "pipeline_stack_audit.py"), "--manifest", str(manifest_path), *extra])
-    return subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, check=False, timeout=120)
 
 
 def test_t126_pipeline_stack_audit_pass_disk_hashes_and_staleness(
@@ -1242,3 +1243,113 @@ def test_t126_pipeline_stack_audit_refusals_exit_4_under_python_O(
     assert res.returncode == 4, f"{case_id} exited {res.returncode}: {res.stderr}"
     assert "ANDON:" in res.stderr
     assert expected_substr in res.stderr
+
+
+def test_t126_pipeline_stack_audit_edge_branches_atomic_write_and_exit_codes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    doc, _, _ = _sample_pipeline_manifest(tmp_path)
+
+    # 1. skipped_no_local_path warnings in both --json and plain modes.
+    doc_nolocal = copy.deepcopy(doc)
+    doc_nolocal["hf_checkpoints"][0]["files"][0].pop("local_path", None)
+    doc_nolocal["local_checkpoints"][0].pop("local_path", None)
+    m_nolocal = tmp_path / "nolocal.json"
+    m_nolocal.write_text(json.dumps(doc_nolocal, indent=2), encoding="ascii")
+
+    assert psa.main(["--manifest", str(m_nolocal), "--as-of", "2026-12-24", "--verify-disk", "--json"]) == 0
+    cap_json = capsys.readouterr()
+    parsed_json = json.loads(cap_json.out)
+    assert parsed_json["skipped_no_local_path"] == 2
+    assert "[warn]" in cap_json.err and "lacked local_path" in cap_json.err
+
+    res_json_cli = _run_audit_cli(m_nolocal, "--as-of", "2026-12-24", "--verify-disk", "--json")
+    assert res_json_cli.returncode == 0
+    assert json.loads(res_json_cli.stdout)["skipped_no_local_path"] == 2
+    assert "[warn]" in res_json_cli.stderr and "lacked local_path" in res_json_cli.stderr
+
+    assert psa.main(["--manifest", str(m_nolocal), "--as-of", "2026-12-24", "--verify-disk"]) == 0
+    cap_plain = capsys.readouterr()
+    assert "PIPELINE_STACK_OK" in cap_plain.out and "warnings=1" in cap_plain.out
+    assert "[warn]" in cap_plain.err and "lacked local_path" in cap_plain.err
+
+    res_plain_cli = _run_audit_cli(m_nolocal, "--as-of", "2026-12-24", "--verify-disk")
+    assert res_plain_cli.returncode == 0
+    assert "PIPELINE_STACK_OK" in res_plain_cli.stdout
+    assert "[warn]" in res_plain_cli.stderr and "lacked local_path" in res_plain_cli.stderr
+
+    # 2. Missing dependabot_sync config under --verify-disk -> exit 4 refusal.
+    doc_nodep = copy.deepcopy(doc)
+    doc_nodep["dependabot_sync"]["repos"][0]["config_path"] = ".github/missing-dependabot.yml"
+    with pytest.raises(SystemExit) as e_dep:
+        psa.validate_manifest(doc_nodep, as_of=None, verify_disk=True)
+    assert e_dep.value.code == 4
+    dep_err = capsys.readouterr().err
+    assert "ANDON:" in dep_err and "dependabot_sync" in dep_err
+
+    # 3. Blocked local checkpoint with commercial_ok=True -> exit 4 refusal.
+    doc_bad_local = copy.deepcopy(doc)
+    doc_bad_local["local_checkpoints"][0].update({"status": "blocked", "commercial_ok": True})
+    with pytest.raises(SystemExit) as e_bl:
+        psa.validate_manifest(doc_bad_local)
+    assert e_bl.value.code == 4
+    bl_err = capsys.readouterr().err
+    assert "ANDON:" in bl_err and "commercial_ok=true" in bl_err
+
+    # 4. _write_text_atomic failure cleanup:
+    #    (a) --json-out targeting a path whose parent is an existing regular file.
+    m_ok = tmp_path / "ok.json"
+    m_ok.write_text(json.dumps(doc, indent=2), encoding="ascii")
+    parent_file = tmp_path / "blocker_file"
+    parent_file.write_text("not a dir", encoding="ascii")
+    with pytest.raises(SystemExit) as e_parent:
+        psa.main(["--manifest", str(m_ok), "--as-of", "2026-12-24", "--json-out", str(parent_file / "out.json")])
+    assert e_parent.value.code == 4
+    assert list(tmp_path.glob("*.tmp")) == []
+    capsys.readouterr()
+
+    #    (b) os.replace raising OSError after temp file creation cleans up .tmp.
+    atomic_dir = tmp_path / "atomic_fail"
+    atomic_dir.mkdir()
+    target_out = atomic_dir / "summary.json"
+
+    def _fail_replace(_src: str, _dst: object) -> None:
+        raise OSError("simulated atomic replace failure")
+
+    monkeypatch.setattr(os, "replace", _fail_replace)
+    with pytest.raises(SystemExit) as e_rep:
+        psa._write_text_atomic(target_out, '{"ok": true}\n')
+    assert e_rep.value.code == 4
+    rep_err = capsys.readouterr().err
+    assert "ANDON:" in rep_err and "simulated atomic replace failure" in rep_err
+    assert not target_out.exists()
+    assert list(atomic_dir.glob("*.tmp")) == []
+
+    # 5. CLI exit code 2 on missing --manifest / invalid flag vs exit 4 on policy refusal.
+    r_no_manifest = subprocess.run(
+        [sys.executable, str(TOOLS / "pipeline_stack_audit.py")],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        stdin=subprocess.DEVNULL,
+        check=False,
+        timeout=120,
+    )
+    assert r_no_manifest.returncode == 2
+
+    r_bad_flag = subprocess.run(
+        [sys.executable, str(TOOLS / "pipeline_stack_audit.py"), "--not-a-real-flag"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        stdin=subprocess.DEVNULL,
+        check=False,
+        timeout=120,
+    )
+    assert r_bad_flag.returncode == 2
+
+    r_missing_file = _run_audit_cli(tmp_path / "does_not_exist.json")
+    assert r_missing_file.returncode == 4
+    assert "ANDON:" in r_missing_file.stderr

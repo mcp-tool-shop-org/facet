@@ -60,7 +60,7 @@ def _mask(path, inset=2):
 
 def _run(args):
     return subprocess.run([sys.executable, tool("twin_fuse.py")] + args,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def _fuse(tmp_path, images, extra=()):
@@ -121,7 +121,7 @@ def test_identical_inputs_fuse_to_themselves(tmp_path):
     assert r.returncode == 0, r.stderr
     src = np.asarray(Image.open(ps[0]).convert("RGB"))
     assert (np.asarray(Image.open(out).convert("RGB")) == src).all()
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         m = json.load(_fh)["metrics"]
     assert m["disagreement_px"] == 0, m
     assert m["largest_disagreement_px2"] == 0
@@ -138,7 +138,7 @@ def test_scattered_speck_disagreement_is_reported_and_passes(tmp_path):
     _twin(str(c), dots=[(45, 110, 3)])
     r, out, js = _fuse(tmp_path, [a, b, c])
     assert r.returncode == 0, r.stdout + r.stderr
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         m = json.load(_fh)["metrics"]
     assert m["disagreement_px"] > 0, "five planted disagreements read as zero"
     assert m["disagreement_components"] >= 3, m
@@ -170,7 +170,7 @@ def test_report_only_downgrades_the_structural_halt(tmp_path):
     r, _, js = _fuse(tmp_path, [a, b, c], extra=["--report-only"])
     assert r.returncode == 0, r.stderr
     assert "REPORT-ONLY, would have halted" in r.stdout
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         assert json.load(_fh)["metrics"]["largest_disagreement_px2"] > 200
 
 
@@ -216,7 +216,7 @@ def test_report_pins_inputs_and_params(tmp_path):
         ps.append(p)
     r, _, js = _fuse(tmp_path, ps)
     assert r.returncode == 0
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         rep = json.load(_fh)
     assert len(rep["inputs"]) == 3
     assert all(len(i["sha256"]) == 64 for i in rep["inputs"])
@@ -237,7 +237,7 @@ def test_inter_seed_iou_falls_when_a_seed_paints_a_different_figure(tmp_path):
     _twin(str(c), region=(10, 10, 60, 80, (150, 150, 150)))
     r, _, js = _fuse(tmp_path, [a, b, c], extra=["--report-only"])
     assert r.returncode == 0, r.stderr
-    with open(js) as _fh:
+    with open(js, encoding="utf-8") as _fh:
         m = json.load(_fh)["metrics"]
     assert m["inter_seed_iou_min"] < 0.95, m
     assert m["inter_seed_iou_mean"] < 1.0
@@ -261,7 +261,7 @@ def test_andon_survives_optimize(tmp_path, mode):
     r = subprocess.run(cmd + [tool("twin_fuse.py"), "--images", str(a), str(b), str(c),
                               "--mask", str(tmp_path / "m.png"),
                               "--out", str(tmp_path / "f.png")],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert r.returncode != 0, "the ANDON was DELETED under %s - it is not a gate" % mode
     assert "ANDON" in (r.stdout + r.stderr)
 

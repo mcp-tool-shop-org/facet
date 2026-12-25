@@ -15,11 +15,11 @@ The spec asked to be doubted. All three hold; one line number has drifted.
 
 | fact | verdict |
 |---|---|
-| **1** — `commit` has no levelling term, writes the sampled colour straight in | **holds.** `a2[hidx] = col` is at [`texpass_iter.py:246`](../../tools/texpass_iter.py:246), not 249. `gaussian_filter` is imported at line 33 and used exactly once, in the selftest's fake-inpaint at line 276 — never in `commit`. |
-| **2** — `finalize`'s flood is not island-constrained despite the docstring | **holds exactly.** [`texpass_finalize.py:43`](../../tools/texpass_finalize.py:43) is `fill = ~grown & (cnt > 0)` with no `& valid`; the docstring at line 6 claims "valid-island-constrained". `valid` appears only in `todo` (34), the mean fallback (46, 48) and the variance assert (50) — never in the write predicate. |
-| **3** — stage 1's levelling is atlas-space at σ=16 | **holds.** [`project_twins.py:253-256`](../../tools/project_twins.py:253) and [`bake_hero_fuse.py:233-237`](../../tools/bake_hero_fuse.py:233), the latter with `--seam-sigma` defaulting to 16.0. |
+| **1** — `commit` has no levelling term, writes the sampled colour straight in | **holds.** `a2[hidx] = col` is at [`texpass_iter.py:246`](../../tools/texpass_iter.py#L246), not 249. `gaussian_filter` is imported at line 33 and used exactly once, in the selftest's fake-inpaint at line 276 — never in `commit`. |
+| **2** — `finalize`'s flood is not island-constrained despite the docstring | **holds exactly.** [`texpass_finalize.py:43`](../../tools/texpass_finalize.py#L43) is `fill = ~grown & (cnt > 0)` with no `& valid`; the docstring at line 6 claims "valid-island-constrained". `valid` appears only in `todo` (34), the mean fallback (46, 48) and the variance assert (50) — never in the write predicate. |
+| **3** — stage 1's levelling is atlas-space at σ=16 | **holds.** [`project_twins.py:253-256`](../../tools/project_twins.py#L253) and [`bake_hero_fuse.py:233-237`](../../tools/bake_hero_fuse.py#L233), the latter with `--seam-sigma` defaulting to 16.0. |
 
-**Found while checking, not in the spec:** [`bake_hero_fuse.py:257`](../../tools/bake_hero_fuse.py:257) carries the
+**Found while checking, not in the spec:** [`bake_hero_fuse.py:257`](../../tools/bake_hero_fuse.py#L257) carries the
 *identical* unconstrained flood — `fill = ~grown & (cnt > 0)`, same missing `& valid`. It is a
 different stage family and out of scope here, but the defect is not confined to one file.
 

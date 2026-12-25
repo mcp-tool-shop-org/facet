@@ -1,8 +1,8 @@
-"""T95 — the E55 Gate B element counter.
+"""T95 -- the E55 Gate B element counter.
 
 Fixtures are SYNTHETIC. The instrument reads prompt JSONs and E55's own manifest is a
 prompt JSON, so pointing these legs at the real corpus would put the instrument inside its
-own population — the E28 law. Nothing here touches `facet_E08` or the arc's manifest.
+own population -- the E28 law. Nothing here touches `facet_E08` or the arc's manifest.
 
 Each leg is written to fail if the rule is wrong in the specific way that leg exists to
 catch, rather than to pass under any plausible implementation.
@@ -38,7 +38,7 @@ def test_with_split_separates_two_occupants_in_one_comma_phrase():
 
     'X with Y' packs two occupants onto two different surfaces. A rule that only splits on
     commas returns 2 here. The assertion below is 3, so it FAILS under the comma-only
-    implementation this step replaces — which is the property this leg exists to prove.
+    implementation this step replaces -- which is the property this leg exists to prove.
     """
     p = "a purple cloak with a silver clasp, green boots"
     r = e55.count_prompt(p)
@@ -85,22 +85,15 @@ def test_gate_a_raises_on_empty_prompt(tmp_path):
         e55.load_prompt(str(p), "prompt")
 
 
-def test_gate_a_reaches_a_nested_workflow_node():
+def test_gate_a_reaches_a_nested_workflow_node(tmp_path):
     """A saved ComfyUI workflow keeps its prompt at 7.inputs.text. Reaching it by dotted
     path is what keeps it a PRIMARY artifact instead of a hand-retyped manifest string."""
-    import tempfile
-    import os
-    fd, path = tempfile.mkstemp(suffix=".json")
-    os.close(fd)
-    try:
-        with open(path, "wb") as fh:
-            fh.write(json.dumps(
-                {"7": {"inputs": {"text": "a red hat, green boots"}}}).encode("utf-8"))
-        assert e55.load_prompt(path, "7.inputs.text") == "a red hat, green boots"
-        with pytest.raises(KeyError):
-            e55.load_prompt(path, "7.inputs.nope")
-    finally:
-        os.unlink(path)
+    path = tmp_path / "workflow.json"
+    path.write_bytes(json.dumps(
+        {"7": {"inputs": {"text": "a red hat, green boots"}}}).encode("utf-8"))
+    assert e55.load_prompt(str(path), "7.inputs.text") == "a red hat, green boots"
+    with pytest.raises(KeyError):
+        e55.load_prompt(str(path), "7.inputs.nope")
 
 
 def test_tier_is_constrained_not_free_text(tmp_path):

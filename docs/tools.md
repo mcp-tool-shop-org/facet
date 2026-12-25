@@ -4,6 +4,17 @@
 artifact a human looked at. Moved off the [README](../README.md) by the E19
 treatment; the content is unchanged.*
 
+## Quick task routing
+
+| task / question | top-level entry point(s) | section |
+|---|---|---|
+| Query, build, or verify the decision-record index and MCP server | `tools/facet_index.py`, `tools/record_mcp.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Run numeric 3D mesh/texture comparators or seed-explicit reconstruction | `tools/measure_mcp.py`, `tools/reconstruct_mesh.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Gate surface-keyed canon fixtures or inspect instrument coverage | `tools/canon_gate.py`, `tools/instrument_census.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Auto-rig, rename skeletons, pose, append wings, or lock rigid armor | `tools/unirig_local.py`, `tools/rig_anatomy.py`, `tools/pose_rig.py`, `tools/wing_rig_append.py`, `tools/rigid_armor_weights.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+| Pack, calibrate, or delight GLB PBR textures | `tools/pbr_material_pack.py`, `tools/pbr_calibrate.py`, `tools/albedo_delight.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+| Run preflight, backend taint guard, CuMesh safety, or stack audits | `tools/charter_preflight.py`, `tools/character_backends.py`, `tools/cumesh_preflight.py`, `tools/pipeline_stack_audit.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+
 ---
 
 <!-- Moved out of README.md by the E19 treatment, 2026-08-08, at the Director's
@@ -39,7 +50,7 @@ and conclusions come last.
 | `resample_atlas.py` | nearest-surface texture transfer between topologies | replaces Blender's ray bake, which returned a black atlas when rays were cast from a seam-split mesh |
 | `restylize_views.py` | generates a mesh's own twins — builds the control image, saves the exact figure mask beside each twin | silhouette IoU **0.290 → 0.777**; per-view prompts take face detections on the rear view 1 → 0 |
 | `cull_unseen.py` | classifies faces by exterior visibility so the atlas can skip them | 47.6% of faces unseen by 46 cameras; interpolation down **68%**; gated on first-hit **depth**, not silhouette |
-| `texpass_provenance.py` | replays the commit chain offline to tell you, per texel, whether colour came from a twin, a specific stroke, or dilation | reproduces live commit counts to the texel; settled the blotch question without a GPU. ⚠ *Corrected 2026-08-05: the replay predates E08 A32 and over-claims +358 commits on the galleon (the missing `fm_e & hit` intersect — [report](experiments/E10-offsurface-consumers-report.md)); the A32-faithful replay is `diagnostics/e10_claim_replay.py`; fix queued for the tool's next use* |
+| `diagnostics/texel_provenance.py` | replays the commit chain offline to tell you, per texel, whether colour came from a twin, a specific stroke, or dilation | reproduces live commit counts to the texel; settled the blotch question without a GPU. ⚠ *Corrected 2026-08-05: the replay predates E08 A32 and over-claims +358 commits on the galleon (the missing `fm_e & hit` intersect — [report](experiments/E10-offsurface-consumers-report.md)); the A32-faithful replay is `diagnostics/e10_claim_replay.py`; fix queued for the tool's next use* |
 | `e11_export_turnaround.py` | dense-turnaround export — emit-orchestrated flat renders + exact silhouettes + born-indexed class maps + owner slices, per camera, as a sha-linked self-contained tree | export proven a pure function; beam channels byte-anchored to the record; both subjects' trees validate through the sdlab lane 28/28 and 26/26 ([E11-report.md](experiments/E11-report.md)) |
 | `e11_manifest.py` | the lane-contract manifest for an export tree | validated by the lane's own codebase on both subjects; the lane's palette gate reproduced the staged manifest's blob digits from fresh renders |
 | `reconstruct_mesh.py` | image-to-3D through TRELLIS.2 **at a chosen seed** — the recorded call path with `seed=` added, plus a sidecar recording every parameter | added at E37: `pipe.run` has always taken `seed: int = 42` and neither runner on this rig passed it, so every recorded reconstruction here ran at 42 by default and seed variation was unaskable. Anchored at `--anchor clay`, which reproduces E29's recorded raw counts **2,208,416 v / 4,430,096 f exactly** (E29 Ruling 5: the raw stage is bit-identical, `to_glb` is not). Its seed gate refuses by introspection before the model loads, because a signature that accepted and ignored a seed would return N identical meshes under N names. T71 |
@@ -110,3 +121,45 @@ classifier validated against the ship's ruled number before first use
 (`e12_offsurface.py`), and a two-class argparse help linter that gates rather than
 informs (`e12_help_format_scan.py` — literal `%` and non-cp1252 glyphs; it found six
 sites where a hand-search knew four, one of which could not crash at all).
+
+---
+
+## Added since E19 (index, MCP servers, canon, census, and `v0.9.0`–`v0.12.1` toolchain)
+
+The sections above preserve the original E19 README snapshot verbatim. The tools below
+were added afterward; see [handbook/props-and-rigs.md](handbook/props-and-rigs.md) for
+the full stage-after-paint and Charter Worlds lane documentation.
+
+### Record, MCP, canon, and census tools
+
+| tool | what it does |
+|---|---|
+| `facet_index.py` | facet's thin adapter over `record-index`, driven by `docs/index/conventions.json`; builds and verifies the SQLite+FTS5 record index and runs the report-only `claims` sweep |
+| `record_mcp.py` | stdio MCP server exposing the verified record index (`record_query`, `record_get`, `record_build`, `record_verify`, `record_health`, `record_claims`); refuses to serve if certificate verification fails or is missing |
+| `measure_mcp.py` | stdio MCP server wrapping facet's mesh/texture measurement instruments as subprocesses under the pinned interpreter without re-implementing them |
+| `canon_gate.py` | surface-keyed canon database gate (`canon/*.surfaces.json`): treats each surface as a row with nullable occupants so missing or out-of-scope elements fail explicitly |
+| `instrument_census.py` | committed, re-runnable census of `tools/diagnostics/` across mechanical axes (A–F) and judgment axis G |
+
+### Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)
+
+| tool | what it does |
+|---|---|
+| `blender_norm_decimate.py` | scale normalization, 3D UV-seam welding, UV/material-delimited Blender collapse decimation, AABB outlier clamping, and post-decimation open-edge (`R_open`) ANDON gate |
+| `unirig_local.py` | local MIT `VAST-AI/UniRig` auto-rigging wrapper with Windows `bpy`-first DLL guard, `sdpa` attention override, and scoped checkpoint allowlist |
+| `rig_anatomy.py` | archetype skeleton detection and canonical renaming (biped, quadruped, winged quadruped, arachnid, serpentine, multi-arm, tentacled) |
+| `pose_rig.py` | bone-direction posing with dual-quaternion skinning (`--dqs`), clavicle split, and welded-position Gaussian kNN weight smoothing |
+| `mesh_clean.py` | removes detached debris, slivers, and ventral floor-curtain stalactites while compacting custom attributes and morph targets in vertex lockstep |
+| `prop_scale.py` / `prop_mount.py` | declares and verifies real-world prop scale (`.prop.json` sidecar) and mounts calibrated props onto hand sockets |
+| `hand_face_rig.py` / `hero_face_detail.py` | validates 30 phalanges, appends jaw/eye sockets and 6 facial morph targets, and splits front-visible head triangles into a dedicated `1024x1024` detail primitive |
+| `kit_prepare.py` / `_blender_lod.py` | prepares kit/prop/foliage assets (ground pivots, grid snap, UV2 checks, `_COL` hulls, `_WIND_WEIGHT` attributes) and seam-welded `LOD0/1/2` decimation chains |
+| `ship_rig.py` | waterline alignment, rudder/tiller fit, rig sockets, tarred-hemp stays, canted dipping-lug sail (`_CLOTH_PIN`), and walkable compound `_COL` hulls |
+| `pbr_material_pack.py` | sanitizes embedded PBR textures by `--surface-class {dielectric,metal,mixed}`, enforces physical dielectric/steel floors, packs `4096x4096` ORM + normal maps, and handles transmissive glass primitives |
+| `charter_preflight.py` / `verify/lookdev_sheet.py` | enforces the 2-axis archetype + modifier preflight gates (`R_open`, `R_micro`, `N_stalks`, `_WIND_WEIGHT`/`_CLOTH_PIN`, PBR `--surface-class`, `--require-stage`) and renders neutral-HDRI lookdev + `1:1` inspection sheets |
+| `wing_rig_append.py` | pure-Python glTF 2.0 wing bone-chain appender (`wing_l_0..K-1`, `wing_r_0..K-1` under the chest joint) with `C1` smoothstep weight blending while keeping `POSITION` and `TEXCOORD_0` bytes untouched |
+| `character_backends.py` | pure-stdlib registry, taint guard, and clean-config emitter for cleared character 3D backends (`pixal3d`, `pixal3d_mv`, etc.); raises `SystemExit("ANDON: ...")` on refusals |
+| `pbr_calibrate.py` | pure-Python + NumPy/Pillow dielectric roughness calibrator for glTF 2.0 `metallicRoughnessTexture` maps with presets (`auto_character`, `skin_hair_matte`, `leather_armor`, `metal_preserve`) |
+| `albedo_delight.py` | frequency-separated linear-light albedo delighting for GLB `baseColor` textures; rewrites only targeted image bufferViews so geometry, skins, morph targets, and UVs stay byte-identical |
+| `rigid_armor_weights.py` | metallic island skin-weight locking (`JOINTS_0` / `WEIGHTS_0`) across connected metallic mesh islands sampled from `metallicRoughnessTexture` or `metallicFactor` so rigid plates never stretch during animation |
+| `cumesh_preflight.py` | pure-stdlib static preflight auditor checking CuMesh source checkouts or `cumesh/remeshing.py` for the 5 Blackwell `sm_120` / MSVC safety fixes (`PR_39`–`PR_46`) |
+| `pipeline_stack_audit.py` | pure-stdlib auditor for Living Pipeline Stack JSON manifests enforcing commercial-clean SPDX allowlist, GPL subprocess isolation, 40-char commit/revision pins, 64-char SHA-256 digests, and `re_audit_due` staleness checks (exits 4 with `ANDON:` on refusal) |
+

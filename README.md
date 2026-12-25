@@ -3,28 +3,21 @@
 </p>
 
 <!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
-</p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <a href="docs/experiments/"><img src="https://img.shields.io/badge/record-spec%20%E2%86%92%20report%20%E2%86%92%20ruling-8a6f3f" alt="The record"></a>
   <a href="https://mcp-tool-shop-org.github.io/facet/"><img src="https://img.shields.io/badge/landing%20page-live-2ea043" alt="Landing page"></a>
   <a href="https://m8ven.ai/mcp/mcp-tool-shop-org/facet?s=readme"><img src="https://m8ven.ai/badge/mcp/mcp-tool-shop-org/facet" alt="M8ven Score"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17748"><img src="https://www.bestpractices.dev/projects/17748/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
-
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <strong>A styled 2D concept goes in. A textured 3D asset comes out.</strong><br>
   Local-first — your own GPU, with a metered cloud step where it will not fit<br>
@@ -52,8 +45,29 @@ v0.4.0 and unified across Python 3.11–3.14 in v0.9.0), so two assets measured 
 go through one provenance-hashed code path.
 
 ```bash
-npx @mcptoolshop/facet                 # record index MCP/CLI; zero-prerequisite binary launcher
+npx -y @mcptoolshop/facet              # record index MCP/CLI; zero-prerequisite binary launcher
 pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-measure tools
+facet-measure --self-check --json      # check 8-of-8 Open3D tool readiness & SHA-256 hashes
+facet-mcp --self-check --json          # check four-leg index certificate without starting stdio
+```
+
+*Headless Linux (Debian/Ubuntu) note:* `open3d 0.20.0` links runtime shared libraries not preinstalled on minimal containers — run `sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1` before `facet-measure`.
+
+Add both stdio servers to your MCP client configuration (`claude_desktop_config.json`, `.mcp.json`, or IDE settings):
+
+```json
+{
+  "mcpServers": {
+    "facet-record": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/facet"],
+      "env": { "FACET_INDEX_DB": "/path/to/facet/docs/index/facet.db" }
+    },
+    "facet-measure": {
+      "command": "facet-measure"
+    }
+  }
+}
 ```
 
 `facet-mcp` is the stdio MCP server over the record (six tools, with the four-leg verify
@@ -127,8 +141,7 @@ it exits **`4` REFUSED**, naming both directories it tried and both markers it l
 *corpus*. Measured on a wheel built from `main` and installed into a clean venv —
 [E24](docs/experiments/E24-ruling.md).
 
-*This block has been corrected twice. It first read `pipx install facet-mcp # or the
-Python package directly`, until v0.3.0's read-back ran a **verb** instead of `--help`.
+*This block has been corrected twice. It first read `pipx install facet-mcp # or the Python package directly`, until v0.3.0's read-back ran a **verb** instead of `--help`.
 It then said the wheel "works only for `q` and `claims`" — **`claims` did not work
 either**, which E24 found by running it. Both corrections are in
 [known-defects.md](docs/known-defects.md) with their measurements.*
@@ -138,6 +151,10 @@ either**, which E24 found by running it. Both corrections are in
 **Four accepted assets, across four subject classes, at zero credits.** Each was ruled
 by the Director at his own zoom — on the GLB, or on full-size sheets — not by a metric
 clearing a threshold.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/facet/main/docs/brand/four-accepted-assets.png" alt="Four accepted 3D assets built by facet: Galleon, Dragon, Character (W3), and Garnet Longsword" width="760">
+</p>
 
 | subject | class | accepted | reference / brush / dilation |
 |---|---|---|---|
@@ -149,8 +166,7 @@ clearing a threshold.
 Shares are of valid texels, and **they are not comparable across subjects** — a ship
 hides most of itself from eye level and an animal hides half. Read each against its own
 pre-registered reach ceiling, against which they land **86–93%**: the difference between
-the rows is geometry, not regression. [Full numbers, with their
-denominators](docs/handbook/subjects.md).
+the rows is geometry, not regression. [Full numbers, with their denominators](docs/handbook/subjects.md).
 
 **A fifth subject is mid-loop, and it is the first built reference-first
 (2026-08-17 → 2026-08-19).** A1, "the archivist", was started from a reference carrying its
@@ -315,8 +331,7 @@ the only question that promotes it, so it stays a candidate with its evidence re
 ## What makes it work
 
 Six findings, each of which cost an experiment and each of which generalises beyond the
-subject that produced it. [The long form, with the
-measurements](docs/findings.md).
+subject that produced it. [The long form, with the measurements](docs/findings.md).
 
 - **Form first, style second.** Reconstructors read surface noise as geometry. A clean
   sculpt-like clay with deliberately exaggerated planes comes back with better topology
@@ -344,8 +359,7 @@ measurements](docs/findings.md).
 
 ## What is not solved
 
-Named and measured, on the front page rather than in a footnote. [All of them, located in
-code](docs/known-defects.md).
+Named and measured, on the front page rather than in a footnote. [All of them, located in code](docs/known-defects.md).
 
 - **Some visible surface maps to atlas space that no bake ever writes**, and renders as the
   image's untouched default black. Blender's baker uses texel-centre sampling, so a triangle
@@ -477,15 +491,15 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1563 passing at two seats' hands, with
-  paths-gated CI on the 1506 hermetic ones.
+- **Tests ride the commit that touches the code** — 1573 passing at two seats' hands, with
+  paths-gated CI on the 1516 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
 
 ## Where everything is
 
-| | |
+| Document | What it covers |
 |---|---|
 | **[The handbook](docs/handbook/index.md)** | the guide — the route stage by stage, the subjects, the profile system |
 | **[Props and rigs](docs/handbook/props-and-rigs.md)** | the stage after paint: the subject that will not auto-rig, and the two contracts that make a prop a prop |
@@ -567,7 +581,7 @@ did: they return `0` ok / `1` user error / `2` runtime error — and, since
 `verify` leg, refusing with a structured failure naming the next step rather than a
 traceback ([E21](docs/experiments/E21-cli-contract-report.md)).
 
-**And the gates in those two commands are no longer deletable.** Every ANDON in what
+**And the gates in those three commands are no longer deletable.** Every ANDON in what
 facet installs `raise`s; a bare `assert` is a statement `python -O` removes silently,
 and 87 of this repo's gates were removable by an environment variable until E22
 converted them. Measured before and after on the same gate, in four interpreter modes.
@@ -607,8 +621,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1563** tests and `python -m pytest -m "not artifacts"`
-runs the **1506** CI reproduces.
+Locally, `python -m pytest` runs all **1573** tests and `python -m pytest -m "not artifacts"`
+runs the **1516** CI reproduces.
 
 ---
 

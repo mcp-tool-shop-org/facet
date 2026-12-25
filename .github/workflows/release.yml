@@ -19,6 +19,10 @@ on:
         type: boolean
         default: false
 
+env:
+  MCP_PUBLISHER_VERSION: "v1.8.23"
+  MCP_PUBLISHER_SHA256: "d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
+
 permissions:
   contents: read
 
@@ -27,6 +31,146 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-dispatch:
+    name: Validate manual dispatch ref
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.mcp_registry_only && !startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Reject manual dispatch on non-tag ref
+        run: |
+          echo "::error::Manual Release workflow_dispatch on non-tag ref (${GITHUB_REF}) requires mcp_registry_only=true, or trigger from a vX.Y.Z tag."
+          exit 1
+
+  # THE PREFLIGHT VERSION GATE. Runs on ubuntu-latest BEFORE the 2-OS
+  # PyInstaller matrix so a partial bump, malformed server.json, or missing
+  # release notes file fails in seconds instead of burning runner minutes.
+  preflight-tag:
+    name: Preflight tag, versions, and release notes
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify tag matches every declared version and release notes exist
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import sys
+          import tomllib
+
+          ref_name = os.environ["GITHUB_REF_NAME"]
+          tag = ref_name[1:] if ref_name.startswith("v") else ref_name
+          fail = False
+
+          def err(msg):
+              global fail
+              print(f"::error::{msg}")
+              fail = True
+
+          def read_regex(path_str, pattern, field_desc):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found (expected {field_desc})")
+                  return None
+              match = re.search(pattern, path.read_text(encoding="utf-8"))
+              if match is None:
+                  err(f"{path_str} is missing expected {field_desc}")
+                  return None
+              return match.group(1)
+
+          def read_json(path_str):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found")
+                  return None
+              try:
+                  return json.loads(path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError as exc:
+                  err(f"{path_str} is not valid JSON: {exc}")
+                  return None
+
+          def read_json_version(path_str, data=None):
+              if data is None:
+                  data = read_json(path_str)
+              if data is None:
+                  return None
+              val = data.get("version")
+              if not isinstance(val, str) or not val:
+                  err(f"{path_str} is missing expected top-level 'version' string")
+                  return None
+              return val
+
+          def read_pyproject_version(path_str):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found (expected [project].version)")
+                  return None
+              try:
+                  data = tomllib.loads(path.read_text(encoding="utf-8"))
+              except tomllib.TOMLDecodeError as exc:
+                  err(f"{path_str} is not valid TOML: {exc}")
+                  return None
+              val = data.get("project", {}).get("version")
+              if not isinstance(val, str) or not val:
+                  err(f"{path_str} is missing expected [project].version string")
+                  return None
+              return val
+
+          pyproject = read_pyproject_version("pyproject.toml")
+          pkgjson = read_json_version("package.json")
+          binjs = read_regex("bin/facet.js", r'version:\s*"([^"]+)"', 'version: "..." field')
+          bintag = read_regex("bin/facet.js", r'tag:\s*"([^"]+)"', 'tag: "..." field')
+          server = read_regex("tools/record_mcp.py", r'SERVER_VERSION = "([^"]+)"', 'SERVER_VERSION = "..." constant')
+          srv_data = read_json("server.json")
+          srvjson = read_json_version("server.json", srv_data)
+
+          checks = [
+              ("pyproject.toml", pyproject),
+              ("package.json", pkgjson),
+              ("bin/facet.js", binjs),
+              ("tools/record_mcp.py", server),
+              ("server.json", srvjson),
+          ]
+          if isinstance(srv_data, dict):
+              for pkg in srv_data.get("packages", []):
+                  if isinstance(pkg, dict) and pkg.get("identifier"):
+                      checks.append((f"server.json::{pkg['identifier']}", pkg.get("version")))
+
+          if bintag is not None and bintag != ref_name:
+              err(f"bin/facet.js pins tag {bintag} but this release is {ref_name} - npm-launcher would fetch the wrong release")
+
+          notes_path = pathlib.Path(f".github/release-notes-{ref_name}.md")
+          if not notes_path.is_file():
+              err(f"Missing release notes file {notes_path.as_posix()} (required for gh release --notes-file)")
+          elif not notes_path.read_text(encoding="utf-8").strip():
+              err(f"Release notes file {notes_path.as_posix()} is empty")
+
+          print(
+              f"tag={tag} pyproject={pyproject} package.json={pkgjson} "
+              f"bin/facet.js={binjs} record_mcp={server} server.json={srvjson} "
+              f"notes={notes_path.as_posix()}"
+          )
+          for name, val in checks:
+              if val != tag:
+                  err(f"{name} declares {val} but the tag is {tag}")
+
+          sys.exit(1 if fail else 0)
+          PY
+
   # ---------------------------------------------------------------------------
   # The binaries npm-launcher downloads. Naming is LOCKED by its platform table
   # (src/platform.js): <tool>-<version>-<os>-<arch>[.exe], where win32 maps to
@@ -34,7 +178,8 @@ jobs:
   # ---------------------------------------------------------------------------
   binaries:
     name: Build ${{ matrix.label }}
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
+    needs: preflight-tag
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -105,7 +250,7 @@ jobs:
   release:
     name: Publish PyPI + npm, cut the Release
     needs: binaries
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -138,28 +283,8 @@ jobs:
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      # THE VERSION GATE. Four sites declare this version and all four must
-      # match the tag, because bin/facet.js pins an EXACT tag and asset name.
-      - name: Verify tag matches every declared version
-        run: |
-          TAG="${GITHUB_REF_NAME#v}"
-          PYPROJECT=$(python -c "import tomllib,pathlib;print(tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'])")
-          PKGJSON=$(node -p "require('./package.json').version")
-          BINJS=$(python -c "import re,pathlib;print(re.search(r'version:\s*\"([^\"]+)\"', pathlib.Path('bin/facet.js').read_text()).group(1))")
-          BINTAG=$(python -c "import re,pathlib;print(re.search(r'tag:\s*\"([^\"]+)\"', pathlib.Path('bin/facet.js').read_text()).group(1))")
-          if [ "$BINTAG" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::bin/facet.js pins tag $BINTAG but this release is $GITHUB_REF_NAME - npm-launcher would fetch the wrong release"
-            exit 1
-          fi
-          SERVER=$(python -c "import re,pathlib;print(re.search(r'SERVER_VERSION = \"([^\"]+)\"', pathlib.Path('tools/record_mcp.py').read_text()).group(1))")
-          SRVJSON=$(node -p "require('./server.json').version")
-          echo "tag=$TAG pyproject=$PYPROJECT package.json=$PKGJSON bin/facet.js=$BINJS record_mcp=$SERVER server.json=$SRVJSON"
-          fail=0
-          for pair in "pyproject:$PYPROJECT" "package.json:$PKGJSON" "bin/facet.js:$BINJS" "record_mcp.py:$SERVER" "server.json:$SRVJSON"; do
-            name="${pair%%:*}"; val="${pair#*:}"
-            if [ "$val" != "$TAG" ]; then echo "::error::$name declares $val but the tag is $TAG"; fail=1; fi
-          done
-          [ "$fail" -eq 0 ]
+      # Version parity across all five sites and non-empty release notes are
+      # enforced upstream by preflight-tag before the binaries matrix runs.
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -177,7 +302,7 @@ jobs:
       - name: Build sdist + wheel
         run: uv build
 
-      - name: Verify the wheel runs from a clean isolated environment
+      - name: Verify wheel and sdist run from clean isolated environments
         run: |
           set -euo pipefail
           WHEEL=$(ls dist/*.whl | head -1)
@@ -202,6 +327,33 @@ jobs:
           esac
           echo "verbs run, the refusal returns 4, and the banner names $db"
 
+          SDIST=$(ls dist/*.tar.gz | head -1)
+          SDIST_TMP=$(mktemp -d)
+          (
+            trap 'rm -rf "$SDIST_TMP"' EXIT
+            uv venv "$SDIST_TMP/venv" > /dev/null
+            uv pip install --python "$SDIST_TMP/venv/bin/python" "$SDIST" > /dev/null
+            "$SDIST_TMP/venv/bin/facet-index" --help > /dev/null
+            "$SDIST_TMP/venv/bin/facet-mcp" --print-tools > /dev/null
+          )
+          echo "sdist installs cleanly in an isolated venv and runs facet-index and facet-mcp"
+
+      - name: Install locked npm dependencies and dry-run pack
+        run: |
+          npm ci --ignore-scripts
+          npm pack --dry-run
+
+      - name: Download mcp-publisher and validate server.json
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
+          install -m 0755 "${TMP_DIR}/mcp-publisher" "${RUNNER_TEMP}/mcp-publisher"
+          "${RUNNER_TEMP}/mcp-publisher" validate server.json
+
       - name: Sign release artifacts with Cosign (keyless OIDC)
         run: |
           mkdir -p sigs
@@ -222,20 +374,29 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release create "$TAG" \
-            --draft \
-            --title "facet ${TAG}" \
-            --notes-file ".github/release-notes-${TAG}.md" \
-            --verify-tag \
-            assets/* dist/* sigs/*
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            IS_DRAFT=$(gh release view "$TAG" --json isDraft --jq '.isDraft')
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "::error::Immutable published release ${TAG} already exists; refusing to overwrite assets"
+              exit 1
+            fi
+            echo "Draft release ${TAG} already exists; clobbering assets and updating metadata..."
+            gh release upload "$TAG" assets/* dist/* sigs/* --clobber
+            gh release edit "$TAG" \
+              --draft \
+              --title "facet ${TAG}" \
+              --notes-file ".github/release-notes-${TAG}.md"
+          else
+            gh release create "$TAG" \
+              --draft \
+              --title "facet ${TAG}" \
+              --notes-file ".github/release-notes-${TAG}.md" \
+              --verify-tag \
+              assets/* dist/* sigs/*
+          fi
 
       - name: Publish to PyPI (OIDC trusted publishing)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-
-      - name: Install locked npm dependencies and dry-run pack
-        run: |
-          npm ci --ignore-scripts
-          npm pack --dry-run
 
       - name: Publish to npm with provenance (OIDC trusted publisher)
         run: npm publish --provenance --access public
@@ -243,6 +404,7 @@ jobs:
       - name: Publish to Official MCP Registry (OIDC)
         run: |
           set -euo pipefail
+          trap 'rm -f "${RUNNER_TEMP}/mcp-publisher"' EXIT
           VERSION="$(node -p "require('./server.json').version")"
           echo "Waiting for PyPI facet-mcp==${VERSION} and npm @mcptoolshop/facet@${VERSION} CDN visibility..."
           pypi_ok=0
@@ -265,19 +427,10 @@ jobs:
             echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
             exit 1
           fi
-          MCP_PUBLISHER_VERSION="v1.8.23"
-          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
-          TMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TMP_DIR"' EXIT
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
-          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
-          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
-          chmod +x "${TMP_DIR}/mcp-publisher"
-          "${TMP_DIR}/mcp-publisher" validate server.json
-          "${TMP_DIR}/mcp-publisher" login github-oidc
+          "${RUNNER_TEMP}/mcp-publisher" login github-oidc
           published=0
           for retry in $(seq 1 5); do
-            if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
+            if OUTPUT=$("${RUNNER_TEMP}/mcp-publisher" publish server.json 2>&1); then
               echo "$OUTPUT"
               published=1
               break
@@ -346,8 +499,6 @@ jobs:
             echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
             exit 1
           fi
-          MCP_PUBLISHER_VERSION="v1.8.23"
-          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
           TMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TMP_DIR"' EXIT
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"

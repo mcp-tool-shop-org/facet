@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a bug, unexpected exit 4 / ANDON refusal, or reproducibility issue in facet.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please include diagnostic details so we can reproduce the issue.
+        For security vulnerabilities, follow `SECURITY.md` instead of opening a public issue.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command invoked
+      description: Exact CLI or MCP command/tool call that triggered the issue.
+      placeholder: "uv run --frozen facet-index q erosion"
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Exit code and output (including ANDON diagnostics)
+      description: Paste the exit code (note exit 4 = REFUSED) and exact stderr/stdout or ANDON line.
+      render: text
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python interpreter version
+      description: Note the split environment (Python 3.12 for CI/MCP vs 3.10 for TRELLIS reconstruction).
+      placeholder: "Python 3.12.x (uv --frozen)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: venue
+    attributes:
+      label: Execution venue
+      description: Where the command ran.
+      options:
+        - Local CPU
+        - Local GPU
+        - Cloud GPU
+        - GitHub Actions CI
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: OS, GPU, and facet version / commit
+      description: Operating system, GPU model (if any), and package version or git SHA.
+      placeholder: "Ubuntu 24.04 / Windows 11, RTX xxxx / CPU only, vX.Y.Z"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: Optional notes, relevant profile/input shape, or suspected generated file (note `site/src/content/docs/handbook/*.md` is synced from `docs/handbook/` via `sync_to_site.py`).

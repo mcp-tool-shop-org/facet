@@ -207,8 +207,8 @@ def test_30_phalanges_both_conventions_and_refusals_under_O(tmp_path):
         res = subprocess.run(
             [sys.executable, "-O", str(HAND_TOOL), "--glb", str(in_glb), "--out", str(out_glb), "--apply-face-rig"],
             capture_output=True,
-            text=True,
-            check=False,
+            text=True, encoding="utf-8", errors="replace",
+            check=False, timeout=120
         )
         assert res.returncode == 0, res.stderr + res.stdout
 
@@ -218,8 +218,8 @@ def test_30_phalanges_both_conventions_and_refusals_under_O(tmp_path):
     res_miss = subprocess.run(
         [sys.executable, "-O", str(HAND_TOOL), "--glb", str(miss_glb), "--check-only"],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_miss.returncode != 0
     assert "ANDON:" in (res_miss.stderr + res_miss.stdout)
@@ -230,8 +230,8 @@ def test_30_phalanges_both_conventions_and_refusals_under_O(tmp_path):
     res_zw = subprocess.run(
         [sys.executable, "-O", str(HAND_TOOL), "--glb", str(zw_glb), "--check-only"],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_zw.returncode != 0
     assert "ANDON:" in (res_zw.stderr + res_zw.stdout)
@@ -247,8 +247,8 @@ def test_apply_face_rig_and_recheck_padding_and_morphs(tmp_path):
     res_refuse = subprocess.run(
         [sys.executable, "-O", str(HAND_TOOL), "--glb", str(in_glb), "--check-only"],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_refuse.returncode != 0
     assert "ANDON:" in (res_refuse.stderr + res_refuse.stdout)
@@ -268,8 +268,8 @@ def test_apply_face_rig_and_recheck_padding_and_morphs(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_apply.returncode == 0, res_apply.stderr + res_apply.stdout
     receipt = json.loads(receipt_path.read_text(encoding="ascii"))
@@ -310,8 +310,8 @@ def test_apply_face_rig_and_recheck_padding_and_morphs(tmp_path):
     res_check = subprocess.run(
         [sys.executable, "-O", str(HAND_TOOL), "--glb", str(out_glb), "--check-only"],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_check.returncode == 0, res_check.stderr + res_check.stdout
 
@@ -344,8 +344,8 @@ def test_exotic_subtypes_classify_cleanly_zero_pelvis_limb(tmp_path, kind, subty
             str(r_json),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     report = json.loads(r_json.read_text(encoding="ascii"))
@@ -379,8 +379,8 @@ def test_exotic_subtypes_refuse_invalid_under_O(tmp_path, kind, subtype):
             subtype,
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res.returncode != 0
     assert "ANDON:" in (res.stderr + res.stdout)
@@ -436,8 +436,8 @@ def test_repair_distal_tip_weights_opt_in_preserves_default_refusal(tmp_path):
     res_def = subprocess.run(
         [sys.executable, "-O", str(HAND_TOOL), "--glb", str(zw_glb), "--apply-face-rig", "--out", str(repaired_glb)],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_def.returncode != 0
     assert "finger_l_ring_2" in (res_def.stderr + res_def.stdout)
@@ -458,8 +458,8 @@ def test_repair_distal_tip_weights_opt_in_preserves_default_refusal(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_rep.returncode == 0, res_rep.stderr + res_rep.stdout
     rec = json.loads(receipt_path.read_text(encoding="ascii"))

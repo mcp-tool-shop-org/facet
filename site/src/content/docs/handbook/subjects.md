@@ -1,6 +1,6 @@
 ---
 title: "The subjects"
-description: "Four subject classes through the route — character, galleon, dragon, longsword — with their numbers and, crucially, their denominators."
+description: "Five subjects across four classes through the route — character (W3 and A1), galleon, dragon, longsword — with their numbers and, crucially, their denominators."
 sidebar:
   order: 2
 ---
@@ -479,8 +479,8 @@ and at view scope the single prompt string fails views 3/4/5 (face, eyes, mouth)
 | reach ceiling (of valid, as recorded) | 74.1% | 42.72% | **50.46%** | **51.33%** (topology-bound: 93.34% of unreachable is inner wall) | **42.77%** |
 | off-surface at birth (>1 px) ⚠ | 2.5840% | 2.4967% (full bake) | 2.6430% | **11.0875%** (46,496 islands) | — |
 | off-surface composition | paint-**depleted** (stage-1 1.94%, reach 0.899×) | paint-**enriched** (stage-1 3.06%, reach 1.426×) | *no consumers yet* | — | — |
-| accepted mix, as recorded (ref/brush/dilation) | 68.8 / 4.2 / 27.0 | 36.89 / 6.87 / 56.24 | **44.15 / 3.07 / 52.78** | — | — *mid-loop* |
-| on-surface restatement — **the standing family** | 74.30 reach / 69.28 styled / 26.43 dilation | 42.25 / 36.68 / 86.8 / 56.44 / 6.89 | born on-surface; **87.49 / 2.86 / 9.65 of reachable** | — | **42.77 reach / 41.09 styled** |
+| accepted mix, as recorded (ref/brush/dilation) | 68.8 / 4.2 / 27.0 | 36.89 / 6.87 / 56.24 | **44.15 / 3.07 / 52.78** | **45.25 / 2.07 / 52.68** | — *mid-loop* |
+| on-surface restatement — **the standing family** | 74.30 reach / 69.28 styled / 26.43 dilation | 42.25 / 36.68 / 86.8 / 56.44 / 6.89 | born on-surface; **87.49 / 2.86 / 9.65 of reachable** | — *(88.14% of reachable is reference; E14 Ruling 31b)* | **42.77 reach / 41.09 styled** |
 
 ⚠ *The off-surface row was re-read 2026-08-07
 ([E14 Ruling 9](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/experiments/E14-ruling.md)): the population is the bake-margin

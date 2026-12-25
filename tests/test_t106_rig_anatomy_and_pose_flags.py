@@ -250,7 +250,7 @@ def test_biped_34_joint_mixamo_and_armature_preserve_bin(tmp_path):
             [sys.executable, str(RIG_ANATOMY_PY),
              "--glb", str(in_glb), "--out", str(out_glb),
              "--convention", conv, "--report", "--json-out", str(rep_json)],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
         )
         assert proc.returncode == 0, proc.stdout + proc.stderr
         rep = json.loads(rep_json.read_text(encoding="utf-8"))
@@ -281,7 +281,7 @@ def test_biped_34_joint_mixamo_and_armature_preserve_bin(tmp_path):
         # Compatible with tools/verify/rig_report.py --require-skin
         rr = subprocess.run(
             [sys.executable, str(RIG_REPORT_PY), "--glb", str(out_glb), "--require-skin"],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
         )
         assert rr.returncode == 0, rr.stdout + rr.stderr
         assert "RIG REPORT OK" in rr.stdout
@@ -302,7 +302,7 @@ def test_dragon_27_joint_winged_beast_and_quadruped(tmp_path):
         [sys.executable, str(RIG_ANATOMY_PY),
          "--glb", str(in_glb), "--out", str(out_glb),
          "--convention", "armature", "--json-out", str(rep_json)],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     rep = json.loads(rep_json.read_text(encoding="utf-8"))
@@ -322,7 +322,7 @@ def test_dragon_27_joint_winged_beast_and_quadruped(tmp_path):
     proc2 = subprocess.run(
         [sys.executable, str(RIG_ANATOMY_PY),
          "--glb", str(qin), "--convention", "mixamo", "--json-out", str(qrep_json)],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert proc2.returncode == 0, proc2.stdout + proc2.stderr
     qrep = json.loads(qrep_json.read_text(encoding="utf-8"))
@@ -340,7 +340,7 @@ def test_fail_closed_andon_under_python_O(tmp_path):
 
     p1 = subprocess.run(
         [sys.executable, "-O", str(RIG_ANATOMY_PY), "--glb", str(skinless_path), "--report"],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p1.returncode != 0
     assert "ANDON:" in (p1.stdout + p1.stderr)
@@ -350,7 +350,7 @@ def test_fail_closed_andon_under_python_O(tmp_path):
     corrupt_path.write_bytes(b"not a glb at all")
     p2 = subprocess.run(
         [sys.executable, "-O", str(RIG_ANATOMY_PY), "--glb", str(corrupt_path), "--report"],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p2.returncode != 0
     assert "ANDON:" in (p2.stdout + p2.stderr)

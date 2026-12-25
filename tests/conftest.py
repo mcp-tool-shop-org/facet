@@ -86,53 +86,113 @@ REQUIRED_CHILD_MODULES = ("numpy", "scipy", "PIL", "trimesh", "open3d", "mcp",
                           "cv2", "record_index")
 
 _PROBE_SRC = (
-    "import importlib, sys\n"
+    "import importlib, json, sys\n"
     "miss = []\n"
+    "errs = {}\n"
     "for m in sys.argv[1:]:\n"
     "    try:\n"
     "        importlib.import_module(m)\n"
-    "    except Exception:\n"
+    "    except Exception as e:\n"
     "        miss.append(m)\n"
-    "sys.stdout.write(' '.join(miss))\n"
+    "        msg = str(e).encode('ascii', 'replace').decode('ascii')\n"
+    "        if len(msg) > 200:\n"
+    "            msg = msg[:197] + '...'\n"
+    "        errs[m] = '%s: %s' % (type(e).__name__, msg)\n"
+    "sys.stdout.write(json.dumps({'missing': miss, 'errors': errs}))\n"
 )
 
 
-def probe_child_modules(interpreter, modules=REQUIRED_CHILD_MODULES):
-    """Which of `modules` the child interpreter cannot import, in order.
+def _ascii_tail(raw, limit=240):
+    text = raw.decode("ascii", errors="replace").strip()
+    if len(text) > limit:
+        return "..." + text[-(limit - 3):]
+    return text
+
+
+def probe_child_modules_detail(interpreter, modules=REQUIRED_CHILD_MODULES,
+                               timeout=60):
+    """Return (missing_tuple, details_dict) for `modules` in `interpreter`.
 
     A REAL import, not importlib.util.find_spec: a present-but-broken install
     (a DLL that will not load) produces the same trap as an absent one, and
     find_spec would call it present. Measured cost on the rig: ~1.2 s once per
     session, against a 93 s suite.
 
-    `interpreter` is sys.executable in the only caller, so it is by definition
-    launchable; an OSError is still handled rather than left to surface as a
-    harness crash during the check that exists to prevent confusing crashes.
+    Handles OSError, TimeoutExpired, non-zero exit codes, and unparseable
+    stdout so a broken child interpreter never reads as a silent pass.
     """
+    import json
     try:
         p = subprocess.run([str(interpreter), "-c", _PROBE_SRC, *modules],
-                           capture_output=True, timeout=600)
-    except OSError:
-        return tuple(modules)
-    return tuple(p.stdout.decode("ascii", errors="replace").split())
+                           capture_output=True, timeout=timeout)
+    except OSError as exc:
+        return ("__probe__",), {"__probe__": "OSError: %s" % exc}
+    except subprocess.TimeoutExpired:
+        return ("__probe__",), {
+            "__probe__": "TimeoutExpired after %ds" % timeout}
+    if p.returncode != 0:
+        err = _ascii_tail(p.stderr) or _ascii_tail(p.stdout) or "(no output)"
+        return ("__probe__",), {
+            "__probe__": "child exited %d: %s" % (p.returncode, err)}
+    try:
+        data = json.loads(p.stdout.decode("ascii", errors="replace"))
+        miss = data["missing"]
+        errs = data.get("errors", {})
+        if not isinstance(miss, list) or not isinstance(errs, dict):
+            raise ValueError("unexpected probe payload types")
+    except (ValueError, KeyError, TypeError):
+        raw = _ascii_tail(p.stdout) or _ascii_tail(p.stderr) or "(empty)"
+        return ("__probe__",), {
+            "__probe__": "unparseable probe output: %s" % raw}
+    return tuple(str(m) for m in miss), {str(k): str(v) for k, v in errs.items()}
 
 
-def interpreter_refusal(interpreter, missing):
+def probe_child_modules(interpreter, modules=REQUIRED_CHILD_MODULES):
+    """Which of `modules` the child interpreter cannot import, in order."""
+    missing, _ = probe_child_modules_detail(interpreter, modules)
+    return missing
+
+
+def interpreter_refusal(interpreter, missing, details=None):
     """The one loud line the wrong-interpreter run gets instead of N failures."""
+    detail_block = ""
+    if details:
+        lines = ["    %s: %s" % (k, details[k]) for k in sorted(details)]
+        detail_block = "  details:\n" + "\n".join(lines) + "\n"
+    is_probe_failure = (
+        (details is not None and "__probe__" in details)
+        or tuple(missing) == ("__probe__",)
+    )
+    if is_probe_failure:
+        probe_err = (details or {}).get("__probe__", "unknown probe error")
+        headline = (
+            "ANDON: could not probe this interpreter for required modules "
+            "(%s), so the tools this suite tests cannot run at all."
+            % probe_err
+        )
+    else:
+        headline = (
+            "ANDON: this interpreter cannot import %s, so the tools this suite "
+            "tests cannot run at all."
+            % ", ".join(missing)
+        )
     return (
-        "ANDON: this interpreter cannot import %s, so the tools this suite "
-        "tests cannot run at all.\n"
+        "%s\n"
         "  interpreter: %s\n"
-        "  The repo's environment law (CLAUDE.md, Environment) names ONE python:\n"
-        "    E:\\AI-Models\\trellis2-env\\Scripts\\python.exe -m pytest\n"
+        "%s"
+        "  Run with the project environment instead:\n"
+        "    uv run pytest\n"
+        "    E:\\AI-Models\\facet-env\\Scripts\\python.exe -m pytest   (Robot Windows rig)\n"
+        "    E:\\AI-Models\\trellis2-env\\Scripts\\python.exe -m pytest (legacy rig path)\n"
         "  CI installs the same modules by pin (.github/workflows/ci.yml).\n"
+        "  Note: facet_index requires record-index (import record_index).\n"
         "  Refusing instead of running, because a wrong interpreter does not\n"
-        "  fail cleanly here: the stdlib-only tools (facet_index,\n"
-        "  e04_registry_sweep) keep passing while everything that touches a\n"
-        "  mesh fails with import tracebacks - 7 failed / 20 passed, measured\n"
-        "  at two seats. That reads as a suite defect instead of an\n"
-        "  environment one. [E17 Ruling 2]"
-        % (", ".join(missing), interpreter))
+        "  fail cleanly here: stdlib-only tools (e04_registry_sweep) keep\n"
+        "  passing while everything that touches a mesh or record-index fails\n"
+        "  with import tracebacks - 7 failed / 20 passed, measured at two\n"
+        "  seats. That reads as a suite defect instead of an environment one.\n"
+        "  [E17 Ruling 2]"
+        % (headline, interpreter, detail_block))
 
 
 def pytest_sessionstart(session):
@@ -143,9 +203,9 @@ def pytest_sessionstart(session):
     suspect: the twenty that would still pass are the ones that never exercise
     the environment, and "20 passed" is precisely the misreading this closes.
     """
-    missing = probe_child_modules(sys.executable)
+    missing, details = probe_child_modules_detail(sys.executable)
     if missing:
-        pytest.exit(interpreter_refusal(sys.executable, missing),
+        pytest.exit(interpreter_refusal(sys.executable, missing, details=details),
                     returncode=pytest.ExitCode.USAGE_ERROR)
 
 

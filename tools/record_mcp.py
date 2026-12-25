@@ -89,6 +89,7 @@ import pathlib
 import re
 import sqlite3
 import sys
+import tempfile
 from datetime import datetime, timezone
 from typing import Annotated
 
@@ -112,6 +113,29 @@ from mcp.types import ToolAnnotations                 # noqa: E402
 FROZEN = bool(getattr(sys, "frozen", False))
 
 REPO = facet_index.REPO
+
+
+def _repo_root():
+    """Read facet_index.REPO dynamically; it is mutable for tests and bindings."""
+    return facet_index.REPO
+
+
+def _is_within_root(path, root):
+    try:
+        root_real = os.path.normcase(os.path.realpath(root))
+        path_real = os.path.normcase(os.path.realpath(path))
+        return os.path.commonpath([root_real, path_real]) == root_real
+    except ValueError:
+        return False
+
+
+def _display_path(path):
+    repo = _repo_root()
+    if repo and _is_within_root(path, repo):
+        return os.path.relpath(
+            os.path.realpath(path), os.path.realpath(repo)
+        ).replace("\\", "/")
+    return path
 
 # In a source checkout, REPO is the repo and the tracked index sits under it.
 # In a frozen binary REPO is a temp extraction dir, so resolve against the
@@ -165,7 +189,7 @@ CERT_SCHEMA_ACCEPTED = (CERT_SCHEMA, "facet-record-index-certificate/1")
 # publish on a mismatch, because bin/facet.js installs an EXACT pinned version
 # from PyPI - a drift here ships a wrapper that fetches a package that does not
 # exist.
-SERVER_VERSION = "0.12.1"
+SERVER_VERSION = "0.12.2"
 
 # The env var exists so tests and scratch runs bind a copy instead of the
 # tracked artifact. It selects WHICH derived DB, never which corpus.
@@ -309,17 +333,24 @@ def _corpus_manifest():
     # keeps ONE refusal per condition. The check below is unchanged and stays
     # load-bearing for a DIFFERENT condition - a REPO that exists but is the
     # wrong tree, which is what the suite monkeypatches to an empty directory.
-    if facet_index.REPO is None:
+    repo = _repo_root()
+    if repo is None:
         raise RecordError(
             "CORPUS_NOT_FOUND",
             "no record corpus found from %s" % os.getcwd(),
             "This server binds facet's own conventions; run it from a checkout "
             "of the facet repo.")
-    files = _corpus_files()
-    if not files or not os.path.exists(os.path.join(REPO, "CLAUDE.md")):
+    try:
+        files = _corpus_files()
+    except facet_index.RootNotFound as exc:
+        raise RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo.")
+    if not files or not os.path.exists(os.path.join(repo, "CLAUDE.md")):
         raise RecordError(
             "CORPUS_NOT_FOUND",
-            "no record corpus under %s" % REPO,
+            "no record corpus under %s" % repo,
             "This server binds facet's own conventions; run it from a checkout "
             "of the facet repo.")
     out = {}
@@ -550,12 +581,7 @@ def write_certificate(db_path, verb, parsed, transcript, counts=None):
         "andon": parsed["andon"],
         "verify_exit_code": parsed["exit_code"],
         "db": {
-            # `REPO and` (E24): REPO is None when no candidate directory holds
-            # the record, and `startswith(None)` is a TypeError. Display falls
-            # back to the absolute path, which is the honest thing to print
-            # when there is no root to be relative TO.
-            "path": os.path.relpath(db_path, REPO).replace("\\", "/")
-                    if REPO and db_path.startswith(REPO) else db_path,
+            "path": _display_path(db_path),
             "bytes": os.path.getsize(db_path) if os.path.exists(db_path) else None,
             "sha256": _sha256_file(db_path) if os.path.exists(db_path) else None,
         },
@@ -568,9 +594,29 @@ def write_certificate(db_path, verb, parsed, transcript, counts=None):
     d = os.path.dirname(path)
     if d and not os.path.isdir(d):
         os.makedirs(d)                       # scripts create their own dirs
-    with open(path, "w", encoding="ascii", newline="\n") as fh:
-        json.dump(doc, fh, ensure_ascii=True, indent=1, sort_keys=True)
-        fh.write("\n")
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="ascii",
+            newline="\n",
+            dir=d or ".",
+            prefix=".cert_",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = fh.name
+            json.dump(doc, fh, ensure_ascii=True, indent=1, sort_keys=True)
+            fh.write("\n")
+            fh.flush()
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        raise
     return doc
 
 
@@ -625,7 +671,15 @@ def read_certificate(db_path):
             "Run %s. If it still fails, the corpus moved something a row points "
             "at - the failing rows are in the certificate's transcript."
             % FIX_COMMAND)
-    live = _sha256_file(db_path)
+    try:
+        live = _sha256_file(db_path)
+    except OSError as exc:
+        raise RecordError(
+            "INDEX_NEVER_VERIFIED",
+            "the index at %s could not be read for checksum check: %s"
+            % (db_path, exc),
+            "Check file permissions or rebuild the index. Run %s"
+            % FIX_COMMAND, retryable=True)
     recorded = (doc.get("db") or {}).get("sha256")
     if recorded and live != recorded:
         raise RecordError(
@@ -825,20 +879,27 @@ def record_query(
     db = _db_path()
     _need(isinstance(query, str) and 1 <= len(query) <= 500, "BAD_ARGUMENT",
           "query must be 1-500 characters", "Shorten or supply the query.")
-    _need(isinstance(limit, int) and 1 <= limit <= 50, "BAD_ARGUMENT",
-          "limit must be between 1 and 50", "Pass limit within 1-50.")
+    _need(not isinstance(limit, bool) and isinstance(limit, int) and 1 <= limit <= 50,
+          "BAD_ARGUMENT", "limit must be between 1 and 50", "Pass limit within 1-50.")
     _need(table is None or table in TABLES, "BAD_ARGUMENT",
           "unknown table %r" % (table,), "Valid tables: %s" % ", ".join(TABLES))
     h = _gate(db)
-    con = _ro_con(db)
+    con = None
     try:
+        con = _ro_con(db)
         # The ranking mechanism ports UNTOUCHED (E15 Ruling 3: three variants
         # were scored on the fixed seeded key and two were falsified;
         # re-litigating it requires re-running that key). The over-fetch factor
         # is the CLI's own, so a filtered page matches what `q` prints.
         rows = facet_index.query(con, query, limit=limit * 6)
+    except sqlite3.Error as exc:
+        _raise(RecordError(
+            "INTERNAL", "index query failed: %s" % exc,
+            "The index database could not be queried; run %s to rebuild."
+            % FIX_COMMAND))
     finally:
-        con.close()
+        if con is not None:
+            con.close()
     out = []
     for f, anchor, disp, line, tbl, rank in rows:
         if table and tbl != table:
@@ -886,6 +947,22 @@ GET_DEFAULT_LINES = 120
 GET_MAX_LINES = 400
 
 
+def _validate_corpus_relpath(rel):
+    """Validate that `rel` is a safe repo-relative POSIX path without traversal."""
+    if ("\x00" in rel or "\\" in rel or rel.startswith("//")
+            or os.path.isabs(rel) or os.path.splitdrive(rel)[0]):
+        _raise(RecordError(
+            "BAD_ARGUMENT",
+            "file must be a repo-relative POSIX path: %r" % (rel,),
+            "Pass the repo-relative `file` value from a record_query row."))
+    parts = rel.split("/")
+    if any(seg in ("", ".", "..") for seg in parts):
+        _raise(RecordError(
+            "BAD_ARGUMENT",
+            "file contains invalid or traversal path segments: %r" % (rel,),
+            "Pass the repo-relative `file` value from a record_query row."))
+
+
 @srv.tool(annotations=READER_ANNOTATIONS)
 def record_get(
     file: Annotated[str, Field(
@@ -913,22 +990,31 @@ def record_get(
     db = _db_path()
     _need(isinstance(file, str) and file, "BAD_ARGUMENT", "file is required",
           "Pass the `file` value from a record_query row.")
+    _validate_corpus_relpath(file)
     _need(anchor or locator, "BAD_ARGUMENT", "anchor or locator is required",
           "Pass the `anchor` value from a record_query row.")
-    _need(isinstance(max_lines, int) and 1 <= max_lines <= GET_MAX_LINES,
+    _need(not isinstance(max_lines, bool) and isinstance(max_lines, int)
+          and 1 <= max_lines <= GET_MAX_LINES,
           "BAD_ARGUMENT", "max_lines must be between 1 and %d" % GET_MAX_LINES,
           "Pass max_lines within 1-%d." % GET_MAX_LINES)
     h = _gate(db)
 
     row_line, tbl = None, None
     if locator is None:
-        con = _ro_con(db)
+        con = None
         try:
+            con = _ro_con(db)
             hit = con.execute(
                 "SELECT locator, line, tbl FROM fts WHERE file=? AND anchor=? "
                 "ORDER BY line LIMIT 1", (file, anchor)).fetchone()
+        except sqlite3.Error as exc:
+            _raise(RecordError(
+                "INTERNAL", "index lookup failed: %s" % exc,
+                "The index database could not be queried; run %s to rebuild."
+                % FIX_COMMAND))
         finally:
-            con.close()
+            if con is not None:
+                con.close()
         if hit is None:
             _raise(RecordError(
                 "ANCHOR_NOT_FOUND",
@@ -937,8 +1023,39 @@ def record_get(
                 "query, the index moved under you - check record_health."))
         locator, row_line, tbl = hit
 
+    repo = _repo_root()
+    if not repo:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND",
+            "no record corpus found from %s" % os.getcwd(),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
+    cand = os.path.join(os.path.realpath(repo), file.replace("/", os.sep))
+    if not _is_within_root(cand, repo):
+        _raise(RecordError(
+            "BAD_ARGUMENT",
+            "file resolves outside the record root: %s" % file,
+            "Pass a repo-relative `file` value from a record_query row."))
+    try:
+        corpus_set = set(_corpus_files())
+    except facet_index.RootNotFound as exc:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
+    if file not in corpus_set:
+        _raise(RecordError(
+            "ANCHOR_NOT_FOUND", "no corpus file at %s" % file,
+            "Only files enumerated by the record corpus may be read; pass a "
+            "`file` value from a record_query row."))
+
     try:
         lines = facet_index.lines_of(file)
+    except facet_index.RootNotFound as exc:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
     except OSError:
         _raise(RecordError(
             "ANCHOR_NOT_FOUND", "no corpus file at %s" % file,
@@ -1013,15 +1130,28 @@ def record_build() -> dict:
                            % (exc.__class__.__name__, exc),
                            "This is a defect in the builder, not in the corpus; "
                            "run tools/facet_index.py build to see it directly."))
-    rc, transcript = run_verify(db)
-    parsed = parse_verify(rc, transcript)
-    doc = write_certificate(db, "record_build", parsed, transcript, counts=counts)
+    try:
+        rc, transcript = run_verify(db)
+        parsed = parse_verify(rc, transcript)
+        doc = write_certificate(db, "record_build", parsed, transcript, counts=counts)
+    except RecordError as err:
+        _raise(err)
+    except facet_index.RootNotFound as exc:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
+    except sqlite3.Error as exc:
+        _raise(RecordError(
+            "INTERNAL", "verify after build failed: %s" % exc,
+            "Run tools/facet_index.py verify to inspect the database directly."))
+    except OSError as exc:
+        _raise(RecordError(
+            "INTERNAL", "failed to write certificate or read index: %s" % exc,
+            "Check write permissions and free disk space for %s, then re-run %s."
+            % (cert_path(db), FIX_COMMAND)))
     return {"built": True, "counts": counts,
-            # `REPO and` (E24): see write_certificate's note - None has no
-            # relpath, and the absolute path is the honest fallback.
-            "certificate_path": os.path.relpath(cert_path(db), REPO).replace("\\", "/")
-                                if REPO and cert_path(db).startswith(REPO)
-                                else cert_path(db),
+            "certificate_path": _display_path(cert_path(db)),
             **_verify_result(doc, parsed)}
 
 
@@ -1049,9 +1179,26 @@ def record_verify() -> dict:
     if not os.path.exists(db):
         _raise(RecordError("INDEX_MISSING", "no index at %s" % db,
                            "Run record_build first.", retryable=True))
-    rc, transcript = run_verify(db)
-    parsed = parse_verify(rc, transcript)
-    doc = write_certificate(db, "record_verify", parsed, transcript)
+    try:
+        rc, transcript = run_verify(db)
+        parsed = parse_verify(rc, transcript)
+        doc = write_certificate(db, "record_verify", parsed, transcript)
+    except RecordError as err:
+        _raise(err)
+    except facet_index.RootNotFound as exc:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
+    except sqlite3.Error as exc:
+        _raise(RecordError(
+            "INTERNAL", "verify failed: %s" % exc,
+            "Run tools/facet_index.py verify to inspect the database directly."))
+    except OSError as exc:
+        _raise(RecordError(
+            "INTERNAL", "failed to write certificate or read index: %s" % exc,
+            "Check write permissions and free disk space for %s, then re-run %s."
+            % (cert_path(db), FIX_COMMAND)))
     return _verify_result(doc, parsed)
 
 
@@ -1105,7 +1252,18 @@ def record_claims() -> dict:
     """
     db = _db_path()
     h = _gate(db)
-    rc, transcript = run_claims(db)
+    try:
+        rc, transcript = run_claims(db)
+    except facet_index.RootNotFound as exc:
+        _raise(RecordError(
+            "CORPUS_NOT_FOUND", str(exc),
+            "This server binds facet's own conventions; run it from a checkout "
+            "of the facet repo."))
+    except sqlite3.Error as exc:
+        _raise(RecordError(
+            "INTERNAL", "claims sweep failed: %s" % exc,
+            "The index database could not be read; run %s to rebuild."
+            % FIX_COMMAND))
     lines = transcript.splitlines()
     summary = {}
     for key, prefix in (("stale", "STALE (current-state documents"),
@@ -1113,7 +1271,10 @@ def record_claims() -> dict:
                         ("unparseable", "UNPARSEABLE (count-claim-shaped")):
         for ln in lines:
             if ln.startswith(prefix):
-                summary[key] = int(ln.rsplit(":", 1)[1].strip())
+                try:
+                    summary[key] = int(ln.rsplit(":", 1)[1].strip())
+                except ValueError:
+                    pass
                 break
     missing = [k for k in ("stale", "ambiguous", "unparseable") if k not in summary]
     stale_rows = []
@@ -1134,6 +1295,45 @@ def record_claims() -> dict:
 # ---------------------------------------------------------------------------
 # main
 # ---------------------------------------------------------------------------
+
+def _run_self_check(as_json=False):
+    """Read-only index health diagnostic without starting stdio."""
+    db = _db_path()
+    h = health(db)
+    report = {
+        "tool": "facet-mcp",
+        "version": SERVER_VERSION,
+        "db": db,
+        "certificate": cert_path(db),
+        "state": h["state"],
+        "serving": bool(h["serving"]),
+        "ok": h["state"] == "SERVING",
+        "health": h,
+    }
+    if as_json:
+        print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
+    else:
+        print("facet-mcp %s" % SERVER_VERSION)
+        print("state: %s" % h["state"])
+        print("serving: %s" % ("true" if h["serving"] else "false"))
+        print("db: %s" % db)
+        print("certificate: %s" % cert_path(db))
+        if h.get("staleness") and h["staleness"].get("banner"):
+            print("staleness: %s" % h["staleness"]["banner"])
+        if h.get("error"):
+            err = h["error"]
+            print("error_code: %s" % err.get("code"))
+            print("message: %s" % err.get("message"))
+            print("hint: %s" % err.get("hint"))
+    if not h["serving"]:
+        err = h.get("error") or {}
+        sys.stderr.write(
+            "ANDON: facet-mcp self-check refused (%s: %s)\n"
+            % (err.get("code", "REFUSING"), err.get("message", "index refusing"))
+        )
+        return facet_index.EXIT_REFUSED
+    return facet_index.EXIT_OK
+
 
 def _print_tools():
     """The surface, printable without a client. ASCII on every print path."""
@@ -1172,6 +1372,12 @@ def _main(argv=None):
     ap.add_argument("--db", default=None,
                     help="the derived index to serve (default %s, or $%s)"
                          % (facet_index.DB_REL, DB_ENV))
+    ap.add_argument("--version", action="store_true",
+                    help="print server version and exit")
+    ap.add_argument("--self-check", action="store_true",
+                    help="run read-only health check without starting stdio")
+    ap.add_argument("--json", action="store_true",
+                    help="format --self-check output as JSON")
     ap.add_argument("--print-tools", action="store_true",
                     help="print the tool surface and exit; no server, no client")
     # NOT A BYPASS, and T21 pins that it is not: this flag reaches exactly one
@@ -1184,6 +1390,11 @@ def _main(argv=None):
     args = ap.parse_args(argv)
     if args.db:
         os.environ[DB_ENV] = os.path.abspath(args.db)
+    if args.version:
+        print("facet-mcp %s" % SERVER_VERSION)
+        return facet_index.EXIT_OK
+    if args.self_check:
+        return _run_self_check(as_json=args.json)
     if args.print_tools:
         return _print_tools()
     srv.run("stdio")

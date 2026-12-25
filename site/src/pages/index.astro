@@ -8,6 +8,22 @@ import DataTable from '@mcptoolshop/site-theme/components/DataTable.astro';
 import CodeCardGrid from '@mcptoolshop/site-theme/components/CodeCardGrid.astro';
 import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
 import { config } from '../site-config';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const ogImage = 'https://mcp-tool-shop-org.github.io/facet/og-card.png';
+const ogAlt = 'facet — styled 2D concept to textured 3D asset across Galleon, Dragon, Character (W3), and Garnet Longsword';
+const navLabels: Record<string, string> = {
+  assets: 'Assets',
+  'charter-lanes': 'Lanes',
+  why: 'Findings',
+  method: 'Method',
+  honest: 'Open Defects',
+  licence: 'Licence',
+};
+const navItems = [
+  ...config.sections.map((s) => ({ href: `#${s.id}`, label: navLabels[s.id] ?? s.title })),
+  { href: `${base}handbook/`, label: 'Handbook' },
+];
 ---
 
 <BaseLayout
@@ -16,11 +32,38 @@ import { config } from '../site-config';
   logoBadge={config.logoBadge}
   brandName={config.brandName}
   repoUrl={config.repoUrl}
-  npmUrl={config.npmUrl}
+  packageUrl="https://pypi.org/project/facet-mcp/"
   footerText={config.footerText}
-  nav={config.sections.map(s => ({ href: `#${s.id}`, label: s.title }))}
+  nav={navItems}
 >
+  <Fragment slot="head">
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+  </Fragment>
+
   <Hero {...config.hero} />
+
+  <section aria-label="Accepted asset showcase" class="mx-auto mt-4 mb-12 max-w-4xl">
+    <figure class="overflow-hidden rounded-2xl border border-edge bg-surface-raised p-3 shadow-lg">
+      <img
+        src={`${base}four-accepted-assets.png`}
+        alt="Four accepted 3D assets built by facet across distinct subject classes: Galleon, Dragon, Character (W3), and Garnet Longsword"
+        width="1060"
+        height="1060"
+        loading="eager"
+        decoding="async"
+        class="mx-auto h-auto w-full rounded-xl"
+      />
+      <figcaption class="mt-3 px-2 text-center text-xs text-muted">
+        Four accepted assets across distinct subject classes — Galleon, Dragon, Character (W3), and Garnet Longsword — styled in texture space at zero cloud credits.
+      </figcaption>
+    </figure>
+  </section>
 
   {config.sections.map((s) => (
     <Section id={s.id} title={s.title} subtitle={s.subtitle}>

@@ -231,6 +231,35 @@ asset lanes (repaired and verified in `v0.11.1` on an RTX 5090 with Blender `5.3
   PBR + `--require-stage` provenance), and renders `3x2` neutral-HDRI PBR lookdev sheets
   alongside native `1024x1024` `--closeup-out` `1:1` inspection panels.
 
+### Added in v0.12.0–v0.12.1
+
+See [docs/tools.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/tools.md) for the full inventory and task-routing table (including
+`tools/wing_rig_append.py`). Additions cross-linked to this stage:
+
+- **`tools/character_backends.py`:** Pure-stdlib registry, taint guard, and clean-config
+  emitter for cleared character 3D backends (`pixal3d`, `pixal3d_mv`, and siblings);
+  refuses disallowed entries via `SystemExit("ANDON: ...")`.
+- **`tools/reconstruct_mesh.py`:** Seed-explicit image-to-3D wrapper over `TRELLIS.2`
+  with parameter sidecars and a signature introspection gate.
+- **`tools/pbr_calibrate.py`:** Dielectric roughness calibrator for glTF 2.0
+  `metallicRoughnessTexture` maps (`auto_character`, `skin_hair_matte`, `leather_armor`,
+  `metal_preserve`).
+- **`tools/albedo_delight.py`:** Frequency-separated linear-light albedo delighting for
+  GLB `baseColor` textures; rewrites only targeted image bufferViews so geometry, skins,
+  morph targets, and UVs stay byte-identical.
+- **`tools/rigid_armor_weights.py`:** Locks `JOINTS_0` / `WEIGHTS_0` across connected
+  metallic islands sampled from `metallicRoughnessTexture` or `metallicFactor` so rigid
+  armor plates do not stretch under pose deformation.
+- **`tools/cumesh_preflight.py`:** Pure-stdlib static preflight auditor checking CuMesh
+  source checkouts or `remeshing.py` for the five Blackwell `sm_120` / MSVC safety fixes
+  (`PR_39`–`PR_46`).
+- **`tools/pipeline_stack_audit.py`:** Pure-stdlib auditor for Living Pipeline Stack
+  JSON manifests enforcing commercial-clean SPDX allowlists, GPL subprocess isolation,
+  40-char commit pins, 64-char SHA-256 digests, and `re_audit_due` staleness (exits `4`
+  with `ANDON:` on refusal).
+- **`tools/charter_preflight.py --check-rig-deformation`:** Rig-deformation preflight
+  check complementing Gates 1–4.
+
 ---
 
 ## What this stage does NOT claim

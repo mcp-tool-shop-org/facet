@@ -6,7 +6,9 @@ non-commercial licence. **Four subject classes have entered the route and all fo
 accepted: a character (2026-08-04), a galleon (2026-08-05), a dragon (2026-08-07), and
 a longsword (2026-08-08) — zero credits across every one of those arcs** — each with
 every subject value in its own profile and identity fixture, so no subject can break
-another's path.
+another's path. A fifth subject, **A1** (a second character built reference-first), is
+mid-loop — see [The subjects](subjects.md) and [Subject profiles](profiles.md)
+(`profiles/a1.json`).
 
 *⚠ Corrected in place 2026-08-08 (E19). This paragraph read "a longsword (pair
 ACCEPTED, stage-1b atlas banked at 88.71% of its pre-registered ceiling, the gem ruled
@@ -17,17 +19,20 @@ same class: the arc outran its status line, and the claims sweep cannot see it, 
 the sweep's families are ruling and handoff **counts**, not prose status. Keeping a
 status current is a duty, not a gate.*
 
-*Status update 2026-12-20 (`v0.11.0`):* Between `v0.9.0` and `v0.11.0`, the pipeline
+*Status update 2026-12-20 (`v0.11.0`; subsequent updates through `v0.12.1` tracked in
+[docs/tools.md](../tools.md)):* Between `v0.9.0` and `v0.11.0`, the pipeline
 expanded beyond the four original clay-route assets across seven local Charter Worlds
 asset lanes (`architecture_kit`, `environment_prop`/`foliage`, `vehicle_ship`,
 `multi_limb_exotic`, `hero_face_hands`, `wearable_modular`/`transparent_pbr`, and
 `pbr_lookdev`) using local MIT `TRELLIS.2`, local MIT `VAST-AI/UniRig`, and the 2-axis
-`tools/charter_preflight.py` gate — 8/8 Gate B7 RTX 5090 GLBs passed `--require-uv`
-and Gate C3 `armature` handoff at `$0.00` cloud spend. See
-[Props and rigs](props-and-rigs.md).
+`tools/charter_preflight.py` gate — 8/8 Charter Worlds build-gate (Gate B7) RTX 5090
+GLBs passed `--require-uv` and downstream `armature` handoff (Gate C3) at `$0.00`
+cloud spend. See [Props and rigs](props-and-rigs.md) (`v0.9.0`–`v0.11.1` rigging and
+lane notes) and [docs/tools.md](../tools.md) (full tool inventory through `v0.12.1`).
 
-This handbook is the guide. [The README](../../README.md) is the measured state of every
-tool, and [docs/experiments](../experiments/) is the evidence — every claim here traces to
+This handbook is the guide. [The tool inventory](../tools.md) is the measured state of
+every tool (moved off [the README](../../README.md) at the E19 treatment), and
+[docs/experiments](../experiments/) is the evidence — every claim here traces to
 a numbered experiment you can re-run. If this handbook and a ruling ever disagree, **the
 ruling is right and this page has a bug**; corrections land in place, with the
 measurement. Maintenance rule (Director, 2026-08-05): the README and this handbook are
@@ -35,10 +40,73 @@ updated **as the work moves**, at each ruling fold — translations are deferred
 repo gets its treatment.
 
 Companion pages: **[Subject profiles](profiles.md)** — the loader, the decision forms,
-the registry sweep · **[The subjects](subjects.md)** — the four subjects' numbers, with
+the registry sweep · **[The subjects](subjects.md)** — the five subjects' numbers, with
 their denominators · **[Props and rigs](props-and-rigs.md)** — the stage after paint,
 opening with the subject that will not auto-rig and the two contracts that make a prop a
 prop.
+
+---
+
+## MCP client setup and quickstart
+
+Use the record server (`facet-mcp`) to query indexed decisions and the measurement server
+(`facet-measure`) for numeric mesh and texture comparators.
+
+### Ready-to-paste `mcpServers` JSON
+
+For `.mcp.json`, Claude Desktop, VS Code, or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "facet": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/facet"]
+    },
+    "facet-record": {
+      "command": "facet-mcp",
+      "env": {
+        "FACET_INDEX_DB": "/path/to/facet/docs/index/facet.db"
+      }
+    },
+    "facet-measure": {
+      "command": "facet-measure"
+    }
+  }
+}
+```
+
+- `npx -y @mcptoolshop/facet` launches the zero-Python binary for the decision-record
+  server.
+- `facet-mcp` reads `FACET_INDEX_DB` (or `--db`) when started outside a repository
+  checkout; it still requires the record corpus markers when rebuilding or verifying.
+- `facet-measure` exposes the numeric 3D measurement surface over stdio without needing
+  a checkout on disk.
+
+### Diagnostic checks
+
+```bash
+facet-mcp --version
+facet-mcp --self-check
+facet-mcp --print-tools
+
+facet-measure --version
+facet-measure --self-check
+facet-measure --print-tools
+
+facet-index verify
+facet-index q "canny values"
+```
+
+### `[measure]` vs `[measure-full]`
+
+- `pip install "facet-mcp[measure]"` installs the four light measurement tools
+  (`mesh_stats`, `mesh_topology`, `anchor_check`, `measure_report`).
+- `pip install "facet-mcp[measure-full]"` adds `open3d>=0.20.0` (official `cp310–cp314`
+  wheels) for the remaining four raycast/UV tools (`reach_ceiling`, `thin_extent_curve`,
+  `offsurface_rate`, `texel_provenance`) on Python `3.11`–`3.14`. On Python `3.15+`, the
+  extra degrades cleanly to the four light tools and the four Open3D tools exit `4`
+  refusing with `open3d`.
 
 ---
 
@@ -59,7 +127,7 @@ assumes you have a style you want carried faithfully rather than invented.
 clay entered by hand, staged and byte-counted on arrival. Now the stage exists, with a
 **local-first default and a cloud option**:
 
-| | default | option |
+| Parameter | default | option |
 |---|---|---|
 | model | **Qwen-Image-Edit-2511**, Apache-2.0 | Nano Banana 2, licence unverified |
 | venue | this rig **or** cloud — Apache-2.0 travels with the weights, so the venue is an operational choice, not a licence one | cloud only |
@@ -287,7 +355,8 @@ against a 1.07 no-response floor — accepted, with the boundary recorded in eve
   falsification hardened the profile system rather than the subject breaking the
   route; and the off-palette gate did exactly what the sentence predicted, catching a
   garment no eye would have flagged on a subject nobody has priors for. The **dragon**
-  is in flight on the same template with its own profile and fixture. What remains
+  and **longsword** have since gone through the same template and been accepted with
+  their own profiles and fixtures. What remains
   true: every new subject class arrives with **no working prior** — the beast's reach
   landed interpolable from neither predecessor — so every value is measured on the
   subject, never inherited ([the profile design](../profiles-design.md),
@@ -295,7 +364,7 @@ against a 1.07 no-response floor — accepted, with the boundary recorded in eve
 
 ## How a new subject enters the route
 
-The template that carried the galleon and now carries the dragon
+The template that carried the galleon, the dragon, and the longsword
 ([E12's kickoff](../experiments/E12-executor-kickoff.md) is the worked current example):
 
 1. **Gate 0 — reconstruct every candidate, measure, sheet, and the Director
@@ -330,25 +399,28 @@ asset into a self-contained, sha-linked training tree: per-camera flat renders w
 the asset has them, and the clay↔styled-twin pairs. The export is a **pure function**
 (byte-identical on re-run), the shared views are byte-anchored to the recorded sheets,
 and the sdlab lane's own validator ingests every subject **without schema edits** —
-**three dense trees are registered in the lane** (galleon 28/28, W3 26/26, and the
+**four dense trees are registered in the lane** (galleon 28/28, W3 26/26, the
 dragon 26/26 as of 2026-08-07: **dataset asset #3**, the first manifest born declaring
 its subject name, style register, tone-transform provenance and derivation kind under
-the lane's 1.3.0 contract, ingested live at zero gap notices). Flat-only is the honest
+the lane's 1.3.0 contract; and the longsword 26/26 as of 2026-08-08: **dataset asset
+#4**, ingested live at zero gap notices — 114 records across five ingests including the
+eight retired staged records). Flat-only is the honest
 export: backgrounds are augmentation-side (composite anything behind the exact
 silhouette), and lighting would be a new renderer with its own anchors.
 
 **⚠ Durability: the lane holds texture-space channels as sha-verified POINTERS**
 (`materialized: false`) into the export trees at
 `E:\AI\training\facet_next\E04_stroke\export\turnaround\`,
-`E:\AI\training\facet_E08\ARMB\export\turnaround\` and
-`E:\AI\training\facet_next\E13_stroke\export\turnaround\` — those directories are
+`E:\AI\training\facet_E08\ARMB\export\turnaround\`,
+`E:\AI\training\facet_next\E13_stroke\export\turnaround\` and
+`E:\AI\training\facet_next\E14_strokes\export\turnaround\` — those directories are
 load-bearing for the dataset: do not move them, and back them up as part of it. (The
 list is now recorded on the lane's own side too — a dependency only the healthy side
 knows about is not a recorded dependency.)
 
 ## Licence
 
-Every stage is local and commercially clean: TRELLIS.2 (MIT), VAST-AI/UniRig (MIT),
+Every stage is local-first and commercially clean: TRELLIS.2 (MIT), VAST-AI/UniRig (MIT),
 SDXL (OpenRAIL++), MV-Adapter, open3d (Apache-2.0), spandrel (MIT), RealESRGAN anime6B
 (BSD-3), Blender, numpy, scipy, trimesh.
 

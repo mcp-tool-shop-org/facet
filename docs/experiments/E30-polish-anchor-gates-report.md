@@ -71,11 +71,11 @@ and their arrival re-weights the blend by a level almost everywhere else.
 
 ### The mechanism, read out of the tool rather than run for
 
-[`tools/project_twins.py:720`](../../tools/project_twins.py:720) carries its own history:
+[`tools/project_twins.py:720`](../../tools/project_twins.py#L720) carries its own history:
 
 > `⚠ REBUILT (E08 A3). This erosion used to be an ABSOLUTE distance, scaled by the` …
 
-and [line 764](../../tools/project_twins.py:764) prints what it does now:
+and [line 764](../../tools/project_twins.py#L764) prints what it does now:
 
 ```
 edge-dist = min({ed_body}px, {edge_frac} x local half-width); median local cap …

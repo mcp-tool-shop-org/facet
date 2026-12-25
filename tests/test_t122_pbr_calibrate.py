@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import io
 import json
 import struct
@@ -154,7 +155,7 @@ def _run_cli(args: list[str], *, optimize: bool = False) -> subprocess.Completed
     if optimize:
         cmd.append("-O")
     cmd.extend([str(SCRIPT), *args])
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120)
 
 
 def test_source_ascii_hygiene_and_banned_words() -> None:
@@ -167,9 +168,10 @@ def test_source_ascii_hygiene_and_banned_words() -> None:
     assert "import bpy" not in lowered
     assert "import trimesh" not in lowered
     assert "import nvdiffrast" not in lowered
-    for line in text.splitlines():
-        stripped = line.strip()
-        assert not (stripped.startswith("assert ") and "ANDON" in stripped)
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Assert):
+            rendered = ast.unparse(node)
+            assert "ANDON" not in rendered, f"ANDON written as a deletable assert: {rendered}"
 
 
 def test_calibrate_lifts_dielectric_preserves_metal_ao_and_geometry(tmp_path: Path) -> None:

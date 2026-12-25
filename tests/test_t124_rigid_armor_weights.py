@@ -164,7 +164,7 @@ def test_dominant_mode_locks_metallic_only(tmp_path: Path) -> None:
         ],
         check=True,
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace", timeout=120
     )
     if proc.returncode != 0:
         raise ValueError("non-zero CLI exit")

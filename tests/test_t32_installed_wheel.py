@@ -24,7 +24,7 @@ Two tiers, for a reason measured rather than assumed (E24):
     reason when `build` is absent or cannot run, and pytest.ini's `-rA` prints
     it.
 
-⚑ THE INSTALL'S "NO NETWORK" CLAIM WAS RETIRED 2026-08-11, and the reason is
+[FLAG] THE INSTALL'S "NO NETWORK" CLAIM WAS RETIRED 2026-08-11, and the reason is
 the more useful half. It read: *the INSTALL is hermetic (`pip install
 --no-index --no-deps` needs no network, and `facet_index` is stdlib-only so it
 runs without `mcp`)*. The parenthesis carried TWO claims and only one of them
@@ -72,6 +72,7 @@ WHEEL_TIMEOUT = 600
 def _run(argv, cwd, env=None, timeout=120):
     e = dict(os.environ)
     e.pop("FACET_INDEX_DB", None)
+    e.pop("PYTHONPATH", None)
     if env:
         e.update(env)
     return subprocess.run(argv, cwd=str(cwd), env=e, capture_output=True,
@@ -135,7 +136,7 @@ def test_t32_one_marker_is_not_enough_to_call_a_directory_the_record(tmp_path):
 def test_t32_the_default_db_refuses_when_there_is_no_record(monkeypatch):
     """THE DEFAULT --db IS A REFUSAL WHEN NOTHING IS BOUND, not a join with None.
 
-    ⚑ Measured 2026-08-11 on record-index 0.1.0, and it is a defect in the
+    [FLAG] Measured 2026-08-11 on record-index 0.1.0, and it is a defect in the
     package rather than in this repo: `Binding.db_default` is `os.path.join(
     self.root, ...)`, so with no root it raises `TypeError: expected str,
     bytes or os.PathLike object, not NoneType`. `run_contract` has no branch
@@ -145,7 +146,7 @@ def test_t32_the_default_db_refuses_when_there_is_no_record(monkeypatch):
     supplies its own, and this leg is the mechanism-level pin under the
     end-to-end one below.
 
-    ⚑ IT HAS TO BE THE BINDING'S. `record_index.cli.main` reads the default
+    [FLAG] IT HAS TO BE THE BINDING'S. `record_index.cli.main` reads the default
     through `binding.db_default()`, so a module-level function nobody attached
     would be a repair that runs in this test and nowhere else - which is the
     check-that-cannot-fail family with the arrow reversed.
@@ -262,7 +263,9 @@ def test_t32_the_env_var_selects_a_db_and_never_a_corpus(tmp_path):
     site = _transplant(tmp_path)
     db = str(REPO / "docs" / "index" / "facet.db")
     if not os.path.exists(db):
-        pytest.skip("the tracked index is not built: %s" % db)
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build` to generate it"
+            % db)
 
     q = _run([sys.executable, str(site / "facet_index.py"), "q", "erosion"],
              cwd=tmp_path, env={"FACET_INDEX_DB": db})
@@ -318,9 +321,11 @@ def installed(tmp_path_factory):
     # transcribed: a version transcribed here would be a second surface that can
     # drift from what the package declares, which is the defect `_declared_
     # payload` was written to close one layer up.
+    clean_pip_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     dep = _declared_requirement("record-index")
     got_dep = subprocess.run(
         [str(py), "-m", "pip", "install", "--quiet", dep],
+        env=clean_pip_env,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=WHEEL_TIMEOUT)
     if got_dep.returncode != 0:
@@ -335,6 +340,7 @@ def installed(tmp_path_factory):
     got = subprocess.run(
         [str(py), "-m", "pip", "install", "--no-index", "--no-deps",
          "--quiet", str(wheel)],
+        env=clean_pip_env,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=WHEEL_TIMEOUT)
     assert got.returncode == 0, "offline install of a local wheel failed:\n%s" % got.stderr
@@ -353,7 +359,7 @@ def test_t32_the_built_wheel_carries_no_record_marker(installed):
     names = zipfile.ZipFile(str(installed["wheel"])).namelist()
     payload = [n for n in names if ".dist-info/" not in n]
 
-    # ⚑ 2026-08-09: this read `assert sorted(payload) == ["facet_index.py",
+    # [FLAG] 2026-08-09: this read `assert sorted(payload) == ["facet_index.py",
     # "record_mcp.py"]`. That equality was a PROXY for the invariant this test
     # is named after, and E31 Ruling 6 legitimately widened the payload -
     # measure_mcp, subject_profile and the two instrument directories ship now,
@@ -424,8 +430,11 @@ def test_t32_installed_wheel_runs_a_db_verb_with_no_db_flag(installed):
     with `unable to open database file`, because the default --db resolved
     against <venv>/Lib. `--help` could never have seen it.
     """
-    if not (REPO / "docs" / "index" / "facet.db").exists():
-        pytest.skip("the tracked index is not built")
+    db = REPO / "docs" / "index" / "facet.db"
+    if not db.exists():
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build`"
+            % db)
     r = _run([installed["facet_index"], "q", "erosion"], cwd=REPO)
     assert r.returncode == 0, "%s\n%s" % (r.stdout, r.stderr)
     assert "(no rows)" not in r.stdout
@@ -437,10 +446,13 @@ def test_t32_installed_wheel_runs_a_corpus_verb(installed):
     """`facet-index claims`, which READS THE RECORD - the other half of the
     defect. It died on <venv>/Lib/CLAUDE.md with FileNotFoundError, while
     README.md said a wheel install worked for exactly this verb."""
-    if not (REPO / "docs" / "index" / "facet.db").exists():
-        pytest.skip("the tracked index is not built")
+    db = REPO / "docs" / "index" / "facet.db"
+    if not db.exists():
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build`"
+            % db)
     r = _run([installed["facet_index"], "claims",
-              "--db", str(REPO / "docs" / "index" / "facet.db")],
+              "--db", str(db)],
              cwd=REPO, timeout=300)
     assert r.returncode == 0, "%s\n%s" % (r.stdout[-1500:], r.stderr[-1500:])
     assert "CLAUDE.md" not in r.stderr

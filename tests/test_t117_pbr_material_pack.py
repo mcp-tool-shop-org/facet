@@ -136,8 +136,8 @@ def test_insert_glass_quad_and_cylinder_interior_gate(tmp_path):
                 "opaque,glass_transmissive",
             ],
             capture_output=True,
-            text=True,
-            check=False,
+            text=True, encoding="utf-8", errors="replace",
+            check=False, timeout=120
         )
         assert res.returncode == 0, res.stderr + res.stdout
         raw = out_p.read_bytes()
@@ -167,8 +167,8 @@ def test_insert_glass_quad_and_cylinder_interior_gate(tmp_path):
             "quad",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_bad.returncode != 0
     assert "ANDON:" in (res_bad.stderr + res_bad.stdout)
@@ -215,8 +215,8 @@ def test_orm_single_image_sharing_and_variance_gate(tmp_path):
             "--require-pbr",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_ok.returncode == 0, res_ok.stderr + res_ok.stdout
     doc_ok, _ = pmp.read_glb(out_ok)
@@ -247,8 +247,8 @@ def test_orm_single_image_sharing_and_variance_gate(tmp_path):
             "--require-pbr",
         ],
         capture_output=True,
-        text=True,
-        check=False,
+        text=True, encoding="utf-8", errors="replace",
+        check=False, timeout=120
     )
     assert res_const.returncode != 0
     assert "ANDON:" in (res_const.stderr + res_const.stdout)

@@ -491,7 +491,9 @@ def test_t41_the_committed_census_carries_both_axis_e_readings():
     import json
     p = os.path.join(str(REPO), "docs", "instrument-census.json")
     if not os.path.exists(p):
-        pytest.skip("no committed census yet")
+        pytest.skip(
+            "no committed census at %s - run `python tools/instrument_census.py --committed`"
+            % p)
     with io.open(p, encoding="utf-8") as fh:
         c = json.load(fh)
     assert "anchored" in c["totals"]
@@ -514,7 +516,9 @@ def test_t41_axis_d_excludes_the_census_s_own_output():
     assert "docs/instrument-census.md" in IC.SELF_OUTPUTS
     corpus = IC.corpus_files()
     if "docs/instrument-census.md" not in corpus:
-        pytest.skip("the census output has not been generated in this tree")
+        pytest.skip(
+            "census output missing at %s - run `python tools/instrument_census.py --committed`"
+            % os.path.join(str(REPO), "docs", "instrument-census.md"))
     kept = [r for r in corpus if not IC.is_self_document(r)]
     assert "docs/instrument-census.md" not in kept
     assert len(kept) < len(corpus)
@@ -532,7 +536,9 @@ def test_t41_axis_d_excludes_the_arc_s_own_papers_and_it_matters():
     corpus = IC.corpus_files()       # names its files, which is the point
     arc_docs = [r for r in corpus if r.startswith(IC.SELF_DOC_PREFIXES)]
     if not arc_docs:
-        pytest.skip("this arc's documents are not in the corpus yet")
+        pytest.skip(
+            "no arc documents matching %r in corpus (expected docs under docs/)"
+            % (IC.SELF_DOC_PREFIXES,))
     clean = IC.naming_files([r for r in corpus
                              if not IC.is_self_document(r)], names)
     dirty = IC.naming_files([r for r in corpus
@@ -551,7 +557,9 @@ def test_t41_axis_d_is_idempotent_across_runs():
     import json
     p = os.path.join(str(REPO), "docs", "instrument-census.json")
     if not os.path.exists(p):
-        pytest.skip("no committed census yet")
+        pytest.skip(
+            "no committed census at %s - run `python tools/instrument_census.py --committed`"
+            % p)
     with io.open(p, encoding="utf-8") as fh:
         c = json.load(fh)
     names = committed_members()

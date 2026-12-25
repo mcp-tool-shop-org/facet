@@ -29,7 +29,7 @@ SWEEP = "diagnostics/e04_registry_sweep.py"
 END_STATE = {
     "beast": (0, 0, 9),
     "ship": (0, 0, 9),
-    "prop": (1, 1, 9),
+    "prop": (0, 0, 9),
     "character": (1, 18, 7),
 }
 # 84, not c284693's 85: T14 (E16 Ruling 4a) reclassified texpass_iter's
@@ -88,12 +88,11 @@ def test_t12_sweep_end_state(profile):
 
 
 def test_t12_prop_remainder_is_the_preexisting_one():
-    """The one undecided flag on prop is pre-existing (texpass_brush prompt),
-    named so a NEW undecided flag cannot hide behind the count staying 1."""
+    """prop.json now decides texpass_brush.py prompt at 90/90 (zero undecided lines)."""
     rc, out, err = _run_sweep("prop")
-    assert rc == 1
+    assert rc == 0, (out, err)
     undecided_lines = [ln for ln in out.splitlines()
                        if re.match(r"\[sweep\]\s{2,}\S", ln)]
-    assert len(undecided_lines) == 1, (
-        "expected exactly one undecided detail line:\n%s" % out)
-    assert "texpass_brush.py" in undecided_lines[0] and "prompt" in undecided_lines[0]
+    assert len(undecided_lines) == 0, (
+        "expected zero undecided detail lines on prop:\n%s" % out)
+    assert "every subject-data flag on this route carries an explicit decision." in out

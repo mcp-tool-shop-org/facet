@@ -228,12 +228,11 @@ def test_t19_every_sqlite_handle_is_read_only(source):
     assert "uri=True" in text, "_ro_con does not enable URI mode:\n%s" % text
 
 
-def test_t19_read_only_handle_actually_refuses_a_write(tmp_path):
+def test_t19_read_only_handle_actually_refuses_a_write(tmp_path, monkeypatch):
     """Not just the literal - the handle. Proves `mode=ro` reaches sqlite."""
     import sqlite3
-    import sys
 
-    sys.path.insert(0, str(TOOLS))
+    monkeypatch.syspath_prepend(str(TOOLS))
     import record_mcp
 
     db = tmp_path / "tiny.db"

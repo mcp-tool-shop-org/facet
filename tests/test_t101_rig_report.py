@@ -18,6 +18,7 @@ Everything printed here is ASCII (the repo's law).
 import copy
 import importlib.util
 import json
+import os
 import pathlib
 import struct
 import subprocess
@@ -31,7 +32,19 @@ _spec = importlib.util.spec_from_file_location("rig_report", TOOL)
 rig_report = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(rig_report)
 
-BODY = pathlib.Path(r"E:\AI\training\saltroad_harbour\drell\drell_body_s42.glb")
+REPO_CUBE = pathlib.Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "measure_min" / "meshes" / "cube.glb"
+RECORDED_BODY_REL = pathlib.Path("saltroad_harbour") / "drell" / "drell_body_s42.glb"
+
+
+def _unskinned_body_glb():
+    """Prefer the recorded workstation GLB when FACET_ASSETS provides it;
+    otherwise fall back to the committed hermetic seamed cube fixture."""
+    assets_root = os.environ.get("FACET_ASSETS")
+    if assets_root:
+        candidate = pathlib.Path(assets_root) / RECORDED_BODY_REL
+        if candidate.is_file():
+            return candidate, 664162
+    return REPO_CUBE, 24
 
 # A minimal rigged document: one skinned primitive, a two-joint skeleton with a named hand.
 RIGGED = {
@@ -70,9 +83,9 @@ def _run(doc, *extra, against=None):
             a.write_bytes(_glb(against))
             cmd += ["--against", str(a)]
         cmd += list(extra)
-        r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         out = pathlib.Path(d) / "o.json"
-        return r.returncode, r.stdout + r.stderr, (json.loads(out.read_text()) if out.exists() else None)
+        return r.returncode, r.stdout + r.stderr, (json.loads(out.read_text(encoding="utf-8")) if out.exists() else None)
 
 
 def test_t101_a_replaced_mesh_is_refused():
@@ -126,30 +139,29 @@ def test_t101_an_unnamed_skeleton_reports_none_rather_than_guessing():
 
 
 def test_t101_a_real_unskinned_glb_is_refused_by_require_skin():
-    """Through the real container, on a file this route produced: no skin means no skin."""
-    if not BODY.exists():
-        return  # the asset tree is not in git; skip rather than fail a clean checkout
-    p = subprocess.run([sys.executable, str(TOOL), "--glb", str(BODY), "--require-skin"],
-                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    """Through the real container, on an unskinned GLB: no skin means no skin."""
+    body, _ = _unskinned_body_glb()
+    assert body.is_file(), "missing unskinned GLB fixture: %s" % body
+    p = subprocess.run([sys.executable, str(TOOL), "--glb", str(body), "--require-skin"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
     assert p.returncode == 2, (
         "the un-rigged body GLB reported as skinned\n%s" % (p.stdout + p.stderr))
     assert "nothing in this file is skinned" in (p.stdout + p.stderr)
 
 
 def test_t101_a_real_glb_reports_its_own_vertex_count_through_the_container():
-    """Exercises the struct/chunk reader, and pins the number the rig round trip must return."""
-    if not BODY.exists():
-        return
-    doc = rig_report.read_gltf_json(str(BODY))
+    """Exercises the struct/chunk reader, and pins the vertex count the container reports."""
+    body, expected_vertices = _unskinned_body_glb()
+    assert body.is_file(), "missing unskinned GLB fixture: %s" % body
+    doc = rig_report.read_gltf_json(str(body))
     prims = rig_report.mesh_summary(doc)
     total = sum(p["vertices"] for p in prims)
-    # 664,162 is the FILE's number, read from the POSITION accessor. trimesh reports
-    # 666,988 for the same file because its scene load splits vertices; that figure was
-    # quoted as the mesh's size earlier in this arc and it is not what the container says.
-    # The rig round trip is graded against the file, because the file is what was sent.
-    assert total == 664162, (
-        "drell_body_s42.glb reads %d vertices; the rig round trip is graded against this "
-        "number, so a change here is a change to the subject, not to the tool" % total)
+    # drell_body_s42.glb reads 664,162 from the POSITION accessor (trimesh reports
+    # 666,988 because its scene load splits vertices); the committed hermetic
+    # fallback cube.glb carries 24 seamed cube vertices.
+    assert total == expected_vertices, (
+        "%s reads %d vertices (expected %d); a change here is a change to the "
+        "subject or fixture, not to the tool" % (body.name, total, expected_vertices))
 
 
 def test_t101_a_non_glb_is_refused_rather_than_parsed():
@@ -157,7 +169,7 @@ def test_t101_a_non_glb_is_refused_rather_than_parsed():
         p = pathlib.Path(d) / "x.glb"
         p.write_bytes(b"not a glb at all, not even close")
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(p)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode != 0 and "ANDON" in (r.stdout + r.stderr)
 
 
@@ -189,10 +201,10 @@ def test_t101_a_reindexed_mesh_passes_the_shape_gate():
         out = pathlib.Path(d) / "o.json"
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(b), "--against", str(a),
                             "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         log = r.stdout + r.stderr
         assert r.returncode == 0, "a re-indexed mesh was refused by the shape gate\n%s" % log
-        data = json.loads(out.read_text())
+        data = json.loads(out.read_text(encoding="utf-8"))
         assert data["shape"]["fraction"] >= 0.999, data["shape"]
         assert data["shape"]["max"] < 1e-5, data["shape"]
 
@@ -211,11 +223,11 @@ def test_t101_a_decimated_mesh_fails_the_shape_gate():
         out = pathlib.Path(d) / "o.json"
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(b), "--against", str(a),
                             "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         log = r.stdout + r.stderr
         assert r.returncode == 2, "a re-tessellated mesh passed the shape gate\n%s" % log
         assert "newly PLACED" in log, log
-        data = json.loads(out.read_text())
+        data = json.loads(out.read_text(encoding="utf-8"))
         assert data["shape"]["median"] > 0, data["shape"]
 
 
@@ -223,25 +235,24 @@ def test_t101_the_shape_gate_needs_something_to_compare_against():
     with tempfile.TemporaryDirectory() as d:
         p = _real_glb(trimesh.creation.icosphere(subdivisions=2), pathlib.Path(d) / "x.glb")
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(p), "--require-same-shape"],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode == 2 and "nothing to compare to" in (r.stdout + r.stderr)
 
 
 def test_t101_the_reference_spacing_is_not_zero_on_a_seamed_mesh():
     """A reconstruction carries coincident vertices at UV and normal seams, so a naive
-    2nd-nearest query returns 0.000 and the reported spacing means nothing. Measured on
-    drell_body_s42.glb, which is exactly that shape. The figure must come from UNIQUE
-    positions or the number beside the verdict is noise."""
-    if not BODY.exists():
-        return
+    2nd-nearest query returns 0.000 and the reported spacing means nothing. The figure
+    must come from UNIQUE positions or the number beside the verdict is noise."""
+    body, _ = _unskinned_body_glb()
+    assert body.is_file(), "missing unskinned GLB fixture: %s" % body
     import json as _json
     with tempfile.TemporaryDirectory() as d:
         out = pathlib.Path(d) / "o.json"
-        r = subprocess.run([sys.executable, str(TOOL), "--glb", str(BODY), "--against",
-                            str(BODY), "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        r = subprocess.run([sys.executable, str(TOOL), "--glb", str(body), "--against",
+                            str(body), "--require-same-shape", "--json-out", str(out)],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode == 0, r.stdout + r.stderr
-        shape = _json.loads(out.read_text())["shape"]
+        shape = _json.loads(out.read_text(encoding="utf-8"))["shape"]
         assert shape["fraction"] == 1.0 and shape["max"] == 0.0, shape
         assert shape["reference_spacing"] > 0.0, (
             "reference spacing came back %r - the duplicate-vertex trap is back, and the "

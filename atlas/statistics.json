@@ -51,7 +51,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "bin",
-      "qualifyingSourceCommits": 18,
+      "qualifyingSourceCommits": 20,
       "rebaseline": null
     },
     {
@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "docs",
-      "qualifyingSourceCommits": 1,
+      "qualifyingSourceCommits": 5,
       "rebaseline": null
     },
     {
@@ -99,7 +99,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "fuzz",
-      "qualifyingSourceCommits": 0,
+      "qualifyingSourceCommits": 1,
       "rebaseline": null
     },
     {
@@ -147,7 +147,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 82,
+      "qualifyingSourceCommits": 87,
       "rebaseline": null
     },
     {
@@ -160,12 +160,12 @@
         "importsAndCoChanges": [],
         "importsOnly": []
       },
-      "cohesion": 0.242861,
+      "cohesion": 0.234701,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 90,
+      "qualifyingSourceCommits": 97,
       "rebaseline": null
     },
     {
@@ -187,7 +187,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 222,
+      "qualifyingSourceCommits": 230,
       "rebaseline": null
     }
   ],
@@ -205,9 +205,29 @@
         "path": ".gitattributes"
       },
       {
+        "commits": 2,
+        "lines": 146,
+        "path": ".github/ISSUE_TEMPLATE/bug_report.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 16,
+        "path": ".github/ISSUE_TEMPLATE/config.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 126,
+        "path": ".github/ISSUE_TEMPLATE/feature_request.yml"
+      },
+      {
         "commits": 1,
         "lines": 25,
         "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 2,
+        "lines": 40,
+        "path": ".github/pull_request_template.md"
       },
       {
         "commits": 2,
@@ -243,6 +263,11 @@
         "commits": 1,
         "lines": 10,
         "path": ".github/release-notes-v0.12.0.md"
+      },
+      {
+        "commits": 1,
+        "lines": 9,
+        "path": ".github/release-notes-v0.12.1.md"
       },
       {
         "commits": 1,
@@ -305,18 +330,18 @@
         "path": ".github/release-notes-v0.9.0.md"
       },
       {
-        "commits": 19,
-        "lines": 404,
+        "commits": 23,
+        "lines": 430,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 2,
-        "lines": 67,
+        "commits": 7,
+        "lines": 111,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 8,
-        "lines": 684,
+        "commits": 17,
+        "lines": 1558,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -325,8 +350,8 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 6,
-        "lines": 70,
+        "commits": 7,
+        "lines": 71,
         "path": ".gitignore"
       },
       {
@@ -335,13 +360,13 @@
         "path": ".mcp.json"
       },
       {
-        "commits": 36,
-        "lines": 1160,
+        "commits": 38,
+        "lines": 1175,
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 52,
-        "lines": 1105,
+        "commits": 53,
+        "lines": 1107,
         "path": "CLAUDE.md"
       },
       {
@@ -350,13 +375,13 @@
         "path": "CODE_OF_CONDUCT.md"
       },
       {
-        "commits": 2,
-        "lines": 103,
+        "commits": 3,
+        "lines": 114,
         "path": "CONTRIBUTING.md"
       },
       {
-        "commits": 1,
-        "lines": 68,
+        "commits": 2,
+        "lines": 70,
         "path": "GOVERNANCE.md"
       },
       {
@@ -365,43 +390,48 @@
         "path": "LICENSE"
       },
       {
-        "commits": 69,
-        "lines": 2512,
+        "commits": 2,
+        "lines": 750,
+        "path": "PIPELINE_STACK.json"
+      },
+      {
+        "commits": 73,
+        "lines": 2536,
         "path": "README.es.md"
       },
       {
-        "commits": 68,
-        "lines": 2413,
+        "commits": 72,
+        "lines": 2433,
         "path": "README.fr.md"
       },
       {
-        "commits": 69,
-        "lines": 2276,
+        "commits": 73,
+        "lines": 2296,
         "path": "README.hi.md"
       },
       {
-        "commits": 68,
-        "lines": 2579,
+        "commits": 72,
+        "lines": 2599,
         "path": "README.it.md"
       },
       {
-        "commits": 69,
-        "lines": 2563,
+        "commits": 73,
+        "lines": 2592,
         "path": "README.ja.md"
       },
       {
-        "commits": 155,
-        "lines": 3440,
+        "commits": 159,
+        "lines": 3503,
         "path": "README.md"
       },
       {
-        "commits": 68,
-        "lines": 3098,
+        "commits": 72,
+        "lines": 3123,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 69,
-        "lines": 2250,
+        "commits": 73,
+        "lines": 2273,
         "path": "README.zh.md"
       },
       {
@@ -410,18 +440,18 @@
         "path": "SCORECARD.md"
       },
       {
-        "commits": 8,
-        "lines": 236,
+        "commits": 9,
+        "lines": 238,
         "path": "SECURITY.md"
       },
       {
-        "commits": 75,
-        "lines": 409,
+        "commits": 78,
+        "lines": 419,
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 15,
-        "lines": 504,
+        "commits": 23,
+        "lines": 632,
         "path": "atlas/README.md"
       },
       {
@@ -430,23 +460,23 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 15,
-        "lines": 1690,
+        "commits": 23,
+        "lines": 2071,
         "path": "atlas/page.json"
       },
       {
-        "commits": 15,
-        "lines": 15172,
+        "commits": 23,
+        "lines": 18657,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 15,
-        "lines": 51652,
+        "commits": 23,
+        "lines": 56728,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 20,
-        "lines": 351,
+        "commits": 23,
+        "lines": 403,
         "path": "bin/facet.js"
       },
       {
@@ -585,8 +615,8 @@
         "path": "canon/w3.surfaces.json"
       },
       {
-        "commits": 122,
-        "lines": 10074,
+        "commits": 126,
+        "lines": 10082,
         "path": "docs/advisor-kickoff.md"
       },
       {
@@ -595,8 +625,8 @@
         "path": "docs/arc-history.md"
       },
       {
-        "commits": 2,
-        "lines": 105,
+        "commits": 6,
+        "lines": 143,
         "path": "docs/brand/README.md"
       },
       {
@@ -605,8 +635,8 @@
         "path": "docs/brand/facet-logo.png"
       },
       {
-        "commits": 1,
-        "lines": 1,
+        "commits": 9,
+        "lines": 945,
         "path": "docs/brand/make_asset_sheet.py"
       },
       {
@@ -935,8 +965,8 @@
         "path": "docs/experiments/E06-ruling-gate1.md"
       },
       {
-        "commits": 1,
-        "lines": 226,
+        "commits": 2,
+        "lines": 234,
         "path": "docs/experiments/E07-gate0.md"
       },
       {
@@ -1400,8 +1430,8 @@
         "path": "docs/experiments/E12-handoff13-predictions.md"
       },
       {
-        "commits": 1,
-        "lines": 401,
+        "commits": 3,
+        "lines": 405,
         "path": "docs/experiments/E12-handoff13-report.md"
       },
       {
@@ -1610,8 +1640,8 @@
         "path": "docs/experiments/E14-handoff10-predictions.md"
       },
       {
-        "commits": 1,
-        "lines": 535,
+        "commits": 3,
+        "lines": 539,
         "path": "docs/experiments/E14-handoff10-report.md"
       },
       {
@@ -2125,8 +2155,8 @@
         "path": "docs/experiments/E30-polish-anchor-gates-kickoff.md"
       },
       {
-        "commits": 2,
-        "lines": 317,
+        "commits": 3,
+        "lines": 321,
         "path": "docs/experiments/E30-polish-anchor-gates-report.md"
       },
       {
@@ -2285,8 +2315,8 @@
         "path": "docs/experiments/E35-armslate-blind-bands.md"
       },
       {
-        "commits": 1,
-        "lines": 273,
+        "commits": 3,
+        "lines": 279,
         "path": "docs/experiments/E35-armslate-report.md"
       },
       {
@@ -2300,8 +2330,8 @@
         "path": "docs/experiments/E35-clean-twins-kickoff.md"
       },
       {
-        "commits": 4,
-        "lines": 575,
+        "commits": 5,
+        "lines": 577,
         "path": "docs/experiments/E35-clean-twins-report.md"
       },
       {
@@ -2450,8 +2480,8 @@
         "path": "docs/experiments/E37-v7-lever-probe-report.md"
       },
       {
-        "commits": 1,
-        "lines": 159,
+        "commits": 3,
+        "lines": 163,
         "path": "docs/experiments/E38-material-route-kickoff.md"
       },
       {
@@ -2805,8 +2835,8 @@
         "path": "docs/experiments/G7_ZOOM_sheet.png"
       },
       {
-        "commits": 111,
-        "lines": 405,
+        "commits": 113,
+        "lines": 467,
         "path": "docs/experiments/README.md"
       },
       {
@@ -2940,53 +2970,53 @@
         "path": "docs/grok-session-handoff.md"
       },
       {
-        "commits": 13,
-        "lines": 548,
+        "commits": 22,
+        "lines": 745,
         "path": "docs/handbook/index.md"
       },
       {
-        "commits": 7,
-        "lines": 107,
+        "commits": 11,
+        "lines": 129,
         "path": "docs/handbook/profiles.md"
       },
       {
-        "commits": 3,
-        "lines": 346,
+        "commits": 5,
+        "lines": 404,
         "path": "docs/handbook/props-and-rigs.md"
       },
       {
-        "commits": 33,
-        "lines": 827,
+        "commits": 35,
+        "lines": 835,
         "path": "docs/handbook/subjects.md"
       },
       {
-        "commits": 2,
-        "lines": 168,
+        "commits": 10,
+        "lines": 374,
         "path": "docs/handbook/sync_to_site.py"
       },
       {
-        "commits": 35,
-        "lines": 757,
+        "commits": 37,
+        "lines": 1067,
         "path": "docs/index/conventions.json"
       },
       {
-        "commits": 151,
+        "commits": 157,
         "lines": 0,
         "path": "docs/index/facet.db"
       },
       {
-        "commits": 117,
-        "lines": 4667,
+        "commits": 124,
+        "lines": 4887,
         "path": "docs/index/facet.db.cert.json"
       },
       {
-        "commits": 100,
-        "lines": 6120,
+        "commits": 103,
+        "lines": 6166,
         "path": "docs/instrument-census.json"
       },
       {
-        "commits": 99,
-        "lines": 1901,
+        "commits": 102,
+        "lines": 1911,
         "path": "docs/instrument-census.md"
       },
       {
@@ -2995,8 +3025,8 @@
         "path": "docs/known-defects.md"
       },
       {
-        "commits": 1,
-        "lines": 153,
+        "commits": 3,
+        "lines": 165,
         "path": "docs/measurement-conventions.md"
       },
       {
@@ -3040,8 +3070,8 @@
         "path": "docs/research/repaint-route-consult5-grounding.md"
       },
       {
-        "commits": 3,
-        "lines": 256,
+        "commits": 5,
+        "lines": 260,
         "path": "docs/specs/comfy-preflight-build-halt.md"
       },
       {
@@ -3085,8 +3115,8 @@
         "path": "docs/style-registers.md"
       },
       {
-        "commits": 3,
-        "lines": 120,
+        "commits": 9,
+        "lines": 230,
         "path": "docs/tools.md"
       },
       {
@@ -3095,8 +3125,8 @@
         "path": "four-accepted-assets.png}"
       },
       {
-        "commits": 1,
-        "lines": 134,
+        "commits": 5,
+        "lines": 244,
         "path": "fuzz/fuzz_facet.py"
       },
       {
@@ -3105,13 +3135,13 @@
         "path": "make_asset_sheet.py}"
       },
       {
-        "commits": 8,
-        "lines": 62,
+        "commits": 9,
+        "lines": 66,
         "path": "package-lock.json"
       },
       {
-        "commits": 20,
-        "lines": 84,
+        "commits": 23,
+        "lines": 91,
         "path": "package.json"
       },
       {
@@ -3120,8 +3150,8 @@
         "path": "profiles/a1.json"
       },
       {
-        "commits": 22,
-        "lines": 591,
+        "commits": 24,
+        "lines": 601,
         "path": "profiles/beast.json"
       },
       {
@@ -3130,8 +3160,8 @@
         "path": "profiles/character.json"
       },
       {
-        "commits": 19,
-        "lines": 624,
+        "commits": 22,
+        "lines": 646,
         "path": "profiles/prop.json"
       },
       {
@@ -3140,8 +3170,8 @@
         "path": "profiles/ship.json"
       },
       {
-        "commits": 23,
-        "lines": 271,
+        "commits": 27,
+        "lines": 309,
         "path": "pyproject.toml"
       },
       {
@@ -3150,24 +3180,39 @@
         "path": "pytest.ini"
       },
       {
-        "commits": 6,
-        "lines": 59,
+        "commits": 9,
+        "lines": 147,
         "path": "server.json"
       },
       {
-        "commits": 2,
-        "lines": 32,
+        "commits": 4,
+        "lines": 90,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 5,
-        "lines": 15957,
+        "commits": 6,
+        "lines": 16074,
         "path": "site/package-lock.json"
       },
       {
-        "commits": 2,
-        "lines": 24,
+        "commits": 3,
+        "lines": 29,
         "path": "site/package.json"
+      },
+      {
+        "commits": 1,
+        "lines": 9,
+        "path": "site/public/favicon.svg"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "site/public/four-accepted-assets.png"
+      },
+      {
+        "commits": 1,
+        "lines": 0,
+        "path": "site/public/og-card.png"
       },
       {
         "commits": 1,
@@ -3175,48 +3220,48 @@
         "path": "site/src/content.config.ts"
       },
       {
-        "commits": 86,
-        "lines": 433,
+        "commits": 90,
+        "lines": 483,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 2,
-        "lines": 155,
+        "commits": 4,
+        "lines": 159,
         "path": "site/src/content/docs/handbook/how-this-repo-is-run.md"
       },
       {
-        "commits": 6,
-        "lines": 429,
+        "commits": 11,
+        "lines": 547,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
-        "commits": 1,
-        "lines": 86,
+        "commits": 3,
+        "lines": 97,
         "path": "site/src/content/docs/handbook/profiles.md"
       },
       {
-        "commits": 3,
-        "lines": 355,
+        "commits": 4,
+        "lines": 384,
         "path": "site/src/content/docs/handbook/props-and-rigs.md"
       },
       {
-        "commits": 67,
-        "lines": 412,
+        "commits": 72,
+        "lines": 430,
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
-        "commits": 6,
-        "lines": 562,
+        "commits": 8,
+        "lines": 568,
         "path": "site/src/content/docs/handbook/subjects.md"
       },
       {
-        "commits": 1,
-        "lines": 33,
+        "commits": 3,
+        "lines": 84,
         "path": "site/src/pages/index.astro"
       },
       {
-        "commits": 85,
-        "lines": 494,
+        "commits": 89,
+        "lines": 534,
         "path": "site/src/site-config.ts"
       },
       {
@@ -3225,8 +3270,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 14,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -3235,8 +3280,8 @@
         "path": "site/tsconfig.json"
       },
       {
-        "commits": 5,
-        "lines": 244,
+        "commits": 9,
+        "lines": 484,
         "path": "tests/conftest.py"
       },
       {
@@ -3415,8 +3460,8 @@
         "path": "tests/measure_support.py"
       },
       {
-        "commits": 1,
-        "lines": 195,
+        "commits": 5,
+        "lines": 533,
         "path": "tests/test_fuzz_corpus.py"
       },
       {
@@ -3435,18 +3480,18 @@
         "path": "tests/test_t03_emit_guard.py"
       },
       {
-        "commits": 3,
-        "lines": 144,
+        "commits": 5,
+        "lines": 152,
         "path": "tests/test_t04_discovery_guards.py"
       },
       {
-        "commits": 3,
-        "lines": 330,
+        "commits": 5,
+        "lines": 338,
         "path": "tests/test_t05_claims_sweep.py"
       },
       {
-        "commits": 1,
-        "lines": 48,
+        "commits": 3,
+        "lines": 52,
         "path": "tests/test_t06_line_endings.py"
       },
       {
@@ -3465,18 +3510,18 @@
         "path": "tests/test_t09_elevated.py"
       },
       {
-        "commits": 3,
-        "lines": 225,
+        "commits": 9,
+        "lines": 237,
         "path": "tests/test_t100_prop_contact_gate.py"
       },
       {
-        "commits": 3,
-        "lines": 496,
+        "commits": 9,
+        "lines": 682,
         "path": "tests/test_t101_rig_report.py"
       },
       {
-        "commits": 2,
-        "lines": 224,
+        "commits": 8,
+        "lines": 236,
         "path": "tests/test_t102_prop_scale.py"
       },
       {
@@ -3495,23 +3540,23 @@
         "path": "tests/test_t105_island_dilation_and_seam_levelling.py"
       },
       {
-        "commits": 1,
-        "lines": 470,
+        "commits": 5,
+        "lines": 518,
         "path": "tests/test_t106_rig_anatomy_and_pose_flags.py"
       },
       {
-        "commits": 1,
-        "lines": 269,
+        "commits": 5,
+        "lines": 293,
         "path": "tests/test_t107_face_banding_and_frontier_flood.py"
       },
       {
-        "commits": 1,
-        "lines": 202,
+        "commits": 5,
+        "lines": 250,
         "path": "tests/test_t108_prop_mount_and_base_pose.py"
       },
       {
-        "commits": 1,
-        "lines": 289,
+        "commits": 6,
+        "lines": 332,
         "path": "tests/test_t109_unirig_local.py"
       },
       {
@@ -3520,53 +3565,53 @@
         "path": "tests/test_t10_projection.py"
       },
       {
-        "commits": 1,
-        "lines": 428,
+        "commits": 5,
+        "lines": 460,
         "path": "tests/test_t110_wing_rig_append.py"
       },
       {
-        "commits": 1,
-        "lines": 367,
+        "commits": 5,
+        "lines": 375,
         "path": "tests/test_t111_charter_preflight.py"
       },
       {
-        "commits": 1,
-        "lines": 647,
+        "commits": 5,
+        "lines": 703,
         "path": "tests/test_t112_mesh_clean_and_rig_anatomy.py"
       },
       {
-        "commits": 1,
-        "lines": 555,
+        "commits": 5,
+        "lines": 603,
         "path": "tests/test_t113_prop_mount_and_pose_check.py"
       },
       {
-        "commits": 1,
-        "lines": 129,
+        "commits": 5,
+        "lines": 137,
         "path": "tests/test_t114_v0101_unirig_reconstruct_pose.py"
       },
       {
-        "commits": 2,
-        "lines": 124,
+        "commits": 6,
+        "lines": 132,
         "path": "tests/test_t115_lookdev_and_lod.py"
       },
       {
-        "commits": 3,
-        "lines": 382,
+        "commits": 7,
+        "lines": 414,
         "path": "tests/test_t116_kit_prepare.py"
       },
       {
-        "commits": 2,
-        "lines": 290,
+        "commits": 6,
+        "lines": 322,
         "path": "tests/test_t117_pbr_material_pack.py"
       },
       {
-        "commits": 3,
-        "lines": 268,
+        "commits": 7,
+        "lines": 292,
         "path": "tests/test_t118_ship_rig.py"
       },
       {
-        "commits": 2,
-        "lines": 470,
+        "commits": 6,
+        "lines": 550,
         "path": "tests/test_t119_hand_face_and_exotic.py"
       },
       {
@@ -3575,39 +3620,49 @@
         "path": "tests/test_t11_edge_mode.py"
       },
       {
-        "commits": 3,
-        "lines": 729,
+        "commits": 7,
+        "lines": 749,
         "path": "tests/test_t120_charter_preflight_v11.py"
       },
       {
-        "commits": 1,
-        "lines": 207,
+        "commits": 7,
+        "lines": 387,
         "path": "tests/test_t121_character_backends.py"
       },
       {
-        "commits": 1,
-        "lines": 448,
+        "commits": 5,
+        "lines": 456,
         "path": "tests/test_t121_v0111_quality_gates.py"
       },
       {
-        "commits": 1,
-        "lines": 261,
+        "commits": 5,
+        "lines": 285,
         "path": "tests/test_t122_pbr_calibrate.py"
       },
       {
-        "commits": 1,
-        "lines": 273,
+        "commits": 5,
+        "lines": 281,
         "path": "tests/test_t123_albedo_delight.py"
       },
       {
-        "commits": 1,
-        "lines": 235,
+        "commits": 5,
+        "lines": 243,
         "path": "tests/test_t124_rigid_armor_weights.py"
       },
       {
-        "commits": 1,
-        "lines": 158,
+        "commits": 5,
+        "lines": 166,
         "path": "tests/test_t125_cumesh_preflight.py"
+      },
+      {
+        "commits": 7,
+        "lines": 1506,
+        "path": "tests/test_t126_sprint90_dogfood.py"
+      },
+      {
+        "commits": 1,
+        "lines": 270,
+        "path": "tests/test_t127_wave14_features.py"
       },
       {
         "commits": 2,
@@ -3615,33 +3670,33 @@
         "path": "tests/test_t12_mesh_stats.py"
       },
       {
-        "commits": 1,
-        "lines": 48,
+        "commits": 3,
+        "lines": 98,
         "path": "tests/test_t13_det_race.py"
       },
       {
-        "commits": 3,
-        "lines": 119,
+        "commits": 4,
+        "lines": 132,
         "path": "tests/test_t16_registry_sweep.py"
       },
       {
-        "commits": 3,
-        "lines": 103,
+        "commits": 5,
+        "lines": 215,
         "path": "tests/test_t18_interpreter_precheck.py"
       },
       {
-        "commits": 1,
-        "lines": 252,
+        "commits": 3,
+        "lines": 262,
         "path": "tests/test_t19_record_mcp_readonly.py"
       },
       {
-        "commits": 3,
-        "lines": 274,
+        "commits": 5,
+        "lines": 338,
         "path": "tests/test_t20_record_mcp_certificate.py"
       },
       {
-        "commits": 3,
-        "lines": 344,
+        "commits": 4,
+        "lines": 367,
         "path": "tests/test_t21_record_mcp_health.py"
       },
       {
@@ -3670,23 +3725,23 @@
         "path": "tests/test_t26_finalize_lookup.py"
       },
       {
-        "commits": 3,
-        "lines": 260,
+        "commits": 5,
+        "lines": 460,
         "path": "tests/test_t27_packaging_shape.py"
       },
       {
-        "commits": 2,
-        "lines": 97,
+        "commits": 4,
+        "lines": 157,
         "path": "tests/test_t28_frozen_runtime.py"
       },
       {
-        "commits": 3,
-        "lines": 532,
+        "commits": 5,
+        "lines": 536,
         "path": "tests/test_t29_cli_contract.py"
       },
       {
-        "commits": 4,
-        "lines": 551,
+        "commits": 7,
+        "lines": 563,
         "path": "tests/test_t30_gates_survive_optimize.py"
       },
       {
@@ -3695,13 +3750,13 @@
         "path": "tests/test_t31_route_gates.py"
       },
       {
-        "commits": 4,
-        "lines": 524,
+        "commits": 11,
+        "lines": 584,
         "path": "tests/test_t32_installed_wheel.py"
       },
       {
-        "commits": 10,
-        "lines": 572,
+        "commits": 11,
+        "lines": 579,
         "path": "tests/test_t33_diagnostics_gates.py"
       },
       {
@@ -3710,8 +3765,8 @@
         "path": "tests/test_t34_front_door_counts.py"
       },
       {
-        "commits": 3,
-        "lines": 134,
+        "commits": 5,
+        "lines": 310,
         "path": "tests/test_t35_measure_mcp_surface.py"
       },
       {
@@ -3725,8 +3780,8 @@
         "path": "tests/test_t37_measure_reach_ceiling.py"
       },
       {
-        "commits": 2,
-        "lines": 111,
+        "commits": 4,
+        "lines": 117,
         "path": "tests/test_t38_measure_texel_provenance.py"
       },
       {
@@ -3740,28 +3795,28 @@
         "path": "tests/test_t40_measure_not_wrapped.py"
       },
       {
-        "commits": 11,
-        "lines": 873,
+        "commits": 13,
+        "lines": 905,
         "path": "tests/test_t41_instrument_census.py"
       },
       {
-        "commits": 1,
-        "lines": 265,
+        "commits": 3,
+        "lines": 283,
         "path": "tests/test_t42_topology_tie_repair.py"
       },
       {
-        "commits": 2,
-        "lines": 112,
+        "commits": 4,
+        "lines": 132,
         "path": "tests/test_t43_measure_mesh_topology.py"
       },
       {
-        "commits": 2,
-        "lines": 104,
+        "commits": 4,
+        "lines": 122,
         "path": "tests/test_t44_measure_thin_curve.py"
       },
       {
-        "commits": 2,
-        "lines": 131,
+        "commits": 4,
+        "lines": 149,
         "path": "tests/test_t45_measure_offsurface.py"
       },
       {
@@ -3820,8 +3875,8 @@
         "path": "tests/test_t58_measure_mcp_registration.py"
       },
       {
-        "commits": 4,
-        "lines": 429,
+        "commits": 6,
+        "lines": 441,
         "path": "tests/test_t59_measure_mcp_install_geometry.py"
       },
       {
@@ -3835,63 +3890,63 @@
         "path": "tests/test_t61_frozen_instrument_invocation.py"
       },
       {
-        "commits": 9,
-        "lines": 240,
+        "commits": 11,
+        "lines": 244,
         "path": "tests/test_t62_recorded_invocation_form.py"
       },
       {
-        "commits": 4,
-        "lines": 270,
+        "commits": 6,
+        "lines": 274,
         "path": "tests/test_t63_the_wheel_carries_the_instruments.py"
       },
       {
-        "commits": 2,
-        "lines": 403,
+        "commits": 6,
+        "lines": 411,
         "path": "tests/test_t64_plate_geometry.py"
       },
       {
-        "commits": 1,
-        "lines": 152,
+        "commits": 5,
+        "lines": 160,
         "path": "tests/test_t65_register_sheet.py"
       },
       {
-        "commits": 2,
-        "lines": 375,
+        "commits": 6,
+        "lines": 391,
         "path": "tests/test_t66_twin_despeckle_census.py"
       },
       {
-        "commits": 2,
-        "lines": 285,
+        "commits": 6,
+        "lines": 321,
         "path": "tests/test_t67_twin_fuse.py"
       },
       {
-        "commits": 2,
-        "lines": 346,
+        "commits": 6,
+        "lines": 490,
         "path": "tests/test_t68_twin_despeckle_clean.py"
       },
       {
-        "commits": 2,
-        "lines": 234,
+        "commits": 6,
+        "lines": 246,
         "path": "tests/test_t69_silhouette_depth.py"
       },
       {
-        "commits": 2,
-        "lines": 102,
+        "commits": 6,
+        "lines": 110,
         "path": "tests/test_t70_tree_manifest.py"
       },
       {
-        "commits": 3,
-        "lines": 455,
+        "commits": 5,
+        "lines": 465,
         "path": "tests/test_t71_reconstruct_mesh_seed.py"
       },
       {
-        "commits": 1,
-        "lines": 119,
+        "commits": 3,
+        "lines": 127,
         "path": "tests/test_t72_rgba_turnaround.py"
       },
       {
-        "commits": 3,
-        "lines": 324,
+        "commits": 9,
+        "lines": 430,
         "path": "tests/test_t73_fire_repaints.py"
       },
       {
@@ -3945,8 +4000,8 @@
         "path": "tests/test_t83_atlas_from_aovs.py"
       },
       {
-        "commits": 2,
-        "lines": 309,
+        "commits": 6,
+        "lines": 323,
         "path": "tests/test_t84_callieri_border_repair.py"
       },
       {
@@ -3985,8 +4040,8 @@
         "path": "tests/test_t91_canon_in_path.py"
       },
       {
-        "commits": 8,
-        "lines": 392,
+        "commits": 10,
+        "lines": 396,
         "path": "tests/test_t92_canon_router.py"
       },
       {
@@ -4000,8 +4055,8 @@
         "path": "tests/test_t94_fail_closed.py"
       },
       {
-        "commits": 1,
-        "lines": 135,
+        "commits": 3,
+        "lines": 189,
         "path": "tests/test_t95_e55_prompt_elements.py"
       },
       {
@@ -4015,8 +4070,8 @@
         "path": "tests/test_t97_canon_bind.py"
       },
       {
-        "commits": 1,
-        "lines": 114,
+        "commits": 3,
+        "lines": 136,
         "path": "tests/test_t98_bg_withhold_scope.py"
       },
       {
@@ -4035,8 +4090,8 @@
         "path": "tools/_glb_pose_check.py"
       },
       {
-        "commits": 1,
-        "lines": 339,
+        "commits": 5,
+        "lines": 623,
         "path": "tools/_unirig_bootstrap.py"
       },
       {
@@ -4065,8 +4120,8 @@
         "path": "tools/bake_hero_prep.py"
       },
       {
-        "commits": 1,
-        "lines": 228,
+        "commits": 3,
+        "lines": 232,
         "path": "tools/base_pose_check.py"
       },
       {
@@ -4120,8 +4175,8 @@
         "path": "tools/character_backends.py"
       },
       {
-        "commits": 4,
-        "lines": 2378,
+        "commits": 13,
+        "lines": 3812,
         "path": "tools/charter_preflight.py"
       },
       {
@@ -4205,8 +4260,8 @@
         "path": "tools/diagnostics/e04_make_brush_prompts.py"
       },
       {
-        "commits": 5,
-        "lines": 235,
+        "commits": 7,
+        "lines": 377,
         "path": "tools/diagnostics/e04_profile_check.py"
       },
       {
@@ -4415,8 +4470,8 @@
         "path": "tools/diagnostics/e12_nonmanifold.py"
       },
       {
-        "commits": 2,
-        "lines": 120,
+        "commits": 4,
+        "lines": 128,
         "path": "tools/diagnostics/e12_offsurface.py"
       },
       {
@@ -4445,8 +4500,8 @@
         "path": "tools/diagnostics/e12_stem_delta.py"
       },
       {
-        "commits": 3,
-        "lines": 264,
+        "commits": 7,
+        "lines": 308,
         "path": "tools/diagnostics/e12_thin_curve.py"
       },
       {
@@ -4650,8 +4705,8 @@
         "path": "tools/diagnostics/silhouette_agree.py"
       },
       {
-        "commits": 3,
-        "lines": 298,
+        "commits": 5,
+        "lines": 396,
         "path": "tools/diagnostics/texel_provenance.py"
       },
       {
@@ -4715,8 +4770,8 @@
         "path": "tools/e13_harmonize.py"
       },
       {
-        "commits": 4,
-        "lines": 669,
+        "commits": 6,
+        "lines": 709,
         "path": "tools/e37_fire_repaints.py"
       },
       {
@@ -4760,8 +4815,8 @@
         "path": "tools/hand_face_rig.py"
       },
       {
-        "commits": 1,
-        "lines": 1313,
+        "commits": 3,
+        "lines": 1403,
         "path": "tools/hero_face_detail.py"
       },
       {
@@ -4775,8 +4830,8 @@
         "path": "tools/instrument_census.py"
       },
       {
-        "commits": 3,
-        "lines": 805,
+        "commits": 5,
+        "lines": 819,
         "path": "tools/kit_prepare.py"
       },
       {
@@ -4785,13 +4840,13 @@
         "path": "tools/mask_geometry.py"
       },
       {
-        "commits": 10,
-        "lines": 1760,
+        "commits": 20,
+        "lines": 2778,
         "path": "tools/measure_mcp.py"
       },
       {
-        "commits": 2,
-        "lines": 1220,
+        "commits": 3,
+        "lines": 1237,
         "path": "tools/mesh_clean.py"
       },
       {
@@ -4815,6 +4870,11 @@
         "path": "tools/pbr_material_pack.py"
       },
       {
+        "commits": 8,
+        "lines": 1572,
+        "path": "tools/pipeline_stack_audit.py"
+      },
+      {
         "commits": 4,
         "lines": 929,
         "path": "tools/pose_rig.py"
@@ -4835,13 +4895,13 @@
         "path": "tools/prop_scale.py"
       },
       {
-        "commits": 5,
-        "lines": 861,
+        "commits": 8,
+        "lines": 1179,
         "path": "tools/reconstruct_mesh.py"
       },
       {
-        "commits": 25,
-        "lines": 1292,
+        "commits": 32,
+        "lines": 1852,
         "path": "tools/record_mcp.py"
       },
       {
@@ -4880,8 +4940,8 @@
         "path": "tools/rig_anatomy.py"
       },
       {
-        "commits": 1,
-        "lines": 607,
+        "commits": 4,
+        "lines": 1033,
         "path": "tools/rigid_armor_weights.py"
       },
       {
@@ -4905,8 +4965,8 @@
         "path": "tools/s3_sheet_regions.json"
       },
       {
-        "commits": 3,
-        "lines": 1898,
+        "commits": 5,
+        "lines": 1912,
         "path": "tools/ship_rig.py"
       },
       {
@@ -4985,8 +5045,8 @@
         "path": "tools/texpass_brush.py"
       },
       {
-        "commits": 8,
-        "lines": 445,
+        "commits": 13,
+        "lines": 771,
         "path": "tools/texpass_finalize.py"
       },
       {
@@ -5015,8 +5075,8 @@
         "path": "tools/twin_mesh_warp.py"
       },
       {
-        "commits": 2,
-        "lines": 790,
+        "commits": 6,
+        "lines": 1078,
         "path": "tools/unirig_local.py"
       },
       {
@@ -5035,13 +5095,13 @@
         "path": "tools/verify/gate0_sheet.py"
       },
       {
-        "commits": 3,
-        "lines": 196,
+        "commits": 5,
+        "lines": 282,
         "path": "tools/verify/gate1_sheet.py"
       },
       {
-        "commits": 1,
-        "lines": 405,
+        "commits": 3,
+        "lines": 417,
         "path": "tools/verify/gate_mesh.py"
       },
       {
@@ -5055,8 +5115,8 @@
         "path": "tools/verify/head_render.py"
       },
       {
-        "commits": 3,
-        "lines": 384,
+        "commits": 5,
+        "lines": 484,
         "path": "tools/verify/lookdev_sheet.py"
       },
       {
@@ -5075,13 +5135,13 @@
         "path": "tools/verify/prop_contact.py"
       },
       {
-        "commits": 4,
-        "lines": 626,
+        "commits": 6,
+        "lines": 726,
         "path": "tools/verify/rig_report.py"
       },
       {
-        "commits": 2,
-        "lines": 269,
+        "commits": 4,
+        "lines": 279,
         "path": "tools/verify/tree_manifest.py"
       },
       {
@@ -5095,8 +5155,8 @@
         "path": "tools/wing_rig_append.py"
       },
       {
-        "commits": 8,
-        "lines": 4198,
+        "commits": 10,
+        "lines": 4216,
         "path": "uv.lock"
       }
     ]
@@ -5105,9 +5165,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-24T02:49:25.469Z",
+  "generatedAt": "2026-12-25T04:53:39.607Z",
   "generatedFrom": {
-    "commit": "04c1ccb2db1eb282eae7a90f75848dd7e7a11727"
+    "commit": "441daebeed8317838f1df4b6163d60e079d9d302"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5121,429 +5181,429 @@
     {
       "a": "README.es.md",
       "b": "README.fr.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.es.md",
       "b": "README.hi.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.it.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.es.md",
       "b": "README.ja.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "README.pt-BR.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.es.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.es.md",
       "b": "SHIP_GATE.md",
-      "either": 84,
-      "shared": 52,
-      "strength": 0.619048
+      "either": 88,
+      "shared": 55,
+      "strength": 0.625
     },
     {
       "a": "README.es.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 97,
-      "shared": 50,
-      "strength": 0.515464
+      "either": 102,
+      "shared": 53,
+      "strength": 0.519608
     },
     {
       "a": "README.es.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 77,
-      "shared": 51,
-      "strength": 0.662338
+      "either": 82,
+      "shared": 55,
+      "strength": 0.670732
     },
     {
       "a": "README.es.md",
       "b": "site/src/site-config.ts",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.fr.md",
       "b": "README.hi.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.fr.md",
       "b": "README.it.md",
-      "either": 64,
-      "shared": 64,
+      "either": 68,
+      "shared": 68,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.ja.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.fr.md",
       "b": "README.pt-BR.md",
-      "either": 64,
-      "shared": 64,
+      "either": 68,
+      "shared": 68,
       "strength": 1
     },
     {
       "a": "README.fr.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.fr.md",
       "b": "SHIP_GATE.md",
-      "either": 83,
-      "shared": 52,
-      "strength": 0.626506
+      "either": 87,
+      "shared": 55,
+      "strength": 0.632184
     },
     {
       "a": "README.fr.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.fr.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 76,
-      "shared": 51,
-      "strength": 0.671053
+      "either": 81,
+      "shared": 55,
+      "strength": 0.679012
     },
     {
       "a": "README.fr.md",
       "b": "site/src/site-config.ts",
-      "either": 95,
-      "shared": 50,
-      "strength": 0.526316
+      "either": 100,
+      "shared": 53,
+      "strength": 0.53
     },
     {
       "a": "README.hi.md",
       "b": "README.it.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.hi.md",
       "b": "README.ja.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "README.pt-BR.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.hi.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.hi.md",
       "b": "SHIP_GATE.md",
-      "either": 84,
-      "shared": 52,
-      "strength": 0.619048
+      "either": 88,
+      "shared": 55,
+      "strength": 0.625
     },
     {
       "a": "README.hi.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 97,
-      "shared": 50,
-      "strength": 0.515464
+      "either": 102,
+      "shared": 53,
+      "strength": 0.519608
     },
     {
       "a": "README.hi.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 77,
-      "shared": 51,
-      "strength": 0.662338
+      "either": 82,
+      "shared": 55,
+      "strength": 0.670732
     },
     {
       "a": "README.hi.md",
       "b": "site/src/site-config.ts",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.it.md",
       "b": "README.ja.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.it.md",
       "b": "README.pt-BR.md",
-      "either": 64,
-      "shared": 64,
+      "either": 68,
+      "shared": 68,
       "strength": 1
     },
     {
       "a": "README.it.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.it.md",
       "b": "SHIP_GATE.md",
-      "either": 83,
-      "shared": 52,
-      "strength": 0.626506
+      "either": 87,
+      "shared": 55,
+      "strength": 0.632184
     },
     {
       "a": "README.it.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.it.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 76,
-      "shared": 51,
-      "strength": 0.671053
+      "either": 81,
+      "shared": 55,
+      "strength": 0.679012
     },
     {
       "a": "README.it.md",
       "b": "site/src/site-config.ts",
-      "either": 95,
-      "shared": 50,
-      "strength": 0.526316
+      "either": 100,
+      "shared": 53,
+      "strength": 0.53
     },
     {
       "a": "README.ja.md",
       "b": "README.pt-BR.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.ja.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 65,
+      "either": 69,
+      "shared": 69,
       "strength": 1
     },
     {
       "a": "README.ja.md",
       "b": "SHIP_GATE.md",
-      "either": 84,
-      "shared": 52,
-      "strength": 0.619048
+      "either": 88,
+      "shared": 55,
+      "strength": 0.625
     },
     {
       "a": "README.ja.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 97,
-      "shared": 50,
-      "strength": 0.515464
+      "either": 102,
+      "shared": 53,
+      "strength": 0.519608
     },
     {
       "a": "README.ja.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 77,
-      "shared": 51,
-      "strength": 0.662338
+      "either": 82,
+      "shared": 55,
+      "strength": 0.670732
     },
     {
       "a": "README.ja.md",
       "b": "site/src/site-config.ts",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.pt-BR.md",
       "b": "README.zh.md",
-      "either": 65,
-      "shared": 64,
-      "strength": 0.984615
+      "either": 69,
+      "shared": 68,
+      "strength": 0.985507
     },
     {
       "a": "README.pt-BR.md",
       "b": "SHIP_GATE.md",
-      "either": 83,
-      "shared": 52,
-      "strength": 0.626506
+      "either": 87,
+      "shared": 55,
+      "strength": 0.632184
     },
     {
       "a": "README.pt-BR.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
     },
     {
       "a": "README.pt-BR.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 76,
-      "shared": 51,
-      "strength": 0.671053
+      "either": 81,
+      "shared": 55,
+      "strength": 0.679012
     },
     {
       "a": "README.pt-BR.md",
       "b": "site/src/site-config.ts",
-      "either": 95,
-      "shared": 50,
-      "strength": 0.526316
+      "either": 100,
+      "shared": 53,
+      "strength": 0.53
     },
     {
       "a": "README.zh.md",
       "b": "SHIP_GATE.md",
-      "either": 84,
-      "shared": 52,
-      "strength": 0.619048
+      "either": 88,
+      "shared": 55,
+      "strength": 0.625
     },
     {
       "a": "README.zh.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
+      "either": 102,
+      "shared": 53,
+      "strength": 0.519608
+    },
+    {
+      "a": "README.zh.md",
+      "b": "site/src/content/docs/handbook/reference.md",
+      "either": 82,
+      "shared": 55,
+      "strength": 0.670732
+    },
+    {
+      "a": "README.zh.md",
+      "b": "site/src/site-config.ts",
+      "either": 101,
+      "shared": 53,
+      "strength": 0.524752
+    },
+    {
+      "a": "SHIP_GATE.md",
+      "b": "site/src/content/docs/handbook/getting-started.md",
+      "either": 99,
+      "shared": 61,
+      "strength": 0.616162
+    },
+    {
+      "a": "SHIP_GATE.md",
+      "b": "site/src/content/docs/handbook/reference.md",
+      "either": 81,
+      "shared": 61,
+      "strength": 0.753086
+    },
+    {
+      "a": "SHIP_GATE.md",
+      "b": "site/src/site-config.ts",
       "either": 97,
-      "shared": 50,
-      "strength": 0.515464
-    },
-    {
-      "a": "README.zh.md",
-      "b": "site/src/content/docs/handbook/reference.md",
-      "either": 77,
-      "shared": 51,
-      "strength": 0.662338
-    },
-    {
-      "a": "README.zh.md",
-      "b": "site/src/site-config.ts",
-      "either": 96,
-      "shared": 50,
-      "strength": 0.520833
-    },
-    {
-      "a": "SHIP_GATE.md",
-      "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 94,
-      "shared": 59,
-      "strength": 0.62766
-    },
-    {
-      "a": "SHIP_GATE.md",
-      "b": "site/src/content/docs/handbook/reference.md",
-      "either": 76,
-      "shared": 58,
-      "strength": 0.763158
-    },
-    {
-      "a": "SHIP_GATE.md",
-      "b": "site/src/site-config.ts",
-      "either": 93,
-      "shared": 59,
-      "strength": 0.634409
+      "shared": 62,
+      "strength": 0.639175
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 11,
-      "shared": 11,
+      "either": 19,
+      "shared": 19,
       "strength": 1
     },
     {
       "a": "bin/facet.js",
       "b": "package.json",
-      "either": 18,
-      "shared": 18,
-      "strength": 1
+      "either": 22,
+      "shared": 19,
+      "strength": 0.863636
     },
     {
       "a": "bin/facet.js",
       "b": "pyproject.toml",
-      "either": 21,
-      "shared": 17,
-      "strength": 0.809524
+      "either": 26,
+      "shared": 18,
+      "strength": 0.692308
     },
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 23,
-      "shared": 17,
-      "strength": 0.73913
+      "either": 27,
+      "shared": 19,
+      "strength": 0.703704
     },
     {
       "a": "canon/w3.surfaces.json",
@@ -5555,107 +5615,114 @@
     {
       "a": "docs/advisor-kickoff.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 131,
-      "shared": 69,
-      "strength": 0.526718
+      "either": 136,
+      "shared": 71,
+      "strength": 0.522059
     },
     {
       "a": "docs/advisor-kickoff.md",
       "b": "site/src/site-config.ts",
-      "either": 130,
-      "shared": 69,
-      "strength": 0.530769
+      "either": 135,
+      "shared": 71,
+      "strength": 0.525926
+    },
+    {
+      "a": "docs/handbook/sync_to_site.py",
+      "b": "docs/tools.md",
+      "either": 7,
+      "shared": 4,
+      "strength": 0.571429
     },
     {
       "a": "docs/index/facet.db",
       "b": "docs/index/facet.db.cert.json",
-      "either": 152,
-      "shared": 109,
-      "strength": 0.717105
+      "either": 159,
+      "shared": 115,
+      "strength": 0.72327
     },
     {
       "a": "docs/instrument-census.json",
       "b": "docs/instrument-census.md",
-      "either": 97,
-      "shared": 96,
-      "strength": 0.989691
+      "either": 100,
+      "shared": 99,
+      "strength": 0.99
     },
     {
       "a": "package-lock.json",
       "b": "server.json",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
+      "either": 8,
+      "shared": 6,
+      "strength": 0.75
     },
     {
       "a": "package-lock.json",
       "b": "uv.lock",
-      "either": 6,
-      "shared": 6,
-      "strength": 1
+      "either": 8,
+      "shared": 7,
+      "strength": 0.875
     },
     {
       "a": "package.json",
       "b": "pyproject.toml",
-      "either": 21,
-      "shared": 17,
-      "strength": 0.809524
+      "either": 25,
+      "shared": 20,
+      "strength": 0.8
     },
     {
       "a": "package.json",
       "b": "tools/record_mcp.py",
-      "either": 23,
-      "shared": 17,
-      "strength": 0.73913
+      "either": 29,
+      "shared": 18,
+      "strength": 0.62069
     },
     {
       "a": "pyproject.toml",
       "b": "tools/record_mcp.py",
-      "either": 24,
-      "shared": 18,
-      "strength": 0.75
+      "either": 31,
+      "shared": 19,
+      "strength": 0.612903
     },
     {
       "a": "server.json",
       "b": "uv.lock",
-      "either": 6,
-      "shared": 5,
-      "strength": 0.833333
+      "either": 9,
+      "shared": 6,
+      "strength": 0.666667
     },
     {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 85,
-      "shared": 60,
-      "strength": 0.705882
+      "either": 91,
+      "shared": 63,
+      "strength": 0.692308
     },
     {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/site-config.ts",
-      "either": 82,
-      "shared": 81,
-      "strength": 0.987805
+      "either": 88,
+      "shared": 83,
+      "strength": 0.943182
     },
     {
       "a": "site/src/content/docs/handbook/reference.md",
       "b": "site/src/site-config.ts",
-      "either": 84,
-      "shared": 60,
-      "strength": 0.714286
+      "either": 89,
+      "shared": 64,
+      "strength": 0.719101
     },
     {
       "a": "tests/test_t41_instrument_census.py",
       "b": "tests/test_t62_recorded_invocation_form.py",
-      "either": 11,
+      "either": 12,
       "shared": 7,
-      "strength": 0.636364
+      "strength": 0.583333
     },
     {
       "a": "tests/test_t41_instrument_census.py",
       "b": "tools/instrument_census.py",
-      "either": 10,
+      "either": 11,
       "shared": 9,
-      "strength": 0.9
+      "strength": 0.818182
     },
     {
       "a": "tests/test_t62_recorded_invocation_form.py",
@@ -5682,16 +5749,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-23T00:41:39-05:00",
-    "inScopeFiles": 981,
+    "headDate": "2026-12-24T22:41:49-05:00",
+    "inScopeFiles": 991,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 935,
+    "qualifyingCommits": 965,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-26T05:41:39.000Z",
+    "since": "2026-06-28T03:41:49.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -5707,7 +5774,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 11,
+    "sourceFilesReachingStrongFloor": 12,
     "strength": 0.5,
     "windowDays": 180
   },

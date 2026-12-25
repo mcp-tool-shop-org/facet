@@ -117,6 +117,7 @@ Standards compliance
                       not graded by their own wrapper.
 """
 import hashlib
+import importlib.util
 import json
 import locale
 import math
@@ -155,7 +156,7 @@ REPO = facet_index.REPO
 
 # This server's own version, NOT the facet-mcp package version: the package
 # publishes the record server and its number is pinned across four sites by
-# T27. ⚑ CORRECTED 2026-08-09: this module IS in the wheel now. It read "this
+# T27. [!] CORRECTED 2026-08-09: this module IS in the wheel now. It read "this
 # module is deliberately NOT in the wheel - whether it joins a release is the
 # Director's", and he ruled it in ("facet-measure is what the publish is
 # waiting for"), so py-modules carries it alongside the instruments it invokes.
@@ -189,8 +190,8 @@ def sealed_root():
 
 
 def under_sealed_root(path):
-    root = sealed_root()
-    p = os.path.abspath(path)
+    root = os.path.normcase(os.path.realpath(sealed_root()))
+    p = os.path.normcase(os.path.realpath(path))
     try:
         return os.path.commonpath([root, p]) == root
     except ValueError:                     # different drives - not under it
@@ -342,7 +343,7 @@ def tool_path(rel):
     site-packages and `diagnostics/` and `verify/` sit in it too, because
     pyproject packages them. Nothing here asks where the record is.
 
-    ⚠ AND E24's OWN FIX IS THE WRONG REMEDY HERE - this is the distinction the
+    NOTE: AND E24's OWN FIX IS THE WRONG REMEDY HERE - this is the distinction the
     whole repair turns on. `facet_index.RECORD_MARKERS` keys on the CORPUS, and
     `facet_index.py` says in its own comment that neither marker can appear in
     an install: corpus cannot ship. INSTRUMENTS ARE CODE AND DO SHIP. Routing
@@ -378,13 +379,19 @@ def run_instrument(rel, args, timeout=3600):
             # installed caller wants, since it passes absolute subject paths.
             # In a checkout REPO is the repo root, so behaviour there is
             # unchanged. Deliberate, not incidental.
-            cwd=REPO, capture_output=True, timeout=timeout)
+            cwd=facet_index.REPO, capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         _raise(MeasureError(
             "INSTRUMENT_FAILED",
             "%s exceeded %d s" % (rel, timeout),
             "The subject may be far larger than this instrument expects; "
             "run the tool directly to watch it."))
+    except OSError as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "could not execute %s via %s: %s" % (rel, sys.executable, exc),
+            "Verify that %s and %s exist and are executable in this "
+            "environment." % (sys.executable, tool_path(rel))))
     out = p.stdout.decode(enc, errors="replace")
     err = p.stderr.decode(enc, errors="replace")
     if p.returncode != 0:
@@ -402,11 +409,43 @@ def run_instrument(rel, args, timeout=3600):
                 "the instrument %s needs %s, which this environment does not "
                 "have" % (rel, missing),
                 _install_hint(missing)))
+        if tail:
+            hint = "Its own last lines:\n%s" % tail
+        else:
+            sig_note = (
+                " (terminated by signal %d)" % (-p.returncode)
+                if p.returncode < 0 else ""
+            )
+            hint = (
+                "The instrument produced no stdout/stderr%s (possible OOM "
+                "kill, watchdog termination, or hard crash). Run directly to "
+                "inspect: %s %s" % (sig_note, sys.executable, tool_path(rel))
+            )
         _raise(MeasureError(
             "INSTRUMENT_FAILED",
             "%s exited %d" % (rel, p.returncode),
-            "Its own last lines:\n%s" % tail))
+            hint))
     return out, err
+
+
+def _read_instrument_json(path, label, rel):
+    """Read and decode a JSON output file produced by an instrument."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "%s wrote unreadable or invalid JSON: %s" % (label, exc),
+            "The instrument exited 0 without producing valid JSON at %s; "
+            "run %s directly to inspect its output." % (path, rel)))
+    if not isinstance(doc, dict):
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "%s JSON root is not an object" % label,
+            "Its output shape changed under this server; run %s directly."
+            % rel))
+    return doc
 
 
 # The four that LIGHT carries and the four it does not, kept beside the hint
@@ -530,14 +569,16 @@ def mesh_stats(
                defaults are the character subject's and the payload echoes
                what actually ran
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     if profile:
+        profile = os.path.abspath(profile)
         _need_file(profile, "the subject profile",
                    "Pass a profiles/*.json path, or omit for the defaults.")
         args += ["--profile", profile]
-        params["profile"] = os.path.abspath(profile)
+        params["profile"] = profile
     for name, val in (("crop", crop), ("crop-res", crop_res),
                       ("bound", bound), ("grid", grid)):
         if val is not None:
@@ -553,7 +594,20 @@ def mesh_stats(
             "Its output shape changed under this server; run it directly."))
     blob_text = "\n".join(lines[starts[-1]:])
     end = blob_text.rfind("}")
-    blob = json.loads(blob_text[:end + 1])
+    if end < 0:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats printed an unterminated JSON blob",
+            "Its output shape changed under this server; run it directly."))
+    try:
+        blob = json.loads(blob_text[:end + 1])
+    except ValueError as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats printed invalid JSON: %s" % exc,
+            "Its output shape changed under this server; run it directly."))
+    if not isinstance(blob, dict):
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED", "mesh_stats JSON root is not an object",
+            "Its output shape changed under this server; run it directly."))
     if len(blob.get("meshes", [])) != 1:
         _raise(MeasureError(
             "INTERNAL",
@@ -605,9 +659,10 @@ def mesh_topology(
            optional overrides; the instrument derives its windows from THIS
            mesh's own extent and the payload echoes what actually ran
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     for name, val in (("slab", slab), ("face-deg", face_deg),
                       ("sections", sections),
                       ("section-window", section_window),
@@ -620,8 +675,8 @@ def mesh_topology(
     try:
         out, _ = run_instrument("diagnostics/e14_topology.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "mesh_topology",
+                                    "tools/diagnostics/e14_topology.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -688,6 +743,7 @@ def reach_ceiling(
            reported as a nested 'restricted' block inside the 'custom' row.
            Requires cams to be set - the restriction only applies there.
     """
+    prep = os.path.abspath(prep)
     _need_file(prep, "the prep directory",
                "Pass the bake-prep directory the route produced.")
     for member in ("meta.json", "mask.npy", "pos.npy", "nor.npy",
@@ -696,8 +752,23 @@ def reach_ceiling(
                    "prep member %s" % member,
                    "reach_ceiling reads the full bake-prep; this file is "
                    "part of its contract.")
-    with open(os.path.join(prep, "meta.json"), encoding="utf-8") as fh:
-        meta = json.load(fh)
+    meta_path = os.path.join(prep, "meta.json")
+    try:
+        with open(meta_path, encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError) as exc:
+        _raise(MeasureError(
+            "PRECONDITION_MISSING",
+            "meta.json at %s is unreadable or invalid JSON: %s"
+            % (meta_path, exc),
+            "Repair or regenerate the bake-prep directory so meta.json is "
+            "valid JSON."))
+    if not isinstance(meta, dict):
+        _raise(MeasureError(
+            "PRECONDITION_MISSING",
+            "meta.json at %s is not a JSON object" % meta_path,
+            "Repair or regenerate the bake-prep directory so meta.json is "
+            "a JSON object."))
     missing = [k for k in ("res", "lo", "hi", "maxabs", "crop", "crop_res")
                if k not in meta]
     if missing:
@@ -707,11 +778,12 @@ def reach_ceiling(
             "The ceiling needs the head-band crop keys; a prep written "
             "before they existed cannot answer the head/body split."))
     if restrict_mask:
+        restrict_mask = os.path.abspath(restrict_mask)
         _need_file(restrict_mask, "the restrict-mask file",
                    "Pass a .npy boolean array over this prep's own "
                    "valid-texel population.")
 
-    params = {"prep": os.path.abspath(prep), "sets": sets}
+    params = {"prep": prep, "sets": sets}
     args = ["--prep", prep, "--sets", sets]
     for name, val in (("facing-min", facing_min),
                       ("head-facing-min", head_facing_min),
@@ -727,14 +799,14 @@ def reach_ceiling(
         params["cams"] = cams
     if restrict_mask:
         args += ["--restrict-mask", restrict_mask]
-        params["restrict_mask"] = os.path.abspath(restrict_mask)
+        params["restrict_mask"] = restrict_mask
     fd, out_json = tempfile.mkstemp(suffix=".json", prefix="ceiling_")
     os.close(fd)
     try:
         out, _ = run_instrument("diagnostics/e08_ceiling.py",
                                 args + ["--out-json", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "reach_ceiling",
+                                    "tools/diagnostics/e08_ceiling.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -785,6 +857,7 @@ def thin_extent_curve(
     artifacts for the eye, not payload numbers - run the tool directly for
     them.
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     if (region_a is None) != (region_b is None):
         _raise(MeasureError(
@@ -792,7 +865,7 @@ def thin_extent_curve(
             "The region is read off TWO orthogonal views or not at all - "
             "one rect cannot place a box in three dimensions."))
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     for name, val in (("aspect", aspect), ("margin", margin),
                       ("fit-axis", fit_axis), ("views", views), ("el", el),
                       ("values", values), ("region-a", region_a),
@@ -806,8 +879,8 @@ def thin_extent_curve(
     try:
         out, _ = run_instrument("diagnostics/e12_thin_curve.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "thin_extent_curve",
+                                    "tools/diagnostics/e12_thin_curve.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -863,6 +936,7 @@ def offsurface_rate(
     seed, sample   the fixed-seed sample; defaults reproduce the recorded
              invocations
     """
+    prep = os.path.abspath(prep)
     _need_file(prep, "the prep directory",
                "Pass the bake-prep directory the route produced.")
     for member in ("meta.json", "mask.npy", "pos.npy", "prep_uv.glb"):
@@ -871,7 +945,7 @@ def offsurface_rate(
                    "offsurface_rate reads the bake-prep's position map "
                    "against its mesh; this file is part of that contract.")
     args = ["--prep", prep]
-    params = {"prep": os.path.abspath(prep)}
+    params = {"prep": prep}
     for name, val in (("aspect", aspect), ("margin", margin),
                       ("fit-axis", fit_axis), ("v-ext", v_ext),
                       ("sample", sample), ("seed", seed), ("label", label)):
@@ -883,8 +957,8 @@ def offsurface_rate(
     try:
         out, _ = run_instrument("diagnostics/e12_offsurface.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "offsurface_rate",
+                                    "tools/diagnostics/e12_offsurface.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -916,6 +990,109 @@ def offsurface_rate(
     return doc
 
 
+def _resolve_regions_spec(regions):
+    """Accept inline 'name:cx,cy,r;...' or a JSON file path, returning (cli_spec, param_val)."""
+    raw = regions.strip()
+    if not raw:
+        _raise(MeasureError(
+            "BAD_ARGUMENT", "regions spec is empty",
+            "Pass 'name:cx,cy,r;...' or a JSON region file path, or omit regions."))
+    if raw.lower().endswith(".json") or os.path.isfile(raw):
+        raw = os.path.abspath(raw)
+        _need_file(raw, "the regions JSON file",
+                   "Pass an existing region JSON file or an inline 'name:cx,cy,r;...' string.")
+        try:
+            with open(raw, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError) as exc:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "unreadable regions JSON %s: %s" % (raw, exc),
+                "Expected a JSON object {name: [cx, cy, r]} or list of "
+                "{name, cx, cy, r} entries."))
+        entries = []
+        if isinstance(data, dict):
+            for name, val in data.items():
+                if isinstance(val, (list, tuple)) and len(val) == 3:
+                    cx, cy, r = val
+                elif isinstance(val, dict):
+                    cx = val.get("cx", val.get("x"))
+                    cy = val.get("cy", val.get("y"))
+                    r = val.get("r", val.get("radius"))
+                else:
+                    _raise(MeasureError(
+                        "BAD_ARGUMENT", "invalid region entry for %r" % (name,),
+                        "Each region must specify [cx, cy, r] or {cx, cy, r}."))
+                entries.append((str(name), cx, cy, r))
+        elif isinstance(data, list):
+            for item in data:
+                if not isinstance(item, dict) or not item.get("name"):
+                    _raise(MeasureError(
+                        "BAD_ARGUMENT", "invalid region list item: %r" % (item,),
+                        "Each list item must be {name, cx, cy, r}."))
+                entries.append((
+                    str(item["name"]),
+                    item.get("cx", item.get("x")),
+                    item.get("cy", item.get("y")),
+                    item.get("r", item.get("radius")),
+                ))
+        else:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "regions JSON must be a dict or list",
+                "Expected {name: [cx, cy, r]} or [{name, cx, cy, r}]."))
+        if not entries:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "regions JSON contains no regions",
+                "Add at least one region or omit the regions argument."))
+        parts = []
+        for name, cx, cy, r in entries:
+            if not name or ":" in name or ";" in name:
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "invalid region name %r" % (name,),
+                    "Region names must be non-empty and exclude ':' and ';'."))
+            try:
+                cxf, cyf, rf = float(cx), float(cy), float(r)
+            except (TypeError, ValueError):
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "non-numeric coordinates for region %r" % (name,),
+                    "cx, cy, and r must be finite numbers with r > 0."))
+            if not (math.isfinite(cxf) and math.isfinite(cyf) and math.isfinite(rf) and rf > 0):
+                _raise(MeasureError(
+                    "BAD_ARGUMENT", "invalid coordinates for region %r" % (name,),
+                    "cx, cy, and r must be finite numbers with r > 0."))
+            parts.append("%s:%g,%g,%g" % (name, cxf, cyf, rf))
+        return ";".join(parts), os.path.abspath(raw)
+
+    parts = []
+    for tok in [s.strip() for s in raw.split(";") if s.strip()]:
+        if ":" not in tok:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid inline region spec %r" % (tok,),
+                "Use 'name:cx,cy,r;...' or pass an existing JSON region file path."))
+        name, rest = tok.split(":", 1)
+        coords = [c.strip() for c in rest.split(",")]
+        if not name.strip() or len(coords) != 3:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid inline region spec %r" % (tok,),
+                "Each region must have format 'name:cx,cy,r'."))
+        try:
+            cxf, cyf, rf = [float(c) for c in coords]
+        except ValueError:
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "non-numeric coordinates in region spec %r" % (tok,),
+                "cx, cy, and r must be finite numbers with r > 0."))
+        if not (math.isfinite(cxf) and math.isfinite(cyf) and math.isfinite(rf) and rf > 0):
+            _raise(MeasureError(
+                "BAD_ARGUMENT", "invalid coordinates in region spec %r" % (tok,),
+                "cx, cy, and r must be finite numbers with r > 0."))
+        parts.append("%s:%g,%g,%g" % (name.strip(), cxf, cyf, rf))
+    if not parts:
+        _raise(MeasureError(
+            "BAD_ARGUMENT", "regions spec names no regions",
+            "Use 'name:cx,cy,r;...' or pass an existing JSON region file path."))
+    spec_str = ";".join(parts)
+    return spec_str, spec_str
+
+
 @srv.tool(annotations=MEASURE_ANNOTATIONS)
 def texel_provenance(
     prep: Annotated[str, Field(description="Path to the bake-prep directory.")],
@@ -925,7 +1102,7 @@ def texel_provenance(
     facing_min: Annotated[float | None, Field(description="Optional surface-to-camera cosine floor override for replay.")] = None,
     edge_dist: Annotated[float | None, Field(description="Optional distance-transform peel threshold in pixels.")] = None,
     render: Annotated[str | None, Field(description="Optional head render path to sample through (writes claim.npy into state/; refused on sealed trees).")] = None,
-    regions: Annotated[str | None, Field(description="Optional region specification JSON path for per-region provenance breakdown.")] = None,
+    regions: Annotated[str | None, Field(description="Optional per-region breakdown spec: inline 'name:cx,cy,r;...' string or path to a JSON region file.")] = None,
     out_json: Annotated[str | None, Field(description="Optional output path to persist the raw provenance JSON.")] = None,
 ) -> dict:
     """Where did this pixel's colour come from - projected, synthesised, or
@@ -945,6 +1122,13 @@ def texel_provenance(
              claim.npy INTO state/ (the instrument's own contract), so it
              refuses when state is under the sealed recorded trees.
     """
+    prep = os.path.abspath(prep)
+    state = os.path.abspath(state)
+    stage1 = os.path.abspath(stage1)
+    if render:
+        render = os.path.abspath(render)
+    if out_json:
+        out_json = os.path.abspath(out_json)
     _need_file(prep, "the prep directory", "Pass the route's bake-prep.")
     _need_file(state, "the state directory", "Pass the brush state root.")
     base = os.path.splitext(stage1)[0]
@@ -960,6 +1144,13 @@ def texel_provenance(
                             "Pass the stroke order, e.g. "
                             "'y+045_e+00,y+315_e+00'."))
     for k in keys:
+        if ("/" in k or "\\" in k or ".." in k or "\x00" in k
+                or k in (".", "..") or os.path.splitdrive(k)[0]):
+            _raise(MeasureError(
+                "BAD_ARGUMENT",
+                "invalid job key in order: %r" % (k,),
+                "Job keys must be plain directory tokens without path "
+                "separators or '..' segments."))
         jdir = os.path.join(state, "job_" + k)
         for member in ("cam.json", "inpainted.png", "mask.png"):
             _need_file(os.path.join(jdir, member),
@@ -970,14 +1161,19 @@ def texel_provenance(
         _raise(MeasureError(
             "SEALED_TREE",
             "the --render path writes claim.npy into %s, which is under the "
-            "sealed recorded trees (%s)" % (os.path.abspath(state),
-                                            sealed_root()),
+            "sealed recorded trees (%s)" % (state, sealed_root()),
             "The recorded trees are citable-only with no revert; copy the "
             "state to scratch (the harness's copy_state pattern) and point "
             "this tool at the copy."))
+    if out_json and under_sealed_root(out_json):
+        _raise(MeasureError(
+            "SEALED_TREE",
+            "out_json targets %s, which is under the sealed recorded trees "
+            "(%s)" % (out_json, sealed_root()),
+            "The recorded trees are citable-only; direct out_json to a "
+            "scratch or output directory outside FACET_ASSETS."))
 
-    params = {"prep": os.path.abspath(prep),
-              "state": os.path.abspath(state), "order": order}
+    params = {"prep": prep, "state": state, "order": order}
     args = ["--prep", prep, "--state", state, "--stage1", stage1,
             "--order", order]
     for name, val in (("facing-min", facing_min), ("edge-dist", edge_dist)):
@@ -987,13 +1183,14 @@ def texel_provenance(
     if render:
         _need_file(render, "the head render", "Pass the render to sample.")
         args += ["--render", render]
-        params["render"] = os.path.abspath(render)
+        params["render"] = render
     if regions:
-        args += ["--regions", regions]
-        params["regions"] = regions
+        reg_cli, reg_param = _resolve_regions_spec(regions)
+        args += ["--regions", reg_cli]
+        params["regions"] = reg_param
     if out_json:
         args += ["--out-json", out_json]
-        params["out_json"] = os.path.abspath(out_json)
+        params["out_json"] = out_json
     out, _ = run_instrument("diagnostics/texel_provenance.py", args)
 
     # the census, parsed against pinned print sites (tests run a REAL replay
@@ -1052,8 +1249,17 @@ def texel_provenance(
     census["valid_texels"] = total
     census["twins_largest_component"] = lcc["twins"]
     census["dilation_largest_component"] = lcc["dilation"]
+    lcc_strokes = lcc.get("strokes", {})
     for row in census["strokes"]:
-        row["largest_component"] = lcc.get("strokes", {}).get(row["stroke"])
+        if row["stroke"] not in lcc_strokes:
+            _raise(MeasureError(
+                "INSTRUMENT_FAILED",
+                "texel_provenance printed no largest-component line for "
+                "stroke %d (%s)" % (row["stroke"], row["key"]),
+                "The census and largest-component blocks disagreed on stroke "
+                "coverage; run the instrument directly and update the pinned "
+                "patterns WITH their tests."))
+        row["largest_component"] = lcc_strokes[row["stroke"]]
 
     ratios = {"census.*": {
         "numerator": "the class's texel count",
@@ -1112,13 +1318,15 @@ def anchor_check(
     dE diagnostics, and the shape CARRIED as a grid, never reduced to an
     invented uniformity score).
     """
+    a = os.path.abspath(a)
+    b = os.path.abspath(b)
     _need_file(a, "the recorded artifact",
                "Pass the recorded output this check re-verifies.")
     _need_file(b, "the candidate re-production",
                "Pass the artifact your own replay produced; this tool "
                "compares, it does not run recipes.")
     args = ["--a", a, "--b", b]
-    params = {"a": os.path.abspath(a), "b": os.path.abspath(b)}
+    params = {"a": a, "b": b}
     if grid is not None:
         args += ["--grid", str(grid)]
         params["grid"] = grid
@@ -1127,8 +1335,8 @@ def anchor_check(
     try:
         out, _ = run_instrument("verify/anchor_compare.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "anchor_check",
+                                    "tools/verify/anchor_compare.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -1230,14 +1438,18 @@ def measure_report(
                 "spec's identity law."))
 
         def leaves(d, prefix=""):
-            for k, v in d.items():
-                if k == "measure":
-                    continue
-                p = "%s.%s" % (prefix, k) if prefix else str(k)
-                if isinstance(v, dict):
+            if isinstance(d, dict):
+                for k, v in d.items():
+                    if not prefix and k == "measure":
+                        continue
+                    p = "%s.%s" % (prefix, k) if prefix else str(k)
                     yield from leaves(v, p)
-                elif isinstance(v, (int, float)) and not isinstance(v, bool):
-                    yield p, v
+            elif isinstance(d, list):
+                for idx, v in enumerate(d):
+                    p = "%s[%d]" % (prefix, idx)
+                    yield from leaves(v, p)
+            elif isinstance(d, (int, float)) and not isinstance(d, bool):
+                yield prefix, d
 
         lvals = dict(leaves(left))
         rvals = dict(leaves(right))
@@ -1267,20 +1479,49 @@ def measure_report(
                 "The error column's denominator is the exact silhouette; "
                 "pass masks, or no_error=true to drop the column AND its "
                 "statistics."))
+        sheet_paths = {
+            k: os.path.abspath(sheet[k])
+            for k in ("twins", "asset", "prov", "out")
+        }
+        if not no_error:
+            sheet_paths["masks"] = os.path.abspath(sheet["masks"])
+        sheet_out_json = (
+            os.path.abspath(sheet["out_json"]) if sheet.get("out_json") else None
+        )
+        sheet_owner = (
+            os.path.abspath(sheet["owner"]) if sheet.get("owner") is not None else None
+        )
         for k in ("twins", "asset", "prov") + (() if no_error else ("masks",)):
-            _need_file(sheet[k], "sheet directory %r" % k,
+            _need_file(sheet_paths[k], "sheet directory %r" % k,
                        "Every panel directory must exist.")
-        args = ["--twins", sheet["twins"], "--asset", sheet["asset"],
-                "--prov", sheet["prov"], "--out", sheet["out"],
+        if under_sealed_root(sheet_paths["out"]):
+            _raise(MeasureError(
+                "SEALED_TREE",
+                "sheet['out'] targets %s, which is under the sealed recorded "
+                "trees (%s)" % (sheet_paths["out"], sealed_root()),
+                "The recorded trees are citable-only; write the sheet PNG "
+                "outside FACET_ASSETS."))
+        if sheet_out_json and under_sealed_root(sheet_out_json):
+            _raise(MeasureError(
+                "SEALED_TREE",
+                "sheet['out_json'] targets %s, which is under the sealed "
+                "recorded trees (%s)" % (sheet_out_json, sealed_root()),
+                "The recorded trees are citable-only; write out_json outside "
+                "FACET_ASSETS."))
+        args = ["--twins", sheet_paths["twins"], "--asset", sheet_paths["asset"],
+                "--prov", sheet_paths["prov"], "--out", sheet_paths["out"],
                 "--views", str(sheet.get("views", "4,5,6"))]
-        params = {k: sheet[k] for k in ("twins", "asset", "prov", "out")}
+        params = {k: sheet_paths[k]
+                  for k in ("twins", "asset", "prov", "out")}
         params["views"] = str(sheet.get("views", "4,5,6"))
         if not no_error:
-            args += ["--masks", sheet["masks"]]
-            params["masks"] = sheet["masks"]
+            args += ["--masks", sheet_paths["masks"]]
+            params["masks"] = sheet_paths["masks"]
         scratch_json = None
-        out_json = sheet.get("out_json")
-        if not out_json:
+        out_json = sheet_out_json
+        if out_json:
+            params["out_json"] = out_json
+        else:
             fd, scratch_json = tempfile.mkstemp(suffix=".json",
                                                 prefix="sheet_")
             os.close(fd)
@@ -1289,8 +1530,9 @@ def measure_report(
         for name in ("owner", "mask_tag", "ref_pattern", "asset_pattern",
                      "prov_pattern", "owner_pattern", "crop"):
             if sheet.get(name) is not None:
-                args += ["--%s" % name.replace("_", "-"), str(sheet[name])]
-                params[name] = sheet[name]
+                val = sheet_owner if name == "owner" else sheet[name]
+                args += ["--%s" % name.replace("_", "-"), str(val)]
+                params[name] = val
         if no_error:
             args += ["--no-error"]
             params["no_error"] = True
@@ -1301,12 +1543,19 @@ def measure_report(
             text, _ = run_instrument("verify/gate1_sheet.py", args)
             stats = {}
             if os.path.exists(out_json):
-                with open(out_json, encoding="utf-8") as fh:
-                    stats = json.load(fh)
+                try:
+                    with open(out_json, encoding="utf-8") as fh:
+                        stats = json.load(fh)
+                except (OSError, ValueError) as exc:
+                    _raise(MeasureError(
+                        "INSTRUMENT_FAILED",
+                        "gate1_sheet wrote invalid JSON: %s" % exc,
+                        "Run gate1_sheet.py directly to inspect its output."))
         finally:
             if scratch_json and os.path.exists(scratch_json):
                 os.remove(scratch_json)
-        out["sheet"] = {"path": os.path.abspath(sheet["out"]),
+        stats, nan_paths = _sanitize_nan(stats)
+        out["sheet"] = {"path": sheet_paths["out"],
                         "stats": stats,
                         "transcript": [ln for ln in text.splitlines()
                                        if ln.startswith("[sheet]")]}
@@ -1319,7 +1568,8 @@ def measure_report(
                 "sheet.stats.*.pct_over_*": {
                 "numerator": "silhouette pixels over the dE threshold",
                 "denominator": "figure_px (per view, in this payload)"}},
-            warnings=warning_lines(text))
+            warnings=warning_lines(text),
+            nan_paths=nan_paths)
 
     out["measure"] = sheet_env or envelope(
         "measure_report", None,
@@ -1348,6 +1598,106 @@ WRAPPED = {
     "measure_report": "tools/verify/gate1_sheet.py",
 }
 
+_OPEN3D_TOOLS = frozenset((
+    "reach_ceiling",
+    "thin_extent_curve",
+    "offsurface_rate",
+    "texel_provenance",
+))
+
+
+def self_check_report():
+    """Inspect wrapped instruments and runtime dependencies without stdio."""
+    light_deps = {
+        mod: importlib.util.find_spec(mod) is not None
+        for mod in _LIGHT_MODULES
+    }
+    light_ok = all(light_deps.values())
+    open3d_available = importlib.util.find_spec("open3d") is not None
+    missing_light = [m for m, present in light_deps.items() if not present]
+
+    instruments = {}
+    missing_scripts = []
+    tools_ready = 0
+    for name in TOOL_ORDER:
+        rel = WRAPPED[name]
+        resolved = tool_path(rel)
+        exists = os.path.isfile(resolved)
+        sha256 = _sha256_file(resolved) if exists else None
+        needs_open3d = name in _OPEN3D_TOOLS
+        missing_deps = list(missing_light)
+        if needs_open3d and not open3d_available:
+            missing_deps.append("open3d")
+        if not exists:
+            missing_scripts.append(rel)
+            status = "missing_instrument"
+            hint = "Reinstall facet-mcp or run from a complete checkout containing %s." % rel
+        elif missing_deps:
+            status = "missing_dependency"
+            hint = _install_hint(missing_deps[0])
+        else:
+            status = "runnable"
+            hint = None
+            tools_ready += 1
+        instruments[name] = {
+            "path": rel,
+            "resolved_path": resolved,
+            "exists": exists,
+            "sha256": sha256,
+            "requires_open3d": needs_open3d,
+            "status": status,
+            "missing_deps": missing_deps,
+            "hint": hint,
+        }
+
+    ok = light_ok and not missing_scripts
+    return {
+        "tool": SERVER_NAME,
+        "version": MEASURE_VERSION,
+        "python_version": "%d.%d.%d" % sys.version_info[:3],
+        "tier": "measure-full" if open3d_available else "measure",
+        "open3d_available": open3d_available,
+        "light_deps": light_deps,
+        "light_deps_available": light_ok,
+        "tools_ready": tools_ready,
+        "runnable_count": tools_ready,
+        "tools_total": len(TOOL_ORDER),
+        "sealed_root": sealed_root(),
+        "instruments": instruments,
+        "missing_instruments": missing_scripts,
+        "ok": ok,
+    }
+
+
+def _run_self_check(as_json=False):
+    report = self_check_report()
+    if as_json:
+        print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
+    else:
+        print("%s %s (python %s, tier=%s)" % (
+            report["tool"], report["version"],
+            report["python_version"], report["tier"]))
+        print("open3d_available: %s" % ("true" if report["open3d_available"] else "false"))
+        print("tools_ready: %d/%d" % (report["tools_ready"], report["tools_total"]))
+        print("sealed_root: %s" % report["sealed_root"])
+        for name in TOOL_ORDER:
+            info = report["instruments"][name]
+            digest = info["sha256"][:12] if info["sha256"] else "missing"
+            print("  %-18s %-19s sha256=%s  %s" % (
+                name, info["status"], digest, info["path"]))
+            if info["hint"]:
+                print("  %-18s   hint: %s" % ("", info["hint"]))
+    if not report["ok"]:
+        reasons = []
+        if report["missing_instruments"]:
+            reasons.append("missing instrument(s): %s" % ", ".join(report["missing_instruments"]))
+        missing_light = [m for m, present in report["light_deps"].items() if not present]
+        if missing_light:
+            reasons.append("missing core dep(s): %s" % ", ".join(missing_light))
+        sys.stderr.write("ANDON: facet-measure self-check refused (%s)\n" % "; ".join(reasons))
+        return facet_index.EXIT_REFUSED
+    return facet_index.EXIT_OK
+
 
 def _print_tools():
     """The surface, printable without a client. ASCII on every print path."""
@@ -1357,7 +1707,12 @@ def _print_tools():
     print("sealed recorded trees: %s ($%s)" % (sealed_root(), ASSETS_ENV))
     for name in TOOL_ORDER:
         fn = globals()[name]
-        head = (fn.__doc__ or "").strip().splitlines()[0]
+        first_para = []
+        for ln in (fn.__doc__ or "").strip().splitlines():
+            if not ln.strip():
+                break
+            first_para.append(ln.strip())
+        head = " ".join(first_para)
         wrapped = WRAPPED[name] or "REFUSES - no in-scope instrument"
         print("  %-18s %s" % (name, head))
         print("  %-18s   wraps: %s" % ("", wrapped))
@@ -1373,11 +1728,23 @@ def _main(argv=None):
     ap = facet_index.ContractParser(
         description="the mesh/texture measurement MCP server over facet's "
                     "instruments")
+    ap.add_argument("--version", action="store_true",
+                    help="print server version and exit")
+    ap.add_argument("--self-check", action="store_true",
+                    help="check wrapped instruments and dependencies without "
+                         "starting stdio")
+    ap.add_argument("--json", action="store_true",
+                    help="format --self-check output as JSON")
     ap.add_argument("--print-tools", action="store_true",
                     help="print the tool surface and exit; no server, no "
                          "client")
     ap.add_argument("--debug", action="store_true", help=facet_index.DEBUG_HELP)
     args = ap.parse_args(argv)
+    if args.version:
+        print("%s %s" % (SERVER_NAME, MEASURE_VERSION))
+        return facet_index.EXIT_OK
+    if args.self_check:
+        return _run_self_check(as_json=args.json)
     if args.print_tools:
         return _print_tools()
     srv.run("stdio")

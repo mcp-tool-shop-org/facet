@@ -159,7 +159,7 @@ def test_t62_the_recorded_invocation_form_still_answers(rel):
 
 
 def test_t62_the_instrument_directories_need_no_init_py():
-    """⚑ THE ASSERTION IS UNCHANGED AND ITS REASON IS REWRITTEN, 2026-08-09.
+    """[FLAG] THE ASSERTION IS UNCHANGED AND ITS REASON IS REWRITTEN, 2026-08-09.
 
     This test used to hold the PRE-PACKAGING state and said: *if `__init__.py`
     appears, the packaging decision was made and this file's claims need
