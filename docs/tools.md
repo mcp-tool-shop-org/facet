@@ -4,6 +4,17 @@
 artifact a human looked at. Moved off the [README](../README.md) by the E19
 treatment; the content is unchanged.*
 
+## Quick task routing
+
+| task / question | top-level entry point(s) | section |
+|---|---|---|
+| Query, build, or verify the decision-record index and MCP server | `tools/facet_index.py`, `tools/record_mcp.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Run numeric 3D mesh/texture comparators or seed-explicit reconstruction | `tools/measure_mcp.py`, `tools/reconstruct_mesh.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Gate surface-keyed canon fixtures or inspect instrument coverage | `tools/canon_gate.py`, `tools/instrument_census.py` | [Record, MCP, canon, and census tools](#record-mcp-canon-and-census-tools) |
+| Auto-rig, rename skeletons, pose, append wings, or lock rigid armor | `tools/unirig_local.py`, `tools/rig_anatomy.py`, `tools/pose_rig.py`, `tools/wing_rig_append.py`, `tools/rigid_armor_weights.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+| Pack, calibrate, or delight GLB PBR textures | `tools/pbr_material_pack.py`, `tools/pbr_calibrate.py`, `tools/albedo_delight.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+| Run preflight, backend taint guard, CuMesh safety, or stack audits | `tools/charter_preflight.py`, `tools/character_backends.py`, `tools/cumesh_preflight.py`, `tools/pipeline_stack_audit.py` | [Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)](#local-rigging-decimation-preflight-and-pbr-toolchain-v090v0121) |
+
 ---
 
 <!-- Moved out of README.md by the E19 treatment, 2026-08-08, at the Director's

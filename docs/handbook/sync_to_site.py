@@ -113,19 +113,29 @@ def render(name):
     body = raw_body[h1_match.end():] if h1_match else raw_body
 
     rules = rewrites_for(name)
-    # Scan the SOURCE for repo-relative links no rule handles, before rewriting —
-    # scanning afterwards would flag the rules' own output (`../profiles/`), which is
-    # the "guard that fires on a correct input" this repo has already paid for once.
+    # Scan the SOURCE for repo-relative links before rewriting — scanning afterwards
+    # would flag the rules' own output (`../profiles/`), which is the "guard that
+    # fires on a correct input" this repo has already paid for once. Check both
+    # that a rewrite rule exists AND that the repo-relative target exists on disk.
     stray = []
-    for m in re.finditer(r"\]\(([^)#][^)]*)\)", body):
+    missing = []
+    repo_real = os.path.abspath(REPO)
+    for m in re.finditer(r"\]\(([^)#]+)(?:#[^)]*)?\)", body):
         link = m.group(0)
         target = m.group(1)
         if target.startswith(("http://", "https://", "mailto:", "data:")):
             continue
-        if any(pat.match(link) for pat, _ in rules):
-            continue
         line_no = line_offset + body.count("\n", 0, m.start()) + 1
-        stray.append((line_no, link))
+        if not any(pat.match(link) for pat, _ in rules):
+            stray.append((line_no, link))
+            continue
+        fs_target = os.path.abspath(os.path.join(SRC, target))
+        try:
+            in_repo = os.path.commonpath([repo_real, fs_target]) == repo_real
+        except ValueError:
+            in_repo = False
+        if not in_repo or not os.path.exists(fs_target):
+            missing.append((line_no, target))
     if stray:
         first = ", ".join("handbook/%s.md:%d %s" % (name, ln, lk) for ln, lk in stray[:3])
         raise SystemExit(
@@ -134,6 +144,14 @@ def render(name):
             "docs/handbook/sync_to_site.py (or fix the target if it is a typo). First %d: %s"
             % (name, len(stray), min(3, len(stray)), first)
         )
+    if missing:
+        first = ", ".join("handbook/%s.md:%d -> %s" % (name, ln, tgt) for ln, tgt in missing[:5])
+        sys.stderr.write(
+            "ANDON: %s.md carries %d broken relative link(s) — target does not exist under "
+            "%s. Fix the target path or remove the link before syncing. First %d: %s\n"
+            % (name, len(missing), repo_real, min(5, len(missing)), first)
+        )
+        raise SystemExit(4)
 
     for pat, rep in rules:
         body = pat.sub(rep, body)
