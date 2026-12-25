@@ -40,10 +40,20 @@ SUBJECTS = [
     ("longsword", "facet_next/E14_strokes/export/turnaround", "y+000_e+00", "E14 Ruling 32"),
 ]
 
-GROUND = (19, 19, 24, 255)      # near-black, matches the org's dark landing pages
-RULE   = (58, 58, 70, 255)
-WORD   = (233, 233, 240, 255)
-SUB    = (138, 138, 155, 255)
+GROUND  = (19, 19, 24, 255)     # #131318 near-black, matches the org's dark landing pages
+CARD    = (26, 26, 34, 255)     # #1a1a22 subtle inner quadrant lift for dark silhouettes
+BORDER  = (39, 39, 50, 255)     # #272732 1 px card border
+RULE    = (58, 58, 70, 255)
+WORD    = (233, 233, 240, 255)
+SUB     = (138, 138, 155, 255)
+CAPTION = (156, 163, 175, 255)  # #9ca3af muted warm grey for quadrant captions
+
+LABELS = {
+    "galleon":   "Galleon",
+    "dragon":    "Dragon",
+    "character": "Character (W3)",
+    "longsword": "Longsword",
+}
 
 FONT_BOLD_CANDIDATES = [
     r"C:\Windows\Fonts\segoeuib.ttf",
@@ -142,26 +152,45 @@ def fit(img, box):
 
 def build(root, size, wordmark=True, font_bold=None, font_reg=None):
     W = H = size
-    pad = int(size * 0.038)
-    band = int(size * 0.150) if wordmark else 0
+    pad = int(size * 0.032)
+    band = int(size * 0.168) if wordmark else 0
     cell = ((W - pad * 3) // 2, (H - band - pad * 3) // 2)
+    inset = max(10, int(size * 0.014))
+    cap_h = max(24, int(size * 0.030))
+    radius = max(4, size // 130)
 
     canvas = Image.new("RGBA", (W, H), GROUND)
+    d = ImageDraw.Draw(canvas)
+    f_cap = load_font(FONT_REG_CANDIDATES, max(12, int(size * 0.017)), override=font_reg)
+    f_cam = load_font(FONT_REG_CANDIDATES, max(10, int(size * 0.014)), override=font_reg)
     prov = []
     for i, (name, rel, yaw, ruling) in enumerate(SUBJECTS):
-        tile = fit(cut(root, rel, yaw), cell)
-        cx = pad + (i % 2) * (cell[0] + pad) + (cell[0] - tile.width) // 2
-        cy = pad + (i // 2) * (cell[1] + pad) + (cell[1] - tile.height) // 2
+        qx = pad + (i % 2) * (cell[0] + pad)
+        qy = pad + (i // 2) * (cell[1] + pad)
+        d.rounded_rectangle(
+            [(qx, qy), (qx + cell[0] - 1, qy + cell[1] - 1)],
+            radius=radius,
+            fill=CARD,
+            outline=BORDER,
+            width=1,
+        )
+        art_box = (cell[0] - inset * 2, cell[1] - inset * 2 - cap_h)
+        tile = fit(cut(root, rel, yaw), art_box)
+        cx = qx + inset + (art_box[0] - tile.width) // 2
+        cy = qy + inset + (art_box[1] - tile.height) // 2
         canvas.alpha_composite(tile, (cx, cy))
+        cap_y = qy + cell[1] - cap_h // 2 - max(1, size // 530)
+        label = LABELS.get(name, name)
+        d.text((qx + inset, cap_y), label, font=f_cap, fill=CAPTION, anchor="lm")
+        d.text((qx + cell[0] - inset, cap_y), yaw, font=f_cam, fill=SUB, anchor="rm")
         prov.append({"subject": name, "camera": yaw, "tree": rel, "accepted_at": ruling})
 
     if wordmark:
-        d = ImageDraw.Draw(canvas)
-        y0 = H - band - pad // 2
+        y0 = H - band
         d.line([(pad, y0), (W - pad, y0)], fill=RULE, width=max(1, size // 700))
-        f1 = load_font(FONT_BOLD_CANDIDATES, int(size * 0.088), override=font_bold)
-        f2 = load_font(FONT_REG_CANDIDATES, int(size * 0.035), override=font_reg)
-        d.text((W // 2, y0 + int(band * 0.36)), "facet", font=f1, fill=WORD, anchor="mm")
+        f1 = load_font(FONT_BOLD_CANDIDATES, int(size * 0.075), override=font_bold)
+        f2 = load_font(FONT_REG_CANDIDATES, int(size * 0.032), override=font_reg)
+        d.text((W // 2, y0 + int(band * 0.34)), "facet", font=f1, fill=WORD, anchor="mm")
         d.text((W // 2, y0 + int(band * 0.75)),
                "styled 2D concept  \u2192  textured 3D asset",
                font=f2, fill=SUB, anchor="mm")

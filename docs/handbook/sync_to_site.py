@@ -13,7 +13,7 @@ treats it as current-state and gates on it), and everything under `site/` is
 staleness gate could not see its own handbook. Keeping the source under `docs/` keeps
 it gated; rendering into `site/` keeps it published.
 
-Site-only pages — `getting-started.md`, `reference.md`, `reading-the-record.md` —
+Site-only pages — `getting-started.md`, `reference.md`, `how-this-repo-is-run.md` —
 are authored directly in `site/` and are left alone. Only the four files in
 SYNCED below are overwritten.
 
