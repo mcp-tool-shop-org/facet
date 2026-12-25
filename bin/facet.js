@@ -2,8 +2,8 @@
 "use strict";
 
 // Pure JSON config - npm-launcher derives the asset names from convention:
-//   binary:    facet-0.12.2-linux-x64  /  facet-0.12.2-win-x64.exe
-//   checksums: checksums-0.12.2.txt
+//   binary:    facet-0.12.3-linux-x64  /  facet-0.12.3-win-x64.exe
+//   checksums: checksums-0.12.3.txt
 // It downloads from the GitHub Release for `tag`, verifies SHA256, caches, and
 // execs with argv passthrough.
 //
@@ -20,8 +20,8 @@ process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({
   toolName: "facet",
   owner: "mcp-tool-shop-org",
   repo: "facet",
-  version: "0.12.2",
-  tag: "v0.12.2",
+  version: "0.12.3",
+  tag: "v0.12.3",
 });
 
 try {

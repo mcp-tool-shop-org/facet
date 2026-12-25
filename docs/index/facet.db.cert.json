@@ -486,7 +486,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.12.2",
+ "server_version": "0.12.3",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -709,7 +709,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-25T04:51:58Z",
+ "verified_utc": "2026-12-25T07:25:39Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }
