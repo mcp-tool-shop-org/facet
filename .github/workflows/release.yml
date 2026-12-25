@@ -31,6 +31,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-dispatch:
+    name: Validate manual dispatch ref
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.mcp_registry_only && !startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Reject manual dispatch on non-tag ref
+        run: |
+          echo "::error::Manual Release workflow_dispatch on non-tag ref (${GITHUB_REF}) requires mcp_registry_only=true, or trigger from a vX.Y.Z tag."
+          exit 1
+
   # ---------------------------------------------------------------------------
   # The binaries npm-launcher downloads. Naming is LOCKED by its platform table
   # (src/platform.js): <tool>-<version>-<os>-<arch>[.exe], where win32 maps to
