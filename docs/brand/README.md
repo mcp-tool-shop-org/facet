@@ -23,7 +23,7 @@ dense export ships beside it and composited onto a flat ground.
 
 | quadrant | subject | camera | accepted |
 |---|---|---|---|
-| top-left | galleon | `y+030_e+00` | [E04 Ruling 29](../experiments/E04-ruling.md) — 2026-08-05 |
+| top-left | galleon | `y+030_e+00` | [E04 Ruling 28](../experiments/E04-ruling.md) — 2026-08-05 |
 | top-right | dragon | `y+045_e+00` | [E12 Ruling 28](../experiments/E12-ruling.md) — 2026-08-07 |
 | bottom-left | character (W3) | `y+030_e+00` | [E08 Amendment 35](../experiments/E08-ruling-gate0.md) — 2026-08-04 |
 | bottom-right | longsword | `y+000_e+00` | [E14 Ruling 32](../experiments/E14-ruling.md) — 2026-08-08 |
