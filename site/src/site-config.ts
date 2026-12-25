@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.12.3 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
+    badge: 'v0.12.4 · 4 clay-route assets · 7 Charter Worlds lanes + 478-pt Face & semantic_binding_v1 · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,10 +55,10 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane & character toolkit (v0.12.3)',
+      title: 'Charter Worlds 7-lane & character toolkit (v0.12.4)',
       subtitle:
-        'Seven local asset lanes plus v0.12.0–v0.12.3 license-clean character backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, dominant-shell cleanup, signed DC-wall/LSE geodesic skinning, --check-rig-deformation preflight, and PIPELINE_STACK.json + pipeline_stack_audit.py), dielectric PBR calibration, albedo delighting, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
-      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.3 result'],
+        'Seven local asset lanes plus v0.12.0–v0.12.4 license-clean character & semantic facial rigging backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, dominant-shell cleanup, signed DC-wall/LSE geodesic skinning, --check-rig-deformation & --check-face-rig Clauses F1–F6 preflight, semantic_binding_v1, 478-point LiteRT FaceMesh V2, Tier 1–3 FACS/oral rig, JALI FACE_PMBANK_v1, and PIPELINE_STACK.json + pipeline_stack_audit.py), dielectric PBR calibration, albedo delighting, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.4 result'],
       rows: [
         [
           'Architecture kit',
@@ -103,10 +103,10 @@ export const config: SiteConfig = {
           '3x2 neutral-HDRI PBR lookdev sheets + native 1024x1024 --closeup-out 1:1 inspection renders with *_COL hidden, cavity-shaded clay, and 8/8 blind AI Studio Carbon audit PASS (8.51/10 mean)',
         ],
         [
-          'Character backends & preflight',
-          'hero_character (v0.12.0–v0.12.3)',
-          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
-          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard, NC stacks refused); dominant-shell cleanup; signed DC-wall/LSE geodesic skinning; --check-rig-deformation preflight; dielectric roughness calibration (p50 0.52->0.80); delighting; 5-fix Blackwell sm_120 CuMesh & PIPELINE_STACK.json live drift preflight',
+          'Character backends, 478-pt face & preflight',
+          'hero_character / semantic_binding_v1 (v0.12.0–v0.12.4)',
+          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, semantic_binding.py, face_landmarks_478.py, face_muscle_rig.py, semantic_asset_adapters.py, face_mocap_bake.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
+          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard); signed DC-wall/LSE geodesic skinning; direct LiteRT 478-pt + 52-ch HUND FaceMesh V2 (0.00000000 submodel delta); Tier 1–3 FACS/oral rig (Clauses F1–F6, Blender 5.2 slotted-action verified); 4 non-human semantic adapters; 60 Hz JALI + 1,200 B FACE_PMBANK_v1; PIPELINE_STACK.json drift preflight',
         ],
       ],
     },
@@ -171,7 +171,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1592 tests passing at two seats’ hands, with paths-gated CI on the 1535 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1592 tests collected across two tiers, with paths-gated CI on the 1535 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

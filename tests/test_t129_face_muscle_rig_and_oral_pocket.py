@@ -383,7 +383,10 @@ def test_t129_stage2_tier1_double_wall_preflight_clauses_f1_to_f5_and_refusals(t
     assert fr["ok"] is True
     assert fr["clause_f2_stomion_parting"]["morph_only_gain_m"] > 0.005
     assert fr["clause_f2_stomion_parting"]["jaw_only_30deg_gain_m"] > 0.002
+    assert fr["clause_f4_seam_lock"]["seam_world_gap_status"] == "MEASURED"
+    assert fr["clause_f4_seam_lock"]["neck_locked_vertex_count"] > 0
     assert fr["clause_f4_seam_lock"]["max_seam_morph_delta_m"] == 0.0
+    assert fr["clause_f4_seam_lock"]["max_seam_world_gap_m"] is not None
     assert fr["clause_f4_seam_lock"]["max_seam_world_gap_m"] <= 1e-5
     assert fr["clause_f5_dc_wall_lockstep"]["status"] == "MEASURED"
     assert fr["clause_f5_dc_wall_lockstep"]["max_dc_morph_diff_m"] == 0.0
@@ -395,6 +398,17 @@ def test_t129_stage2_tier1_double_wall_preflight_clauses_f1_to_f5_and_refusals(t
     cert_sw = cp.run_preflight(out_sw, "hero_face_hands", skip_mesh_integrity=True, check_face_rig=True)
     assert cert_sw["face_rig"]["clause_f5_dc_wall_lockstep"]["status"] == "UNMEASURED"
     assert cert_sw["face_rig"]["clause_f5_dc_wall_lockstep"]["pair_count"] == 0
+
+    # Unsplit head mesh (seam_pair_count == 0) reports Clause F4 world-gap as NOT_APPLICABLE_PRE_SPLIT (None), never 0.0 m
+    out_nosplit = tmp_path / "hero_sw_nosplit_rigged.glb"
+    fmr.compile_face_muscle_rig(in_sw, out_glb_path=out_nosplit, binding_doc=bdoc_sw, split_head_mesh=False)
+    cert_nosplit = cp.run_preflight(out_nosplit, "hero_face_hands", skip_mesh_integrity=True, check_face_rig=True)
+    f4_ns = cert_nosplit["face_rig"]["clause_f4_seam_lock"]
+    assert f4_ns["seam_pair_count"] == 0
+    assert f4_ns["seam_world_gap_status"] == "NOT_APPLICABLE_PRE_SPLIT"
+    assert f4_ns["max_seam_world_gap_m"] is None
+    assert f4_ns["neck_locked_vertex_count"] > 0
+    assert f4_ns["max_seam_morph_delta_m"] == 0.0
 
     # Negative Control 1 (Clause F2/F3): Legacy hand_face_rig (unweighted jaw + frown = -0.85*smile) MUST refuse!
     leg_glb = tmp_path / "legacy_rig.glb"

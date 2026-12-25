@@ -1,18 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit ac7be21 by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit a8ff505 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (505 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (506 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (fd7b708)
+## What changed since 2026-12-25 (ac7be21)
 
-- LICENSE is now also read by tests/test_t128_semantic_binding_and_478.py.
-- NOTICE is now read by pyproject.toml and tests/test_t128_semantic_binding_and_478.py.
-- PIPELINE_STACK.json is now also read by docs/experiments/E74-semantic-face-478-report.md.
-- And 3 more new writers and readers of places.
-- 2 files added and 30 changed content, across 5 parts.
+Nothing structural changed since 2026-12-25; 1 file added and 26 changed content.
 
 ## What comes in
 

@@ -126,11 +126,19 @@ def test_t131_jali_order_invariance_3d_stomion_closure_correctives_and_pmbank_ro
     assert float(sp_warden["mouth_close"][pbm_frame]) >= float(sp_warden["jaw_open"][pbm_frame])
     assert float(sp_warden["jaw_open"][aa_frame]) > float(sp_drell["jaw_open"][aa_frame]) * 1.4
 
-    # True piecewise trajectory path-length ratio >= 1.15 AND Pearson r correlation
+    # Closed rest-to-rest loop (start == end -> chord_len == 0) MUST refuse rather than inflating path ratio; non-closed V-C-V span (AA->PBM->UW) > 1.25
     r_pearson = fmb.compute_trajectory_pearson_r(sp_warden["jaw_open"], sp_drell["jaw_open"])
     assert 0.85 <= r_pearson <= 1.0
-    r_pw_path = fmb.compute_piecewise_lip_path_ratio(sp_warden)
-    assert r_pw_path > 1.15
+    sp_closed = {
+        k: np.concatenate([np.zeros(1, dtype=np.float64), np.asarray(v, dtype=np.float64), np.zeros(1, dtype=np.float64)])
+        for k, v in sp_warden.items()
+        if k in ("jaw_open", "mouth_funnel", "mouth_stretch", "mouth_close")
+    }
+    with pytest.raises(SystemExit) as exc_closed:
+        fmb.compute_piecewise_lip_path_ratio(sp_closed)
+    assert exc_closed.value.code == 4
+    r_pw_path = fmb.compute_piecewise_lip_path_ratio(sp_warden, start_frame=aa_frame, end_frame=48)
+    assert 1.25 < r_pw_path < 10.0
 
     # All 4 quadratic correctives populate (corr_jaw_close, corr_jaw_funnel, corr_jaw_smile_l, corr_jaw_smile_r)
     q_probe = fmb.populate_quadratic_correctives(
@@ -214,13 +222,19 @@ def test_t131_jali_order_invariance_3d_stomion_closure_correctives_and_pmbank_ro
     eye_quats = hfr.read_accessor(doc_out, bin_out, eye_rot_acc)
     assert abs(float(eye_quats[0, 0])) > 0.08  # pitch around local X axis!
 
-    # Measure actual deformed 3D world-space stomion lip separation on the baked GLB
+    # Measure actual deformed 3D world-space stomion lip separation (vertical, Euclidean, and nearest central rim) + 3D V-C-V path ratio
     stomion_3d = fmb.measure_baked_glb_stomion_aperture_m(anim_glb)
     ap_mm = np.asarray(stomion_3d["aperture_y_m"], dtype=np.float64) * 1000.0
+    euc_mm = np.asarray(stomion_3d["aperture_euclidean_m"], dtype=np.float64) * 1000.0
+    rim_mm = np.asarray(stomion_3d["min_central_rim_distance_m"], dtype=np.float64) * 1000.0
     rest_mm = float(stomion_3d["rest_gap_y_m"]) * 1000.0
-    # At /AA/ (frame 13) 3D mouth opens significantly; at /PBM/ (frame 30) 3D lips return to bilabial contact seal!
     assert float(ap_mm[aa_frame]) > rest_mm + 6.0, (ap_mm[aa_frame], rest_mm)
     assert float(ap_mm[pbm_frame]) <= rest_mm + 1.5, (ap_mm[pbm_frame], rest_mm)
+    assert float(euc_mm[aa_frame]) >= float(ap_mm[aa_frame]) - 1e-6
+    assert float(rim_mm[aa_frame]) > float(rim_mm[pbm_frame]) + 4.0
+    vcv_3d = fmb.compute_3d_vcv_lip_path_ratio(stomion_3d, start_frame=aa_frame, end_frame=48)
+    assert vcv_3d["chord_length_m"] > 0.003
+    assert 1.15 < vcv_3d["path_ratio_3d"] < 12.0
 
 
 def test_t131_captured_performance_cli_neutral_subtraction_and_craniofacial_retarget(tmp_path: Path) -> None:
@@ -295,3 +309,42 @@ def test_t131_captured_performance_cli_neutral_subtraction_and_craniofacial_reta
 
     unp = fmb.unpack_face_pmbank_v1(out_pmbank.read_bytes())
     assert float(np.max(unp["tracks"]["jaw_open"])) > 0.40
+
+    # When rig-local LiteRT task bundle & portrait fixture are supplied, also exercise --capture-frames-dir image ingestion
+    import os
+    task_env = os.environ.get("FACET_FACE_LANDMARKER_TASK", "")
+    port_env = os.environ.get("FACET_PORTRAIT_FIXTURE", "")
+    if task_env and port_env and Path(task_env).is_file() and Path(port_env).is_file():
+        from PIL import Image
+        frames_dir = tmp_path / "portrait_seq"
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        base_im = np.asarray(Image.open(port_env).convert("RGB"), dtype=np.uint8)
+        for idx_f in range(8):
+            gain = 1.0 + 0.015 * math.sin(idx_f)
+            arr_f = np.clip(base_im.astype(np.float64) * gain, 0, 255).astype(np.uint8)
+            Image.fromarray(arr_f, mode="RGB").save(frames_dir / f"frame_{idx_f:03d}.png")
+        out_img_glb = tmp_path / "cap_frames_baked.glb"
+        res_img = subprocess.run(
+            [
+                sys.executable,
+                "-O",
+                str(TOOLS / "face_mocap_bake.py"),
+                "--glb",
+                str(rig_glb),
+                "--capture-frames-dir",
+                str(frames_dir),
+                "--task-bundle",
+                task_env,
+                "--neutral-frames",
+                "4",
+                "--out-glb",
+                str(out_img_glb),
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+            timeout=90,
+        )
+        assert res_img.returncode == 0, res_img.stderr + res_img.stdout
+        assert "FACE_MOCAP_BAKE_OK" in res_img.stdout and out_img_glb.is_file()

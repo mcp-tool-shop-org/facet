@@ -47,6 +47,7 @@ go through one provenance-hashed code path.
 ```bash
 npx -y @mcptoolshop/facet              # record index MCP/CLI; zero-prerequisite binary launcher
 pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-measure tools
+pip install "facet-mcp[face]"          # direct LiteRT 478-pt FaceMesh V2, Tier 1-3 FACS & JALI FACE_PMBANK_v1
 facet-measure --self-check --json      # check 8-of-8 Open3D tool readiness & SHA-256 hashes
 facet-mcp --self-check --json          # check four-leg index certificate without starting stdio
 ```
@@ -491,7 +492,7 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1592 passing at two seats' hands, with
+- **Tests ride the commit that touches the code** — 1592 collected across two tiers, with
   paths-gated CI on the 1535 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
@@ -515,12 +516,16 @@ next session read as established fact. Nothing in that loop was checkable.
 
 Every stage runs local and commercially clean: Pixal3D (MIT), TRELLIS.2 (MIT),
 VAST-AI/UniRig (MIT), SDXL (OpenRAIL++), MV-Adapter (open), open3d (Apache-2.0),
-spandrel (MIT), RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0,
+ai-edge-litert / MediaPipe FaceLandmarker V2 (Apache-2.0), spandrel (MIT),
+RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0–v0.12.4,
 `tools/character_backends.py` enforces this commercial-license matrix mechanically,
 paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
 `tools/albedo_delight.py` (frequency-separated delighting),
-`tools/rigid_armor_weights.py` (rigid plate skin stabilization), and
-`tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` spike/VRAM static preflight).
+`tools/rigid_armor_weights.py` (rigid plate & signed DC-wall geodesic skinning),
+`tools/semantic_binding.py` + `tools/face_landmarks_478.py` + `tools/face_muscle_rig.py` +
+`tools/semantic_asset_adapters.py` + `tools/face_mocap_bake.py` (`semantic_binding_v1`,
+478-point FaceMesh V2, Tier 1–3 FACS/oral rig, and 1,200-byte JALI `FACE_PMBANK_v1`),
+and `tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` spike/VRAM static preflight).
 
 Deliberately excluded, with the reason: **nvdiffrast** (non-commercial — enforced here
 by a structural tripwire, not by attestation), **Hunyuan3D-Paint** (licence void in the

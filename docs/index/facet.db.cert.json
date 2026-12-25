@@ -2,10 +2,10 @@
  "andon": [],
  "corpus": {
   "files": 455,
-  "id": "ace5031459508938da7bfe9c861a8a470e16a4ac2d9626ef2376568c5257a014",
+  "id": "3db03aeb23ce0908cdeb1662a286482cbee89bdbb567077de2914d4ca86fc89b",
   "manifest": {
    "CLAUDE.md": "2562a97a5dd8ecc584f38cfc0131d56bfad2fd236efe858a181bc6a5d72411bb",
-   "README.md": "94ab1cad388b554f16f4317aeeb53749bc8d287a8824d21d905a3249840468a5",
+   "README.md": "2a2aab7c04d98f39ca2d282026e9b9ef81caebdc170969e4c5a555f94817bdad",
    "docs/advisor-kickoff.md": "4fb4980d6c1a699081eaefbcedb26f0b4832641257ea5f606bdfab452ba443fb",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "23301a2cbacd16655cfef7df9c76632c7c92731a5deeb31bb75892f7221136a9",
@@ -402,7 +402,7 @@
    "docs/experiments/E72-stroke-one-kickoff.md": "228e5565278801c1ea2bb30d0d3b9ddb88515d963202f8ec90d4865a2e6c78b5",
    "docs/experiments/E72-stroke-one-report.md": "c6ec33050e0199816455329482f9dd826d0d3c375a873ad536fa0d3ccb72a78e",
    "docs/experiments/E73-treatment-0-8-1-report.md": "0022ad82745d0fdef16b737b7a12077355d36f65ee10dc89cd12c347c6577a2c",
-   "docs/experiments/E74-semantic-face-478-report.md": "11cbc8e322e48002c3c54dd2486dcb88bf0b63dd1f356e24f63a36163c7ad201",
+   "docs/experiments/E74-semantic-face-478-report.md": "6204c39a60fcaf2f5523b74f1831e55d7b2b68b88409e686b143628e965619f8",
    "docs/experiments/README.md": "ba11327b6d8429ab824ccb167f4f5c2c08fa7e1236f2a500d3f39e0f227d2133",
    "docs/findings.md": "a67189c22c064bafaa9272b0a93bfcf81fcf5ab6b0529c67dfc88a5606e69b55",
    "docs/grok-consult-1-brief.md": "00e2db720f46c917d73337055380ed7427cb78897aa4a5b9cac1c504104e8c91",
@@ -462,20 +462,20 @@
   }
  },
  "counts": {
-  "artifacts": 1357,
+  "artifacts": 1362,
   "decisions": 369,
   "experiments": 74,
-  "fts": 6919,
+  "fts": 6925,
   "handoffs": 31,
   "laws": 118,
   "phenomena": 28,
-  "prose_sections": 4174,
+  "prose_sections": 4175,
   "rulings": 768
  },
  "db": {
-  "bytes": 17444864,
+  "bytes": 17461248,
   "path": "docs/index/facet.db",
-  "sha256": "2fa932e1020cc2ba5ae4d1cd63c09cb362108b292bd444eb9edb23a3a20a4fda"
+  "sha256": "7ba1409af9ee5f72b9cd0652128dedbe83b74dd35f2b3e2132590c834d7ebadf"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -487,7 +487,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.12.3",
+ "server_version": "0.12.4",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -495,7 +495,7 @@
   "==============================================================================",
   "",
   "[leg 1] determinism - two builds from an unchanged record",
-  "  BYTE-IDENTICAL   17444864 bytes, both builds",
+  "  BYTE-IDENTICAL   17461248 bytes, both builds",
   "",
   "[corpus] ruling documents discovered by the sorted glob",
   "  E01-ruling-gate1.md                            arc E01                0 rows - prose only",
@@ -657,11 +657,11 @@
   "  laws           118 rows   dangling 0",
   "  experiments     74 rows   dangling 0",
   "  handoffs        31 rows   dangling 0",
-  "  artifacts     1357 rows   dangling 0",
+  "  artifacts     1362 rows   dangling 0",
   "  phenomena       28 rows   dangling 0",
   "  decisions      369 rows   dangling 0",
-  "  fts           6919 rows   dangling 0",
-  "  total checked 2745, dangling 0",
+  "  fts           6925 rows   dangling 0",
+  "  total checked 2750, dangling 0",
   "",
   "[leg 4] the seeded question set - target within the top 3",
   "  canny values for the beast         rank 3   docs/experiments/E12-ruling.md \u00b7 Ruling 11a",
@@ -691,7 +691,7 @@
   "",
   "[vocabulary] what each declared vocabulary did not recognise",
   "             REPORT ONLY - this section never fails the run",
-  "  artifact kinds         recognised  7312   unrecognised    0",
+  "  artifact kinds         recognised  7326   unrecognised    0",
   "  experiment status      recognised   110   unrecognised   38",
   "      not recognised: **PLAN SUPERSEDED IN PLACE; S0 AND S1 R\u2026, **RUN** \u2192 [E51-fill-repair-report](E51-\u2026, **RUN; A CLEAN NEGATIVE, AND THE ARM IS\u2026, **RUN; ABSENT** \u2192 [E53-n11-spec-arm-rep\u2026, **RUN; ALL FOUR CELLS REJECTED BY THE D\u2026, **RUN; THE DIRECTOR ACCEPTS THE SHEETS\u2026, **RUN; THE DIRECTOR RULES IT A CLEAR ST\u2026, **deprioritised by E07's ruling** \u2014 den\u2026  (+30 more occurrence(s))",
   "  law paid_for_by        recognised    80   unrecognised    0",
@@ -710,7 +710,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-25T17:11:07Z",
+ "verified_utc": "2026-12-25T18:17:19Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

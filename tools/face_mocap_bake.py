@@ -515,7 +515,7 @@ def compute_piecewise_lip_path_ratio(
     start_frame: int = 0,
     end_frame: int | None = None,
 ) -> float:
-    """Compute piecewise JALI (JA, LI_round, LI_stretch) arc-length to straight-chord ratio R_pw >= 1.0."""
+    """Compute piecewise JALI (JA, LI_round, LI_stretch, LI_close) arc-to-chord ratio R_pw >= 1.0 on a non-closed span."""
     import numpy as np
 
     ja = np.asarray(tracks["jaw_open"], dtype=np.float64).reshape(-1)
@@ -530,8 +530,13 @@ def compute_piecewise_lip_path_ratio(
     seg_lens = np.linalg.norm(np.diff(sub, axis=0), axis=1)
     arc_len = float(np.sum(seg_lens))
     chord_len = float(np.linalg.norm(sub[-1] - sub[0]))
-    if chord_len < 1e-6:
-        return round(1.0 + arc_len, 6)
+    peak_span = float(np.max(np.linalg.norm(sub - sub[0:1], axis=1)))
+    if peak_span < 1e-4 or chord_len < 0.20 * peak_span:
+        _andon(
+            f"compute_piecewise_lip_path_ratio undefined on near-closed loop "
+            f"(chord_len={chord_len:.6f}, peak_span={peak_span:.6f}); "
+            "pass start_frame/end_frame spanning distinct V-C-V vowel targets"
+        )
     return round(arc_len / chord_len, 6)
 
 
@@ -1169,11 +1174,12 @@ def measure_baked_glb_stomion_aperture_m(
     j_idx_t = t_names.index("jaw_open") if "jaw_open" in t_names else 0
     jaw_d = deltas[j_idx_t]
 
+    cand_up = np.flatnonzero((np.abs(jaw_d[:, 1]) <= 0.20 * max(float(np.max(-jaw_d[:, 1])), 1e-5)) & (jaw_v_w < 0.05))
+    cand_lo = np.flatnonzero((jaw_d[:, 1] < -1e-4) | (jaw_v_w > 0.15))
+
     if "mp478_013" in pts_tbl and "mp478_014" in pts_tbl:
         p_up = np.asarray(pts_tbl["mp478_013"]["position_m"], dtype=np.float64)
         p_lo = np.asarray(pts_tbl["mp478_014"]["position_m"], dtype=np.float64)
-        cand_up = np.flatnonzero((np.abs(jaw_d[:, 1]) <= 0.20 * max(float(np.max(-jaw_d[:, 1])), 1e-5)) & (jaw_v_w < 0.05))
-        cand_lo = np.flatnonzero((jaw_d[:, 1] < -1e-4) | (jaw_v_w > 0.15))
         if len(cand_up) > 0 and len(cand_lo) > 0:
             v_up = int(cand_up[int(np.argmin(np.linalg.norm(h_pos[cand_up] - p_up[None, :], axis=1)))])
             v_lo = int(cand_lo[int(np.argmin(np.linalg.norm(h_pos[cand_lo] - p_lo[None, :], axis=1)))])
@@ -1184,6 +1190,49 @@ def measure_baked_glb_stomion_aperture_m(
     else:
         v_lo = int(np.argmin(jaw_d[:, 1]))
         v_up = int(np.argmax(h_pos[:, 1]))
+
+    def _nearest_in_pool(pt_id: str, pool: Any, fallback_vi: int) -> int:
+        if pt_id not in pts_tbl:
+            return fallback_vi
+        p_ref = np.asarray(pts_tbl[pt_id]["position_m"], dtype=np.float64)
+        if len(pool) > 0:
+            return int(pool[int(np.argmin(np.linalg.norm(h_pos[pool] - p_ref[None, :], axis=1)))])
+        return int(np.argmin(np.linalg.norm(h_pos - p_ref[None, :], axis=1)))
+
+    all_pool = np.arange(len(h_pos), dtype=np.int64)
+    v_cr = _nearest_in_pool(
+        "mp478_078" if "mp478_078" in pts_tbl else "mp478_061",
+        all_pool,
+        int(np.argmin(h_pos[:, 0])),
+    )
+    v_cl = _nearest_in_pool(
+        "mp478_308" if "mp478_308" in pts_tbl else "mp478_291",
+        all_pool,
+        int(np.argmax(h_pos[:, 0])),
+    )
+    up_rim_ids: list[int] = [v_up]
+    for lid_u in (81, 82, 13, 312, 311):
+        pid_u = f"mp478_{lid_u:03d}"
+        if pid_u in pts_tbl:
+            vi_u = _nearest_in_pool(pid_u, cand_up if len(cand_up) > 0 else all_pool, v_up)
+            if vi_u not in up_rim_ids:
+                up_rim_ids.append(vi_u)
+    lo_rim_ids: list[int] = [v_lo]
+    for lid_l in (178, 87, 14, 317, 402):
+        pid_l = f"mp478_{lid_l:03d}"
+        if pid_l in pts_tbl:
+            vi_l = _nearest_in_pool(pid_l, cand_lo if len(cand_lo) > 0 else all_pool, v_lo)
+            if vi_l not in lo_rim_ids:
+                lo_rim_ids.append(vi_l)
+
+    tracked_list: list[int] = []
+    for vi_t in [v_up, v_lo, v_cr, v_cl] + up_rim_ids + lo_rim_ids:
+        if vi_t not in tracked_list:
+            tracked_list.append(vi_t)
+    tracked_arr = np.asarray(tracked_list, dtype=np.int64)
+    idx_map = {vi_t: pos_i for pos_i, vi_t in enumerate(tracked_list)}
+    up_rim_slots = [idx_map[vi_t] for vi_t in up_rim_ids]
+    lo_rim_slots = [idx_map[vi_t] for vi_t in lo_rim_ids]
 
     # Prefer matching clip_name, else last animation containing morph "weights" channel (so pre-existing body clips don't hijack)
     anim0 = anims[-1]
@@ -1218,8 +1267,18 @@ def measure_baked_glb_stomion_aperture_m(
             node_trn_tracks[nd_i] = out_arr.reshape(len(t_arr), 3)
 
     rest_gap_y = float(h_pos[v_up, 1] - h_pos[v_lo, 1])
+    rest_gap_euclid = float(np.linalg.norm(h_pos[v_up] - h_pos[v_lo]))
     gaps_y_m = np.zeros(n_frames, dtype=np.float64)
+    gaps_euclid_m = np.zeros(n_frames, dtype=np.float64)
+    min_rim_dist_m = np.zeros(n_frames, dtype=np.float64)
+    mean_rim_dist_m = np.zeros(n_frames, dtype=np.float64)
     opening_gain_y_m = np.zeros(n_frames, dtype=np.float64)
+    contour_4pt_m = np.zeros((n_frames, 4, 3), dtype=np.float64)
+
+    base_tracked = h_pos[tracked_arr]
+    tracked_j = h_j[tracked_arr]
+    tracked_w = h_w[tracked_arr]
+    tracked_deltas = [d_arr[tracked_arr] for d_arr in deltas]
 
     for fi in range(n_frames):
         pose_doc = json.loads(json.dumps({"nodes": nodes}))
@@ -1232,35 +1291,84 @@ def measure_baked_glb_stomion_aperture_m(
         dyn_w, _ = fmr.compute_node_world_matrices(pose_doc)
         skin_m = [dyn_w[jn] @ ibms[si] for si, jn in enumerate(joint_nodes)]
 
-        pair_pos = np.stack([h_pos[v_up], h_pos[v_lo]], axis=0)
+        cur_pts = base_tracked.copy()
         if w_track is not None and fi < len(w_track):
             wf = w_track[fi]
             for ti_m, wt_val in enumerate(wf):
-                if abs(float(wt_val)) > 1e-6 and ti_m < len(deltas):
-                    pair_pos[0] += float(wt_val) * deltas[ti_m][v_up]
-                    pair_pos[1] += float(wt_val) * deltas[ti_m][v_lo]
+                if abs(float(wt_val)) > 1e-6 and ti_m < len(tracked_deltas):
+                    cur_pts += float(wt_val) * tracked_deltas[ti_m]
 
-        skinned_pair = np.zeros((2, 3), dtype=np.float64)
-        for pi_s, orig_vi in enumerate((v_up, v_lo)):
-            hom_v = np.array([pair_pos[pi_s, 0], pair_pos[pi_s, 1], pair_pos[pi_s, 2], 1.0], dtype=np.float64)
+        skinned_pts = np.zeros_like(cur_pts)
+        for pi_s in range(len(tracked_arr)):
+            hom_v = np.array([cur_pts[pi_s, 0], cur_pts[pi_s, 1], cur_pts[pi_s, 2], 1.0], dtype=np.float64)
             acc_v = np.zeros(3, dtype=np.float64)
             for k in range(4):
-                wk = float(h_w[orig_vi, k])
+                wk = float(tracked_w[pi_s, k])
                 if wk > 1e-6:
-                    sl = int(h_j[orig_vi, k])
+                    sl = int(tracked_j[pi_s, k])
                     acc_v += wk * (skin_m[sl][:3, :] @ hom_v)
-            skinned_pair[pi_s] = acc_v
-        dy = float(skinned_pair[0, 1] - skinned_pair[1, 1])
+            skinned_pts[pi_s] = acc_v
+
+        sk_up = skinned_pts[idx_map[v_up]]
+        sk_lo = skinned_pts[idx_map[v_lo]]
+        sk_cr = skinned_pts[idx_map[v_cr]]
+        sk_cl = skinned_pts[idx_map[v_cl]]
+        dy = float(sk_up[1] - sk_lo[1])
         gaps_y_m[fi] = dy
+        gaps_euclid_m[fi] = float(np.linalg.norm(sk_up - sk_lo))
         opening_gain_y_m[fi] = dy - rest_gap_y
+        contour_4pt_m[fi] = np.stack([sk_up, sk_lo, sk_cr, sk_cl], axis=0)
+
+        up_rim_xyz = skinned_pts[up_rim_slots]
+        lo_rim_xyz = skinned_pts[lo_rim_slots]
+        pw_dists = np.linalg.norm(up_rim_xyz[:, None, :] - lo_rim_xyz[None, :, :], axis=2)
+        min_rim_dist_m[fi] = float(np.min(pw_dists))
+        mean_rim_dist_m[fi] = float(np.mean(np.min(pw_dists, axis=1)))
 
     return {
         "frames": n_frames,
         "upper_stomion_vertex": v_up,
         "lower_stomion_vertex": v_lo,
+        "upper_central_rim_vertices": up_rim_ids,
+        "lower_central_rim_vertices": lo_rim_ids,
         "rest_gap_y_m": round(rest_gap_y, 6),
+        "rest_gap_euclidean_m": round(rest_gap_euclid, 6),
         "aperture_y_m": gaps_y_m,
+        "aperture_euclidean_m": gaps_euclid_m,
+        "min_central_rim_distance_m": min_rim_dist_m,
+        "mean_central_rim_distance_m": mean_rim_dist_m,
         "opening_gain_y_m": opening_gain_y_m,
+        "lip_contour_4pt_m": contour_4pt_m,
+    }
+
+
+def compute_3d_vcv_lip_path_ratio(
+    stomion_report: dict[str, Any],
+    *,
+    start_frame: int,
+    end_frame: int,
+) -> dict[str, float]:
+    """Compute world-space 3D deformed 4-landmark lip-contour arc-to-chord ratio over a non-closed V-C-V span."""
+    import numpy as np
+
+    contour = np.asarray(stomion_report["lip_contour_4pt_m"], dtype=np.float64)
+    hi = min(len(contour), int(end_frame))
+    sub = contour[max(0, int(start_frame)) : hi].reshape(-1, 12)
+    if len(sub) < 2:
+        _andon("compute_3d_vcv_lip_path_ratio requires at least 2 frames")
+    arc_m = float(np.sum(np.linalg.norm(np.diff(sub, axis=0), axis=1)))
+    chord_m = float(np.linalg.norm(sub[-1] - sub[0]))
+    peak_m = float(np.max(np.linalg.norm(sub - sub[0:1], axis=1)))
+    if peak_m < 1e-3 or chord_m < 0.20 * peak_m:
+        _andon(
+            f"compute_3d_vcv_lip_path_ratio undefined on near-closed 3D contour "
+            f"(chord_m={chord_m:.6f}, peak_m={peak_m:.6f}); "
+            "choose start_frame/end_frame spanning distinct vowel shapes"
+        )
+    return {
+        "arc_length_m": round(arc_m, 6),
+        "chord_length_m": round(chord_m, 6),
+        "path_ratio_3d": round(arc_m / chord_m, 6),
     }
 
 

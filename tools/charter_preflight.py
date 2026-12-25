@@ -2689,9 +2689,22 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
             h_weights = h_weights / (255.0 if max_w <= 255.5 else 65535.0)
 
     # Clause F1: Orbital & TMJ head-hull proximity + distinct bilateral eye sockets
-    h_tree = cKDTree(h_pos)
-    h_lo = np.min(h_pos, axis=0)
-    h_hi = np.max(h_pos, axis=0)
+    # Measure head envelope over head/jaw/eye-weighted vertices so unsplit full-body meshes use head span, not full body height
+    head_family_slots = [
+        si
+        for si, jn in enumerate(joint_nodes)
+        if jn in (head_idx, jaw_idx, eye_l_idx, eye_r_idx)
+        or any(tok in str(nodes[jn].get("name", "")).lower() for tok in ("head", "jaw", "eye", "tongue"))
+    ]
+    if head_family_slots:
+        head_w_sum = np.sum(np.where(np.isin(h_joints, head_family_slots), h_weights, 0.0), axis=1)
+        head_v_mask = head_w_sum > 0.25
+        h_pos_env = h_pos[head_v_mask] if int(np.sum(head_v_mask)) >= 8 else h_pos
+    else:
+        h_pos_env = h_pos
+    h_tree = cKDTree(h_pos_env)
+    h_lo = np.min(h_pos_env, axis=0)
+    h_hi = np.max(h_pos_env, axis=0)
     h_ext = h_hi - h_lo
     h_span = max(float(h_ext[1]), 0.05)
     # Interior central pivots (such as the inter-condylar jaw midpoint on a hollow head shell)
@@ -2712,7 +2725,7 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
     if iod_m < min_eye_sep:
         _face_rig_andon("F1", f"shared or collapsed eye socket centroids (iod={iod_m:.5f} m < {min_eye_sep:.5f} m)")
 
-    head_mid_x = float(0.5 * (np.min(h_pos[:, 0]) + np.max(h_pos[:, 0])))
+    head_mid_x = float(0.5 * (np.min(h_pos_env[:, 0]) + np.max(h_pos_env[:, 0])))
     asym_x = abs((float(p_el[0]) - head_mid_x) + (float(p_er[0]) - head_mid_x))
     max_asym = max(0.012, 0.08 * h_span)
     if not allow_asymmetric_eyes and asym_x > max_asym:
@@ -2870,7 +2883,9 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
             if md > 1e-6:
                 _face_rig_andon("F4", f"morph target {tn!r} leaks {md:.6f} m onto neck/seam vertices (> 1e-6 m)")
 
-    max_seam_world_gap = 0.0
+    neck_locked_vertex_count = int(np.sum(locked_check))
+    max_seam_world_gap: float | None = None
+    seam_world_gap_status = "NOT_APPLICABLE_PRE_SPLIT"
     if seam_pairs and head_m_idx != 0:
         b_prim = meshes[0]["primitives"][0]
         b_attrs = b_prim["attributes"]
@@ -2882,6 +2897,7 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         h_idx_arr = np.array([int(p[1]) for p in seam_pairs], dtype=np.int64)
         valid_sp = (b_idx_arr < len(b_world_def)) & (h_idx_arr < len(v_comb))
         if np.any(valid_sp):
+            seam_world_gap_status = "MEASURED"
             gaps = np.linalg.norm(b_world_def[b_idx_arr[valid_sp]] - v_comb[h_idx_arr[valid_sp]], axis=1)
             max_seam_world_gap = float(np.max(gaps))
             if max_seam_world_gap > 1e-5:
@@ -3017,8 +3033,10 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         },
         "clause_f4_seam_lock": {
             "seam_pair_count": len(seam_pairs),
+            "seam_world_gap_status": seam_world_gap_status,
+            "neck_locked_vertex_count": neck_locked_vertex_count,
             "max_seam_morph_delta_m": round(max_seam_morph_delta, 8),
-            "max_seam_world_gap_m": round(max_seam_world_gap, 8),
+            "max_seam_world_gap_m": None if max_seam_world_gap is None else round(max_seam_world_gap, 8),
         },
         "clause_f5_dc_wall_lockstep": {
             "status": dc_res["status"],

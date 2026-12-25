@@ -92,6 +92,10 @@
           "path": ".github/release-notes-v0.12.3.md"
         },
         {
+          "hash": "ed7264b1213084cb495b2daec368487c557afec861b823f25cf2c6343573c313",
+          "path": ".github/release-notes-v0.12.4.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -183,7 +187,7 @@
               "line": 29
             }
           ],
-          "hash": "a49fe1481b81929b83f4044e302b9e76236cada9f8994ebca112dc301edbe2ca",
+          "hash": "eda61f53e9077e75b1c6c4b2594dde45bf34254abfc01cd936aaf31f5894913b",
           "importNames": [
             {
               "form": "require",
@@ -2227,7 +2231,7 @@
           "path": "docs/experiments/E73-treatment-0-8-1-report.md"
         },
         {
-          "hash": "11cbc8e322e48002c3c54dd2486dcb88bf0b63dd1f356e24f63a36163c7ad201",
+          "hash": "6204c39a60fcaf2f5523b74f1831e55d7b2b68b88409e686b143628e965619f8",
           "path": "docs/experiments/E74-semantic-face-478-report.md"
         },
         {
@@ -2402,11 +2406,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "2fa932e1020cc2ba5ae4d1cd63c09cb362108b292bd444eb9edb23a3a20a4fda",
+          "hash": "7ba1409af9ee5f72b9cd0652128dedbe83b74dd35f2b3e2132590c834d7ebadf",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "8d461cc7dd69e4678544926139d06523e33f444b3aa2a325ad625ca9202f7b58",
+          "hash": "216357e682588b472e264f751337ea28aff3cab9c184e1b6af7138bfb1ee6f58",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2687,7 +2691,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "d1f2401875296815a09a3e4529bc4ea39b6fa8c479285ccd22cf1e330175e97e",
+          "hash": "8ed6cb34f7bed611c374abc89c799caa2b4e954c5203639235eac0bbe87ee2cb",
           "path": "CHANGELOG.md"
         },
         {
@@ -2719,35 +2723,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "0558d09219ed79f59e555aaf6dece2e6307a44c2af7699004cb2ea7f445128f6",
+          "hash": "a2d2824898676700a23c69c4dd74790ce220eea57a5a18fcc609675e2715fa03",
           "path": "README.es.md"
         },
         {
-          "hash": "1f0f9c5f928a8220192f3355301a4c112d867644eaa42696248eb83333cb8ae3",
+          "hash": "b8c292dceea0010a3e1084ec11a497bdb013da1afe05b50ddae7f1acaa01eaed",
           "path": "README.fr.md"
         },
         {
-          "hash": "243b2448cebbcea14e5a25e9c6cab6c18129f0aa6ee1fec0e3475905220f0cb5",
+          "hash": "fa6113aae88a49a542c4e2662abded33b01e0d46f1e041829870ba7cc8822f00",
           "path": "README.hi.md"
         },
         {
-          "hash": "882374db4fa58d338f052f078d3b3caac9c4eff031b1f746fcf7a66042b6b22a",
+          "hash": "4b25d80a70fab80d1f5679181e6f7c29f3a505fab393bde3f6eb04218741b105",
           "path": "README.it.md"
         },
         {
-          "hash": "6c584322fcc11e842db21eddc210321a060a20536ce24d3883a4e45480ef8ec6",
+          "hash": "4f91695f71dc0a4f932dc8166d390da8351767bca30a7651536abda6e95fb918",
           "path": "README.ja.md"
         },
         {
-          "hash": "94ab1cad388b554f16f4317aeeb53749bc8d287a8824d21d905a3249840468a5",
+          "hash": "2a2aab7c04d98f39ca2d282026e9b9ef81caebdc170969e4c5a555f94817bdad",
           "path": "README.md"
         },
         {
-          "hash": "1234ac502eb6faca01ff708420dbc04cc8bf95b4c41ee752e5a5160af687c5fd",
+          "hash": "05f864abcba49c6b306afa0b084623d443cc8e6af595ea1d1f88485fe079422e",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "2b07d04c73e27c6cf50554fb86871599b9f38688fdff0b0dd9017372e1c7676b",
+          "hash": "c3a63d443113c929a8a52b4d37caad45b47d647dbeddb096dabf4353032887c2",
           "path": "README.zh.md"
         },
         {
@@ -2759,19 +2763,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "e693ac5680f39c03f45dcee5f536b2fd29048051ab3a8d9aded6fd95d4a53d9d",
+          "hash": "535d382fbc247cc13076ec7215953c6d04f8f21825ed17daca6dfb55a35e0971",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "457b0e48e51df69dd8d87bbeb568652eeb5e761a75dc55cc7d6ab63d9b06ebe1",
+          "hash": "605369723760658258d85b91dc2b1cde9df3b485634f7f1c18dbf4fef1fa2e66",
           "path": "package-lock.json"
         },
         {
-          "hash": "495cab700745862959dd7d583af4631f9e3cfed9059db7e9b0e019c3ed49ab28",
+          "hash": "44c7ef8393c8566ae881343f185717eeb831e7dff000f190e37f1b3590eeb1a8",
           "path": "package.json"
         },
         {
-          "hash": "1f3896c34ffaac8a6f4b319303d74f9b76c0a5b9846a9489de8f87a1f7dbef34",
+          "hash": "7c9766186179fdf2718f18afb7fc762f4a8e3e924a5622d32b78bfdb91e6905f",
           "path": "pyproject.toml"
         },
         {
@@ -2779,11 +2783,11 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "6810191879071af3dac4b560eee808efc014e5774df136346d694c3d61025af6",
+          "hash": "ff9cc93cac34c9a0281c9d38a219493043666612856f549447bed88c1e6eb17e",
           "path": "server.json"
         },
         {
-          "hash": "d18424c0020e921c8abc200ec9b1374f14d80aa8eb5ed308b127bb34c7497ed1",
+          "hash": "17f213ae047eee19c450d57d1b45baa9b02aa2ffb69d932afbafeeadf522e03c",
           "path": "uv.lock"
         }
       ],
@@ -3051,7 +3055,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "85637408634f3f50d92616f0e2feab8f81e355d5d02a85dd9480abbc1cf1ba44",
+          "hash": "195ceba8cba47e6d2f3f03f5b43a5aa36fa4001f621b89db736f7a7090fd2dca",
           "importNames": [
             {
               "form": "import",
@@ -4076,7 +4080,7 @@
             "test_t129_stage4_tier2_anatomical_32_correctives_and_watertight_oral_pocket",
             "test_t129_tier3_arkit_60_normal_deltas_closeups_and_f6_self_intersection_refusal"
           ],
-          "hash": "b03b912e1674f5541a36462112c0aad52e26b33377eee6a38bb7e936be5bb452",
+          "hash": "88d6ada2c685b885e9e912d2f678b05b11f128e208b1aaa3bcc8b7dab7c84443",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_muscle_rig.py",
@@ -4126,7 +4130,7 @@
             "test_t131_jali_order_invariance_3d_stomion_closure_correctives_and_pmbank_roundtrip",
             "test_t131_monocular_compensators_glare_gating_optional_yaw_and_antagonism"
           ],
-          "hash": "e78fdce5a9c7a5aa1aad0d6e11c04d392de4eb636779a82c157868ba675b5478",
+          "hash": "2090d2986358a83bb82d6c34c9384ae8ae5ed3517733c960a6308b896bfbf998",
           "importOrder": [
             "tools/face_mocap_bake.py",
             "tools/face_muscle_rig.py",
@@ -5012,7 +5016,7 @@
             "trailing_count",
             "unaccounted"
           ],
-          "hash": "d77c90e137f84aec352375757d4c791ecd0810343dcf7a55babbb3f14b5f9d50",
+          "hash": "13a2af3246fa4b4ea56ec5399690cb95750d0544043a9ffe59c1030869ae776a",
           "importsFiles": [
             "tests/conftest.py"
           ],
@@ -8799,39 +8803,39 @@
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3064
+              "line": 3082
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3066
+              "line": 3084
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3078
+              "line": 3096
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3379
+              "line": 3397
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3383
+              "line": 3401
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3385
+              "line": 3403
             },
             {
               "kind": "raise",
-              "line": 3399
+              "line": 3417
             }
           ],
-          "hash": "a92efd299cbde8b06b8dd80cd5af974b5fcb46953ac70f3e29f75de1e42cde19",
+          "hash": "c6ad29544cf7856ef1a19d72b31d904a1d512bb8d8f24a9f3bd1cce7c5796f89",
           "importOrder": [
             "tools/rigid_armor_weights.py",
             "tools/face_muscle_rig.py"
@@ -11581,6 +11585,7 @@
             "apply_monocular_compensators",
             "bake_gltf_facial_animation",
             "build_arg_parser",
+            "compute_3d_vcv_lip_path_ratio",
             "compute_piecewise_lip_path_ratio",
             "compute_trajectory_pearson_r",
             "convert_captured_frames_to_rig_tracks",
@@ -11606,10 +11611,10 @@
             },
             {
               "kind": "raise",
-              "line": 1364
+              "line": 1472
             }
           ],
-          "hash": "4d1471230b084493197a279bc126e485b1aaac9a778b7a6964f0fc932726a90a",
+          "hash": "2beea68e17337314c8aa4eb6a80200ea7759f9b946c90448716c2398b5b35fb5",
           "importOrder": [
             "tools/face_muscle_rig.py",
             "tools/hand_face_rig.py",
@@ -14358,7 +14363,7 @@
               "line": 1276
             }
           ],
-          "hash": "f437e7cd8db2c21dc020fbde6265411b81497961820541bf263ae8cdc7c471bd",
+          "hash": "cdfddb5cab33890d32a3fbc5d44815eb7341049f95333610e75df4115d8dd893",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -18530,8 +18535,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "ac7be21324f3b161a9fa8d02fa2fd00229b6404b",
-    "tracked": 998
+    "commit": "a8ff5055f771e1b5f6d94f90e2eead5f8b115ec8",
+    "tracked": 999
   },
   "landings": [
     {
@@ -27558,7 +27563,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.12.3"
+      "version": "0.12.4"
     },
     {
       "name": "site",
@@ -27643,7 +27648,7 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.12.3"
+      "version": "0.12.4"
     }
   ],
   "submodules": [],
