@@ -72,7 +72,7 @@ def test_t102_the_declared_size_lands_in_the_file():
         rc, log = _run("--glb", raw, "--out", dd / "p.glb", "--name", "shield",
                        "--real-mm", 758, "--axis", "height", "--attach", "forearm_l")
         assert rc == 0, log
-        meta = json.loads((dd / "p.prop.json").read_text())
+        meta = json.loads((dd / "p.prop.json").read_text(encoding="utf-8"))
         assert meta["real_mm"] == 758 and meta["attach"] == "forearm_l", meta
         g = trimesh.load(dd / "p.glb", process=False)
         g = g.to_geometry() if hasattr(g, "to_geometry") else g

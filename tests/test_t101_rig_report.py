@@ -85,7 +85,7 @@ def _run(doc, *extra, against=None):
         cmd += list(extra)
         r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
         out = pathlib.Path(d) / "o.json"
-        return r.returncode, r.stdout + r.stderr, (json.loads(out.read_text()) if out.exists() else None)
+        return r.returncode, r.stdout + r.stderr, (json.loads(out.read_text(encoding="utf-8")) if out.exists() else None)
 
 
 def test_t101_a_replaced_mesh_is_refused():
@@ -204,7 +204,7 @@ def test_t101_a_reindexed_mesh_passes_the_shape_gate():
                            capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
         log = r.stdout + r.stderr
         assert r.returncode == 0, "a re-indexed mesh was refused by the shape gate\n%s" % log
-        data = json.loads(out.read_text())
+        data = json.loads(out.read_text(encoding="utf-8"))
         assert data["shape"]["fraction"] >= 0.999, data["shape"]
         assert data["shape"]["max"] < 1e-5, data["shape"]
 
@@ -227,7 +227,7 @@ def test_t101_a_decimated_mesh_fails_the_shape_gate():
         log = r.stdout + r.stderr
         assert r.returncode == 2, "a re-tessellated mesh passed the shape gate\n%s" % log
         assert "newly PLACED" in log, log
-        data = json.loads(out.read_text())
+        data = json.loads(out.read_text(encoding="utf-8"))
         assert data["shape"]["median"] > 0, data["shape"]
 
 
@@ -252,7 +252,7 @@ def test_t101_the_reference_spacing_is_not_zero_on_a_seamed_mesh():
                             str(body), "--require-same-shape", "--json-out", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode == 0, r.stdout + r.stderr
-        shape = _json.loads(out.read_text())["shape"]
+        shape = _json.loads(out.read_text(encoding="utf-8"))["shape"]
         assert shape["fraction"] == 1.0 and shape["max"] == 0.0, shape
         assert shape["reference_spacing"] > 0.0, (
             "reference spacing came back %r - the duplicate-vertex trap is back, and the "

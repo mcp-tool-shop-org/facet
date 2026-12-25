@@ -129,7 +129,7 @@ def test_locality_separates_a_confined_repaint_from_an_unconfined_one(tmp_path):
         subprocess.run([sys.executable, str(TOOL), "locality", "--orig", str(op),
                         "--repaint", str(rep), "--mask", str(mp), "--out", str(out)],
                        check=True, capture_output=True, timeout=120)
-        return json.loads(Path(out).read_text())
+        return json.loads(Path(out).read_text(encoding="utf-8"))
 
     good = run(cp, tmp_path / "g.json")
     bad = run(up, tmp_path / "b.json")
@@ -158,7 +158,7 @@ def test_composite_andon_fires_when_pixels_outside_the_mask_move(tmp_path):
     outside = mask <= 0
     assert (comp[outside] == orig[outside]).all()
     assert (comp[mask >= 255] == rep[mask >= 255]).all()
-    proof = json.loads(Path(str(out).replace(".png", "_proof.json")).read_text())
+    proof = json.loads(Path(str(out).replace(".png", "_proof.json")).read_text(encoding="utf-8"))
     assert proof["dE_core"]["mean"] > 2.0, "a real repaint must not read as a NO-OP"
 
 
@@ -174,7 +174,7 @@ def test_composite_of_an_identical_repaint_reads_as_a_no_op(tmp_path):
     subprocess.run([sys.executable, str(TOOL), "composite", "--orig", str(op),
                     "--repaint", str(rp), "--mask", str(mp), "--out", str(out)],
                    check=True, capture_output=True, timeout=120)
-    proof = json.loads(Path(str(out).replace(".png", "_proof.json")).read_text())
+    proof = json.loads(Path(str(out).replace(".png", "_proof.json")).read_text(encoding="utf-8"))
     assert proof["dE_core"]["mean"] == 0.0
     assert proof["dE_core"]["max"] == 0.0
 
@@ -190,7 +190,7 @@ def test_lift_hits_its_target_on_the_opaque_core(tmp_path):
     out = tmp_path / "lift.png"
     subprocess.run([sys.executable, str(TOOL), "lift", "--src", str(op), "--mask", str(mp),
                     "--dL", "12", "--out", str(out)], check=True, capture_output=True, timeout=120)
-    rec = json.loads(Path(str(out).replace(".png", "_lift.json")).read_text())
+    rec = json.loads(Path(str(out).replace(".png", "_lift.json")).read_text(encoding="utf-8"))
     assert rec["measured_delta"] == pytest.approx(12.0, abs=0.25)
     lifted = np.asarray(Image.open(out).convert("RGB"))
     assert (lifted[mask <= 0] == orig[mask <= 0]).all(), "the lift must not move unmasked pixels"
@@ -240,7 +240,7 @@ def test_payload_andon_fires_if_the_init_is_left_as_the_clay(tmp_path):
     Ruling 26's recipe pinned the clay and the repaint reverted the unmasked region to it.
     This is the check that makes that specific mistake impossible to repeat silently.
     """
-    base = json.loads((Path(fr.PHASE1) / "payloads" / "set2026081511_v6.json").read_text()) \
+    base = json.loads((Path(fr.PHASE1) / "payloads" / "set2026081511_v6.json").read_text(encoding="utf-8")) \
         if (Path(fr.PHASE1) / "payloads" / "set2026081511_v6.json").exists() else None
     if base is None:
         pytest.skip(f"recorded payload absent: {fr.PHASE1}/payloads/set2026081511_v6.json")
@@ -286,7 +286,7 @@ def test_harmonize_is_identity_on_its_own_reference_and_spares_the_backdrop(tmp_
                     "--ref", str(ip), "--ref-figure", str(fp), "--out", str(out)],
                    check=True, capture_output=True, timeout=120)
     got = np.asarray(Image.open(out).convert("RGB"))
-    rec = json.loads(Path(str(out).replace(".png", "_harmonize.json")).read_text())
+    rec = json.loads(Path(str(out).replace(".png", "_harmonize.json")).read_text(encoding="utf-8"))
     assert rec["dE_moved_on_figure_mean"] < 0.01, "matching a view to itself must be the identity"
     assert (got[fig <= 127] == img[fig <= 127]).all(), "the backdrop may not move"
 
@@ -298,7 +298,7 @@ def test_harmonize_is_identity_on_its_own_reference_and_spares_the_backdrop(tmp_
     subprocess.run([sys.executable, str(TOOL), "harmonize", "--src", str(ip), "--figure", str(fp),
                     "--ref", str(op), "--ref-figure", str(fp), "--out", str(out2)],
                    check=True, capture_output=True, timeout=120)
-    rec2 = json.loads(Path(str(out2).replace(".png", "_harmonize.json")).read_text())
+    rec2 = json.loads(Path(str(out2).replace(".png", "_harmonize.json")).read_text(encoding="utf-8"))
     assert rec2["dE_moved_on_figure_mean"] > 1.0, \
         "a different reference must move the figure, or the identity test proves nothing"
 
