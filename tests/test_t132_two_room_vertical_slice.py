@@ -17,7 +17,6 @@ TOOLS = REPO / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-import _blender_lod as BL  # noqa: E402
 import assemble_room as AR  # noqa: E402
 import charter_preflight as CP  # noqa: E402
 import kit_prepare as KP  # noqa: E402

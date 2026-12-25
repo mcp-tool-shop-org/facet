@@ -25,7 +25,6 @@ import hashlib
 import io
 import json
 import math
-import struct
 import sys
 from pathlib import Path
 
