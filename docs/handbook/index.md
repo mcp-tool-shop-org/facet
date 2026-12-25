@@ -35,7 +35,7 @@ updated **as the work moves**, at each ruling fold — translations are deferred
 repo gets its treatment.
 
 Companion pages: **[Subject profiles](profiles.md)** — the loader, the decision forms,
-the registry sweep · **[The subjects](subjects.md)** — the four subjects' numbers, with
+the registry sweep · **[The subjects](subjects.md)** — the five subjects' numbers, with
 their denominators · **[Props and rigs](props-and-rigs.md)** — the stage after paint,
 opening with the subject that will not auto-rig and the two contracts that make a prop a
 prop.
@@ -331,25 +331,28 @@ asset into a self-contained, sha-linked training tree: per-camera flat renders w
 the asset has them, and the clay↔styled-twin pairs. The export is a **pure function**
 (byte-identical on re-run), the shared views are byte-anchored to the recorded sheets,
 and the sdlab lane's own validator ingests every subject **without schema edits** —
-**three dense trees are registered in the lane** (galleon 28/28, W3 26/26, and the
+**four dense trees are registered in the lane** (galleon 28/28, W3 26/26, the
 dragon 26/26 as of 2026-08-07: **dataset asset #3**, the first manifest born declaring
 its subject name, style register, tone-transform provenance and derivation kind under
-the lane's 1.3.0 contract, ingested live at zero gap notices). Flat-only is the honest
+the lane's 1.3.0 contract; and the longsword 26/26 as of 2026-08-08: **dataset asset
+#4**, ingested live at zero gap notices — 114 records across five ingests including the
+eight retired staged records). Flat-only is the honest
 export: backgrounds are augmentation-side (composite anything behind the exact
 silhouette), and lighting would be a new renderer with its own anchors.
 
 **⚠ Durability: the lane holds texture-space channels as sha-verified POINTERS**
 (`materialized: false`) into the export trees at
 `E:\AI\training\facet_next\E04_stroke\export\turnaround\`,
-`E:\AI\training\facet_E08\ARMB\export\turnaround\` and
-`E:\AI\training\facet_next\E13_stroke\export\turnaround\` — those directories are
+`E:\AI\training\facet_E08\ARMB\export\turnaround\`,
+`E:\AI\training\facet_next\E13_stroke\export\turnaround\` and
+`E:\AI\training\facet_next\E14_strokes\export\turnaround\` — those directories are
 load-bearing for the dataset: do not move them, and back them up as part of it. (The
 list is now recorded on the lane's own side too — a dependency only the healthy side
 knows about is not a recorded dependency.)
 
 ## Licence
 
-Every stage is local and commercially clean: TRELLIS.2 (MIT), VAST-AI/UniRig (MIT),
+Every stage is local-first and commercially clean: TRELLIS.2 (MIT), VAST-AI/UniRig (MIT),
 SDXL (OpenRAIL++), MV-Adapter, open3d (Apache-2.0), spandrel (MIT), RealESRGAN anime6B
 (BSD-3), Blender, numpy, scipy, trimesh.
 

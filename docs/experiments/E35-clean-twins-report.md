@@ -382,7 +382,7 @@ carries the pale-blotch class the Director caught, which is what Gate R2 exists 
 | **6d** chroma vs luminance | C\* in pale **29.52** vs register **32.61** → drop **9.48%**; L\* **76.54** vs **59.87** → rise **+16.68**; pale px below the C\* 8.0 floor: **0 of 9,276 (0.00%)** | **L\*-dominant at essentially unchanged chroma** — not a desaturation collapse |
 | **6e** frequency profile | pale-boundary gradient ÷ other-edge gradient = **0.92** | **smooth low-frequency lobes**, not step edges |
 | **6f** the spread metric's own test | E34 **ACCEPTED** set (all seed 770700): C\* **8.42**, L\* **11.54**. E35 rejected set: C\* **9.77**, L\* **10.14** | **DOES NOT SEPARATE** — the accepted asset's L\* spread is *higher* |
-| **6g** twins pre-projection | pale visible in **every lone twin, every seed, every view** ([sheet](../../../../E:/AI/training/facet_E35/diag/E35_6g_twins_by_seed.png)) | **not born at assembly** |
+| **6g** twins pre-projection | pale visible in **every lone twin, every seed, every view** (`facet_E35/diag/E35_6g_twins_by_seed.png`, under `$FACET_ASSETS`) | **not born at assembly** |
 
 ## Task 7 — consult calibration
 
