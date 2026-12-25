@@ -8,6 +8,7 @@ Usage:
   python tools/kit_prepare.py --glb in.glb --out out.glb
       [--mode {architecture_kit,environment_prop,foliage}]
       [--grid-unit 0.5] [--align-ground] [--add-col]
+      [--col-mode {convex,compound_boxes,preserve}]
       [--copy-uv0-to-uv1] [--check-uv2] [--uv2-grid 1024]
       [--max-overlap 0.005] [--min-texel-density 0.0] [--texture-res 1024]
       [--bake-wind-weights] [--check-lods lod1.glb lod2.glb]
@@ -56,6 +57,7 @@ TYPE_COUNTS = {
 }
 
 MAX_COL_TRIS = 256
+COL_MODES = ("convex", "compound_boxes", "preserve")
 GRID_TOL = 1e-3
 DEFAULT_TEX_RES = 1024
 DEFAULT_UV2_GRID = 1024
@@ -447,43 +449,278 @@ def _build_convex_hull_mesh(points, max_tris=MAX_COL_TRIS):
     return hull_verts, hull_faces
 
 
-def add_col_hull(doc, bin_bytes, stem):
-    """Append a <stem>_COL convex hull node with extras.collision_hull = true."""
-    verts, _faces = _collect_geometry(doc, bin_bytes, include_col=False)
-    hull_v, hull_f = _build_convex_hull_mesh(verts, max_tris=MAX_COL_TRIS)
-    pos_acc = _append_accessor(
-        doc, bin_bytes, hull_v, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+def _box_mesh_arrays(lo_xyz, hi_xyz):
+    """Build an 8-vertex, 12-triangle outward-CCW box mesh from (lo_xyz, hi_xyz)."""
+    x0, y0, z0 = float(lo_xyz[0]), float(lo_xyz[1]), float(lo_xyz[2])
+    x1, y1, z1 = float(hi_xyz[0]), float(hi_xyz[1]), float(hi_xyz[2])
+    verts = np.array(
+        [
+            [x0, y0, z0],
+            [x1, y0, z0],
+            [x1, y1, z0],
+            [x0, y1, z0],
+            [x0, y0, z1],
+            [x1, y0, z1],
+            [x1, y1, z1],
+            [x0, y1, z1],
+        ],
+        dtype=np.float32,
     )
-    idx_acc = _append_accessor(
-        doc,
-        bin_bytes,
-        hull_f.reshape(-1),
-        "SCALAR",
-        COMP_USHORT,
-        target=34963,
-        include_minmax=False,
+    faces = np.array(
+        [
+            [0, 2, 1],
+            [0, 3, 2],
+            [4, 5, 6],
+            [4, 6, 7],
+            [0, 4, 7],
+            [0, 7, 3],
+            [1, 2, 6],
+            [1, 6, 5],
+            [0, 1, 5],
+            [0, 5, 4],
+            [3, 7, 6],
+            [3, 6, 2],
+        ],
+        dtype=np.uint16,
     )
+    return verts, faces
+
+
+def _decompose_compound_collider_boxes(verts, faces, cell_m=0.01, max_boxes=MAX_COL_TRIS // 12):
+    """Decompose solid wall/frame geometry into aperture-preserving AABB boxes.
+
+    Projects render triangles onto the wider horizontal span axis vs vertical Y.
+    Any through-aperture (doorway, archway, open window cut completely through the
+    thickness axis) has zero covering triangles in that 2D projection and stays
+    open, while jambs, sills, and lintels become clean 12-triangle boxes.
+    """
+    lo = verts.min(axis=0)
+    hi = verts.max(axis=0)
+    ext = hi - lo
+    if float(np.min(ext)) <= 1e-5:
+        raise SystemExit("ANDON: degenerate 3D bounding box for --col-mode compound_boxes")
+
+    u_ax = 0 if float(ext[0]) >= float(ext[2]) else 2
+    w_ax = 2 if u_ax == 0 else 0
+    v_ax = 1
+
+    step = max(float(cell_m), float(max(ext[u_ax], ext[v_ax])) / 512.0)
+    nu = max(1, int(round(float(ext[u_ax]) / step)))
+    nv = max(1, int(round(float(ext[v_ax]) / step)))
+    du = float(ext[u_ax]) / float(nu)
+    dv = float(ext[v_ax]) / float(nv)
+
+    occ = np.zeros((nu, nv), dtype=bool)
+    p2 = verts[:, [u_ax, v_ax]]
+    lo_u, lo_v = float(lo[u_ax]), float(lo[v_ax])
+
+    for tri in faces:
+        t = p2[tri]
+        t_min_u = float(t[:, 0].min())
+        t_max_u = float(t[:, 0].max())
+        t_min_v = float(t[:, 1].min())
+        t_max_v = float(t[:, 1].max())
+        iu0 = max(0, int(math.floor((t_min_u - lo_u) / du)))
+        iu1 = min(nu - 1, int(math.floor((t_max_u - lo_u) / du)))
+        iv0 = max(0, int(math.floor((t_min_v - lo_v) / dv)))
+        iv1 = min(nv - 1, int(math.floor((t_max_v - lo_v) / dv)))
+        if iu1 < iu0 or iv1 < iv0:
+            continue
+        a, b, c = t[0], t[1], t[2]
+        denom = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(denom) < 1e-12:
+            continue
+        us = lo_u + (np.arange(iu0, iu1 + 1, dtype=np.float64) + 0.5) * du
+        vs = lo_v + (np.arange(iv0, iv1 + 1, dtype=np.float64) + 0.5) * dv
+        gu, gv = np.meshgrid(us, vs, indexing="ij")
+        w0 = ((b[1] - c[1]) * (gu - c[0]) + (c[0] - b[0]) * (gv - c[1])) / denom
+        w1 = ((c[1] - a[1]) * (gu - c[0]) + (a[0] - c[0]) * (gv - c[1])) / denom
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+        if np.any(inside):
+            occ[iu0 : iu1 + 1, iv0 : iv1 + 1] |= inside
+
+    if not np.any(occ):
+        return [(lo.copy(), hi.copy())]
+
+    def _greedy_rects(grid_mask):
+        rem = grid_mask.copy()
+        rects = []
+        g_nu, g_nv = rem.shape
+        while np.any(rem):
+            flat_idx = int(np.argmax(rem))
+            r_u0, r_v0 = divmod(flat_idx, g_nv)
+            # Prefer full-height vertical jamb columns first when starting at floor v=0
+            r_v1 = r_v0 + 1
+            while r_v1 < g_nv and rem[r_u0, r_v1]:
+                r_v1 += 1
+            r_u1 = r_u0 + 1
+            while r_u1 < g_nu and np.all(rem[r_u1, r_v0:r_v1]):
+                r_u1 += 1
+            rem[r_u0:r_u1, r_v0:r_v1] = False
+            rects.append((r_u0, r_u1, r_v0, r_v1))
+        return rects
+
+    rects = _greedy_rects(occ)
+    if len(rects) > max_boxes:
+        return _decompose_compound_collider_boxes(
+            verts, faces, cell_m=max(step * 2.0, 0.10), max_boxes=max_boxes
+        )
+
+    boxes = []
+    for iu0, iu1, iv0, iv1 in rects:
+        b_lo = lo.copy()
+        b_hi = hi.copy()
+        b_lo[u_ax] = lo_u + float(iu0) * du
+        b_hi[u_ax] = lo_u + float(iu1) * du
+        b_lo[v_ax] = lo_v + float(iv0) * dv
+        b_hi[v_ax] = lo_v + float(iv1) * dv
+        b_lo[w_ax] = float(lo[w_ax])
+        b_hi[w_ax] = float(hi[w_ax])
+        boxes.append((b_lo, b_hi))
+    return boxes
+
+
+def _strip_existing_col_scene_refs(doc):
+    nodes = doc.get("nodes") or []
+    meshes = doc.get("meshes") or []
+    col_ids = {idx for idx, n in enumerate(nodes) if _is_col_node(n)}
+    if not col_ids:
+        return 0
+    non_col_meshes = {
+        int(n["mesh"])
+        for idx, n in enumerate(nodes)
+        if idx not in col_ids and "mesh" in n
+    }
+    for idx in col_ids:
+        m_idx = nodes[idx].get("mesh")
+        if m_idx is not None and 0 <= int(m_idx) < len(meshes) and int(m_idx) not in non_col_meshes:
+            meshes[int(m_idx)]["primitives"] = []
+    for sc in doc.get("scenes") or []:
+        if "nodes" in sc:
+            sc["nodes"] = [int(i) for i in sc["nodes"] if int(i) not in col_ids]
+    for idx, n in enumerate(nodes):
+        if idx in col_ids:
+            n.pop("mesh", None)
+            n["extras"] = {}
+            n["name"] = f"_retired_col_{idx}"
+        elif "children" in n:
+            n["children"] = [int(c) for c in n["children"] if int(c) not in col_ids]
+    return len(col_ids)
+
+
+def add_col_hull(doc, bin_bytes, stem, col_mode="convex"):
+    """Append _COL collision node(s) using convex, compound_boxes, or preserve mode."""
+    if col_mode not in COL_MODES:
+        raise SystemExit(f"ANDON: unsupported --col-mode {col_mode!r}; expected one of {COL_MODES}")
+
+    if col_mode == "preserve":
+        info = check_col_nodes(doc, bin_bytes, required=True)
+        return {
+            "col_mode": "preserve",
+            "col_node_count": info["col_node_count"],
+            "col_tris": info["col_total_tris"],
+        }
+
+    verts, faces = _collect_geometry(doc, bin_bytes, include_col=False)
+    if col_mode == "convex":
+        hull_v, hull_f = _build_convex_hull_mesh(verts, max_tris=MAX_COL_TRIS)
+        pos_acc = _append_accessor(
+            doc, bin_bytes, hull_v, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+        )
+        idx_acc = _append_accessor(
+            doc,
+            bin_bytes,
+            hull_f.reshape(-1),
+            "SCALAR",
+            COMP_USHORT,
+            target=34963,
+            include_minmax=False,
+        )
+        meshes = doc.setdefault("meshes", [])
+        mesh_idx = len(meshes)
+        col_name = f"{stem}_COL"
+        meshes.append(
+            {
+                "name": col_name,
+                "primitives": [{"attributes": {"POSITION": pos_acc}, "indices": idx_acc, "mode": 4}],
+            }
+        )
+        nodes = doc.setdefault("nodes", [])
+        node_idx = len(nodes)
+        nodes.append(
+            {
+                "name": col_name,
+                "mesh": mesh_idx,
+                "extras": {"collision_hull": True, "col_mode": "convex"},
+            }
+        )
+        scenes = doc.setdefault("scenes", [{"nodes": []}])
+        scenes[0].setdefault("nodes", []).append(node_idx)
+        return {
+            "col_mode": "convex",
+            "col_node": col_name,
+            "col_node_count": 1,
+            "col_tris": int(len(hull_f)),
+            "col_verts": int(len(hull_v)),
+        }
+
+    # compound_boxes mode
+    _strip_existing_col_scene_refs(doc)
+    boxes = _decompose_compound_collider_boxes(verts, faces)
+    if len(boxes) * 12 > MAX_COL_TRIS:
+        raise SystemExit(
+            f"ANDON: compound_boxes produced {len(boxes) * 12} tris > limit {MAX_COL_TRIS}"
+        )
     meshes = doc.setdefault("meshes", [])
-    mesh_idx = len(meshes)
-    col_name = f"{stem}_COL"
-    meshes.append(
-        {
-            "name": col_name,
-            "primitives": [{"attributes": {"POSITION": pos_acc}, "indices": idx_acc, "mode": 4}],
-        }
-    )
     nodes = doc.setdefault("nodes", [])
-    node_idx = len(nodes)
-    nodes.append(
-        {
-            "name": col_name,
-            "mesh": mesh_idx,
-            "extras": {"collision_hull": True},
-        }
-    )
     scenes = doc.setdefault("scenes", [{"nodes": []}])
-    scenes[0].setdefault("nodes", []).append(node_idx)
-    return {"col_node": col_name, "col_tris": int(len(hull_f)), "col_verts": int(len(hull_v))}
+    col_names = []
+    tot_tris = 0
+    tot_verts = 0
+    for b_idx, (b_lo, b_hi) in enumerate(boxes):
+        bv, bf = _box_mesh_arrays(b_lo, b_hi)
+        pos_acc = _append_accessor(
+            doc, bin_bytes, bv, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+        )
+        idx_acc = _append_accessor(
+            doc,
+            bin_bytes,
+            bf.reshape(-1),
+            "SCALAR",
+            COMP_USHORT,
+            target=34963,
+            include_minmax=False,
+        )
+        mesh_idx = len(meshes)
+        col_name = f"{stem}_COL_{b_idx}" if len(boxes) > 1 else f"{stem}_COL"
+        meshes.append(
+            {
+                "name": col_name,
+                "primitives": [{"attributes": {"POSITION": pos_acc}, "indices": idx_acc, "mode": 4}],
+            }
+        )
+        node_idx = len(nodes)
+        nodes.append(
+            {
+                "name": col_name,
+                "mesh": mesh_idx,
+                "extras": {"collision_hull": True, "col_mode": "compound_boxes"},
+            }
+        )
+        scenes[0].setdefault("nodes", []).append(node_idx)
+        col_names.append(col_name)
+        tot_tris += int(len(bf))
+        tot_verts += int(len(bv))
+
+    return {
+        "col_mode": "compound_boxes",
+        "col_node": col_names[0],
+        "col_nodes": col_names,
+        "col_node_count": len(col_names),
+        "col_tris": tot_tris,
+        "col_verts": tot_verts,
+    }
 
 
 def check_col_nodes(doc, bin_bytes, required=False):
@@ -709,7 +946,13 @@ def build_arg_parser():
     )
     parser.add_argument("--grid-unit", type=float, default=0.5, help="Grid snap unit in meters (default: 0.5).")
     parser.add_argument("--align-ground", action="store_true", help="Shift Y so min_y == 0.0.")
-    parser.add_argument("--add-col", action="store_true", help="Append convex hull <stem>_COL node (<= 256 tris).")
+    parser.add_argument("--add-col", action="store_true", help="Append or check _COL collision node(s) (<= 256 tris).")
+    parser.add_argument(
+        "--col-mode",
+        default="convex",
+        choices=COL_MODES,
+        help="Collider authoring mode for --add-col (default: convex; use compound_boxes for portals/arches).",
+    )
     parser.add_argument("--copy-uv0-to-uv1", action="store_true", help="Copy TEXCOORD_0 to TEXCOORD_1.")
     parser.add_argument("--check-uv2", action="store_true", help="Check TEXCOORD_1 bounds and overlap.")
     parser.add_argument("--uv2-grid", type=int, default=DEFAULT_UV2_GRID, help="UV2 occupancy grid size.")
@@ -739,7 +982,7 @@ def main(argv=None):
         receipt["wind_weights"] = bake_wind_weights(doc, bin_bytes)
 
     if args.add_col:
-        receipt["col_added"] = add_col_hull(doc, bin_bytes, stem)
+        receipt["col_added"] = add_col_hull(doc, bin_bytes, stem, col_mode=args.col_mode)
 
     verts, faces = _collect_geometry(doc, bin_bytes, include_col=False)
     receipt["watertight"] = watertight_telemetry(verts, faces)

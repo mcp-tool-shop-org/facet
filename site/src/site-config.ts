@@ -103,10 +103,10 @@ export const config: SiteConfig = {
           '3x2 neutral-HDRI PBR lookdev sheets + native 1024x1024 --closeup-out 1:1 inspection renders with *_COL hidden, cavity-shaded clay, and 8/8 blind AI Studio Carbon audit PASS (8.51/10 mean)',
         ],
         [
-          'Character backends, 478-pt face & preflight',
-          'hero_character / semantic_binding_v1 (v0.12.0–v0.12.4)',
-          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, semantic_binding.py, face_landmarks_478.py, face_muscle_rig.py, semantic_asset_adapters.py, face_mocap_bake.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
-          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard); signed DC-wall/LSE geodesic skinning; direct LiteRT 478-pt + 52-ch HUND FaceMesh V2 (0.00000000 submodel delta); Tier 1–3 FACS/oral rig (Clauses F1–F6, Blender 5.2 slotted-action verified); 4 non-human semantic adapters; 60 Hz JALI + 1,200 B FACE_PMBANK_v1; PIPELINE_STACK.json drift preflight',
+          'Character backends, 478-pt face & two-room slice',
+          'hero_character / semantic_binding_v1 / facet.room_spec.v1 (v0.12.0–v0.13.0)',
+          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, semantic_binding.py, face_landmarks_478.py, face_muscle_rig.py, semantic_asset_adapters.py, face_mocap_bake.py, room_compiler.py, assemble_room.py, verify_dual_collision.py, kit_prepare.py, _blender_lod.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
+          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard); signed DC-wall/LSE geodesic skinning; direct LiteRT 478-pt + 52-ch HUND FaceMesh V2 (0.00000000 submodel delta); Tier 1–3 FACS/oral rig (Clauses F1–F6); 60 Hz JALI + 1,200 B FACE_PMBANK_v1; two-room parametric vertical slice (compound_boxes _COL, 16-cell portal parity, <=0.5mm LOD border lock, ~22mm 36-view ring, 28–53mm p90 Charter Worlds room.collision.glb co-registration)',
         ],
       ],
     },
@@ -171,7 +171,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1592 tests collected across two tiers, with paths-gated CI on the 1535 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1601 tests collected across two tiers, with paths-gated CI on the 1544 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

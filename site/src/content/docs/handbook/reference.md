@@ -182,7 +182,7 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
-## Charter Worlds 7-lane & character toolkit (v0.10.0–v0.12.1)
+## Charter Worlds 7-lane, character & two-room slice toolkit (v0.10.0–v0.13.0)
 
 Local `$0.00` cloud-spend instruments for seam-welded mesh decimation, geometry cleanup,
 MIT auto-rigging, modular kits, dipping-lug rigged ships, 1024px hero faces/hands,
@@ -198,13 +198,13 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `mesh_clean.py` | prunes detached debris, slivers, ventral floor-curtain stalactites, and optional `--keep-dominant-shell-only` ghost shells while compacting custom `_` attributes and morph targets in vertex lockstep |
 | `base_pose_check.py` | measures horizontal X-slice axilla/pauldron clearance above `h = 0.70` before auto-rigging |
 | `prop_mount.py` | mounts `prop_scale.py`-calibrated props into hand sockets and checks clearance |
-| `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `_COL`, custom `_WIND_WEIGHT` attribute with zero `COLOR_0` tint bleed, LODs) |
-| `_blender_lod.py` | headless Blender seam-welded LOD1/LOD2 generator (`--glb`, `--out-lod1`, `--out-lod2`) with live vertex-AABB drift & QEM outlier guards |
+| `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `--col-mode {convex,compound_boxes,preserve}` aperture-preserving `_COL` boxes, custom `_WIND_WEIGHT` attribute with zero `COLOR_0` tint bleed, LODs) |
+| `_blender_lod.py` | headless Blender seam-welded LOD1/LOD2 generator (`--glb`, `--out-lod1`, `--out-lod2`, `--border-lock-tol-m`) with 8-corner AABB border locking, live vertex-AABB drift, & QEM outlier guards |
 | `ship_rig.py` | waterline alignment, optional stern overhang trim + curved oak tiller, `6` `socket_*` flags, hull-matched weathered oak mast/yardarm, gunwale deadeyes/chainplates, 3-strand hemp stays, canted dipping-lug sail (`_CLOTH_PIN`, `0` `COLOR_0`), and walkable compound `_COL` |
 | `hand_face_rig.py` | checks `30` phalanges, opt-in `--repair-distal-tip-weights`, adds `jaw`/`socket_eye_{l,r}`, and builds `6` localized morph targets |
 | `hero_face_detail.py` | splits front-visible head triangles into a dedicated `1024x1024` `hero_head_detail` primitive (`JOINTS_0`/`WEIGHTS_0`/`6` morphs preserved) with palpebral eyelid-clipped irises/pupils/catchlights, directional beard hair-strand normals, and V-neck AO |
 | `pbr_material_pack.py` | sanitizes embedded PBR by `--surface-class {dielectric,metal,mixed}` (double-wall safe AO + oiled-steel `F0` cavity floor), embeds ORM + Sobel normal maps, and adds transmissive glass primitives with `[0,1]` `TEXCOORD_0` |
-| `charter_preflight.py` | enforces the 2-axis archetype + modifier contract plus `v0.11.1` Gates 1–4 (`R_open` & `R_micro`, `N_stalks` & ventral shadow curtains, `COLOR_0` refusal + `_WIND_WEIGHT`/`_CLOTH_PIN`, area-weighted `--surface-class` PBR + `--require-stage`) |
+| `charter_preflight.py` | enforces the 2-axis archetype + modifier contract plus Gates 1–4 (`R_open` & `R_micro`, `N_stalks` & ventral shadow curtains, `COLOR_0` refusal + `_WIND_WEIGHT`/`_CLOTH_PIN`, area-weighted `--surface-class` PBR + `--require-stage`), `--check-face-rig` (`F1`–`F6`), and `--check-portal-aperture` (`--require-walkgrid-parity`) |
 | `verify/lookdev_sheet.py` | renders `3x2` neutral-HDRI PBR lookdev sheets and native `1024x1024` `--closeup-out` `1:1` panels with `*_COL` collision hulls hidden |
 | `character_backends.py` | commercial-license backend registry (`Pixal3D`, `TRELLIS.2`, `MPFB2`, `Step1X-3D`) with fail-closed refusal of non-commercial/transitive-NC stacks |
 | `pbr_calibrate.py` | calibrates neural `metallicRoughnessTexture` dielectric roughness percentiles into physical skin/leather/cloth ranges while preserving metal trim |
@@ -213,6 +213,9 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `cumesh_preflight.py` | static Blackwell `sm_120` / Windows MSVC auditor verifying all five `CuMesh` spike and VRAM fixes (`PR #39/#41/#44/#45/#46`) with `ANDON:` refusal |
 | `reconstruct_mesh.py` | local image-to-3D driver enforcing `--rembg-policy` (`pre_matted_only` default, `birefnet_mit`, or `upstream_default`) so non-commercial `RMBG-2.0` weights never load |
 | `pipeline_stack_audit.py` | pure-stdlib SPDX license, subprocess-isolation, 40-hex commit, and 64-hex SHA-256 checkpoint auditor for `PIPELINE_STACK.json` |
+| `room_compiler.py` | deterministic bridged-loop parametric `architecture_kit` builder (`build-kit`) and two-room `facet.room_spec.v1` + 36-view translational `~22 mm` `RUB` `capture.json` / `RDF` COLMAP sparse compiler (`compile-slice`, optional `.wfproject.json` import) |
+| `assemble_room.py` | pure-Python pre-render `0.55 m` spawn/entry disc & `0.22 m` capsule portal-sweep verifier (`Y = floor_elevation_m - 0.50` floor offset check) + headless Blender `5.2`/`5.3` (`--python-exit-code 1`) room assembler and frame capture driver |
+| `verify_dual_collision.py` | single-room and two-room co-registration gate comparing placed Facet `*_COL*` geometry against `charter-worlds` `room.collision.glb` (`CW_Floor_Nav`, `CW_Wall_Collider`, `CW_Spawn`, `CW_Entry_*`, `CW_Portal_*` within `<= 0.10 m`) |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
@@ -236,5 +239,5 @@ same way.
 
 ```bash
 uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
-uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1535 hermetic tests CI runs
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1544 hermetic tests CI runs
 ```

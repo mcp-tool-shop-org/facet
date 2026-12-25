@@ -229,7 +229,7 @@ form-exaggerated clay concept ──► image-to-3D ──► weld ──► den
 - **修正は、その修正を覆した測定の横に配置されます**。静かに削除されることはありません。最初のセッションだけで、6 つの継承された主張が否定され、そのすべては、それらに取って代わるものと一緒に、今でも読むことができます。
 - **失敗は、その理由とともにリポジトリに残ります**。[`tools/superseded/`](docs/tools.md) はアーカイブではありません。誰でもこれらのツールを実行し、同じように失敗するのを見ることができます。
 - **否定的な結果は、完全な成功です**。数値に調整するのではなく、報告され、完了します。
-- **テストは、コードに触れるコミットに紐付けられます**。2 つの階層にわたって 1592 件のテストが収集され、1535 件の隔離されたテストに対してパスベースの CI が実行されます。
+- **テストは、コードに触れるコミットに紐付けられます**。2 つの階層にわたって 1601 件のテストが収集され、1544 件の隔離されたテストに対してパスベースの CI が実行されます。
 - **記録はクエリ可能です**。4 つの脚で検証された、すべてのトレイルにわたる SQLite + FTS5 インデックス。記録自体を数えることで、文章が 3 つの場所で間違っていた結論を特定しました。
 
 ## すべての場所
@@ -248,7 +248,7 @@ form-exaggerated clay concept ──► image-to-3D ──► weld ──► den
 
 ## ライセンスの位置
 
-すべての段階はローカルで、商用利用可能なライセンスで実行されます: Pixal3D (MIT)、TRELLIS.2 (MIT)、VAST-AI/UniRig (MIT)、SDXL (OpenRAIL++)、MV-Adapter (オープン)、open3d (Apache-2.0)、ai-edge-litert / MediaPipe FaceLandmarker V2 (Apache-2.0)、spandrel (MIT)、RealESRGAN anime6B (BSD-3)、Blender、numpy、scipy、trimesh。v0.12.0〜v0.12.4 では、`tools/character_backends.py` がこの商用ライセンスマトリックスを機械的に強制し、`tools/pbr_calibrate.py` (誘電率の粗さのキャリブレーション)、`tools/albedo_delight.py` (周波数分離による強調)、`tools/rigid_armor_weights.py` (剛体プレートと符号付き DC-ウォール測地線スキンニング)、`tools/semantic_binding.py` + `tools/face_landmarks_478.py` + `tools/face_muscle_rig.py` + `tools/semantic_asset_adapters.py` + `tools/face_mocap_bake.py` (`semantic_binding_v1`、478 ポイントの FaceMesh V2、Tier 1〜3 FACS/口の剛体、および 1,200 バイトの JALI `FACE_PMBANK_v1`)、および `tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` スパイク/VRAM 静的事前チェック) と組み合わせます。
+すべての段階はローカルで、商用利用可能なライセンスで実行されます: Pixal3D (MIT)、TRELLIS.2 (MIT)、VAST-AI/UniRig (MIT)、SDXL (OpenRAIL++)、MV-Adapter (オープン)、open3d (Apache-2.0)、ai-edge-litert / MediaPipe FaceLandmarker V2 (Apache-2.0)、spandrel (MIT)、RealESRGAN anime6B (BSD-3)、Blender、numpy、scipy、trimesh。v0.12.0〜v0.13.0 では、`tools/character_backends.py` がこの商用ライセンスマトリックスを機械的に強制し、`tools/pbr_calibrate.py` (誘電率の粗さのキャリブレーション)、`tools/albedo_delight.py` (周波数分離による強調)、`tools/rigid_armor_weights.py` (剛体プレートと符号付き DC-ウォール測地線スキンニング)、`tools/semantic_binding.py` + `tools/face_landmarks_478.py` + `tools/face_muscle_rig.py` + `tools/semantic_asset_adapters.py` + `tools/face_mocap_bake.py` (`semantic_binding_v1`、478 ポイントの FaceMesh V2、Tier 1〜3 FACS/口の剛体、および 1,200 バイトの JALI `FACE_PMBANK_v1`)、`tools/room_compiler.py` + `tools/assemble_room.py` + `tools/verify_dual_collision.py` (開口部保持 `architecture_kit` 複合コライダー、`WalkGrid` ポータル整合、`--border-lock-tol-m` LOD 境界ロック、`~22 mm` 並進キャプチャリング、および `charter-worlds` `room.collision.glb` 共登録検証)、および `tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` スパイク/VRAM 静的事前チェック) と組み合わせます。
 
 意図的に除外され、その理由は以下の通り：**nvdiffrast**（非商用 — ここでは構造的なトリップワイヤーによって強制され、アテステーションによるものではない）、**Hunyuan3D-Paint**（EU、英国、および韓国ではライセンスが無効）、**MVPaint**および**TEXGen**（ライセンスがない）、および**UltraSharp / SUPIR / StableSR**（非商用のアップスケーラー）。
 
@@ -261,7 +261,7 @@ facetは完全に自分のマシン上で実行される — すべてのツー�
 - **アクセスされたデータ:** ローカルディスク上のメッシュ、テクスチャ、画像、および JSON。コマンドラインで指定されたパス。さらに、`docs/index/facet.db`。これは*派生*データであり、このリポジトリ内の既存のファイル以外のデータは含まれておらず、`facet_index.py build`によって最初から再生成されます。
 - **アクセスされないデータ:** 認証情報。トークン、キー、パスワードは読み込まれず、保存も送信もされず、ツリーにも存在しません。プロバイダーのプレフィックスが付いたキー、GitHub PAT、Slack トークン、AWS キー ID、秘密キーブロック、ベアラートークン、およびインラインの `api_key`/`password` アサインメントがチェックされ、**一致するものはありません**。認証情報のようなファイルも追跡されません。
 - **テレメトリーなし。** 収集も送信もされません。オプトアウトする必要がないのは、オプトアウトする対象が存在しないためです。
-- **ネットワークからのデータ送信:** `tools/`の下にあるすべての188個のPythonスクリプトのうち、2つだけがソケットを開きます。それは、`restylize_views.py`と`texpass_brush.py`であり、どちらも`--host`にあるComfyUI HTTP APIを呼び出します。**デフォルトは`127.0.0.1:8188`**（`brush_cloud_step.py`と`e12_pair_cloud_step.py`は、ソケットを開かずにローカルワークフローJSONを作成し、公開された`facet-mcp`/`facet-measure`サーバーはネットワーク呼び出しを行いません）。
+- **ネットワークからのデータ送信:** `tools/`の下にあるすべての191個のPythonスクリプトのうち、2つだけがソケットを開きます。それは、`restylize_views.py`と`texpass_brush.py`であり、どちらも`--host`にあるComfyUI HTTP APIを呼び出します。**デフォルトは`127.0.0.1:8188`**（`brush_cloud_step.py`と`e12_pair_cloud_step.py`は、ソケットを開かずにローカルワークフローJSONを作成し、公開された`facet-mcp`/`facet-measure`サーバーはネットワーク呼び出しを行いません）。
 - **権限:** 通常のユーザー。権限昇格、サービスインストール、システム設定またはレジストリへの書き込みはありません。
 
 セキュリティ上の懸念を緩和したという主張ではなく、実際に存在する3つの重要な点について説明します。セキュリティに関する注意書きは、単に安心できるというリストだけでは、脅威モデルにはなりません。**ファイル操作は、公開されていない研究スクリプトではサンドボックス化されていません**（スクリプトは、引数で指定された場所に書き込みます）。**過去の実験スクリプトとトランスクリプトには、ワークステーションのパスが記録されています**。アクティブなルートのエントリポイント（`reconstruct_mesh.py`、`sr_views.py`、`diagnostics/e32_route_preprocess.py`、`texpass_loop.ps1`）は、現在、`$FACET_MODELS`、`$FACET_ASSETS`、`$FACET_PYTHON`、および`$BLENDER`を解決し、設定されていない場合は、終了コード`4`（`REFUSED`）でエラーを返します（`T104`）。また、`tools/`の下にある24個のリプレイスクリプトにわたる112件の過去の記録には、`E:\AI\...`のプロビナンスパスが保持されています。**予期しないエラーは、公開されていない研究スクリプトでPythonのトレースバックとして表示されます**。ゲートは`--debug`ではありません。意図的な停止は、それをトリガーした測定値を伝達する`ANDON:`メッセージです。これが研究ツールの契約であり、[SHIP_GATE.md](SHIP_GATE.md)には、それが十分に機能しなくなる正確な時期が記録されています。これは、3つのコマンド`facet-mcp`が*インストール*（`facet-index`、`facet-mcp`、`facet-measure`）する場合に当てはまります。それらは、それぞれ`0` OK / `1` ユーザーエラー / `2` ランタイムエラーを返します。また、[E22](docs/experiments/E22-ruling.md)以降、**`4` REFUSED**となり、トリガーされたゲートまたは失敗した`verify`の処理に対して、トレースバックではなく、次のステップを示す構造化されたエラーで拒否されます（[E21](docs/experiments/E21-cli-contract-report.md)）。
@@ -280,7 +280,7 @@ Blender 5.x、Python 3.11+、および `numpy`、`scipy`、`trimesh`、`open3d`�
 **環境アーキテクチャ。** スイート、提供されるMCPツール（`facet-mcp`と`facet-measure`、すべての8つのツールは、Python 3.11〜3.14を介して`open3d>=0.20.0`）、およびロックされたPython 3.11〜3.14環境（`uv.lock`）の下で実行されるすべての測定。`TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` CUDA拡張機能（Python 3.13 + `torch` CUDA `sm_120`など）を実行しているワークステーションでは、再構築は`$FACET_MODELS/trellis2-env`（または明示的な`-Python` / `--trellis-repo`パス）で実行されます。
 
 CI は、ピン留めされたインストール (`.github/workflows/ci.yml`) を使用して、**ubuntu-latest / Python 3.12** でスイートの隔離されたサブセットを実行します。アーティファクト階層には、記録されたツリーが必要です。それらは `E:\AI\training` にあり、git には含まれていないため、CI はそれらを設計により選択解除します。
-ローカルでは、`python -m pytest` は **1592** 件のすべてのテストを実行し、`python -m pytest -m "not artifacts"` は CI が再現する **1535** 件のテストを実行します。
+ローカルでは、`python -m pytest` は **1601** 件のすべてのテストを実行し、`python -m pytest -m "not artifacts"` は CI が再現する **1544** 件のテストを実行します。
 
 ---
 

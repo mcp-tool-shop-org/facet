@@ -931,6 +931,190 @@ def _check_architecture_kit(doc, bin_bytes, pts_all, grid_step, min_texel_densit
     }
 
 
+def _check_portal_aperture(
+    doc,
+    bin_bytes,
+    pts_all,
+    *,
+    min_portal_width_m=1.50,
+    min_portal_height_m=1.95,
+    player_capsule_radius_m=0.22,
+    walkgrid_cell_m=0.10,
+    require_walkgrid_parity=False,
+):
+    """Positive portal-aperture collider pass-through and WalkGrid cell-parity gate."""
+    nodes = doc.get("nodes") or []
+    meshes = doc.get("meshes") or []
+    world_mats, _parent_of = _compute_node_world_transforms(doc)
+
+    col_verts_list = []
+    col_faces_list = []
+    v_off = 0
+    for n_idx, node in enumerate(nodes):
+        if not _is_col_node(node) or "mesh" not in node:
+            continue
+        m_idx = int(node["mesh"])
+        if m_idx < 0 or m_idx >= len(meshes):
+            continue
+        wmat = world_mats[n_idx]
+        for prim in meshes[m_idx].get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                continue
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            if len(pos) == 0:
+                continue
+            hom = np.concatenate([pos, np.ones((len(pos), 1), dtype=np.float64)], axis=1)
+            wpos = (hom @ wmat.T)[:, :3]
+            faces = _prim_faces(doc, bin_bytes, prim, len(pos))
+            if len(faces) == 0:
+                continue
+            col_verts_list.append(wpos)
+            col_faces_list.append(faces + v_off)
+            v_off += len(wpos)
+
+    if not col_verts_list:
+        raise SystemExit("ANDON: --check-portal-aperture requires non-empty _COL collision geometry")
+
+    cv = np.vstack(col_verts_list)
+    cf = np.vstack(col_faces_list)
+
+    lo = pts_all.min(axis=0)
+    hi = pts_all.max(axis=0)
+    ext = hi - lo
+    u_ax = 0 if float(ext[0]) >= float(ext[2]) else 2
+    v_ax = 1
+
+    step = 0.01
+    nu = max(4, int(round(float(ext[u_ax]) / step)))
+    nv = max(4, int(round(float(ext[v_ax]) / step)))
+    du = float(ext[u_ax]) / float(nu)
+    dv = float(ext[v_ax]) / float(nv)
+    lo_u, lo_v = float(lo[u_ax]), float(lo[v_ax])
+
+    blocked = np.zeros((nu, nv), dtype=bool)
+    p2 = cv[:, [u_ax, v_ax]]
+    for tri in cf:
+        t = p2[tri]
+        iu0 = max(0, int(math.floor((float(t[:, 0].min()) - lo_u) / du)))
+        iu1 = min(nu - 1, int(math.floor((float(t[:, 0].max()) - lo_u) / du)))
+        iv0 = max(0, int(math.floor((float(t[:, 1].min()) - lo_v) / dv)))
+        iv1 = min(nv - 1, int(math.floor((float(t[:, 1].max()) - lo_v) / dv)))
+        if iu1 < iu0 or iv1 < iv0:
+            continue
+        a, b, c = t[0], t[1], t[2]
+        denom = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(denom) < 1e-12:
+            continue
+        us = lo_u + (np.arange(iu0, iu1 + 1, dtype=np.float64) + 0.5) * du
+        vs = lo_v + (np.arange(iv0, iv1 + 1, dtype=np.float64) + 0.5) * dv
+        gu, gv = np.meshgrid(us, vs, indexing="ij")
+        w0 = ((b[1] - c[1]) * (gu - c[0]) + (c[0] - b[0]) * (gv - c[1])) / denom
+        w1 = ((c[1] - a[1]) * (gu - c[0]) + (a[0] - c[0]) * (gv - c[1])) / denom
+        w2 = 1.0 - w0 - w1
+        inside = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+        if np.any(inside):
+            blocked[iu0 : iu1 + 1, iv0 : iv1 + 1] |= inside
+
+    req_h_cells = max(1, int(math.floor((float(min_portal_height_m) - 0.015) / dv)))
+    if req_h_cells > nv:
+        raise SystemExit(
+            f"ANDON: asset height {float(ext[v_ax]):.3f} m < required portal height {float(min_portal_height_m):.3f} m"
+        )
+    col_clear = ~np.any(blocked[:, :req_h_cells], axis=1)
+
+    best_u0, best_u1 = 0, 0
+    cur = 0
+    while cur < nu:
+        if not col_clear[cur]:
+            cur += 1
+            continue
+        st = cur
+        while cur < nu and col_clear[cur]:
+            cur += 1
+        if (cur - st) > (best_u1 - best_u0):
+            best_u0, best_u1 = st, cur
+
+    if best_u1 <= best_u0:
+        raise SystemExit(
+            "ANDON: portal aperture blocked by _COL collision hull (0.000 m clear floor-level pass-through); "
+            "use tools/kit_prepare.py --add-col --col-mode compound_boxes"
+        )
+
+    raw_open_u0 = lo_u + float(best_u0) * du
+    raw_open_u1 = lo_u + float(best_u1) * du
+
+    # Snap opening boundaries to nearest _COL vertex plane within 1.5 * du for exact meter telemetry
+    u_planes = np.unique(np.round(cv[:, u_ax], decimals=6))
+    near0 = u_planes[np.abs(u_planes - raw_open_u0) <= 1.5 * du]
+    near1 = u_planes[np.abs(u_planes - raw_open_u1) <= 1.5 * du]
+    open_u0 = float(near0[np.argmin(np.abs(near0 - raw_open_u0))]) if len(near0) > 0 else raw_open_u0
+    open_u1 = float(near1[np.argmin(np.abs(near1 - raw_open_u1))]) if len(near1) > 0 else raw_open_u1
+
+    # Measure clear height across [best_u0, best_u1)
+    clear_iv = req_h_cells
+    while clear_iv < nv and not np.any(blocked[best_u0:best_u1, clear_iv]):
+        clear_iv += 1
+    raw_open_h = float(clear_iv) * dv
+    v_planes = np.unique(np.round(cv[:, v_ax] - lo_v, decimals=6))
+    near_h = v_planes[np.abs(v_planes - raw_open_h) <= 1.5 * dv]
+    clear_height_m = float(near_h[np.argmin(np.abs(near_h - raw_open_h))]) if len(near_h) > 0 else raw_open_h
+
+    clear_width_m = open_u1 - open_u0
+    min_req_w = max(float(min_portal_width_m), 2.0 * float(player_capsule_radius_m))
+    if clear_width_m + 1e-4 < min_req_w:
+        raise SystemExit(
+            f"ANDON: portal _COL clear opening width {clear_width_m:.4f} m < required {min_req_w:.4f} m"
+        )
+    if clear_height_m + 1e-4 < float(min_portal_height_m):
+        raise SystemExit(
+            f"ANDON: portal _COL clear opening height {clear_height_m:.4f} m < required {float(min_portal_height_m):.4f} m"
+        )
+
+    left_jamb_m = open_u0 - lo_u
+    right_jamb_m = float(hi[u_ax]) - open_u1
+    left_blocked = int(np.sum(blocked[:best_u0, :req_h_cells])) if best_u0 > 0 else 0
+    right_blocked = int(np.sum(blocked[best_u1:, :req_h_cells])) if best_u1 < nu else 0
+    if left_jamb_m < 0.10 or right_jamb_m < 0.10 or left_blocked == 0 or right_blocked == 0:
+        raise SystemExit(
+            f"ANDON: portal _COL missing bilateral blocking jambs "
+            f"(left={left_jamb_m:.4f} m [{left_blocked} cells], right={right_jamb_m:.4f} m [{right_blocked} cells])"
+        )
+
+    cell = float(walkgrid_cell_m)
+    if cell <= 0.0:
+        raise SystemExit("ANDON: --walkgrid-cell-m must be positive")
+
+    def _cell_rem(val):
+        r = abs(val % cell)
+        return min(r, abs(cell - r))
+
+    rem_left = _cell_rem(left_jamb_m)
+    rem_open = _cell_rem(clear_width_m)
+    rem_right = _cell_rem(right_jamb_m)
+    max_cell_rem = max(rem_left, rem_open, rem_right)
+    cell_parity_ok = max_cell_rem <= 1.5e-3
+    if require_walkgrid_parity and not cell_parity_ok:
+        raise SystemExit(
+            f"ANDON: portal jamb/opening violates integer {cell:.2f} m WalkGrid cell parity "
+            f"(left={left_jamb_m:.4f} m, opening={clear_width_m:.4f} m, right={right_jamb_m:.4f} m, "
+            f"max_rem={max_cell_rem:.4f} m); use integer-cell widths such as 1.60 m or 2.00 m in a 4.00 m wall"
+        )
+
+    return {
+        "span_axis": "X" if u_ax == 0 else "Z",
+        "clear_width_m": round(clear_width_m, 6),
+        "clear_height_m": round(clear_height_m, 6),
+        "left_jamb_m": round(left_jamb_m, 6),
+        "right_jamb_m": round(right_jamb_m, 6),
+        "player_capsule_radius_m": round(float(player_capsule_radius_m), 6),
+        "capsule_clearance_per_side_m": round(0.5 * clear_width_m - float(player_capsule_radius_m), 6),
+        "walkgrid_cell_m": round(cell, 6),
+        "walkgrid_integer_cell_parity": bool(cell_parity_ok),
+        "walkgrid_max_cell_residual_m": round(max_cell_rem, 6),
+    }
+
+
 def _check_environment_prop(doc, bin_bytes, pts_all):
     ground = _check_ground_pivot(pts_all, "environment_prop")
     col = _check_col_nodes(doc, bin_bytes, required=True, label="environment_prop")
@@ -2250,6 +2434,12 @@ def _check_rig_deformation(
     max_pivot_dist=DEFAULT_MAX_PIVOT_DIST,
     max_dc_weight_diff=DEFAULT_MAX_DC_WEIGHT_DIFF,
     max_lbs_stretch=DEFAULT_MAX_LBS_STRETCH,
+    check_portal_aperture=False,
+    min_portal_width_m=1.50,
+    min_portal_height_m=1.95,
+    player_capsule_radius_m=0.22,
+    walkgrid_cell_m=0.10,
+    require_walkgrid_parity=False,
 ):
     """Axis 2 rig deformation audit: pivot containment, DC walls, rigid plates, LBS bend."""
     skins = doc.get("skins") or []
@@ -3075,6 +3265,12 @@ def run_preflight(
     max_pivot_dist=DEFAULT_MAX_PIVOT_DIST,
     max_dc_weight_diff=DEFAULT_MAX_DC_WEIGHT_DIFF,
     max_lbs_stretch=DEFAULT_MAX_LBS_STRETCH,
+    check_portal_aperture=False,
+    min_portal_width_m=1.50,
+    min_portal_height_m=1.95,
+    player_capsule_radius_m=0.22,
+    walkgrid_cell_m=0.10,
+    require_walkgrid_parity=False,
 ):
     """Run all Charter preflight gates and return the certificate dict."""
     if archetype not in ARCHETYPES:
@@ -3194,6 +3390,20 @@ def run_preflight(
         )
         modifiers["face_rig"] = face_rig_info
 
+    portal_info = None
+    if check_portal_aperture:
+        portal_info = _check_portal_aperture(
+            doc,
+            bin_bytes,
+            pts_all,
+            min_portal_width_m=min_portal_width_m,
+            min_portal_height_m=min_portal_height_m,
+            player_capsule_radius_m=player_capsule_radius_m,
+            walkgrid_cell_m=walkgrid_cell_m,
+            require_walkgrid_parity=bool(require_walkgrid_parity),
+        )
+        modifiers["portal_aperture"] = portal_info
+
     cert = {
         "glb": str(glb_path),
         "archetype": archetype,
@@ -3207,6 +3417,8 @@ def run_preflight(
         cert["rig_deformation"] = rig_def_info
     if face_rig_info is not None:
         cert["face_rig"] = face_rig_info
+    if portal_info is not None:
+        cert["portal_aperture"] = portal_info
     return cert
 
 
@@ -3341,6 +3553,40 @@ def build_arg_parser():
         help="Path to LOD2 GLB when --lod-tier lod0_2.",
     )
     parser.add_argument(
+        "--check-portal-aperture",
+        action="store_true",
+        help="Axis 2: require _COL colliders to preserve a pass-through doorway/arch aperture with blocking jambs.",
+    )
+    parser.add_argument(
+        "--min-portal-width-m",
+        type=float,
+        default=1.50,
+        help="Minimum clear doorway width in meters for --check-portal-aperture (default: 1.50).",
+    )
+    parser.add_argument(
+        "--min-portal-height-m",
+        type=float,
+        default=1.95,
+        help="Minimum clear doorway height in meters for --check-portal-aperture (default: 1.95).",
+    )
+    parser.add_argument(
+        "--player-capsule-radius-m",
+        type=float,
+        default=0.22,
+        help="Player collision capsule radius in meters for --check-portal-aperture (default: 0.22).",
+    )
+    parser.add_argument(
+        "--walkgrid-cell-m",
+        type=float,
+        default=0.10,
+        help="WalkGrid cell size in meters for portal jamb/aperture parity checks (default: 0.10).",
+    )
+    parser.add_argument(
+        "--require-walkgrid-parity",
+        action="store_true",
+        help="Refuse portals whose jamb or opening widths are non-integer multiples of --walkgrid-cell-m.",
+    )
+    parser.add_argument(
         "--json-out",
         default=None,
         help="Optional output path for JSON preflight certificate.",
@@ -3374,6 +3620,12 @@ def main(argv=None):
         max_pivot_dist=args.max_pivot_dist,
         max_dc_weight_diff=args.max_dc_weight_diff,
         max_lbs_stretch=args.max_lbs_stretch,
+        check_portal_aperture=args.check_portal_aperture,
+        min_portal_width_m=args.min_portal_width_m,
+        min_portal_height_m=args.min_portal_height_m,
+        player_capsule_radius_m=args.player_capsule_radius_m,
+        walkgrid_cell_m=args.walkgrid_cell_m,
+        require_walkgrid_parity=args.require_walkgrid_parity,
     )
     if args.json_out:
         out_path = Path(args.json_out)
