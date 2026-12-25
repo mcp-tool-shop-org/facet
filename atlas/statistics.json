@@ -165,7 +165,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 92,
+      "qualifyingSourceCommits": 94,
       "rebaseline": null
     },
     {
@@ -187,7 +187,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 225,
+      "qualifyingSourceCommits": 226,
       "rebaseline": null
     }
   ],
@@ -320,8 +320,8 @@
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 10,
-        "lines": 840,
+        "commits": 12,
+        "lines": 852,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -425,8 +425,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 17,
-        "lines": 549,
+        "commits": 18,
+        "lines": 559,
         "path": "atlas/README.md"
       },
       {
@@ -435,18 +435,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 17,
-        "lines": 1826,
+        "commits": 18,
+        "lines": 1871,
         "path": "atlas/page.json"
       },
       {
-        "commits": 17,
-        "lines": 16741,
+        "commits": 18,
+        "lines": 17201,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 17,
-        "lines": 54151,
+        "commits": 18,
+        "lines": 54161,
         "path": "atlas/structure.json"
       },
       {
@@ -940,8 +940,8 @@
         "path": "docs/experiments/E06-ruling-gate1.md"
       },
       {
-        "commits": 1,
-        "lines": 226,
+        "commits": 2,
+        "lines": 234,
         "path": "docs/experiments/E07-gate0.md"
       },
       {
@@ -2130,8 +2130,8 @@
         "path": "docs/experiments/E30-polish-anchor-gates-kickoff.md"
       },
       {
-        "commits": 2,
-        "lines": 317,
+        "commits": 3,
+        "lines": 321,
         "path": "docs/experiments/E30-polish-anchor-gates-report.md"
       },
       {
@@ -2305,8 +2305,8 @@
         "path": "docs/experiments/E35-clean-twins-kickoff.md"
       },
       {
-        "commits": 4,
-        "lines": 575,
+        "commits": 5,
+        "lines": 577,
         "path": "docs/experiments/E35-clean-twins-report.md"
       },
       {
@@ -2945,8 +2945,8 @@
         "path": "docs/grok-session-handoff.md"
       },
       {
-        "commits": 15,
-        "lines": 558,
+        "commits": 16,
+        "lines": 573,
         "path": "docs/handbook/index.md"
       },
       {
@@ -2980,18 +2980,18 @@
         "path": "docs/index/facet.db"
       },
       {
-        "commits": 119,
-        "lines": 4765,
+        "commits": 120,
+        "lines": 4771,
         "path": "docs/index/facet.db.cert.json"
       },
       {
-        "commits": 100,
-        "lines": 6120,
+        "commits": 101,
+        "lines": 6149,
         "path": "docs/instrument-census.json"
       },
       {
-        "commits": 99,
-        "lines": 1901,
+        "commits": 100,
+        "lines": 1907,
         "path": "docs/instrument-census.md"
       },
       {
@@ -3470,18 +3470,18 @@
         "path": "tests/test_t09_elevated.py"
       },
       {
-        "commits": 5,
-        "lines": 229,
+        "commits": 7,
+        "lines": 233,
         "path": "tests/test_t100_prop_contact_gate.py"
       },
       {
-        "commits": 5,
-        "lines": 638,
+        "commits": 7,
+        "lines": 654,
         "path": "tests/test_t101_rig_report.py"
       },
       {
-        "commits": 4,
-        "lines": 228,
+        "commits": 6,
+        "lines": 232,
         "path": "tests/test_t102_prop_scale.py"
       },
       {
@@ -3705,8 +3705,8 @@
         "path": "tests/test_t31_route_gates.py"
       },
       {
-        "commits": 6,
-        "lines": 540,
+        "commits": 7,
+        "lines": 544,
         "path": "tests/test_t32_installed_wheel.py"
       },
       {
@@ -3900,8 +3900,8 @@
         "path": "tests/test_t72_rgba_turnaround.py"
       },
       {
-        "commits": 5,
-        "lines": 390,
+        "commits": 7,
+        "lines": 418,
         "path": "tests/test_t73_fire_repaints.py"
       },
       {
@@ -3955,8 +3955,8 @@
         "path": "tests/test_t83_atlas_from_aovs.py"
       },
       {
-        "commits": 4,
-        "lines": 317,
+        "commits": 6,
+        "lines": 323,
         "path": "tests/test_t84_callieri_border_repair.py"
       },
       {
@@ -4045,8 +4045,8 @@
         "path": "tools/_glb_pose_check.py"
       },
       {
-        "commits": 3,
-        "lines": 547,
+        "commits": 5,
+        "lines": 623,
         "path": "tools/_unirig_bootstrap.py"
       },
       {
@@ -4130,8 +4130,8 @@
         "path": "tools/character_backends.py"
       },
       {
-        "commits": 7,
-        "lines": 2402,
+        "commits": 9,
+        "lines": 2414,
         "path": "tools/charter_preflight.py"
       },
       {
@@ -4215,8 +4215,8 @@
         "path": "tools/diagnostics/e04_make_brush_prompts.py"
       },
       {
-        "commits": 5,
-        "lines": 235,
+        "commits": 7,
+        "lines": 377,
         "path": "tools/diagnostics/e04_profile_check.py"
       },
       {
@@ -4455,8 +4455,8 @@
         "path": "tools/diagnostics/e12_stem_delta.py"
       },
       {
-        "commits": 5,
-        "lines": 274,
+        "commits": 7,
+        "lines": 308,
         "path": "tools/diagnostics/e12_thin_curve.py"
       },
       {
@@ -4660,8 +4660,8 @@
         "path": "tools/diagnostics/silhouette_agree.py"
       },
       {
-        "commits": 3,
-        "lines": 298,
+        "commits": 5,
+        "lines": 396,
         "path": "tools/diagnostics/texel_provenance.py"
       },
       {
@@ -4795,8 +4795,8 @@
         "path": "tools/mask_geometry.py"
       },
       {
-        "commits": 12,
-        "lines": 2196,
+        "commits": 14,
+        "lines": 2376,
         "path": "tools/measure_mcp.py"
       },
       {
@@ -5000,8 +5000,8 @@
         "path": "tools/texpass_brush.py"
       },
       {
-        "commits": 11,
-        "lines": 511,
+        "commits": 13,
+        "lines": 771,
         "path": "tools/texpass_finalize.py"
       },
       {
@@ -5030,8 +5030,8 @@
         "path": "tools/twin_mesh_warp.py"
       },
       {
-        "commits": 4,
-        "lines": 948,
+        "commits": 6,
+        "lines": 1078,
         "path": "tools/unirig_local.py"
       },
       {
@@ -5120,9 +5120,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-25T01:31:04.483Z",
+  "generatedAt": "2026-12-25T01:58:51.222Z",
   "generatedFrom": {
-    "commit": "c11ec6aa8b0146054bef7ba090083021f724732c"
+    "commit": "3d736e049cf02a11b9737dbf3a1563f475bb6469"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5500,43 +5500,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
@@ -5584,16 +5584,16 @@
     {
       "a": "docs/index/facet.db",
       "b": "docs/index/facet.db.cert.json",
-      "either": 154,
+      "either": 155,
       "shared": 111,
-      "strength": 0.720779
+      "strength": 0.716129
     },
     {
       "a": "docs/instrument-census.json",
       "b": "docs/instrument-census.md",
-      "either": 97,
-      "shared": 96,
-      "strength": 0.989691
+      "either": 98,
+      "shared": 97,
+      "strength": 0.989796
     },
     {
       "a": "package-lock.json",
@@ -5697,16 +5697,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-24T20:02:38-05:00",
+    "headDate": "2026-12-24T20:57:18-05:00",
     "inScopeFiles": 981,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 941,
+    "qualifyingCommits": 946,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-28T01:02:38.000Z",
+    "since": "2026-06-28T01:57:18.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
@@ -5722,7 +5722,7 @@
     ],
     "sourceFileReach": 20,
     "sourceFileRise": 25,
-    "sourceFilesReachingStrongFloor": 11,
+    "sourceFilesReachingStrongFloor": 12,
     "strength": 0.5,
     "windowDays": 180
   },

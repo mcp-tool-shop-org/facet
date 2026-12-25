@@ -182,7 +182,7 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
-## Charter Worlds 7-lane & character toolkit (v0.10.0–v0.12.0)
+## Charter Worlds 7-lane & character toolkit (v0.10.0–v0.12.1)
 
 Local `$0.00` cloud-spend instruments for seam-welded mesh decimation, geometry cleanup,
 MIT auto-rigging, modular kits, dipping-lug rigged ships, 1024px hero faces/hands,
@@ -195,7 +195,7 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `blender_norm_decimate.py` | meter-scale normalize -> 3D-weld UV seams -> UV/material-delimited QEM decimate with quadric-singularity outlier clamp, dihedral sharp-edge marking, optional `--symmetrize-x` / UV2, and open-edge ratio ANDON gate |
 | `unirig_local.py` | runs local MIT `VAST-AI/UniRig` (`bpy`-first Windows DLL guard, `sdpa`, scoped checkpoint allowlist) |
 | `rig_anatomy.py` | detects and renames skeletons across 7 archetypes (`biped`, `quadruped`, `winged`, `arachnid`, `serpentine`, `multi_arm`, `tentacled`), recursively expanding midline hubs (`8/8` arachnid leg chains) with `BIN` bytes untouched |
-| `mesh_clean.py` | prunes detached debris, slivers, and ventral floor-curtain stalactites while compacting custom `_` attributes and morph targets in vertex lockstep |
+| `mesh_clean.py` | prunes detached debris, slivers, ventral floor-curtain stalactites, and optional `--keep-dominant-shell-only` ghost shells while compacting custom `_` attributes and morph targets in vertex lockstep |
 | `base_pose_check.py` | measures horizontal X-slice axilla/pauldron clearance above `h = 0.70` before auto-rigging |
 | `prop_mount.py` | mounts `prop_scale.py`-calibrated props into hand sockets and checks clearance |
 | `kit_prepare.py` | prepares `architecture_kit`, `environment_prop`, and `foliage` (ground pivot, `0.5 m` grid snap, UV2 non-overlap, `_COL`, custom `_WIND_WEIGHT` attribute with zero `COLOR_0` tint bleed, LODs) |
@@ -209,8 +209,10 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `character_backends.py` | commercial-license backend registry (`Pixal3D`, `TRELLIS.2`, `MPFB2`, `Step1X-3D`) with fail-closed refusal of non-commercial/transitive-NC stacks |
 | `pbr_calibrate.py` | calibrates neural `metallicRoughnessTexture` dielectric roughness percentiles into physical skin/leather/cloth ranges while preserving metal trim |
 | `albedo_delight.py` | frequency-separated albedo delighter attenuating baked shading and glare without blurring fine facial or garment detail |
-| `rigid_armor_weights.py` | stabilizes glTF `JOINTS_0`/`WEIGHTS_0` across rigid pauldrons and plate armor shells to prevent soft-tissue stretching under articulation |
+| `rigid_armor_weights.py` | stabilizes glTF `JOINTS_0`/`WEIGHTS_0` across rigid armor shells and builds signed DC-wall surface graphs + Log-Sum-Exp geodesic skinning (`v0.12.1`) to prevent soft-tissue stretching under articulation |
 | `cumesh_preflight.py` | static Blackwell `sm_120` / Windows MSVC auditor verifying all five `CuMesh` spike and VRAM fixes (`PR #39/#41/#44/#45/#46`) with `ANDON:` refusal |
+| `reconstruct_mesh.py` | local image-to-3D driver enforcing `--rembg-policy` (`pre_matted_only` default, `birefnet_mit`, or `upstream_default`) so non-commercial `RMBG-2.0` weights never load |
+| `pipeline_stack_audit.py` | pure-stdlib SPDX license, subprocess-isolation, 40-hex commit, and 64-hex SHA-256 checkpoint auditor for `PIPELINE_STACK.json` |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv

@@ -1,14 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit c11ec6a by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit 3d736e0 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (1619454)
+## What changed since 2026-12-25 (c11ec6a)
 
-Nothing structural changed since 2026-12-25; 4 files changed content.
+Nothing structural changed since 2026-12-25; 23 files changed content.
 
 ## What comes in
 
@@ -59,7 +59,7 @@ ci writes nothing this map can see.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 12 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -97,7 +97,7 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
 - 103 writes and 59 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 500 writes and 159 reads go to a path their caller passes, not to this repository.
+- 503 writes and 159 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

@@ -104,9 +104,9 @@ export const config: SiteConfig = {
         ],
         [
           'Character backends & preflight',
-          'hero_character (v0.12.0)',
-          'character_backends.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, cumesh_preflight.py',
-          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 registry (NC stacks refused); dielectric roughness calibration (p50 0.52->0.80); frequency-separated delighting; rigid armor weights; 5-fix Blackwell sm_120 CuMesh spike/VRAM preflight',
+          'hero_character (v0.12.0–v0.12.1)',
+          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, cumesh_preflight.py, pipeline_stack_audit.py',
+          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard, NC stacks refused); dominant-shell cleanup; signed DC-wall/LSE geodesic skinning; dielectric roughness calibration (p50 0.52->0.80); delighting; 5-fix Blackwell sm_120 CuMesh & PIPELINE_STACK.json preflight',
         ],
       ],
     },
@@ -220,7 +220,7 @@ export const config: SiteConfig = {
       id: 'licence',
       title: 'Licence position',
       subtitle:
-        'Every stage runs local and commercially clean. The exclusions are deliberate and each has its reason.',
+        'Every stage runs local-first and commercially clean. The exclusions are deliberate and each has its reason.',
       cards: [
         {
           title: 'In the chain',

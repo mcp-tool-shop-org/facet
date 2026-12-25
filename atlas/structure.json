@@ -124,7 +124,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "c92fce8d3319548290aad0e463f6ac0a3d01c3f9e988ddd2803162abb610d374",
+          "hash": "bf3fa8fbd8f71d853cd262dd5da6207dd6a77d7bfcc0c94bff2da555c32b9100",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -643,7 +643,7 @@
           "path": "docs/experiments/E06-ruling-gate1.md"
         },
         {
-          "hash": "66ecad85ed388a080628200c1666404c6195217d9d2a482a83f213a777f4b9dd",
+          "hash": "f047082045ebb6c66b3e752d357055580d177af8ca1836914a28e6d971a0d24b",
           "path": "docs/experiments/E07-gate0.md"
         },
         {
@@ -1595,7 +1595,7 @@
           "path": "docs/experiments/E30-polish-anchor-gates-kickoff.md"
         },
         {
-          "hash": "80bee9afa3a445df942fd8e4becc3131eabba37586f8a87c5f3b56502f638bab",
+          "hash": "23578efd8c3bdb128124ec257693495aae5f161b8bc57b1a28de71b9d418eed8",
           "path": "docs/experiments/E30-polish-anchor-gates-report.md"
         },
         {
@@ -1735,7 +1735,7 @@
           "path": "docs/experiments/E35-clean-twins-kickoff.md"
         },
         {
-          "hash": "a03ef4c64a08df86c0a81c6f336aff39020140bb9dce5a6c5845918aab6e48b5",
+          "hash": "c3d8028be475af5dbbb5ca78bca7006505cdefa424bd33eabaa210dbc231dcb8",
           "path": "docs/experiments/E35-clean-twins-report.md"
         },
         {
@@ -2247,7 +2247,7 @@
           "path": "docs/grok-session-handoff.md"
         },
         {
-          "hash": "4273840ba172d3a9044a9909463dbe805570fbd0ae8445b69e22ec97650f9859",
+          "hash": "72324a94d972a06d093400d3b2185019f8732b19216e83aac386cd1a12746092",
           "path": "docs/handbook/index.md"
         },
         {
@@ -2284,11 +2284,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "ea3fefe1aec6d42a93a131e7f15e510c9142ad425a5025efec62eb0b68cb6ce8",
+          "hash": "27a2380c2481ab909391570cf6e54a3b9bc29d19ff7a01fd7bc01851cf8c01bf",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "c6d4d56c6daa109e845ef50a3204c0ced0c24a614da227856ed4beb574057a62",
+          "hash": "b1a8e0a20e11e0720dff33dcd02974ab625cf5187b97b4795a81f5852a8e880e",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2773,7 +2773,7 @@
           "path": "site/src/content/docs/handbook/how-this-repo-is-run.md"
         },
         {
-          "hash": "50f6036790238ac8923ea12213d2ba05d1c9b69f185cea08e2754454ab30a3bc",
+          "hash": "1d2ad005f3989b6837f820416fea090e2bc2a6ab2842be59e6b942be843b1058",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
@@ -2785,7 +2785,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "7730b7869c554205d79a85c252e7999fdade8396481f92de7104be302ae10708",
+          "hash": "f7c2b938f0b046d470b753894d372e4ccbaef061cfa84a7a8563f7454f683867",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2897,7 +2897,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "8fb930ef32936b4c9d35851f272da7565bcbe11882ea3087db22b5a2d20eaf69",
+          "hash": "e9becb32db2e40f06d81c42f5814acbc5ec4c5111433b7aadb446bbf2f5c23b0",
           "importNames": [
             {
               "form": "import",
@@ -3323,7 +3323,7 @@
             "test_t100_a_single_mesh_glb_is_refused_rather_than_guessed_at",
             "test_t100_the_tolerance_is_a_flag_not_a_constant"
           ],
-          "hash": "ce87cbbb294e9d6ad36c922300640afcd7cdf8473c61af110f9a466e9a757578",
+          "hash": "56c091197c4ebb404660d7a6cc15c958c718a3fa6e71ee5d3c8decf75eccfd1f",
           "names": [
             "tools/verify/prop_contact.py"
           ],
@@ -3345,7 +3345,7 @@
             "test_t101_the_shape_gate_needs_something_to_compare_against",
             "test_t101_the_skeleton_is_read_by_name"
           ],
-          "hash": "b1a4ee63b4e527e8f9801ee5c069def866f0f33d209e013b447961dfc015baf7",
+          "hash": "8a7ee18b461e2726d288d099bd4db53de0287cc33a1e038a15d672137bc49434",
           "importsFiles": [
             "tools/verify/rig_report.py"
           ],
@@ -3361,7 +3361,7 @@
             "test_t102_the_unit_system_is_stated_in_the_source",
             "test_t102_verify_round_trips_what_build_wrote"
           ],
-          "hash": "6f389089ea3c5cf4cb286b791eccc481187140c485e750dfed74d28de8572590",
+          "hash": "ea1ce4de4c9af573a0b971b06ddca3b78283c171b49fe0011792267eeea99d46",
           "names": [
             "tools/prop_scale.py"
           ],
@@ -5730,7 +5730,7 @@
             "test_union_andon_fires_on_overlapping_masks",
             "test_union_of_disjoint_masks_is_the_exact_sum"
           ],
-          "hash": "5b70f256aeb1083c8923fdd37151b17b503d3cb438c3cf75a073209e858313c8",
+          "hash": "3489df9681ab2004ccf9b1f388961840ccbdac089b93b482cdc3f259af7aa2f0",
           "importsFiles": [
             "tools/e37_fire_repaints.py"
           ],
@@ -5979,7 +5979,7 @@
             "test_t84_t76_pin_still_holds",
             "test_t84_timing_gate"
           ],
-          "hash": "35ff2884058dbfed22c6e4e744c6e9b8d38cfb2f227c5e1bf58cd93e4db29975",
+          "hash": "e31ca539f2134e56782290787e95d20799de9f12c9cb676ef9cec610fcf4d45e",
           "importsFiles": [
             "tests/conftest.py",
             "tools/callieri_border.py"
@@ -6656,57 +6656,62 @@
               "line": 92
             },
             {
-              "in": "_install_runtime_hooks",
+              "in": "is_trusted_unirig_checkpoint",
               "kind": "except",
-              "line": 207
+              "line": 154
             },
             {
               "in": "_install_runtime_hooks",
               "kind": "except",
-              "line": 222
+              "line": 211
+            },
+            {
+              "in": "_install_runtime_hooks",
+              "kind": "except",
+              "line": 226
             },
             {
               "in": "_run_child_stage",
               "kind": "raise",
-              "line": 247
+              "line": 251
             },
             {
               "in": "_run_high_level_stage",
               "kind": "except",
-              "line": 310
+              "line": 314
             },
             {
               "in": "_run_high_level_stage",
               "kind": "except",
-              "line": 320
+              "line": 324
             },
             {
               "in": "_run_high_level_stage",
               "kind": "raise",
-              "line": 327
+              "line": 331
             },
             {
               "in": "_run_high_level_stage",
               "kind": "raise",
-              "line": 353
+              "line": 357
             },
             {
               "in": "_run_high_level_stage",
               "kind": "raise",
-              "line": 370
+              "line": 374
             },
             {
               "in": "_run_high_level_stage",
               "kind": "raise",
-              "line": 373
+              "line": 377
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 414
+              "line": 418
             }
           ],
-          "hash": "436c321794cc3fe4b464f0f5eb4e5226908ca4e25932ecd8864e9ed23e7918f2",
+          "hash": "e5d7f84944c4d1624a791019f784bd02436679e6acb7b92a9c365fd274dc87f9",
           "path": "tools/_unirig_bootstrap.py"
         },
         {
@@ -8387,34 +8392,44 @@
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 1953
+              "line": 1950
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 1955
+              "line": 1952
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 1957
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 1959
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 1993
+              "line": 1997
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 1995
+              "line": 1999
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2007
+              "line": 2011
             },
             {
               "kind": "raise",
-              "line": 2233
+              "line": 2237
             }
           ],
-          "hash": "aea1d197f6e6807dfeed78350122a9daeab9d7d21019323b512fea20bd9e7a5f",
+          "hash": "bdef7be6bdbc3843ac8df451d74e4d4e9fe6efed1f238836a22bba49c577a96c",
           "path": "tools/charter_preflight.py"
         },
         {
@@ -8631,15 +8646,46 @@
           ],
           "failurePaths": [
             {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 113
+            },
+            {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 118
+            },
+            {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 124
+            },
+            {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 144
+            },
+            {
+              "in": "_safe_eval_node",
+              "kind": "raise",
+              "line": 147
+            },
+            {
+              "in": "_safe_eval_default",
               "kind": "except",
-              "line": 126
+              "line": 153
             },
             {
               "kind": "except",
-              "line": 129
+              "line": 178
             }
           ],
-          "hash": "2016f4be6be5e16415bd4c4dc1a53afbfb626aa32c46e5707fa53e8905c125ce",
+          "hash": "a2fc321ba587a6adbe5d7f5159ea94e9912e0237c9824185ad6c590ef92ffd37",
           "path": "tools/diagnostics/e04_profile_check.py"
         },
         {
@@ -9410,7 +9456,7 @@
               "line": 158
             }
           ],
-          "hash": "fa99338005a610dd276cecefe5af839ef179f537b2ec68cfcee50f7971378ee5",
+          "hash": "8abb1eb2fed61fbf9a941506faf946e6f8ea454340282949a4a50b7fe6268638",
           "path": "tools/diagnostics/e12_thin_curve.py"
         },
         {
@@ -10240,10 +10286,10 @@
           "failurePaths": [
             {
               "kind": "raise",
-              "line": 204
+              "line": 232
             }
           ],
-          "hash": "9a157bd94f05e89b8a0b93eaebcd3d8d4fc187b2a8328405a5ed871868669ba0",
+          "hash": "512764d21cbccb070818bd14961cda07a693710e8fd37f0bef349eb5a20eaf6a",
           "path": "tools/diagnostics/texel_provenance.py"
         },
         {
@@ -11928,30 +11974,30 @@
             {
               "in": "mesh_stats",
               "kind": "except",
-              "line": 562
+              "line": 564
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 945
+              "line": 953
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 992
+              "line": 1000
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 1017
+              "line": 1025
             },
             {
               "in": "measure_report",
               "kind": "except",
-              "line": 1469
+              "line": 1495
             }
           ],
-          "hash": "daede1f5454f6a540346a2f0c8075aeef7c961dc75c78e9e941ac493b38faa02",
+          "hash": "e8e85aac2332900b1eaf5d8a05c2d6f418aac389d11da5351d2f5da2ae987e05",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -12188,7 +12234,7 @@
             {
               "calls": [
                 {
-                  "line": 1539,
+                  "line": 1565,
                   "name": "run_contract",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -12203,7 +12249,7 @@
             {
               "calls": [
                 {
-                  "line": 1543,
+                  "line": 1569,
                   "name": "ContractParser",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -15176,18 +15222,18 @@
             },
             {
               "kind": "raise",
-              "line": 149
+              "line": 163
             },
             {
               "kind": "raise",
-              "line": 153
+              "line": 167
             },
             {
               "kind": "raise",
-              "line": 311
+              "line": 325
             }
           ],
-          "hash": "8f6e659363aefa22f559a0710183609bb6bc2ab41d1164601cc74ed5b4251250",
+          "hash": "560f3b034a714e8671d96408bbc10ea36c908846c7ca561c4ec9c498e42063c5",
           "path": "tools/texpass_finalize.py"
         },
         {
@@ -15416,132 +15462,147 @@
           ],
           "failurePaths": [
             {
+              "in": "_trusted_hf_hub_roots",
+              "kind": "except",
+              "line": 128
+            },
+            {
+              "in": "is_trusted_unirig_checkpoint",
+              "kind": "except",
+              "line": 185
+            },
+            {
+              "in": "is_trusted_unirig_checkpoint",
+              "kind": "except",
+              "line": 199
+            },
+            {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 208
+              "line": 209
             },
             {
               "in": "_read_glb_chunks",
               "kind": "except",
-              "line": 212
-            },
-            {
-              "in": "_read_glb_chunks",
-              "kind": "raise",
               "line": 213
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 216
+              "line": 214
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 220
+              "line": 217
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 222
+              "line": 221
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 224
+              "line": 223
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 236
+              "line": 225
+            },
+            {
+              "in": "_read_glb_chunks",
+              "kind": "raise",
+              "line": 237
             },
             {
               "in": "_read_glb_chunks",
               "kind": "except",
-              "line": 242
-            },
-            {
-              "in": "_read_glb_chunks",
-              "kind": "raise",
               "line": 243
             },
             {
               "in": "_read_glb_chunks",
               "kind": "raise",
-              "line": 248
+              "line": 244
+            },
+            {
+              "in": "_read_glb_chunks",
+              "kind": "raise",
+              "line": 249
             },
             {
               "in": "_accessor_bounds_from_bin",
               "kind": "raise",
-              "line": 279
+              "line": 280
             },
             {
               "in": "read_glb_summary",
               "kind": "raise",
-              "line": 309
+              "line": 310
             },
             {
               "in": "read_glb_summary",
               "kind": "raise",
-              "line": 318
+              "line": 319
             },
             {
               "in": "read_glb_summary",
               "kind": "raise",
-              "line": 323
+              "line": 324
             },
             {
               "in": "read_glb_summary",
               "kind": "raise",
-              "line": 326
+              "line": 327
             },
             {
               "in": "read_glb_summary",
               "kind": "raise",
-              "line": 345
+              "line": 346
             },
             {
               "in": "check_same_shape",
               "kind": "raise",
-              "line": 367
+              "line": 368
             },
             {
               "in": "check_same_shape",
               "kind": "raise",
-              "line": 377
+              "line": 378
             },
             {
               "in": "_run_stage",
               "kind": "raise",
-              "line": 496
+              "line": 497
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 563
+              "line": 564
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 565
+              "line": 566
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 567
+              "line": 568
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 608
+              "line": 609
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 621
+              "line": 622
             }
           ],
-          "hash": "4a5dcd409ec820eaa8142e9cd97f02a5f890be28115e7053ae66b96b0fb11941",
+          "hash": "aee78bbee60dbe36d5ce9cdfba058de2ce23ba4f4b3ff244173a3a06d3fec15d",
           "path": "tools/unirig_local.py"
         },
         {
@@ -16120,7 +16181,7 @@
           "where": [
             "caller"
           ],
-          "writes": 498
+          "writes": 501
         },
         {
           "reads": 2,
@@ -16217,7 +16278,7 @@
         }
       ],
       "outsideReads": 181,
-      "outsideWrites": 503,
+      "outsideWrites": 506,
       "role": "code",
       "testRunners": [
         "pytest"
@@ -17306,7 +17367,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "c11ec6aa8b0146054bef7ba090083021f724732c",
+    "commit": "3d736e049cf02a11b9737dbf3a1563f475bb6469",
     "tracked": 976
   },
   "landings": [
