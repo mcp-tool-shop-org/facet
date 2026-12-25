@@ -22,8 +22,16 @@ LOD2_MAX_RATIO = 0.25
 MAX_AABB_DRIFT_FRAC = 0.02
 
 
-def check_lod_contract(lod0_tris, lod1_tris, lod2_tris, lod0_bounds, lod_bounds, label):
-    """Enforce monotonic triangle budget and shared AABB alignment."""
+def check_lod_contract(
+    lod0_tris,
+    lod1_tris,
+    lod2_tris,
+    lod0_bounds,
+    lod_bounds,
+    label,
+    border_lock_tol_m=None,
+):
+    """Enforce monotonic triangle budget, shared AABB alignment, and optional meter border lock."""
     if lod0_tris <= 0:
         raise SystemExit("ANDON: LOD0 has zero triangles")
     lo0, hi0 = lod0_bounds
@@ -60,12 +68,23 @@ def check_lod_contract(lod0_tris, lod1_tris, lod2_tris, lod0_bounds, lod_bounds,
             "ANDON: %s AABB drift %.4f exceeds %.4f tolerance"
             % (label, drift_frac, MAX_AABB_DRIFT_FRAC)
         )
+    if border_lock_tol_m is not None and drift > float(border_lock_tol_m):
+        raise SystemExit(
+            "ANDON: %s outer-border meter drift %.6f m exceeds %.6f m tolerance"
+            % (label, drift, float(border_lock_tol_m))
+        )
     return round(drift_frac, 6)
 
 
 def _is_col_object(obj):
     name = str(obj.name or "")
-    return name.endswith("_COL") or "_COL." in name or bool(obj.get("collision_hull", False))
+    return (
+        name.endswith("_COL")
+        or "_COL_" in name
+        or "_COL." in name
+        or bool(obj.get("collision_hull", False))
+        or bool(obj.get("is_collider", False))
+    )
 
 
 def _generate_lods_blender(args):
@@ -166,8 +185,41 @@ def _generate_lods_blender(args):
         for obj in target_meshes:
             weld_mesh_seams(obj, weld_dist, split_nonmanifold=is_foliage_ds)
 
+        def _pin_outer_border_vgroup(obj_t):
+            if args.border_lock_tol_m is None:
+                return None
+            vg_name = "_FACET_SEAM_BORDER"
+            old_vg = obj_t.vertex_groups.get(vg_name)
+            if old_vg is not None:
+                obj_t.vertex_groups.remove(old_vg)
+            tol_b = max(1e-5, float(args.border_lock_tol_m))
+            mw_t = obj_t.matrix_world
+            border_ids = []
+            for v in obj_t.data.vertices:
+                wc = mw_t @ v.co
+                planes_hit = (
+                    (1 if (abs(wc.x - lo_l[0]) <= tol_b or abs(wc.x - hi_l[0]) <= tol_b) else 0)
+                    + (1 if (abs(wc.y - lo_l[1]) <= tol_b or abs(wc.y - hi_l[1]) <= tol_b) else 0)
+                    + (1 if (abs(wc.z - lo_l[2]) <= tol_b or abs(wc.z - hi_l[2]) <= tol_b) else 0)
+                )
+                # Pin the 8 outer AABB corner vertices (planes_hit >= 3) so outer bounds never
+                # shrink while subdivided edge/face vertices remain free to reach LOD2 (<= 25%).
+                if planes_hit >= 3:
+                    border_ids.append(v.index)
+            if not border_ids or len(border_ids) >= len(obj_t.data.vertices):
+                return None
+            vg = obj_t.vertex_groups.new(name=vg_name)
+            vg.add(border_ids, 1.0, "REPLACE")
+            return vg_name
+
+        def _clear_outer_border_vgroup(obj_t):
+            vg = obj_t.vertex_groups.get("_FACET_SEAM_BORDER")
+            if vg is not None:
+                obj_t.vertex_groups.remove(vg)
+
         snapshots = [o.data.copy() for o in target_meshes]
         for obj in target_meshes:
+            vg_name = _pin_outer_border_vgroup(obj)
             bpy.ops.object.select_all(action="DESELECT")
             obj.select_set(True)
             bpy.context.view_layer.objects.active = obj
@@ -178,7 +230,11 @@ def _generate_lods_blender(args):
                 mod.use_collapse_triangulate = True
             if hasattr(mod, "delimit"):
                 mod.delimit = {"UV", "MATERIAL"}
+            if vg_name is not None:
+                mod.vertex_group = vg_name
+                mod.invert_vertex_group = True
             bpy.ops.object.modifier_apply(modifier=mod.name)
+            _clear_outer_border_vgroup(obj)
 
         tris_try1, _b1 = measure(meshes)
         if _t0 > 0 and tris_try1 > max_ratio * _t0:
@@ -187,6 +243,7 @@ def _generate_lods_blender(args):
                 old_data = obj.data
                 obj.data = snap.copy()
                 bpy.data.meshes.remove(old_data)
+                vg_name = _pin_outer_border_vgroup(obj)
                 bpy.ops.object.select_all(action="DESELECT")
                 obj.select_set(True)
                 bpy.context.view_layer.objects.active = obj
@@ -197,7 +254,11 @@ def _generate_lods_blender(args):
                     mod.use_collapse_triangulate = True
                 if hasattr(mod, "delimit"):
                     mod.delimit = {"MATERIAL"}
+                if vg_name is not None:
+                    mod.vertex_group = vg_name
+                    mod.invert_vertex_group = True
                 bpy.ops.object.modifier_apply(modifier=mod.name)
+                _clear_outer_border_vgroup(obj)
         for snap in snapshots:
             bpy.data.meshes.remove(snap)
 
@@ -208,6 +269,7 @@ def _generate_lods_blender(args):
             step2_ratio = max(0.05, min(0.92, (0.88 * max_ratio * float(_t0)) / float(tris_cur)))
             for obj in target_meshes:
                 weld_mesh_seams(obj, weld_dist, split_nonmanifold=is_foliage_ds)
+                vg_name = _pin_outer_border_vgroup(obj)
                 bpy.ops.object.select_all(action="DESELECT")
                 obj.select_set(True)
                 bpy.context.view_layer.objects.active = obj
@@ -218,7 +280,11 @@ def _generate_lods_blender(args):
                     mod2.use_collapse_triangulate = True
                 if hasattr(mod2, "delimit"):
                     mod2.delimit = {"MATERIAL"}
+                if vg_name is not None:
+                    mod2.vertex_group = vg_name
+                    mod2.invert_vertex_group = True
                 bpy.ops.object.modifier_apply(modifier=mod2.name)
+                _clear_outer_border_vgroup(obj)
 
         # Foliage / multi-cluster plateau fallback: if thousands of minimal 4-face leaf clusters
         # still exceed max_ratio * _t0 after 2 collapse passes, thin the smallest interior micro-islands
@@ -309,6 +375,8 @@ def _generate_lods_blender(args):
                 obj.data.update()
 
         eps_qem = 0.005 * max(diag, 1e-4)
+        if args.border_lock_tol_m is not None:
+            eps_qem = min(eps_qem, 0.25 * float(args.border_lock_tol_m))
 
         def _in_lod0_aabb(wc):
             return (
@@ -318,6 +386,11 @@ def _generate_lods_blender(args):
             )
 
         sharp_rad = math.radians(45.0)
+        snap_band = (
+            max(0.005 * max(diag, 1e-4), 4.0 * float(args.border_lock_tol_m))
+            if args.border_lock_tol_m is not None
+            else 0.0
+        )
         for obj in target_meshes:
             mw = obj.matrix_world
             mwi = mw.inverted_safe()
@@ -326,6 +399,13 @@ def _generate_lods_blender(args):
             qem_del_verts = []
             for v in bm.verts:
                 wc = mw @ v.co
+                if args.border_lock_tol_m is not None:
+                    cx = lo_l[0] if abs(wc.x - lo_l[0]) <= snap_band else (hi_l[0] if abs(wc.x - hi_l[0]) <= snap_band else wc.x)
+                    cy = lo_l[1] if abs(wc.y - lo_l[1]) <= snap_band else (hi_l[1] if abs(wc.y - hi_l[1]) <= snap_band else wc.y)
+                    cz = lo_l[2] if abs(wc.z - lo_l[2]) <= snap_band else (hi_l[2] if abs(wc.z - hi_l[2]) <= snap_band else wc.z)
+                    if cx != wc.x or cy != wc.y or cz != wc.z:
+                        wc = Vector((cx, cy, cz))
+                        v.co = mwi @ wc
                 if not _in_lod0_aabb(wc):
                     if len(v.link_faces) <= 2:
                         qem_del_verts.append(v)
@@ -398,10 +478,34 @@ def _generate_lods_blender(args):
     lod0_tris, lod0_bounds = measure(lod0_meshes)
 
     lod1_tris, lod1_bounds = decimate_and_export(args.ratio_lod1, LOD1_MAX_RATIO, args.out_lod1)
-    lod1_drift = check_lod_contract(lod0_tris, lod1_tris, 0, lod0_bounds, lod1_bounds, "LOD1")
+    lod1_drift = check_lod_contract(
+        lod0_tris,
+        lod1_tris,
+        0,
+        lod0_bounds,
+        lod1_bounds,
+        "LOD1",
+        border_lock_tol_m=args.border_lock_tol_m,
+    )
 
     lod2_tris, lod2_bounds = decimate_and_export(args.ratio_lod2, LOD2_MAX_RATIO, args.out_lod2)
-    lod2_drift = check_lod_contract(lod0_tris, lod1_tris, lod2_tris, lod0_bounds, lod2_bounds, "LOD2")
+    lod2_drift = check_lod_contract(
+        lod0_tris,
+        lod1_tris,
+        lod2_tris,
+        lod0_bounds,
+        lod2_bounds,
+        "LOD2",
+        border_lock_tol_m=args.border_lock_tol_m,
+    )
+
+    lo0, hi0 = lod0_bounds
+    lod1_m_drift = max(
+        max(abs(lod1_bounds[0][i] - lo0[i]), abs(lod1_bounds[1][i] - hi0[i])) for i in range(3)
+    )
+    lod2_m_drift = max(
+        max(abs(lod2_bounds[0][i] - lo0[i]), abs(lod2_bounds[1][i] - hi0[i])) for i in range(3)
+    )
 
     receipt = {
         "glb": str(args.glb),
@@ -412,6 +516,9 @@ def _generate_lods_blender(args):
         "lod2_ratio_actual": round(float(lod2_tris) / float(lod0_tris), 6),
         "lod1_aabb_drift": lod1_drift,
         "lod2_aabb_drift": lod2_drift,
+        "lod1_meter_drift_m": round(float(lod1_m_drift), 6),
+        "lod2_meter_drift_m": round(float(lod2_m_drift), 6),
+        "border_lock_tol_m": None if args.border_lock_tol_m is None else float(args.border_lock_tol_m),
         "out_lod1": str(args.out_lod1),
         "out_lod2": str(args.out_lod2),
     }
@@ -439,6 +546,12 @@ def build_argparser():
     ap.add_argument("--out-lod2", required=True)
     ap.add_argument("--ratio-lod1", type=float, default=0.45)
     ap.add_argument("--ratio-lod2", type=float, default=0.20)
+    ap.add_argument(
+        "--border-lock-tol-m",
+        type=float,
+        default=None,
+        help="Optional outer-envelope border meter drift tolerance (e.g. 0.0005 for 0.5 mm).",
+    )
     ap.add_argument("--json-out", default=None)
     return ap
 
@@ -457,6 +570,8 @@ def main(argv=None):
             "ANDON: --ratio-lod2 %.3f must be in (0.01, %.2f] and < --ratio-lod1 %.3f"
             % (args.ratio_lod2, LOD2_MAX_RATIO, args.ratio_lod1)
         )
+    if args.border_lock_tol_m is not None and float(args.border_lock_tol_m) <= 0.0:
+        raise SystemExit("ANDON: --border-lock-tol-m must be positive")
     _generate_lods_blender(args)
 
 

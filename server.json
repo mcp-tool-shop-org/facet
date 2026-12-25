@@ -8,12 +8,12 @@
     "url": "https://github.com/mcp-tool-shop-org/facet",
     "source": "github"
   },
-  "version": "0.12.4",
+  "version": "0.13.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "facet-mcp",
-      "version": "0.12.4",
+      "version": "0.13.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
@@ -38,7 +38,7 @@
     {
       "registryType": "npm",
       "identifier": "@mcptoolshop/facet",
-      "version": "0.12.4",
+      "version": "0.13.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

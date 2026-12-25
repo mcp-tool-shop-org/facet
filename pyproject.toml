@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facet-mcp"
-version = "0.12.4"
+version = "0.13.0"
 description = "Four-leg-verified SQLite+FTS5 decision-record MCP (6 tools) and provenance-hashed 3D mesh/UV measurement MCP (8 tools) for facet."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -167,6 +167,11 @@ py-modules = [
     "face_muscle_rig",
     "semantic_asset_adapters",
     "face_mocap_bake",
+    "kit_prepare",
+    "charter_preflight",
+    "room_compiler",
+    "assemble_room",
+    "verify_dual_collision",
 ]
 packages = ["diagnostics", "verify"]
 

@@ -492,8 +492,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1592 collected across two tiers, with
-  paths-gated CI on the 1535 hermetic ones.
+- **Tests ride the commit that touches the code** — 1601 collected across two tiers, with
+  paths-gated CI on the 1544 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -517,7 +517,7 @@ next session read as established fact. Nothing in that loop was checkable.
 Every stage runs local and commercially clean: Pixal3D (MIT), TRELLIS.2 (MIT),
 VAST-AI/UniRig (MIT), SDXL (OpenRAIL++), MV-Adapter (open), open3d (Apache-2.0),
 ai-edge-litert / MediaPipe FaceLandmarker V2 (Apache-2.0), spandrel (MIT),
-RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0–v0.12.4,
+RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0–v0.13.0,
 `tools/character_backends.py` enforces this commercial-license matrix mechanically,
 paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
 `tools/albedo_delight.py` (frequency-separated delighting),
@@ -525,6 +525,10 @@ paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
 `tools/semantic_binding.py` + `tools/face_landmarks_478.py` + `tools/face_muscle_rig.py` +
 `tools/semantic_asset_adapters.py` + `tools/face_mocap_bake.py` (`semantic_binding_v1`,
 478-point FaceMesh V2, Tier 1–3 FACS/oral rig, and 1,200-byte JALI `FACE_PMBANK_v1`),
+`tools/room_compiler.py` + `tools/assemble_room.py` + `tools/verify_dual_collision.py`
+(aperture-preserving `architecture_kit` compound colliders, integer-cell `WalkGrid` portal
+parity, sub-millimeter `--border-lock-tol-m` LOD seams, `~22 mm` translational capture rings,
+and `charter-worlds` `room.collision.glb` co-registration),
 and `tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` spike/VRAM static preflight).
 
 Deliberately excluded, with the reason: **nvdiffrast** (non-commercial — enforced here
@@ -560,7 +564,7 @@ sweep re-runnable; the full policy is in [SECURITY.md](SECURITY.md):
   credential-shaped file tracked.
 - **No telemetry.** None collected, none sent. There is no opt-out because there is
   nothing to opt out of.
-- **Network egress:** across all 188 Python scripts under `tools/`, only two open a socket
+- **Network egress:** across all 191 Python scripts under `tools/`, only two open a socket
   — `restylize_views.py` and `texpass_brush.py` — and both call a ComfyUI HTTP API at
   `--host`, **default `127.0.0.1:8188`** (`brush_cloud_step.py` and
   `e12_pair_cloud_step.py` author local workflow JSONs without opening sockets, and the
@@ -626,8 +630,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1592** tests and `python -m pytest -m "not artifacts"`
-runs the **1535** CI reproduces.
+Locally, `python -m pytest` runs all **1601** tests and `python -m pytest -m "not artifacts"`
+runs the **1544** CI reproduces.
 
 ---
 
