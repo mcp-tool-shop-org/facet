@@ -94,6 +94,12 @@ measure-full = [
     # to the 4-of-8 refusal rather than an install failure.
     "open3d>=0.20.0; python_version < '3.15'",
 ]
+face = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "pillow>=10.0.0",
+    "ai-edge-litert>=2.5.0; python_version < '3.15'",
+]
 
 [project.urls]
 Homepage = "https://mcp-tool-shop-org.github.io/facet/"

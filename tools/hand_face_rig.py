@@ -151,40 +151,34 @@ def write_glb(path, doc, bin_bytes):
     out_path.write_bytes(header + chunk_j + chunk_b)
 
 
-def read_accessor(doc, bin_bytes, accessor_idx):
-    accessors = doc.get("accessors") or []
-    buffer_views = doc.get("bufferViews") or []
-    if accessor_idx < 0 or accessor_idx >= len(accessors):
-        raise SystemExit(f"ANDON: accessor index out of range: {accessor_idx}")
-    acc = accessors[accessor_idx]
-    bv_idx = acc.get("bufferView")
-    if bv_idx is None or bv_idx < 0 or bv_idx >= len(buffer_views):
-        raise SystemExit(f"ANDON: accessor {accessor_idx} missing bufferView")
-    bv = buffer_views[bv_idx]
-    comp_type = acc.get("componentType")
-    acc_type = acc.get("type")
-    if comp_type not in COMP_DTYPES or acc_type not in TYPE_COUNTS:
-        raise SystemExit(f"ANDON: unsupported accessor format on {accessor_idx}")
-    dtype = COMP_DTYPES[comp_type]
-    n_comp = TYPE_COUNTS[acc_type]
-    count = int(acc.get("count", 0))
+SPARSE_INDEX_DTYPES = {
+    COMP_UBYTE: np.dtype("<u1"),
+    COMP_USHORT: np.dtype("<u2"),
+    COMP_UINT: np.dtype("<u4"),
+}
+
+
+def _read_buffer_slice(buffer_views, bin_bytes, bv_idx, byte_off, count, n_comp, dtype, label):
+    if bv_idx is None or int(bv_idx) < 0 or int(bv_idx) >= len(buffer_views):
+        raise SystemExit(f"ANDON: {label} missing valid bufferView")
+    bv = buffer_views[int(bv_idx)]
     elem_bytes = dtype.itemsize * n_comp
     stride = int(bv.get("byteStride") or elem_bytes)
     if stride < elem_bytes:
-        raise SystemExit(f"ANDON: invalid byteStride {stride} < {elem_bytes}")
+        raise SystemExit(f"ANDON: invalid byteStride {stride} < {elem_bytes} on {label}")
     bv_off = int(bv.get("byteOffset", 0))
     bv_len = int(bv.get("byteLength", 0))
-    acc_off = int(acc.get("byteOffset", 0))
+    acc_off = int(byte_off)
     if bv_off < 0 or bv_len < 0 or bv_off + bv_len > len(bin_bytes):
-        raise SystemExit(f"ANDON: bufferView {bv_idx} extends past BIN length")
+        raise SystemExit(f"ANDON: bufferView {bv_idx} extends past BIN length on {label}")
     if acc_off < 0:
-        raise SystemExit(f"ANDON: negative byteOffset on accessor {accessor_idx}")
+        raise SystemExit(f"ANDON: negative byteOffset on {label}")
     base = bv_off + acc_off
     if count == 0:
         return np.zeros((0, n_comp), dtype=dtype)
     end = base + (count - 1) * stride + elem_bytes
     if end > len(bin_bytes):
-        raise SystemExit(f"ANDON: accessor {accessor_idx} extends past BIN length")
+        raise SystemExit(f"ANDON: {label} extends past BIN length")
     if stride == elem_bytes:
         arr = np.frombuffer(bin_bytes, dtype=dtype, count=count * n_comp, offset=base)
         return arr.reshape((count, n_comp)).copy()
@@ -193,6 +187,153 @@ def read_accessor(doc, bin_bytes, accessor_idx):
         off = base + idx * stride
         out[idx] = np.frombuffer(bin_bytes, dtype=dtype, count=n_comp, offset=off)
     return out
+
+
+def read_accessor(doc, bin_bytes, accessor_idx):
+    accessors = doc.get("accessors") or []
+    buffer_views = doc.get("bufferViews") or []
+    if accessor_idx < 0 or accessor_idx >= len(accessors):
+        raise SystemExit(f"ANDON: accessor index out of range: {accessor_idx}")
+    acc = accessors[accessor_idx]
+    comp_type = acc.get("componentType")
+    acc_type = acc.get("type")
+    if comp_type not in COMP_DTYPES or acc_type not in TYPE_COUNTS:
+        raise SystemExit(f"ANDON: unsupported accessor format on {accessor_idx}")
+    dtype = COMP_DTYPES[comp_type]
+    n_comp = TYPE_COUNTS[acc_type]
+    count = int(acc.get("count", 0))
+    if count < 0:
+        raise SystemExit(f"ANDON: negative accessor count {count} on {accessor_idx}")
+
+    bv_idx = acc.get("bufferView")
+    if bv_idx is None:
+        out = np.zeros((count, n_comp), dtype=dtype)
+    else:
+        out = _read_buffer_slice(
+            buffer_views,
+            bin_bytes,
+            bv_idx,
+            int(acc.get("byteOffset", 0)),
+            count,
+            n_comp,
+            dtype,
+            f"accessor {accessor_idx}",
+        )
+
+    sparse = acc.get("sparse")
+    if sparse is not None:
+        if not isinstance(sparse, dict):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse field must be an object")
+        sp_count = int(sparse.get("count", 0))
+        if sp_count < 1 or sp_count > count:
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} invalid sparse.count={sp_count} (count={count})"
+            )
+        sp_idx_obj = sparse.get("indices")
+        sp_val_obj = sparse.get("values")
+        if not isinstance(sp_idx_obj, dict) or not isinstance(sp_val_obj, dict):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse missing indices/values")
+        idx_comp = sp_idx_obj.get("componentType")
+        if idx_comp not in SPARSE_INDEX_DTYPES:
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} unsupported sparse index componentType={idx_comp}"
+            )
+        sp_indices = _read_buffer_slice(
+            buffer_views,
+            bin_bytes,
+            sp_idx_obj.get("bufferView"),
+            int(sp_idx_obj.get("byteOffset", 0)),
+            sp_count,
+            1,
+            SPARSE_INDEX_DTYPES[idx_comp],
+            f"accessor {accessor_idx} sparse.indices",
+        ).reshape(-1).astype(np.int64)
+        if np.any(sp_indices < 0) or np.any(sp_indices >= count):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse index out of range")
+        if sp_count > 1 and np.any(np.diff(sp_indices) <= 0):
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} sparse indices must be strictly increasing"
+            )
+        sp_values = _read_buffer_slice(
+            buffer_views,
+            bin_bytes,
+            sp_val_obj.get("bufferView"),
+            int(sp_val_obj.get("byteOffset", 0)),
+            sp_count,
+            n_comp,
+            dtype,
+            f"accessor {accessor_idx} sparse.values",
+        )
+        out[sp_indices] = sp_values
+    return out
+
+
+def _append_sparse_or_dense_vec3_accessor(doc, bin_bytes, arr, zero_eps=1e-8):
+    """Append a glTF 2.0 FLOAT VEC3 morph delta accessor using sparse encoding when economical."""
+    arr32 = np.ascontiguousarray(arr, dtype=np.float32)
+    count = int(len(arr32))
+    if count == 0:
+        return _append_accessor(doc, bin_bytes, arr32, "VEC3", COMP_FLOAT, target=34962, include_minmax=True)
+    nz_mask = np.any(np.abs(arr32) > zero_eps, axis=1)
+    nz_indices = np.flatnonzero(nz_mask)
+    sp_count = int(len(nz_indices))
+    accs = doc.setdefault("accessors", [])
+    bvs = doc.setdefault("bufferViews", [])
+    v_min = [float(v) for v in arr32.min(axis=0)]
+    v_max = [float(v) for v in arr32.max(axis=0)]
+    if sp_count == 0:
+        # glTF 2.0 implicit-zero accessor (omitted bufferView; never illegal sparse.count=0)
+        acc = {
+            "componentType": int(COMP_FLOAT),
+            "count": count,
+            "type": "VEC3",
+            "min": [0.0, 0.0, 0.0],
+            "max": [0.0, 0.0, 0.0],
+        }
+        acc_idx = len(accs)
+        accs.append(acc)
+        return acc_idx
+    # Use sparse accessor when non-zero occupancy saves > 35% vs dense float32 VEC3
+    idx_dtype = np.dtype("<u2") if count <= 65535 else np.dtype("<u4")
+    idx_comp = COMP_USHORT if count <= 65535 else COMP_UINT
+    sparse_bytes = sp_count * (idx_dtype.itemsize + 12)
+    dense_bytes = count * 12
+    if sparse_bytes >= int(0.65 * dense_bytes):
+        return _append_accessor(doc, bin_bytes, arr32, "VEC3", COMP_FLOAT, target=34962, include_minmax=True)
+
+    padded = _pad4(bytes(bin_bytes), b"\x00")
+    if len(padded) > len(bin_bytes):
+        bin_bytes.extend(b"\x00" * (len(padded) - len(bin_bytes)))
+    idx_raw = np.ascontiguousarray(nz_indices, dtype=idx_dtype).tobytes()
+    idx_off = len(bin_bytes)
+    bin_bytes.extend(idx_raw)
+    idx_bv = len(bvs)
+    bvs.append({"buffer": 0, "byteOffset": idx_off, "byteLength": len(idx_raw)})
+
+    padded2 = _pad4(bytes(bin_bytes), b"\x00")
+    if len(padded2) > len(bin_bytes):
+        bin_bytes.extend(b"\x00" * (len(padded2) - len(bin_bytes)))
+    val_raw = np.ascontiguousarray(arr32[nz_indices], dtype=np.float32).tobytes()
+    val_off = len(bin_bytes)
+    bin_bytes.extend(val_raw)
+    val_bv = len(bvs)
+    bvs.append({"buffer": 0, "byteOffset": val_off, "byteLength": len(val_raw)})
+
+    acc = {
+        "componentType": int(COMP_FLOAT),
+        "count": count,
+        "type": "VEC3",
+        "min": v_min,
+        "max": v_max,
+        "sparse": {
+            "count": sp_count,
+            "indices": {"bufferView": idx_bv, "byteOffset": 0, "componentType": int(idx_comp)},
+            "values": {"bufferView": val_bv, "byteOffset": 0},
+        },
+    }
+    acc_idx = len(accs)
+    accs.append(acc)
+    return acc_idx
 
 
 def _append_accessor(doc, bin_bytes, arr, acc_type, comp_type, target=None, include_minmax=False):
@@ -600,24 +741,141 @@ def apply_face_rig(doc, bin_bytes):
         if f_idx not in children:
             children.append(f_idx)
 
-    m_idx, p_idx = _find_target_mesh_and_prim(doc)
-    mesh = doc["meshes"][m_idx]
-    prim = mesh["primitives"][p_idx]
-    pos = read_accessor(doc, bin_bytes, int(prim["attributes"]["POSITION"]))
-    h_mask = _head_vertex_mask(doc, bin_bytes, prim, head_idx)
-    deltas_map = _compute_morph_deltas(pos, head_mask=h_mask)
-
-    targets = []
-    for tname in MORPH_TARGET_NAMES:
-        arr = deltas_map[tname]
-        if not np.all(np.isfinite(arr)):
-            raise SystemExit(f"ANDON: non-finite morph delta generated for {tname}")
-        acc_idx = _append_accessor(
-            doc, bin_bytes, arr, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+def _find_face_target_meshes(doc):
+    """Locate skinned mesh(es) carrying facial morph targets or preferring hero_head_mesh."""
+    meshes = doc.get("meshes") or []
+    nodes = doc.get("nodes") or []
+    skinned_mesh_indices = []
+    for node in nodes:
+        if "skin" in node and "mesh" in node:
+            m_idx = int(node["mesh"])
+            if 0 <= m_idx < len(meshes) and m_idx not in skinned_mesh_indices:
+                skinned_mesh_indices.append(m_idx)
+    # 1. Dedicated hero_head_mesh / HeadSkin carrying targetNames first
+    for m_idx in skinned_mesh_indices:
+        mname = str(meshes[m_idx].get("name") or "").lower()
+        has_tn = bool((meshes[m_idx].get("extras") or {}).get("targetNames"))
+        if has_tn and ("hero_head" in mname or "headskin" in mname or mname.endswith("head_mesh")):
+            return [m_idx]
+    # 2. Any skinned mesh that already declares targetNames
+    with_targets = [
+        m_idx
+        for m_idx in skinned_mesh_indices
+        if ((meshes[m_idx].get("extras") or {}).get("targetNames"))
+    ]
+    if with_targets:
+        return with_targets
+    # 3. Dedicated hero_head_mesh / HeadSkin if present
+    for m_idx in skinned_mesh_indices:
+        mname = str(meshes[m_idx].get("name") or "").lower()
+        if "hero_head" in mname or "headskin" in mname or mname.endswith("_head_mesh") or mname == "head_mesh":
+            return [m_idx]
+    # 4. Prefer primary character mesh over tiny 250-vert collar/seal submeshes
+    best_m = None
+    best_v = -1
+    for m_idx in skinned_mesh_indices:
+        prims = meshes[m_idx].get("primitives") or []
+        v_sum = sum(
+            int(doc["accessors"][int(pr["attributes"]["POSITION"])]["count"])
+            for pr in prims
+            if "POSITION" in (pr.get("attributes") or {})
         )
-        targets.append({"POSITION": acc_idx})
+        if v_sum > best_v:
+            best_v = v_sum
+            best_m = m_idx
+    if best_m is not None:
+        return [best_m]
+    # Fallback: first mesh with POSITION primitive
+    for m_idx, mesh in enumerate(meshes):
+        for prim in mesh.get("primitives") or []:
+            if "POSITION" in (prim.get("attributes") or {}):
+                return [m_idx]
+    raise SystemExit("ANDON: no mesh primitive with POSITION found in GLB")
 
-    prim["targets"] = targets
+
+def apply_face_rig(doc, bin_bytes, *, use_sparse=False):
+    """Append missing jaw/eye sockets under head and 6 glTF 2.0 morph targets across all primitives."""
+    head_idx = _find_head_node(doc)
+    nodes = doc.setdefault("nodes", [])
+    head_node = nodes[head_idx]
+    children = head_node.setdefault("children", [])
+
+    nodes_by_name = {str(n.get("name", "")): i for i, n in enumerate(nodes)}
+    appended_nodes = []
+    default_offsets = {
+        "jaw": [0.0, -0.05, 0.04],
+        "socket_eye_l": [0.035, 0.04, 0.08],
+        "socket_eye_r": [-0.035, 0.04, 0.08],
+    }
+    for fname in FACE_NODE_NAMES:
+        if fname in nodes_by_name:
+            f_idx = nodes_by_name[fname]
+        else:
+            f_idx = len(nodes)
+            nodes.append(
+                {
+                    "name": fname,
+                    "translation": default_offsets[fname],
+                    "extras": {"charter_face_node": True},
+                }
+            )
+            nodes_by_name[fname] = f_idx
+            appended_nodes.append(fname)
+        if f_idx not in children:
+            children.append(f_idx)
+
+    target_meshes = _find_face_target_meshes(doc)
+    m_idx = target_meshes[0]
+    mesh = doc["meshes"][m_idx]
+    prims = [
+        (p_idx, prim)
+        for p_idx, prim in enumerate(mesh.get("primitives") or [])
+        if "POSITION" in (prim.get("attributes") or {})
+    ]
+    if not prims:
+        raise SystemExit(f"ANDON: mesh {m_idx} has no primitives with POSITION")
+
+    # Compute unified head AABB across all head-weighted vertices on the target mesh
+    all_pos = []
+    all_hmasks = []
+    for _p_idx, prim in prims:
+        p_arr = read_accessor(doc, bin_bytes, int(prim["attributes"]["POSITION"]))
+        hm = _head_vertex_mask(doc, bin_bytes, prim, head_idx)
+        all_pos.append(p_arr)
+        all_hmasks.append(hm)
+
+    concat_pos = np.concatenate(all_pos, axis=0)
+    if any(hm is not None for hm in all_hmasks):
+        concat_mask = np.concatenate(
+            [
+                hm if hm is not None else np.zeros(len(p_arr), dtype=bool)
+                for p_arr, hm in zip(all_pos, all_hmasks)
+            ],
+            axis=0,
+        )
+    else:
+        concat_mask = None
+
+    unified_deltas = _compute_morph_deltas(concat_pos, head_mask=concat_mask)
+    offset = 0
+    first_p_idx = prims[0][0]
+    for p_idx, prim in prims:
+        n_v = len(all_pos[0]) if len(prims) == 1 else int(doc["accessors"][int(prim["attributes"]["POSITION"])]["count"])
+        targets = []
+        for tname in MORPH_TARGET_NAMES:
+            arr = unified_deltas[tname][offset : offset + n_v]
+            if not np.all(np.isfinite(arr)):
+                raise SystemExit(f"ANDON: non-finite morph delta generated for {tname}")
+            if use_sparse:
+                acc_idx = _append_sparse_or_dense_vec3_accessor(doc, bin_bytes, arr)
+            else:
+                acc_idx = _append_accessor(
+                    doc, bin_bytes, arr, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+                )
+            targets.append({"POSITION": acc_idx})
+        prim["targets"] = targets
+        offset += n_v
+
     mesh["weights"] = [0.0 for _ in MORPH_TARGET_NAMES]
     extras = mesh.setdefault("extras", {})
     extras["targetNames"] = list(MORPH_TARGET_NAMES)
@@ -625,15 +883,16 @@ def apply_face_rig(doc, bin_bytes):
     return {
         "head_node_index": int(head_idx),
         "appended_face_nodes": appended_nodes,
-        "morph_target_count": len(targets),
+        "morph_target_count": len(MORPH_TARGET_NAMES),
         "target_names": list(MORPH_TARGET_NAMES),
         "mesh_index": int(m_idx),
-        "primitive_index": int(p_idx),
+        "primitive_index": int(first_p_idx),
+        "primitives_updated": len(prims),
     }
 
 
 def validate_face_rig(doc, bin_bytes):
-    """Validate jaw/eye sockets under head and 6 nonzero finite FLOAT VEC3 morph targets."""
+    """Check jaw/eye sockets under head and >=6 nonzero finite FLOAT VEC3 morph targets across primitives."""
     head_idx = _find_head_node(doc)
     nodes = doc.get("nodes") or []
     head_children = set(nodes[head_idx].get("children") or [])
@@ -651,52 +910,76 @@ def validate_face_rig(doc, bin_bytes):
     if unparented:
         raise SystemExit(f"ANDON: face nodes not parented under head: {unparented}")
 
-    m_idx, p_idx = _find_target_mesh_and_prim(doc)
+    target_meshes = _find_face_target_meshes(doc)
+    m_idx = target_meshes[0]
     mesh = doc["meshes"][m_idx]
-    prim = mesh["primitives"][p_idx]
-    targets = prim.get("targets") or []
-    if len(targets) != len(MORPH_TARGET_NAMES):
+    prims = [
+        prim
+        for prim in (mesh.get("primitives") or [])
+        if "POSITION" in (prim.get("attributes") or {})
+    ]
+    if not prims:
+        raise SystemExit(f"ANDON: mesh {m_idx} has no primitives with POSITION")
+
+    target_names = list((mesh.get("extras") or {}).get("targetNames") or [])
+    if len(target_names) < len(MORPH_TARGET_NAMES) or tuple(target_names[: len(MORPH_TARGET_NAMES)]) != MORPH_TARGET_NAMES:
         raise SystemExit(
-            f"ANDON: expected {len(MORPH_TARGET_NAMES)} morph targets, found {len(targets)}"
+            f"ANDON: mesh.extras.targetNames must begin with {list(MORPH_TARGET_NAMES)!r}, got {target_names!r}"
         )
+    n_targets = len(target_names)
     weights = mesh.get("weights") or []
-    if len(weights) != len(MORPH_TARGET_NAMES):
+    if len(weights) != n_targets:
         raise SystemExit(
-            f"ANDON: mesh.weights length {len(weights)} != {len(MORPH_TARGET_NAMES)}"
-        )
-    target_names = (mesh.get("extras") or {}).get("targetNames") or []
-    if list(target_names) != list(MORPH_TARGET_NAMES):
-        raise SystemExit(
-            f"ANDON: mesh.extras.targetNames mismatch: {target_names!r}"
+            f"ANDON: mesh.weights length {len(weights)} != {n_targets}"
         )
 
-    pos_count = int(doc["accessors"][int(prim["attributes"]["POSITION"])]["count"])
-    target_stats = {}
-    for idx, tname in enumerate(MORPH_TARGET_NAMES):
-        t_obj = targets[idx]
-        if "POSITION" not in t_obj:
-            raise SystemExit(f"ANDON: morph target {tname!r} missing POSITION accessor")
-        acc_idx = int(t_obj["POSITION"])
-        acc = doc["accessors"][acc_idx]
-        if acc.get("componentType") != COMP_FLOAT or acc.get("type") != "VEC3":
-            raise SystemExit(f"ANDON: morph target {tname!r} must be FLOAT VEC3")
-        if int(acc.get("count", -1)) != pos_count:
-            raise SystemExit(f"ANDON: morph target {tname!r} count mismatch")
-        if "min" not in acc or "max" not in acc:
-            raise SystemExit(f"ANDON: morph target {tname!r} missing min/max bounds")
-        arr = read_accessor(doc, bin_bytes, acc_idx)
-        if not np.all(np.isfinite(arr)):
-            raise SystemExit(f"ANDON: morph target {tname!r} contains non-finite delta")
-        max_abs = float(np.max(np.abs(arr))) if len(arr) else 0.0
-        if max_abs <= 1e-7:
+    prims_with_targets = [prim for prim in prims if (prim.get("targets") or [])]
+    if not prims_with_targets:
+        raise SystemExit(
+            f"ANDON: expected {n_targets} morph targets on mesh {m_idx}, found 0"
+        )
+    for prim in prims_with_targets:
+        t_list = prim.get("targets") or []
+        if len(t_list) != n_targets:
+            raise SystemExit(
+                f"ANDON: expected {n_targets} morph targets on primitive, found {len(t_list)}"
+            )
+
+    target_stats = {tname: 0.0 for tname in target_names}
+    for prim in prims_with_targets:
+        pos_count = int(doc["accessors"][int(prim["attributes"]["POSITION"])]["count"])
+        t_list = prim.get("targets") or []
+        for idx, tname in enumerate(target_names):
+            t_obj = t_list[idx]
+            if not t_obj:
+                # glTF 2.0 permits an empty morph target dict {} for zero displacement on a sub-primitive
+                continue
+            if "POSITION" not in t_obj:
+                raise SystemExit(f"ANDON: morph target {tname!r} missing POSITION accessor")
+            acc_idx = int(t_obj["POSITION"])
+            acc = doc["accessors"][acc_idx]
+            if acc.get("componentType") != COMP_FLOAT or acc.get("type") != "VEC3":
+                raise SystemExit(f"ANDON: morph target {tname!r} must be FLOAT VEC3")
+            if int(acc.get("count", -1)) != pos_count:
+                raise SystemExit(f"ANDON: morph target {tname!r} count mismatch")
+            if "min" not in acc or "max" not in acc:
+                raise SystemExit(f"ANDON: morph target {tname!r} missing min/max bounds")
+            arr = read_accessor(doc, bin_bytes, acc_idx)
+            if not np.all(np.isfinite(arr)):
+                raise SystemExit(f"ANDON: morph target {tname!r} contains non-finite delta")
+            max_abs = float(np.max(np.abs(arr))) if len(arr) else 0.0
+            if max_abs > target_stats[tname]:
+                target_stats[tname] = max_abs
+
+    for tname in MORPH_TARGET_NAMES:
+        if target_stats.get(tname, 0.0) <= 1e-7:
             raise SystemExit(f"ANDON: morph target {tname!r} has zero displacement")
-        target_stats[tname] = round(max_abs, 6)
 
     return {
         "head_node_index": int(head_idx),
         "face_nodes": list(FACE_NODE_NAMES),
-        "morph_target_count": len(targets),
-        "target_max_delta": target_stats,
+        "morph_target_count": n_targets,
+        "target_max_delta": {k: round(v, 6) for k, v in target_stats.items()},
     }
 
 
@@ -715,6 +998,16 @@ def build_arg_parser():
         "--apply-face-rig",
         action="store_true",
         help="Append missing jaw/eye nodes and 6 morph targets.",
+    )
+    parser.add_argument(
+        "--legacy-gaussian",
+        action="store_true",
+        help="Explicit era flag retaining legacy Euclidean Gaussian 6-morph synthesis.",
+    )
+    parser.add_argument(
+        "--sparse-morphs",
+        action="store_true",
+        help="Encode morph target delta accessors using glTF 2.0 sparse / implicit-zero storage.",
     )
     parser.add_argument(
         "--check-only",
@@ -739,7 +1032,8 @@ def main(argv=None):
     receipt["hands"] = check_30_phalanges(doc, bin_bytes)
 
     if args.apply_face_rig and not args.check_only:
-        receipt["face_applied"] = apply_face_rig(doc, bin_bytes)
+        receipt["face_applied"] = apply_face_rig(doc, bin_bytes, use_sparse=bool(args.sparse_morphs))
+        receipt["face_applied"]["legacy_gaussian"] = bool(args.legacy_gaussian or True)
 
     receipt["face_check"] = validate_face_rig(doc, bin_bytes)
 

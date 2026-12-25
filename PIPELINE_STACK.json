@@ -185,7 +185,22 @@
       "re_audit_due": "2027-06-25"
     }
   ],
-  "local_checkpoints": [],
+  "local_checkpoints": [
+    {
+      "id": "mediapipe_face_landmarker_v2",
+      "stage": "rigging",
+      "status": "active",
+      "isolation": "in_process",
+      "upstream_repo": "https://github.com/google-ai-edge/mediapipe",
+      "upstream_url": "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+      "sha256": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+      "license_code": "Apache-2.0",
+      "license_weights": "Apache-2.0",
+      "commercial_ok": true,
+      "attribution_notice": "Redistributing unmodified face_landmarker.task or canonical topology constants requires bundling upstream MediaPipe Apache-2.0 LICENSE and NOTICE attribution.",
+      "re_audit_due": "2027-03-25"
+    }
+  ],
   "research_repos": [
     {
       "id": "facet",

@@ -22,26 +22,55 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 9,
       "assigned": 0,
-      "changed": 12,
+      "changed": 21,
       "moved": 0,
-      "parts": 6,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "landing",
+        "sentence": "tools/charter_preflight.py is now also read by tests/test_t128_semantic_binding_and_478.py.",
+        "subjects": [
+          "tools/charter_preflight.py",
+          "tests/test_t128_semantic_binding_and_478.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/face_landmarks_478.py is now read by tests/test_t128_semantic_binding_and_478.py.",
+        "subjects": [
+          "tools/face_landmarks_478.py",
+          "tests/test_t128_semantic_binding_and_478.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/hand_face_rig.py is now read by tests/test_t128_semantic_binding_and_478.py.",
+        "subjects": [
+          "tools/hand_face_rig.py",
+          "tests/test_t128_semantic_binding_and_478.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 3 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-25; 1 file added and 12 changed content.",
+        "sentence": "9 files added and 21 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "441daebeed8317838f1df4b6163d60e079d9d302",
-      "generatedAt": "2026-12-25T04:53:39.607Z"
+      "commit": "75371b1443c9e00f8fcb5137763c06a3a5fcec52",
+      "generatedAt": "2026-12-25T07:26:22.746Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
@@ -62,7 +91,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 28,
+      "either": 29,
       "partLabels": [
         "bin",
         "tools"
@@ -72,7 +101,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 20
+      "shared": 21
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -125,9 +154,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 12 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "75371b1443c9e00f8fcb5137763c06a3a5fcec52",
+  "commit": "fd7b708b311be6be6676574dfedd743dbb8a5666",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (504 files); code in Python (343), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (504 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -158,12 +187,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 129
+          "files": 133
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 211
+          "files": 216
         }
       ],
       "runs": [
@@ -173,7 +202,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 129,
+      "runsMore": 133,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -426,12 +455,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-25T07:26:22.746Z",
+  "generatedAt": "2026-12-25T13:54:24.316Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "103 writes and 54 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "506 writes and 162 reads go to a path their caller passes, not to this repository.",
+    "512 writes and 168 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -470,10 +499,10 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 160,
+  "testFiles": 164,
   "testedBy": {
     "bin": 0,
-    "tools": 74
+    "tools": 78
   },
   "testedCodeParts": 2,
   "unnamedWrites": 103,

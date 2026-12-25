@@ -2,11 +2,11 @@
  "andon": [],
  "corpus": {
   "files": 454,
-  "id": "6d203ad0e01c9b2515413c1aa849fb7ed277e4a09ecb5a9bb8ece1df2bf2aae6",
+  "id": "ae6b58fddc62229092ac31d76e535bac6f2c979706a83c3d9b5175d87ab36673",
   "manifest": {
    "CLAUDE.md": "2562a97a5dd8ecc584f38cfc0131d56bfad2fd236efe858a181bc6a5d72411bb",
-   "README.md": "466b625e201e0c6c6eee074c8d7410aad9cdb735a657a4d8a1c8509326ec7f24",
-   "docs/advisor-kickoff.md": "ca83a41296231db8fe9d2ee53bd3bf48180fd2e40b7926f9bd8f3dc4800c516e",
+   "README.md": "6af0b8af24ee6d39cd39fcf76f5605517a16b617aa7ce163e5693cf2c07b80f7",
+   "docs/advisor-kickoff.md": "308c0655679bfdf26344db017e7db166707744be50646f9d6ff03e5563269a30",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "23301a2cbacd16655cfef7df9c76632c7c92731a5deeb31bb75892f7221136a9",
    "docs/comfy-consult-1-brief.md": "3ffe0b6744a757c27bf2c8d30c02829e36ce257672c011cffee353c09536a6c2",
@@ -474,7 +474,7 @@
  "db": {
   "bytes": 17408000,
   "path": "docs/index/facet.db",
-  "sha256": "8b38db6db9bb85dd31a54d8aeb48a80da77ad915099389b45c92a2a8424698bb"
+  "sha256": "3f3194ebb7409152fb09dd7178b4f028fed1b3de0d6d044af4fef592d4e59d31"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -709,7 +709,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-25T07:25:39Z",
+ "verified_utc": "2026-12-25T13:54:33Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }
