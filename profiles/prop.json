@@ -251,12 +251,12 @@
   },
   "texpass_brush.py": {
    "_CLEARED": "RULED at E14 Ruling 24 (2026-08-08), the ship's lifecycle third execution - the block held from handoff 2 to the stroke-lane ruling exactly as designed (_NOT_CLEARED until 2026-08-08; the history is this sentence). The lane: EIGHT strokes, one per camera, hole-fill and the garnet repaint MERGED per stroke (Ruling 24e - after the demotion the stone's drifted territory is ordinary holes, a stroke's mask is its frame's current holes, the stems name everything the frame contains; 8 submissions, not the separate-class 14-16). Judged on the write-head's own achievable set, 69,239 texels = 1.891 points (Ruling 24b; the banked 210,907 territory is the ceiling context; the blade closes 14.9% of its territory BY DESIGN and the ribbon's rim goes to finalize dilation from the strokes' own paint - sub-triangle-edge sources, the dragon-finalize regime). CALIBRATED at Ruling 27d, then the calibration itself CORRECTED at Ruling 29f (the pre-registered falsifier fired): the ratio spans 0.277-1.408 across eight strokes and its error CHANGES SIGN with painted-context density - each stroke's commit enlarges the next stroke's keyed context, so the lane committed 109.6% of the 'achievable set.' A STATIC PROBE OF A SEQUENTIAL PROCESS IS A SNAPSHOT, NOT A BOUND (the moving-denominator family's between-strokes member); the spiral order was doubly right - the largest strokes ran last with maximal context. LANE COMPLETE 2026-08-08: 75,890 committed across eight strokes, stone and repair untouched, styled 1,732,737 = 47.32% of valid at HALT 2. AMENDED at Ruling 25d (2026-08-08, stroke 1's double misbind - both rolls recomposed the faceted stone as a cabochon-in-a-bezel, seed-independent, 20b's class at a second structure): THE STONE LEAVES THE GENERATION PATH. The demoted territory fills by THE GARNET RE-PROJECTION (operands-recorded hue/chroma transfer of the four drifted twins' stone regions toward the pair view-0 stone, L preserved, then masked re-projection - 100% of the territory by construction, it is those twins' own committed paint; zero generation). Strokes 1-8 run HOLE-FILL ONLY; stroke 1 re-enters with the stone out of its mask and its re-roll budget reset with the new spec (Ruling 25f).",
-   "order": {
+   "_order": {
     "value": "0,180,45,225,315,135,90,270",
     "why": "RULED - E14 Ruling 24e. The spiral law read directly on a mostly-painted subject (every frame >= 56% painted): outward from the most-painted frames. The union is order-independent, so the order's freight is RISK CADENCE: the two 20b-hazard edge-on strokes run LAST with the most context they will ever have, after six low-risk eye gates; a second failure anywhere halts with the safe paint banked. Misbind signature pre-stated: a crossguard-like or figurative form in the ribbon near the guard, or the guard's edge-on face growing a face/skull motif - 4x on the crossing crop before the next stroke launches.",
     "from": "E14 Ruling 24e; E14-handoff7-report.md section 3b"
    },
-   "demotion": {
+   "_demotion": {
     "value": "garnet repaint mask, 67904 texels, ONCE before stroke 1",
     "why": "RULED - E14 Ruling 24f. A recorded state operation (tools/diagnostics/ home): holes=1, styled=False on exactly the ruled mask (the drifted-owned ownership partition, never colour; full mask, not the chromatic subset - the eye reads the whole stone), atlas bytes byte-identical before/after (the colour stays as shape context), own invariance printed. NAMED COMPENSATOR: restore the demoted mask's state from state0/ - EXERCISED before the real op at handoff 7 Task 2 (demote -> undo -> SHA-256 identical; Ruling 24l entered it as the practice to repeat). The commit ANDON untouched and unweakened - E08 A32 working, not worked around. The A0's styled count dips to 1,588,943 by construction. AMENDED at Ruling 25d: the demoted territory fills by the GARNET RE-PROJECTION (the corrected drifted twins' own paint, 100% by construction), not by brush strokes - the demotion's state is exactly what the re-projection needs and it STAYS APPLIED.",
     "from": "E14 Rulings 24f/24l/25d; E14-handoff7-report.md section 5; E14-handoff7-task2-halt.md section 3"
@@ -266,7 +266,7 @@
     "why": "RULED - E14 Ruling 24h: the garnet seed, the pair's primary. RE-ROLL SEED IS 770702, NOT the +1 convention - 770701 is pre-convicted on the stone (five drifted artifacts, no exceptions) and every frame carries the stone. One bounded re-roll per stroke on the eye clause only; a second failure is the result. The 770700 diagonal-sprawl record (18a) is priced, not re-seeded: strokes inpaint bounded masks into an iron-guard context; the 12e gold watch is live at every diagonal's crossing crop.",
     "from": "E14 Rulings 24h/18a/19b"
    },
-   "garnet_reprojection": {
+   "_garnet_reprojection": {
     "value": "T3 hue rotation + M2 re-projection through the spine",
     "why": "RULED - E14 Ruling 26 (2026-08-08), the operands halt. TREATMENT T3: per-view hue rotation about the achromatic axis, C* and L preserved exactly (the facet shading lives in L; the drift is a hue rotation - 25d's words as arithmetic; T2 falsified at 67.7/60.1, T1 moves C* with no defect to fix). ROTATIONS: +51.80 (twin 1) / +34.47 (twin 3) / +55.45 (twin 5) / +48.01 (twin 7); TWINS 0/4 UNROTATED (the garnet stones are the identity family; the near-no-op was validation, not an operation; the ~25 deg same-seed spread is the medium's own, not a defect). TARGET: 8.18 deg = the UNWEIGHTED CIRCULAR MEAN of the reference stone (the accepted pair's view 0) above the C* 12 floor on the geometric mask (z >= 0.4340); population whole-stone-above-floor on BOTH sides for commensurability (interior-only moves the target ~10 deg inside the 25 deg floor; the rim is mixed backdrop-AND-collar bleed, recorded at the derivation's section 6; the chroma-weighted alternative differs 3.6 deg - the choice measured FREE). NO CHROMA OPERAND (family spread C* 16.8-26.1 at one seed; a scale's failure mode - desaturation - was the derivation's own first-draft bug, self-caught). MECHANISM M2: full re-projection through project_twins, SIX twins (0/4 as-is, 1/3/5/7 corrected), writes restricted to the demoted stone territory; THE WORKS-PERFECTLY GATE FIRST - all six uncorrected must reproduce stage1b_atlas pixel-identically on the territory (deterministic machinery, content-identical inputs; a miss HALTS). Invariance printed: styled outside the mask byte-identical, write set = demoted mask AND holes, SHAs recorded. COMPENSATOR: restore the stone mask's channels from state0/ (the demotion's inverse, exercised at Task 2). The licensing anchor: the recorded-mask resample reproduces the stage-1b stone at median dE 1.003 over 67,904 texels - smaller than the omitted blend+levelling step (2.13).",
     "from": "E14 Rulings 25d/26; E14-handoff7-garnet-derivation.md; E14_strokes/garnet/garnet_operands_final.json + T3_rotations.npy",
@@ -287,7 +287,7 @@
     "why": "The brush stage's value (the twin stage runs 0.9 - different operand, the profile's own note).",
     "from": "E14 Ruling 24; accepted-route brush value"
    },
-   "denoise": {
+   "_denoise": {
     "value": 1.0,
     "why": "Latent-masked - only the hole synthesises.",
     "from": "E14 Ruling 24; accepted-route brush value"
@@ -297,7 +297,7 @@
     "why": "L5a's register (ultra-realistic, no LoRA) at the brush stage - re-verified BY VALUE per stroke, because brush_cloud_step binds no profile; the inverted pre-flight on every submission.",
     "from": "E14 Rulings 5a/24; E13 handoff 15 step 0 no-LoRA graph path"
    },
-   "prompts": {
+   "prompt": {
     "value": "docs/experiments/E14-brush-prompts.json",
     "why": "RULED - E14 Ruling 24g, REPAIRED at 24l (the original value was the NAME 'stroke stems v3' with no resolvable source - a value pointing at a name is not a value pointing at a file, the 26a class one level down; the guard fired and the path landed with the _fixtures.brush_prompts row). The stems: the view stems with L5's term strengthened to 'a deep red garnet gem pommel' for the stroke lane ONLY (the fixture's L5 word is UNCHANGED - the identity is the Director's). Grounds: the term did not fail on twins (byte-identical stems, 305 deg apart by seed) but a stroke faces adversarial violet context no twin ever did; 12e grammar holds (red IS garnet's colour). THE RED WATCH armed with it: red on any surface outside L5 at any eye gate is the signature (the gold watch's analogue). Drop map unchanged: boss off 90/270, rings nowhere. STROKE 1 (yaw 0) IS THE TERM'S LIVE TEST (Ruling 24i): the generation repaints the stone's whole visible face while commit banks 11.2% - the test reads the generation at 6x; if the gem misbinds twice at stroke 1, HALT - the term question returns to the ruling with both artifacts.",
     "from": "E14 Rulings 24g/24i/24l/19b; E12 Ruling 12e; _fixtures.brush_prompts"
@@ -307,7 +307,7 @@
     "why": "PROTECTIVE TRANSCRIPTION at the brush stage (the beast's 26a form, added at Ruling 24l with the row it rode in beside) - explicit so silence cannot resolve to W3's; the stems file carries the same string transcribed from the restylize block, and an authored negative would be a second variable.",
     "from": "E14 Ruling 24l; beast.json texpass_brush precedent; E14-brush-prompts.json _negative"
    },
-   "thin_extent_note": "The write-head guard is RULED OFF for this lane - see texpass_iter.thin-extent (E14 Ruling 24d).",
+   "_thin_extent_note": "The write-head guard is RULED OFF for this lane - see texpass_iter.thin-extent (E14 Ruling 24d).",
    "_THE_RECIPE_NUMBERS_DO_NOT_REACH_THE_CLOUD_GRAPH": "Inherited finding (E04 stroke derivation): generation is cloud-only through brush_cloud_step.py, which binds NO profile - it carries its own DEFAULTS and reads prompt/negative from the prompts file. Agreement is by value, not construction; the stroke-clearing ruling re-verifies it per stroke. The no-LoRA graph path exists since E13 handoff 15 step 0, anchored on the ship's recorded graphs."
   },
   "texpass_iter.py": {
