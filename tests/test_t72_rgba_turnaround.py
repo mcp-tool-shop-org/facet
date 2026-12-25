@@ -68,7 +68,7 @@ def test_flat_255_is_caught(tmp_path):
                         "--render-tag", "v", "--masks", os.path.join(t, "m"),
                         "--mask-tag", "s", "--out", os.path.join(t, "o"),
                         "--out-tag", "x", "--views", "0"],
-                       capture_output=True, text=True, timeout=60)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     assert p.returncode != 0, "a flat-255 alpha must be refused, not written"
     assert "flat-255" in (p.stdout + p.stderr)
 
@@ -115,5 +115,5 @@ def test_andons_survive_optimize(tmp_path):
         env = dict(os.environ)
         env.update(env_extra)
         r = subprocess.run([sys.executable] + flags + ["-c", prog],
-                           capture_output=True, text=True, env=env, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=60)
         assert "FIRED" in r.stdout, "ANDON went silent under %s %s" % (flags, env_extra)

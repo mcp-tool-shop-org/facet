@@ -168,7 +168,7 @@ def _run(args, optimize=False):
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOL)] + args)
-    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=120)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120)
 
 
 def _box_tri_positions(lo, hi):

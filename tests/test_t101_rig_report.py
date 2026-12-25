@@ -83,7 +83,7 @@ def _run(doc, *extra, against=None):
             a.write_bytes(_glb(against))
             cmd += ["--against", str(a)]
         cmd += list(extra)
-        r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         out = pathlib.Path(d) / "o.json"
         return r.returncode, r.stdout + r.stderr, (json.loads(out.read_text(encoding="utf-8")) if out.exists() else None)
 
@@ -143,7 +143,7 @@ def test_t101_a_real_unskinned_glb_is_refused_by_require_skin():
     body, _ = _unskinned_body_glb()
     assert body.is_file(), "missing unskinned GLB fixture: %s" % body
     p = subprocess.run([sys.executable, str(TOOL), "--glb", str(body), "--require-skin"],
-                       capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
     assert p.returncode == 2, (
         "the un-rigged body GLB reported as skinned\n%s" % (p.stdout + p.stderr))
     assert "nothing in this file is skinned" in (p.stdout + p.stderr)
@@ -169,7 +169,7 @@ def test_t101_a_non_glb_is_refused_rather_than_parsed():
         p = pathlib.Path(d) / "x.glb"
         p.write_bytes(b"not a glb at all, not even close")
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(p)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode != 0 and "ANDON" in (r.stdout + r.stderr)
 
 
@@ -201,7 +201,7 @@ def test_t101_a_reindexed_mesh_passes_the_shape_gate():
         out = pathlib.Path(d) / "o.json"
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(b), "--against", str(a),
                             "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         log = r.stdout + r.stderr
         assert r.returncode == 0, "a re-indexed mesh was refused by the shape gate\n%s" % log
         data = json.loads(out.read_text(encoding="utf-8"))
@@ -223,7 +223,7 @@ def test_t101_a_decimated_mesh_fails_the_shape_gate():
         out = pathlib.Path(d) / "o.json"
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(b), "--against", str(a),
                             "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         log = r.stdout + r.stderr
         assert r.returncode == 2, "a re-tessellated mesh passed the shape gate\n%s" % log
         assert "newly PLACED" in log, log
@@ -235,7 +235,7 @@ def test_t101_the_shape_gate_needs_something_to_compare_against():
     with tempfile.TemporaryDirectory() as d:
         p = _real_glb(trimesh.creation.icosphere(subdivisions=2), pathlib.Path(d) / "x.glb")
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(p), "--require-same-shape"],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode == 2 and "nothing to compare to" in (r.stdout + r.stderr)
 
 
@@ -250,7 +250,7 @@ def test_t101_the_reference_spacing_is_not_zero_on_a_seamed_mesh():
         out = pathlib.Path(d) / "o.json"
         r = subprocess.run([sys.executable, str(TOOL), "--glb", str(body), "--against",
                             str(body), "--require-same-shape", "--json-out", str(out)],
-                           capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
         assert r.returncode == 0, r.stdout + r.stderr
         shape = _json.loads(out.read_text(encoding="utf-8"))["shape"]
         assert shape["fraction"] == 1.0 and shape["max"] == 0.0, shape

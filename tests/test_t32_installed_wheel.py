@@ -428,8 +428,11 @@ def test_t32_installed_wheel_runs_a_db_verb_with_no_db_flag(installed):
     with `unable to open database file`, because the default --db resolved
     against <venv>/Lib. `--help` could never have seen it.
     """
-    if not (REPO / "docs" / "index" / "facet.db").exists():
-        pytest.skip("the tracked index is not built")
+    db = REPO / "docs" / "index" / "facet.db"
+    if not db.exists():
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build`"
+            % db)
     r = _run([installed["facet_index"], "q", "erosion"], cwd=REPO)
     assert r.returncode == 0, "%s\n%s" % (r.stdout, r.stderr)
     assert "(no rows)" not in r.stdout
@@ -441,10 +444,13 @@ def test_t32_installed_wheel_runs_a_corpus_verb(installed):
     """`facet-index claims`, which READS THE RECORD - the other half of the
     defect. It died on <venv>/Lib/CLAUDE.md with FileNotFoundError, while
     README.md said a wheel install worked for exactly this verb."""
-    if not (REPO / "docs" / "index" / "facet.db").exists():
-        pytest.skip("the tracked index is not built")
+    db = REPO / "docs" / "index" / "facet.db"
+    if not db.exists():
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build`"
+            % db)
     r = _run([installed["facet_index"], "claims",
-              "--db", str(REPO / "docs" / "index" / "facet.db")],
+              "--db", str(db)],
              cwd=REPO, timeout=300)
     assert r.returncode == 0, "%s\n%s" % (r.stdout[-1500:], r.stderr[-1500:])
     assert "CLAUDE.md" not in r.stderr

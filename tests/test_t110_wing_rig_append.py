@@ -297,7 +297,7 @@ def test_dry_run_exits_zero_and_skips_out(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
@@ -333,7 +333,7 @@ def test_live_append_weights_ibm_and_rig_report(tmp_path):
             str(receipt_path),
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
@@ -393,7 +393,7 @@ def test_live_append_weights_ibm_and_rig_report(tmp_path):
     rep = subprocess.run(
         [sys.executable, str(RIG_REPORT), "--glb", str(out_glb), "--require-skin"],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         check=False, timeout=120
     )
     assert rep.returncode == 0, rep.stderr + rep.stdout
@@ -419,7 +419,7 @@ def test_fail_closed_under_python_O_skinless_and_wingless(tmp_path):
                 str(out_glb),
             ],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             check=False, timeout=120
         )
         assert res.returncode != 0

@@ -63,7 +63,7 @@ def _clean(tmp_path, img, extra=()):
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(img), "--masks", str(tmp_path / "m.png"),
                         "--out-dir", str(out), "--out-json", str(js)] + list(extra),
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     return r, out, js
 
 
@@ -103,7 +103,7 @@ def test_the_specks_are_gone_after_cleaning(tmp_path):
     r2 = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "census",
                          "--images", str(out / "t.png"),
                          "--masks", str(tmp_path / "m.png"), "--out-json", str(js2)],
-                        capture_output=True, text=True, timeout=120)
+                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r2.returncode == 0, r2.stderr
     with open(js2, encoding="utf-8") as _fh:
         assert json.load(_fh)["images"][0]["count"] == 0, "specks survived the clean"
@@ -208,7 +208,7 @@ def test_clean_without_out_dir_HALTS(tmp_path):
     _mask(str(tmp_path / "m.png"))
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(img), "--masks", str(tmp_path / "m.png")],
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode != 0
     assert "--out-dir" in (r.stdout + r.stderr)
 
@@ -266,7 +266,7 @@ def test_refuse_survives_optimize(tmp_path, mode):
     r = subprocess.run(cmd + [tool("twin_despeckle.py"), "--mode", "clean",
                               "--images", str(img), "--masks", str(tmp_path / "m.png"),
                               "--out-dir", str(tmp_path / "o"), "--max-blob-px2", "4"],
-                       capture_output=True, text=True, env=env, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert r.returncode != 0, "the refuse ANDON was DELETED under %s" % mode
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -329,7 +329,7 @@ def test_clean_does_not_write_into_the_recorded_tree(assets, tmp_path):
     before = (p.stat().st_size, p.stat().st_mtime_ns)
     r = subprocess.run([sys.executable, tool("twin_despeckle.py"), "--mode", "clean",
                         "--images", str(p), "--masks", str(m),
-                        "--out-dir", str(tmp_path / "o")], capture_output=True, text=True, timeout=120)
+                        "--out-dir", str(tmp_path / "o")], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode == 0, r.stdout + r.stderr
     assert (p.stat().st_size, p.stat().st_mtime_ns) == before
     assert (tmp_path / "o" / "twin_r3_v1.png").exists()

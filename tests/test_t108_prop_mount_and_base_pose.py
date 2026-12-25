@@ -91,7 +91,7 @@ def test_prop_scale_then_prop_mount_end_to_end(tmp_path):
         [sys.executable, str(PROP_SCALE_PY),
          "--glb", str(raw_sword), "--out", str(scaled_sword),
          "--name", "sword", "--real-mm", "950", "--attach", "0.32,0.55,0.0"],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p_scale.returncode == 0, p_scale.stdout + p_scale.stderr
     assert (tmp_path / "sword.prop.json").exists()
@@ -104,7 +104,7 @@ def test_prop_scale_then_prop_mount_end_to_end(tmp_path):
          "--socket", "0.32,0.55,0.0", "--socket-offset", "-0.001,0.0,0.0",
          "--aim-dir", "-0.05,0.99,0.0",
          "--json-out", str(receipt_json)],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p_mount.returncode == 0, p_mount.stdout + p_mount.stderr
     assert composite_glb.exists()
@@ -145,7 +145,7 @@ def test_prop_mount_refuses_unscaled_and_mismatched_under_python_O(tmp_path):
         [sys.executable, "-O", str(PROP_MOUNT_PY),
          "--body-glb", str(body_glb), "--prop-glb", str(unscaled_glb),
          "--out", str(out_glb), "--socket", "0.32,0.55,0.0"],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p1.returncode != 0
     assert "ANDON:" in (p1.stdout + p1.stderr)
@@ -161,7 +161,7 @@ def test_prop_mount_refuses_unscaled_and_mismatched_under_python_O(tmp_path):
         [sys.executable, "-O", str(PROP_MOUNT_PY),
          "--body-glb", str(body_glb), "--prop-glb", str(unscaled_glb),
          "--out", str(out_glb)],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p2.returncode != 0
     assert "ANDON:" in (p2.stdout + p2.stderr)
@@ -181,7 +181,7 @@ def test_base_pose_check_classifies_fused_vs_open_t_under_python_O(tmp_path):
         [sys.executable, "-O", str(BASE_POSE_PY),
          "--glb", str(fused_glb), "--require-axilla-gap", "0.02",
          "--json-out", str(fused_json)],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p_fused.returncode != 0
     assert "ANDON:" in (p_fused.stdout + p_fused.stderr)
@@ -194,7 +194,7 @@ def test_base_pose_check_classifies_fused_vs_open_t_under_python_O(tmp_path):
         [sys.executable, "-O", str(BASE_POSE_PY),
          "--glb", str(tpose_glb), "--require-axilla-gap", "0.05",
          "--json-out", str(tpose_json)],
-        capture_output=True, text=True, check=False, timeout=120
+        capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120
     )
     assert p_tpose.returncode == 0, p_tpose.stdout + p_tpose.stderr
     trep = json.loads(tpose_json.read_text(encoding="utf-8"))

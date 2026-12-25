@@ -300,7 +300,10 @@ def test_t71_anchor_accepts_the_recorded_input_when_it_is_present():
     would be passing for the wrong reason."""
     p = RM.ANCHORS["clay"]["image"]
     if not os.path.isfile(p):
-        pytest.skip("anchor input absent on this rig: %s" % p)
+        pytest.skip(
+            "anchor input absent at %s (set FACET_ANCHOR_DIR, or FACET_ASSETS "
+            "for <FACET_ASSETS>/facet_scratch/clay_arm/%s)"
+            % (p, os.path.basename(p)))
     assert RM.check_anchor_input("clay", p) is True
 
 

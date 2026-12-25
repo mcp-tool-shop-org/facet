@@ -385,7 +385,7 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
                 "pre_matted_only",
             ],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             stdin=subprocess.DEVNULL,
             check=False, timeout=120
         )
@@ -412,7 +412,7 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
             "briaai/RMBG-2.0",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
         check=False, timeout=120
     )
@@ -623,7 +623,7 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
             "--keep-dominant-shell-only",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
         check=False, timeout=120
     )
@@ -651,7 +651,7 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
             "0.08",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         stdin=subprocess.DEVNULL,
         check=False, timeout=120
     )
@@ -1059,7 +1059,7 @@ def _run_audit_cli(manifest_path: Path, *extra: str, optimize: bool = False) -> 
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOLS / "pipeline_stack_audit.py"), "--manifest", str(manifest_path), *extra])
-    return subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False, timeout=120)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, check=False, timeout=120)
 
 
 def test_t126_pipeline_stack_audit_pass_disk_hashes_and_staleness(

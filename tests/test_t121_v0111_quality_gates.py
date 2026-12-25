@@ -267,7 +267,7 @@ def test_gate2_stalactite_curtain_refused_and_pruned_by_mesh_clean(tmp_path):
             "0.70",
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout

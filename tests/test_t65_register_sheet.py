@@ -140,7 +140,7 @@ def test_t65_andon_survives_dash_O(scene, tmp_path):
          "--candidate", "R2:0=" + os.path.join(scene["cand"], "r2_0.png"),
          "--register", "R1=clause one", "--register", "R2=clause two",
          "--out", out],
-        capture_output=True, text=True, env=env, timeout=120)
+        capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert p.returncode != 0, p.stdout + p.stderr
     assert "ANDON" in (p.stdout + p.stderr)
     assert not os.path.exists(out), "the sheet was written after a fired gate"

@@ -229,7 +229,7 @@ def test_liftmask_andon_fires_when_the_intersection_empties_the_mask(tmp_path):
     _write(fp, fig); _write(mp, m)
     r = subprocess.run([sys.executable, str(TOOL), "liftmask", "--mask", str(mp),
                         "--figure", str(fp), "--out", str(tmp_path / "o.png")],
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode != 0
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -247,7 +247,7 @@ def test_payload_andon_fires_if_the_init_is_left_as_the_clay(tmp_path):
     clay = base["9"]["inputs"]["image"]
     r = subprocess.run([sys.executable, str(TOOL), "payload", "--view", "6", "--tag", "probe",
                         "--mask-name", "m.png", "--init-name", clay, "--prefix", "p"],
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode != 0
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -322,6 +322,6 @@ def test_every_gate_raises_and_survives_dash_O():
                         "import sys; sys.path.insert(0, r'%s');"
                         "import e37_fire_repaints as f;"
                         "print(len(f.HELD_RECTS))" % (REPO / "tools")],
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert r.returncode == 0, r.stderr
     assert r.stdout.strip() == "2"
