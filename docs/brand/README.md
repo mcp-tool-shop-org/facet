@@ -39,7 +39,24 @@ job that is not the logo's job: **showing what the route produced, checkably.**
 
 ```bash
 python docs/brand/make_asset_sheet.py --out docs/brand/four-accepted-assets.png
+
+# 1200x630 OpenGraph / social card from the committed composite (no export trees needed)
+python docs/brand/make_asset_sheet.py --preset social \
+    --from-composite docs/brand/four-accepted-assets.png \
+    --out social-card.png \
+    --manifest-out social-card.manifest.json
+
+# Check a manifest sidecar against generator SHA-256 and layout_version
+python docs/brand/make_asset_sheet.py --check-stale social-card.manifest.json
 ```
+
+`--preset square` (the default) stays `1060x1060` and unchanged. `--preset social`
+produces a `1200x630` dark `#131318` card with the `facet` amber/white wordmark,
+tagline, and four subject badges on the left and the four-asset panel on the right;
+`--from-composite <png>` builds that card without external `E:\AI\training` export
+trees. `--manifest-out <json>` writes `output_sha256`, `generator_sha256`,
+`layout_version`, `preset`, dimensions, and subject entries so `--check-stale` can
+detect out-of-date outputs offline.
 
 Deterministic by construction — fixed sources, fixed cameras, fixed layout, no
 sampling and no randomness — so re-running it on the same export trees returns the

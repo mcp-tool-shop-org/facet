@@ -47,6 +47,69 @@ prop.
 
 ---
 
+## MCP client setup and quickstart
+
+Use the record server (`facet-mcp`) to query indexed decisions and the measurement server
+(`facet-measure`) for numeric mesh and texture comparators.
+
+### Ready-to-paste `mcpServers` JSON
+
+For `.mcp.json`, Claude Desktop, VS Code, or Antigravity:
+
+```json
+{
+  "mcpServers": {
+    "facet": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/facet"]
+    },
+    "facet-record": {
+      "command": "facet-mcp",
+      "env": {
+        "FACET_INDEX_DB": "/path/to/facet/docs/index/facet.db"
+      }
+    },
+    "facet-measure": {
+      "command": "facet-measure"
+    }
+  }
+}
+```
+
+- `npx -y @mcptoolshop/facet` launches the zero-Python binary for the decision-record
+  server.
+- `facet-mcp` reads `FACET_INDEX_DB` (or `--db`) when started outside a repository
+  checkout; it still requires the record corpus markers when rebuilding or verifying.
+- `facet-measure` exposes the numeric 3D measurement surface over stdio without needing
+  a checkout on disk.
+
+### Diagnostic checks
+
+```bash
+facet-mcp --version
+facet-mcp --self-check
+facet-mcp --print-tools
+
+facet-measure --version
+facet-measure --self-check
+facet-measure --print-tools
+
+facet-index verify
+facet-index q "canny values"
+```
+
+### `[measure]` vs `[measure-full]`
+
+- `pip install "facet-mcp[measure]"` installs the four light measurement tools
+  (`mesh_stats`, `mesh_topology`, `anchor_check`, `measure_report`).
+- `pip install "facet-mcp[measure-full]"` adds `open3d>=0.20.0` (official `cp310–cp314`
+  wheels) for the remaining four raycast/UV tools (`reach_ceiling`, `thin_extent_curve`,
+  `offsurface_rate`, `texel_provenance`) on Python `3.11`–`3.14`. On Python `3.15+`, the
+  extra degrades cleanly to the four light tools and the four Open3D tools exit `4`
+  refusing with `open3d`.
+
+---
+
 ## What this is for
 
 Making game characters at production quality without a modelling team, on the premise that
