@@ -153,8 +153,6 @@ def _node_local_matrix(node: dict[str, Any]) -> Any:
 
 def compute_node_world_matrices(doc: dict[str, Any]) -> tuple[list[Any], dict[int, int]]:
     """Compute float64 world 4x4 transform for every glTF node and child->parent map."""
-    import numpy as np
-
     nodes = doc.get("nodes") or []
     n = len(nodes)
     parents: dict[int, int] = {}
@@ -2245,8 +2243,6 @@ def render_face_rig_proof_sheet(
     head_idx = hfr._find_head_node(doc)
     nodes_by_name = {str(n.get("name", "")): i for i, n in enumerate(nodes)}
     jaw_idx = nodes_by_name.get("jaw")
-    eye_l_idx = nodes_by_name.get("socket_eye_l")
-    eye_r_idx = nodes_by_name.get("socket_eye_r")
 
     joint_nodes = [int(j) for j in (skins[0].get("joints") or [])] if skins else []
     ibms = []

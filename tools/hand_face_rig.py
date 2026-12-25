@@ -710,37 +710,6 @@ def _head_vertex_mask(doc, bin_bytes, prim, head_node_idx):
     return mask if np.any(mask) else None
 
 
-def apply_face_rig(doc, bin_bytes):
-    """Append missing jaw/eye sockets under head and 6 glTF 2.0 morph targets."""
-    head_idx = _find_head_node(doc)
-    nodes = doc.setdefault("nodes", [])
-    head_node = nodes[head_idx]
-    children = head_node.setdefault("children", [])
-
-    nodes_by_name = {str(n.get("name", "")): i for i, n in enumerate(nodes)}
-    appended_nodes = []
-    default_offsets = {
-        "jaw": [0.0, -0.05, 0.04],
-        "socket_eye_l": [0.035, 0.04, 0.08],
-        "socket_eye_r": [-0.035, 0.04, 0.08],
-    }
-    for fname in FACE_NODE_NAMES:
-        if fname in nodes_by_name:
-            f_idx = nodes_by_name[fname]
-        else:
-            f_idx = len(nodes)
-            nodes.append(
-                {
-                    "name": fname,
-                    "translation": default_offsets[fname],
-                    "extras": {"charter_face_node": True},
-                }
-            )
-            nodes_by_name[fname] = f_idx
-            appended_nodes.append(fname)
-        if f_idx not in children:
-            children.append(f_idx)
-
 def _find_face_target_meshes(doc):
     """Locate skinned mesh(es) carrying facial morph targets or preferring hero_head_mesh."""
     meshes = doc.get("meshes") or []

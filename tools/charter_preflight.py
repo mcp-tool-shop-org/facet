@@ -2654,7 +2654,6 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
     if jaw_idx not in joint_nodes:
         _face_rig_andon("F2", "jaw node is absent from skins[0].joints (unweighted placeholder jaw)")
     jaw_slot = joint_nodes.index(jaw_idx)
-    head_slot = joint_nodes.index(head_idx) if head_idx in joint_nodes else -1
 
     worlds, _ = fmr.compute_node_world_matrices(doc)
     p_jaw = worlds[jaw_idx][:3, 3]

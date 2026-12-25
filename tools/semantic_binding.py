@@ -1044,7 +1044,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    import numpy as np
     import charter_preflight as cp
     import hand_face_rig as hfr
 

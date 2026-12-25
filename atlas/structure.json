@@ -4059,7 +4059,7 @@
             "test_t128_stage1_hygiene_ascii_no_bare_andon_and_pipeline_stack",
             "test_t128_wheel_py_modules_and_apache_notice"
           ],
-          "hash": "11176c7f90e35c03f7743f474869f8daaafa63e5fa17958ebce1eaf3c6446c80",
+          "hash": "63ca798a523cf6dfc973846e629dc2f71c1749f44042f82666e4a5b0db2b462c",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_landmarks_478.py",
@@ -4112,11 +4112,10 @@
             "test_t130_robot_mechanism_articulation_and_prop_mount_contact",
             "test_t130_semantic_asset_adapters_hygiene_ascii_and_no_banned_words"
           ],
-          "hash": "04ff8cc619388f9d66fbc3a0312e23c104da2094f6eb07e26ea2c8a89a616662",
+          "hash": "8266023f675a2da76b0239513a438e814a9a1dc6d5be72ba75c967f4fda54776",
           "importsFiles": [
             "tools/hand_face_rig.py",
-            "tools/semantic_asset_adapters.py",
-            "tools/semantic_binding.py"
+            "tools/semantic_asset_adapters.py"
           ],
           "path": "tests/test_t130_multi_asset_semantic_meshing.py",
           "pytestStyle": true,
@@ -8803,39 +8802,39 @@
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3082
+              "line": 3081
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3084
+              "line": 3083
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3096
+              "line": 3095
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3397
+              "line": 3396
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3401
+              "line": 3400
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3403
+              "line": 3402
             },
             {
               "kind": "raise",
-              "line": 3417
+              "line": 3416
             }
           ],
-          "hash": "c6ad29544cf7856ef1a19d72b31d904a1d512bb8d8f24a9f3bd1cce7c5796f89",
+          "hash": "7e33bcc7da0eea9cadfa192eeea13fc83956fe84320244993de7992d9ec92e89",
           "importOrder": [
             "tools/rigid_armor_weights.py",
             "tools/face_muscle_rig.py"
@@ -11651,10 +11650,10 @@
             },
             {
               "kind": "raise",
-              "line": 2645
+              "line": 2641
             }
           ],
-          "hash": "8f69b7dc44f46373f662ab3f01f312f1b0914755e2a6a5c05056556e2d7234d0",
+          "hash": "98ed7582907bc5f7702672d71f254bb1a834eeae88d9ccbf8eff54a37c0ff362",
           "importOrder": [
             "tools/face_landmarks_478.py",
             "tools/hand_face_rig.py",
@@ -12009,42 +12008,72 @@
             {
               "in": "_find_face_target_meshes",
               "kind": "raise",
-              "line": 793
+              "line": 762
             },
             {
               "in": "apply_face_rig",
               "kind": "raise",
-              "line": 836
+              "line": 805
             },
             {
               "in": "apply_face_rig",
               "kind": "raise",
-              "line": 868
+              "line": 837
             },
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 909
+              "line": 878
             },
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 911
+              "line": 880
             },
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 922
+              "line": 891
             },
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 926
+              "line": 895
             },
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 932
+              "line": 901
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 907
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 913
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 927
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 931
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 933
+            },
+            {
+              "in": "validate_face_rig",
+              "kind": "raise",
+              "line": 935
             },
             {
               "in": "validate_face_rig",
@@ -12054,44 +12083,14 @@
             {
               "in": "validate_face_rig",
               "kind": "raise",
-              "line": 944
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 958
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 962
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 964
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 966
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 969
-            },
-            {
-              "in": "validate_face_rig",
-              "kind": "raise",
-              "line": 976
+              "line": 945
             },
             {
               "kind": "raise",
-              "line": 1056
+              "line": 1025
             }
           ],
-          "hash": "dcf652cf446918dd366599d5f7a15b665d897980b20ca7243694eabbeacd5e5e",
+          "hash": "3f438c0dc2327594229d5b403190a9397c261bf3fa0efd581b0a73697034f18e",
           "path": "tools/hand_face_rig.py"
         },
         {
@@ -15827,10 +15826,10 @@
             },
             {
               "kind": "raise",
-              "line": 1114
+              "line": 1113
             }
           ],
-          "hash": "4a8e8da2e2db1e7769ee400439743dd0adf629296831fe1d2316cabc1b3670fd",
+          "hash": "155e1d40b1e7e7a9204cf215d9d655f1d6833e16065e98bf6955636cfae3c8d0",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/hand_face_rig.py"
@@ -18535,7 +18534,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "a8ff5055f771e1b5f6d94f90e2eead5f8b115ec8",
+    "commit": "5090f9f0b9fb03825368cae8f370a5ee1c96ef17",
     "tracked": 999
   },
   "landings": [

@@ -1,14 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit a8ff505 by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit 5090f9f by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (506 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (ac7be21)
+## What changed since 2026-12-25 (a8ff505)
 
-Nothing structural changed since 2026-12-25; 1 file added and 26 changed content.
+Nothing structural changed since 2026-12-25; 6 files changed content.
 
 ## What comes in
 
@@ -53,7 +53,7 @@ Nothing structural changed since 2026-12-25; 1 file added and 26 changed content
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 11 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 21 of 29 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 22 of 30 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 12 commits, inside the tests part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.

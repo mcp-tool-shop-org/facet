@@ -18,7 +18,6 @@ if str(TOOLS) not in sys.path:
 
 import hand_face_rig as hfr  # noqa: E402
 import semantic_asset_adapters as saa  # noqa: E402
-import semantic_binding as sb  # noqa: E402
 
 
 def _write_mesh_glb(out_path: Path, verts: np.ndarray, tris: np.ndarray, name: str) -> Path:
