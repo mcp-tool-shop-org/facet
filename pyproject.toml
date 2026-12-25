@@ -67,24 +67,25 @@ dependencies = [
 # measured this extra at 0 OF 8 FAILING on py3.12. Declaring it is legal; what
 # fails on 3.13 is RESOLUTION, not declaration.
 #
-# So the requirement carries `python_version < "3.13"`. On 3.11/3.12 open3d
-# installs and ALL EIGHT tools run. On 3.13 the marker evaluates False, the
-# extra resolves WITHOUT open3d, and those four refuse with exit 4 naming what
-# they need - a clean four-of-eight instead of a resolver error. Omitting the
-# marker would break `pip install facet-mcp[measure-full]` outright on 3.13,
-# which is the rig this route is developed on.
+# Historically (open3d 0.19.0, cp38-cp312 wheels only) the requirement carried
+# `python_version < "3.13"` so 3.11/3.12 installed open3d and ran ALL EIGHT
+# tools while 3.13 resolved WITHOUT open3d and refused those four with exit 4
+# - a clean four-of-eight instead of a resolver error. Superseded at v0.9.0:
+# open3d 0.20.0 publishes cp310-cp314 wheels on PyPI, so the active marker
+# below is `python_version < '3.15'` (all eight tools on 3.11-3.14; clean
+# four-of-eight refusal on 3.15+).
 [project.optional-dependencies]
 measure = [
-    "numpy",
-    "scipy",
-    "trimesh",
-    "pillow",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "trimesh>=4.0.0",
+    "pillow>=10.0.0",
 ]
 measure-full = [
-    "numpy",
-    "scipy",
-    "trimesh",
-    "pillow",
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "trimesh>=4.0.0",
+    "pillow>=10.0.0",
     # ⚑ UPDATED 2026-12-19 (v0.9.0): open3d 0.20.0 now publishes cp310-cp314
     # wheels on PyPI; the marker moves from `< '3.13'` to `< '3.15'` so Python
     # 3.11-3.14 receive all 8 facet-measure tools while >=3.15 degrades cleanly

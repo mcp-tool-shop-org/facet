@@ -573,16 +573,16 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "mcp", specifier = ">=2.0.0" },
-    { name = "numpy", marker = "extra == 'measure'" },
-    { name = "numpy", marker = "extra == 'measure-full'" },
+    { name = "numpy", marker = "extra == 'measure'", specifier = ">=1.26.0" },
+    { name = "numpy", marker = "extra == 'measure-full'", specifier = ">=1.26.0" },
     { name = "open3d", marker = "python_full_version < '3.15' and extra == 'measure-full'", specifier = ">=0.20.0" },
-    { name = "pillow", marker = "extra == 'measure'" },
-    { name = "pillow", marker = "extra == 'measure-full'" },
+    { name = "pillow", marker = "extra == 'measure'", specifier = ">=10.0.0" },
+    { name = "pillow", marker = "extra == 'measure-full'", specifier = ">=10.0.0" },
     { name = "record-index", specifier = ">=0.1.0" },
-    { name = "scipy", marker = "extra == 'measure'" },
-    { name = "scipy", marker = "extra == 'measure-full'" },
-    { name = "trimesh", marker = "extra == 'measure'" },
-    { name = "trimesh", marker = "extra == 'measure-full'" },
+    { name = "scipy", marker = "extra == 'measure'", specifier = ">=1.11.0" },
+    { name = "scipy", marker = "extra == 'measure-full'", specifier = ">=1.11.0" },
+    { name = "trimesh", marker = "extra == 'measure'", specifier = ">=4.0.0" },
+    { name = "trimesh", marker = "extra == 'measure-full'", specifier = ">=4.0.0" },
 ]
 provides-extras = ["measure", "measure-full"]
 
