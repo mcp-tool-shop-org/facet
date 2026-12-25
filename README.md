@@ -1,18 +1,12 @@
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
-</p>
-
 <!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -567,7 +561,7 @@ did: they return `0` ok / `1` user error / `2` runtime error — and, since
 `verify` leg, refusing with a structured failure naming the next step rather than a
 traceback ([E21](docs/experiments/E21-cli-contract-report.md)).
 
-**And the gates in those two commands are no longer deletable.** Every ANDON in what
+**And the gates in those three commands are no longer deletable.** Every ANDON in what
 facet installs `raise`s; a bare `assert` is a statement `python -O` removes silently,
 and 87 of this repo's gates were removable by an environment variable until E22
 converted them. Measured before and after on the same gate, in four interpreter modes.

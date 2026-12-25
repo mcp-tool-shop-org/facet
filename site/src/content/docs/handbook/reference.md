@@ -2,7 +2,7 @@
 title: Tool reference
 description: What each tool does, the evidence for it, and the ones kept precisely because they failed.
 sidebar:
-  order: 4
+  order: 5
 ---
 
 Nothing below is marked working unless it produced an artifact a human looked at. The

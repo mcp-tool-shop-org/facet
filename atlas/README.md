@@ -1,22 +1,23 @@
 # facet: how it works
 
-Mapped at 2026-12-24 from commit 04c1ccb by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit 1619454 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-20 (3ad3fb3)
+## What changed since 2026-12-24 (04c1ccb)
 
-- .github/dependabot.yml is now read by tests/test_t126_sprint90_dogfood.py.
-- tools/character_backends.py is now read by tests/test_t121_character_backends.py.
-- tools/pbr_calibrate.py is now read by tests/test_t122_pbr_calibrate.py.
-- 14 files added and 29 changed content, across 7 parts.
+- docs/findings.md is now also read by docs/index/conventions.json.
+- docs/handbook/props-and-rigs.md is now also read by docs/index/conventions.json.
+- docs/known-defects.md is now also read by docs/index/conventions.json.
+- And 4 more new writers and readers of places.
+- 105 files changed content, across 8 parts.
 
 ## What comes in
 
 1. **ci.** On a pull request; on a push to main touching 17 paths; or by hand. Runs tests/; checks docs/, fuzz/ and tools/.
-2. **Release.** When a tag matching `v*` is pushed; or by hand. Runs tools/record_mcp.py; checks server.json, tools/diagnostics/ and tools/verify/.
+2. **Release.** When a tag matching `v*` is pushed; or by hand. Checks server.json. On a tag push, it also builds tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
 3. **Deploy site to GitHub Pages.** On a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 9 * * 5`), Friday at 09:41 UTC; or by hand. Runs no file this map can see.
 5. **facet** (a command people run). Runs bin/facet.js.
@@ -34,7 +35,7 @@ ci writes nothing this map can see.
 
 ## The other doors
 
-**Release** runs tools/record_mcp.py, checks server.json, tools/diagnostics/ and tools/verify/, publishes to npm and PyPI, and creates a GitHub release.
+**Release** checks server.json, checks tools/diagnostics/ and tools/verify/ on a tag push, and publishes to npm and PyPI, creates a GitHub release, and builds tools/record_mcp.py into binaries for Linux and Windows and uploads them to the release, on a tag push.
 
 **Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, and deploys the site.
 
@@ -55,7 +56,7 @@ ci writes nothing this map can see.
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 10 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 17 of 23 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 18 of 25 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 11 commits, inside the tests part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
@@ -87,7 +88,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .claude/, .github/, canon/, profiles/ and the repository root; 102 writes with paths built at run time may land here.
+People write .claude/, .github/, canon/, profiles/ and the repository root; 103 writes with paths built at run time may land here.
 
 ## Where to start
 
@@ -98,9 +99,9 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 ## What this map cannot see
 
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
-- 102 writes and 58 reads use paths built at run time and are not named here.
+- 103 writes and 59 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 498 writes and 159 reads go to a path their caller passes, not to this repository.
+- 500 writes and 159 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.

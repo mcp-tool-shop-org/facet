@@ -89,7 +89,7 @@ rep = {"mode": _mode_key,
        "hole_texels": int(need.sum()), "painted_texels": int(have.sum())}
 
 if not (have.any()):
-    raise SystemExit(
+    raise AssertionError(
         "ANDON: nothing is painted - nowhere to source colour from")
 
 if args.surface_aware:

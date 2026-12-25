@@ -18,7 +18,7 @@ is to say exactly what they do.
 | `main` | Yes — the record is the product; `main` is the only supported state |
 
 `main` carries the current state of every instrument and the evidence behind it
-(current release line: `v0.9.0`; `v0.1.0` was the initial E19 extraction cut —
+(current release line: `v0.12.1`; `v0.1.0` was the initial E19 extraction cut —
 see [CHANGELOG.md](CHANGELOG.md) for what each release marks and what it
 deliberately does not).
 

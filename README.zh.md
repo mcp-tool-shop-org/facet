@@ -2,17 +2,10 @@
   <a href="README.ja.md">日本語</a> | <a href="README.md">English</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
-</p>
-
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -74,7 +67,7 @@ pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-m
 | **3.11 / 3.12 / 3.13 / 3.14** | **所有八个工具**——`open3d>=0.20.0` 从 PyPI 安装官方 `cp310–cp314` wheel |
 | **3.15+**（或 `facet-mcp[measure]`） | 四个轻量级工具（`mesh_stats`、`mesh_topology`、`anchor_check`、`measure_report`）；四个 Open3D 光线投射/UV 工具输出 **`4` REFUSED**，命名 `open3d` |
 
-*在 v0.9.0（2026-12-19）处进行更新：通过 v0.8.3，`open3d 0.19.0` 仅在 PyPI 上发布 `cp38–cp312` wheel，因此 Python 3.13 默认使用 8 个工具中的 4 个，除非手动安装了 Open3D `main-devel` wheel URL（[E31](docs/experiments/E31-ruling.md)]）。
+*在 v0.9.0（2026-12-19）处进行更新：通过 v0.8.3，`open3d 0.19.0` 仅在 PyPI 上发布 `cp38–cp312` wheel，因此 Python 3.13 默认使用 8 个工具中的 4 个，除非手动安装了 Open3D `main-devel` wheel URL（[E31](docs/experiments/E31-ruling.md)）。
 上游 `open3d 0.20.0` 现在在 PyPI 上提供 `cp310–cp314` wheel，并将标记移动到 `python_version < '3.15'`。请注意，身份包络仍然记录仪器文件哈希，而不是第三方库版本。*
 
 | 工具 | 额外层级 | 参数 | 封装的仪器和测量 |

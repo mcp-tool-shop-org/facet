@@ -121,11 +121,16 @@ def test_is_trusted_unirig_checkpoint():
     hf_safe = "C:\\cache\\models--VAST-AI--UniRig\\snapshots\\abc\\weights.safetensors"
     repo_pt = "E:/AI-Models/UniRig/checkpoints/skeleton.pt"
 
-    assert ul.is_trusted_unirig_checkpoint(hf_ckpt) is True
-    assert ul.is_trusted_unirig_checkpoint(hf_safe) is True
+    assert ul.is_trusted_unirig_checkpoint(
+        hf_ckpt, trusted_cache_roots=["/home/user/.cache/huggingface/hub"]
+    ) is True
+    assert ul.is_trusted_unirig_checkpoint(
+        hf_safe, trusted_cache_roots=["C:\\cache"]
+    ) is True
     assert ul.is_trusted_unirig_checkpoint(repo_pt, unirig_repo="E:/AI-Models/UniRig") is True
 
-    # Reject untrusted paths, traversal, and disallowed extensions
+    # Reject untrusted paths (including unanchored models--VAST-AI--UniRig dirs), traversal, and disallowed extensions
+    assert ul.is_trusted_unirig_checkpoint("/tmp/untrusted/models--VAST-AI--UniRig/snapshots/abc/model.ckpt") is False
     assert ul.is_trusted_unirig_checkpoint("/tmp/evil.ckpt") is False
     assert ul.is_trusted_unirig_checkpoint("/tmp/evil.ckpt", unirig_repo="E:/AI-Models/UniRig") is False
     assert ul.is_trusted_unirig_checkpoint("models--VAST-AI--UniRig/../evil.ckpt") is False

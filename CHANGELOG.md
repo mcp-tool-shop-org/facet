@@ -16,7 +16,8 @@ version** — `pyproject.toml`, `package.json`, `bin/facet.js` (which also pins 
 tag) and `tools/record_mcp.py`'s `SERVER_VERSION` — and `release.yml` **gates the
 release on all four matching the tag**, because drift ships an npm wrapper that 404s at
 a user's `npx` rather than failing in CI. `tests/test_t27_packaging_shape.py` has been
-testing that consistency the whole time. The sentence is kept here rather than deleted,
+testing that consistency the whole time (*updated at `v0.9.0`: `server.json` joined as the
+fifth synchronized version site; see `SHIP_GATE.md` item D*). The sentence is kept here rather than deleted,
 per this repo's corrections rule.
 
 ## [Unreleased]

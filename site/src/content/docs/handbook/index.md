@@ -33,7 +33,7 @@ asset lanes (`architecture_kit`, `environment_prop`/`foliage`, `vehicle_ship`,
 `pbr_lookdev`) using local MIT `TRELLIS.2`, local MIT `VAST-AI/UniRig`, and the 2-axis
 `tools/charter_preflight.py` gate — 8/8 Gate B7 RTX 5090 GLBs passed `--require-uv`
 and Gate C3 `armature` handoff at `$0.00` cloud spend. See
-[Props and rigs](../props-and-rigs/).
+[Props and rigs](./props-and-rigs/).
 
 This handbook is the guide. [The README](https://github.com/mcp-tool-shop-org/facet/blob/main/README.md) is the measured state of every
 tool, and [docs/experiments](https://github.com/mcp-tool-shop-org/facet/tree/main/docs/experiments) is the evidence — every claim here traces to
@@ -43,9 +43,9 @@ measurement. Maintenance rule (Director, 2026-08-05): the README and this handbo
 updated **as the work moves**, at each ruling fold — translations are deferred until the
 repo gets its treatment.
 
-Companion pages: **[Subject profiles](../profiles/)** — the loader, the decision forms,
-the registry sweep · **[The subjects](../subjects/)** — the four subjects' numbers, with
-their denominators · **[Props and rigs](../props-and-rigs/)** — the stage after paint,
+Companion pages: **[Subject profiles](./profiles/)** — the loader, the decision forms,
+the registry sweep · **[The subjects](./subjects/)** — the four subjects' numbers, with
+their denominators · **[Props and rigs](./props-and-rigs/)** — the stage after paint,
 opening with the subject that will not auto-rig and the two contracts that make a prop a
 prop.
 
@@ -296,15 +296,16 @@ against a 1.07 no-response floor — accepted, with the boundary recorded in eve
   falsification hardened the profile system rather than the subject breaking the
   route; and the off-palette gate did exactly what the sentence predicted, catching a
   garment no eye would have flagged on a subject nobody has priors for. The **dragon**
-  is in flight on the same template with its own profile and fixture. What remains
+  and **longsword** have since gone through the same template and been accepted with
+  their own profiles and fixtures. What remains
   true: every new subject class arrives with **no working prior** — the beast's reach
   landed interpolable from neither predecessor — so every value is measured on the
   subject, never inherited ([the profile design](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/profiles-design.md),
-  [Subject profiles](../profiles/)).
+  [Subject profiles](./profiles/)).
 
 ## How a new subject enters the route
 
-The template that carried the galleon and now carries the dragon
+The template that carried the galleon, the dragon, and the longsword
 ([E12's kickoff](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/experiments/E12-executor-kickoff.md) is the worked current example):
 
 1. **Gate 0 — reconstruct every candidate, measure, sheet, and the Director
@@ -319,7 +320,7 @@ The template that carried the galleon and now carries the dragon
    enters through the prompt, or it is arriving by accident.
 3. **The profile is drafted** (`profiles/<subject>.json`): measured values with their
    derivations, route constants as explicit first-run operating points, suspensions
-   expressed mechanically. See [Subject profiles](../profiles/).
+   expressed mechanically. See [Subject profiles](./profiles/).
 4. **The measurement pass** decides everything the draft suspended: the registry
    sweep, the prep bake, the pre-registered reach ceiling, the thin-structure cost
    curve, the camera question, the backdrop derivation — each measured on the

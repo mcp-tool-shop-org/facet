@@ -2,17 +2,10 @@
   <a href="README.md">English</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
-<p align="center">
-  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
-</p>
-
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -74,7 +67,7 @@ pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-m
 | **3.11 / 3.12 / 3.13 / 3.14** | **すべての8つのツール**を提供する。`open3d>=0.20.0`は、公式の`cp310–cp314`ホイールをPyPIからインストールする。 |
 | **3.15+**（または`facet-mcp[measure]`） | 4つの軽量ツール（`mesh_stats`、`mesh_topology`、`anchor_check`、`measure_report`）。4つのOpen3Dレイキャスト/UVツールは、**`4` REFUSED**という名前で、`open3d`を終了する。 |
 
-*⚑ v0.9.0（2026-12-19）で、v0.8.3を通じて、`open3d 0.19.0`は、PyPIにのみ`cp38–cp312`ホイールを公開したため、Python 3.13は、手動でOpen3D`main-devel`ホイールURLをインストールしない限り、4つのツールのうちの8つにデフォルト設定された（[E31](docs/experiments/E31-ruling.md)]）。
+*⚑ v0.9.0（2026-12-19）で、v0.8.3を通じて、`open3d 0.19.0`は、PyPIにのみ`cp38–cp312`ホイールを公開したため、Python 3.13は、手動でOpen3D`main-devel`ホイールURLをインストールしない限り、4つのツールのうちの8つにデフォルト設定された（[E31](docs/experiments/E31-ruling.md)）。
 上流の`open3d 0.20.0`は、現在、`cp310–cp314`ホイールをPyPIで提供しており、マーカーを`python_version < '3.15'`に移動している。ただし、アイデンティティエンベロープは、依然としてインストルメントファイルハッシュを記録し、サードパーティのライブラリバージョンは記録しないことに注意する必要がある。*
 
 | ツール | 追加の階層 | パラメータ | ラップされたインストルメントと測定 |
@@ -92,7 +85,7 @@ pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-m
 
 ⚠ `pip install facet-mcp` は、リリース版 v0.3.0 までのすべてのバージョンで問題が発生していましたが、v0.3.1 で修正されました。このホイールは、`facet_index` を最上位モジュールとしてインストールするため、v0.3.0 までのバージョンでは、レコードの場所を `<venv>/Lib`（コーパスやインデックスを含まない）および `build`、`claims`、`q` に対して解決していました。ただし、`--db` を含まない場合は、すべて失敗しました。**v0.3.0 以前のバージョンでは、上記の `npx` バイナリを使用してください。**
 
-v0.3.1から、ルートは、それを前提とするのではなく、**レコードの存在をテストすることによって**解決される。チェックアウト内からいずれかのコマンドを実行すると、見つかる。他の場所から実行すると、**`4` REFUSED**と出力され、試した両方のディレクトリと、検索した両方のマーカーの名前が表示される。`$FACET_INDEX_DB`は、両方のコマンドによって読み込まれ、どの*インデックス*を使用するか（*コーパス*は使用しない）が選択される。`main`からビルドされ、クリーンなvenvにインストールされたホイールで測定された。[E24](docs/experiments/E24-ruling.md)]。
+v0.3.1から、ルートは、それを前提とするのではなく、**レコードの存在をテストすることによって**解決される。チェックアウト内からいずれかのコマンドを実行すると、見つかる。他の場所から実行すると、**`4` REFUSED**と出力され、試した両方のディレクトリと、検索した両方のマーカーの名前が表示される。`$FACET_INDEX_DB`は、両方のコマンドによって読み込まれ、どの*インデックス*を使用するか（*コーパス*は使用しない）が選択される。`main`からビルドされ、クリーンなvenvにインストールされたホイールで測定された。[E24](docs/experiments/E24-ruling.md)。
 
 *このブロックは2回修正されました。最初に「`pipx install facet-mcp # または
 Pythonパッケージを直接インストール`, until v0.3.0's read-back ran a **verb** instead of `--help`」と記述されていました。
@@ -119,7 +112,7 @@ Pythonパッケージを直接インストール`, until v0.3.0's read-back ran 
 
 **これはパイプラインであり、1つのキャラクターを生成するものではありません。** 8つの名前付き要素で仕様に矛盾させると、プロンプトは**8/8**で勝利します。5つの制御された要素と比較して、中央値ΔEは46.3に対して6.2であり、図は同じ人物のままです。構造はメッシュと制御によって保持され、名前付きの属性はプロンプトに依存します。
 
-**プロジェクターに関する質問は、2026-08-16に終了しました**（[E45](docs/experiments/E45-warp-and-aov-kickoff.md)–[E49](docs/experiments/E49-finish-and-cap-kickoff.md]）。
+**プロジェクターに関する質問は、2026-08-16に終了しました**（[E45](docs/experiments/E45-warp-and-aov-kickoff.md)–[E49](docs/experiments/E49-finish-and-cap-kickoff.md)）。
 8つのプレートは、**再構築され、各ビューのバンドルから、境界×向き×可視性の重みを使用して、アトラスがレンダリングされ、このルートで初めてディレクターの承認基準を満たしました。** これは2回、2つの異なる段階で発生し、そのルートがペイントを破壊していたアトラスが、プレートで合意した状態です。それを実行したチェーンは、`tools/`（`emit_view_aovs`、`s3_composite`、`flow_estimate`、`s3_run`、`s3_sheet`、`atlas_from_aovs`、`twin_mesh_warp`）にあり、主に外部レビューチャネルを通じて構築され、そのチャネルで指定されたキャリブレーションの主張は、**20回中20回**成功し、それぞれがここで実行され、ビルドが信頼される前に検証されました。
 
 **カノンはデータであり、支出を制御します（2026-08-17）。** アイデンティティ仕様では17の要素が指定され、ツインを生成したワークフローでは16の要素が指定され、新しい実行で使用されるプロファイルデフォルトでは6つの要素が指定されました。これらは互いに関連していませんでした。したがって、4つの段階で、ソースで間違っていたペイントの下流で構成が修正されました。カノンは現在、**サーフェス**をキーとするデータベースであり、要素リストでは何が欠けているかを示すことはできず、null許容の占有者は、空いている部分を行にします。そして、`canon_gate`は、出力ディレクトリが存在する前に、生成を生成するツールの**内部**で実行されます。カノンを網羅していないプロンプトを持つ生成は拒否され、何も書き込まれません。
@@ -246,7 +239,7 @@ facetは完全に自分のマシン上で実行される — すべてのツー�
 - **ネットワークからのデータ送信:** `tools/`の下にあるすべての188個のPythonスクリプトのうち、2つだけがソケットを開きます。それは、`restylize_views.py`と`texpass_brush.py`であり、どちらも`--host`にあるComfyUI HTTP APIを呼び出します。**デフォルトは`127.0.0.1:8188`**（`brush_cloud_step.py`と`e12_pair_cloud_step.py`は、ソケットを開かずにローカルワークフローJSONを作成し、公開された`facet-mcp`/`facet-measure`サーバーはネットワーク呼び出しを行いません）。
 - **権限:** 通常のユーザー。権限昇格、サービスインストール、システム設定またはレジストリへの書き込みはありません。
 
-セキュリティ上の懸念を緩和したという主張ではなく、実際に存在する3つの重要な点について説明します。セキュリティに関する注意書きは、単に安心できるというリストだけでは、脅威モデルにはなりません。**ファイル操作は、公開されていない研究スクリプトではサンドボックス化されていません**（スクリプトは、引数で指定された場所に書き込みます）。**過去の実験スクリプトとトランスクリプトには、ワークステーションのパスが記録されています**。アクティブなルートのエントリポイント（`reconstruct_mesh.py`、`sr_views.py`、`diagnostics/e32_route_preprocess.py`、`texpass_loop.ps1`）は、現在、`$FACET_MODELS`、`$FACET_ASSETS`、`$FACET_PYTHON`、および`$BLENDER`を解決し、設定されていない場合は、終了コード`4`（`REFUSED`）でエラーを返します（`T104`）。また、`tools/`の下にある24個のリプレイスクリプトにわたる112件の過去の記録には、`E:\AI\...`のプロビナンスパスが保持されています。**予期しないエラーは、公開されていない研究スクリプトでPythonのトレースバックとして表示されます**。ゲートは`--debug`ではありません。意図的な停止は、それをトリガーした測定値を伝達する`ANDON:`メッセージです。これが研究ツールの契約であり、[SHIP_GATE.md](SHIP_GATE.md)には、それが十分に機能しなくなる正確な時期が記録されています。これは、3つのコマンド`facet-mcp`が*インストール*（`facet-index`、`facet-mcp`、`facet-measure`）する場合に当てはまります。それらは、それぞれ`0` OK / `1` ユーザーエラー / `2` ランタイムエラーを返します。また、[E22](docs/experiments/E22-ruling.md)以降、**`4` REFUSED**となり、トリガーされたゲートまたは失敗した`verify`の処理に対して、トレースバックではなく、次のステップを示す構造化されたエラーで拒否されます（[E21](docs/experiments/E21-cli-contract-report.md]）。
+セキュリティ上の懸念を緩和したという主張ではなく、実際に存在する3つの重要な点について説明します。セキュリティに関する注意書きは、単に安心できるというリストだけでは、脅威モデルにはなりません。**ファイル操作は、公開されていない研究スクリプトではサンドボックス化されていません**（スクリプトは、引数で指定された場所に書き込みます）。**過去の実験スクリプトとトランスクリプトには、ワークステーションのパスが記録されています**。アクティブなルートのエントリポイント（`reconstruct_mesh.py`、`sr_views.py`、`diagnostics/e32_route_preprocess.py`、`texpass_loop.ps1`）は、現在、`$FACET_MODELS`、`$FACET_ASSETS`、`$FACET_PYTHON`、および`$BLENDER`を解決し、設定されていない場合は、終了コード`4`（`REFUSED`）でエラーを返します（`T104`）。また、`tools/`の下にある24個のリプレイスクリプトにわたる112件の過去の記録には、`E:\AI\...`のプロビナンスパスが保持されています。**予期しないエラーは、公開されていない研究スクリプトでPythonのトレースバックとして表示されます**。ゲートは`--debug`ではありません。意図的な停止は、それをトリガーした測定値を伝達する`ANDON:`メッセージです。これが研究ツールの契約であり、[SHIP_GATE.md](SHIP_GATE.md)には、それが十分に機能しなくなる正確な時期が記録されています。これは、3つのコマンド`facet-mcp`が*インストール*（`facet-index`、`facet-mcp`、`facet-measure`）する場合に当てはまります。それらは、それぞれ`0` OK / `1` ユーザーエラー / `2` ランタイムエラーを返します。また、[E22](docs/experiments/E22-ruling.md)以降、**`4` REFUSED**となり、トリガーされたゲートまたは失敗した`verify`の処理に対して、トレースバックではなく、次のステップを示す構造化されたエラーで拒否されます（[E21](docs/experiments/E21-cli-contract-report.md)）。
 
 **そして、上記の2つのコマンドで定義されたゲートは、もはや削除できなくなりました。** どのファセットでも、`raise`がインストールされます。単純な`assert`は、静かに削除されるステートメント`python -O`です。また、このリポジトリの87個のゲートは、E22に変換されるまで、環境変数によって削除可能でした。同じゲートで、4つのインタープリターモードで、変換前と変換後を測定しました。
 **そして、[E23](docs/experiments/E23-route-gates-report.md)以降、4つの承認されたアセットを生成したルートにあるゲートも同様です。** つまり、**12のツールにまたがる57のサイト**が、テストが一度も実行されていないファイルに対して、単純な移動として変換され、それぞれが現在、`-O`と`PYTHONOPTIMIZE=1`、および通常のインタープリターの下で拒否されます。

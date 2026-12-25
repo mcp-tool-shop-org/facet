@@ -2,7 +2,7 @@
 title: How this repo is run
 description: Three roles, a spec-report-ruling loop, and why every one of these rules was paid for rather than chosen.
 sidebar:
-  order: 5
+  order: 6
 ---
 
 This page is about **method**, not about the pipeline. It is here because the method is

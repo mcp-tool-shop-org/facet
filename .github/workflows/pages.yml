@@ -34,12 +34,8 @@ jobs:
         working-directory: site
         run: npm ci --ignore-scripts
 
-      # Advisory until upstream astro/svgo/css-select resolves domutils <=4.0.2
-      # (verified locally: exit 1, 2 high in domutils; `npm audit fix --force`
-      # downgrades to astro@5.15.9). Remove continue-on-error once site/ upgrades.
-      - name: Audit site dependencies (advisory)
+      - name: Audit site dependencies
         working-directory: site
-        continue-on-error: true
         run: npm audit --audit-level=high
 
       - name: Build site

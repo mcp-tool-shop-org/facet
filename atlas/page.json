@@ -22,48 +22,53 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 14,
+      "added": 0,
       "assigned": 0,
-      "changed": 29,
+      "changed": 105,
       "moved": 0,
-      "parts": 7,
+      "parts": 8,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "landing",
-        "sentence": ".github/dependabot.yml is now read by tests/test_t126_sprint90_dogfood.py.",
+        "sentence": "docs/findings.md is now also read by docs/index/conventions.json.",
         "subjects": [
-          ".github/dependabot.yml",
-          "tests/test_t126_sprint90_dogfood.py"
+          "docs/findings.md",
+          "docs/index/conventions.json"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tools/character_backends.py is now read by tests/test_t121_character_backends.py.",
+        "sentence": "docs/handbook/props-and-rigs.md is now also read by docs/index/conventions.json.",
         "subjects": [
-          "tools/character_backends.py",
-          "tests/test_t121_character_backends.py"
+          "docs/handbook/props-and-rigs.md",
+          "docs/index/conventions.json"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tools/pbr_calibrate.py is now read by tests/test_t122_pbr_calibrate.py.",
+        "sentence": "docs/known-defects.md is now also read by docs/index/conventions.json.",
         "subjects": [
-          "tools/pbr_calibrate.py",
-          "tests/test_t122_pbr_calibrate.py"
+          "docs/known-defects.md",
+          "docs/index/conventions.json"
         ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 4 more new writers and readers of places.",
+        "subjects": []
       },
       {
         "kind": "counts",
-        "sentence": "14 files added and 29 changed content, across 7 parts.",
+        "sentence": "105 files changed content, across 8 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "3ad3fb3b7fec3627acf0e336787f680e21397bb2",
-      "generatedAt": "2026-12-20T10:12:57.935Z"
+      "commit": "04c1ccb2db1eb282eae7a90f75848dd7e7a11727",
+      "generatedAt": "2026-12-24T02:49:25.469Z"
     },
     "unchanged": false
   },
@@ -86,7 +91,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 23,
+      "either": 25,
       "partLabels": [
         "bin",
         "tools"
@@ -96,7 +101,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 17
+      "shared": 18
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -149,7 +154,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 11 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "04c1ccb2db1eb282eae7a90f75848dd7e7a11727",
+  "commit": "1619454bbd4a8736300f4c92d7020de680c8bd92",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
@@ -203,13 +208,27 @@
     },
     {
       "checks": [
-        "server.json",
-        "tools/diagnostics/",
-        "tools/verify/"
+        "server.json"
       ],
-      "checksCount": 3,
+      "checksCount": 1,
       "checksMore": 0,
       "file": ".github/workflows/release.yml",
+      "held": [
+        {
+          "builds": [
+            "tools/record_mcp.py"
+          ],
+          "checks": [
+            "tools/diagnostics/",
+            "tools/verify/"
+          ],
+          "checksMore": 0,
+          "lead": "on a tag push",
+          "runs": [],
+          "runsMore": 0,
+          "when": "on a tag push"
+        }
+      ],
       "id": ".github/workflows/release.yml",
       "landings": [],
       "name": "Release",
@@ -226,14 +245,11 @@
           "files": 124
         }
       ],
-      "runs": [
-        "tools/record_mcp.py"
-      ],
-      "runsCount": 1,
+      "runs": [],
+      "runsCount": 0,
       "runsMore": 0,
       "sends": [
-        "publishes to npm and PyPI",
-        "creates a GitHub release"
+        "publishes to npm and PyPI, creates a GitHub release, and builds tools/record_mcp.py into binaries for Linux and Windows and uploads them to the release, on a tag push"
       ],
       "stages": [],
       "triggers": [
@@ -433,12 +449,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-24T02:49:25.469Z",
+  "generatedAt": "2026-12-25T01:01:55.325Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "102 writes and 58 reads use paths built at run time and are not named here.",
+    "103 writes and 59 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "498 writes and 159 reads go to a path their caller passes, not to this repository.",
+    "500 writes and 159 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -475,7 +491,7 @@
     "tools": 73
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 102,
+  "unnamedWrites": 103,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",

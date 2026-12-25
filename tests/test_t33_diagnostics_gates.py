@@ -91,12 +91,15 @@ SMOKE = [r for r in SCOPE if r not in (BLENDER, PRE_ARGPARSE_FILE_WORK)]
 # --emit without --out/--occasion, a manifest that does not verify, and the selftest
 # refusing to report PASSED on a walk that misbehaves. All three are raises, so -O
 # cannot delete them, and T70 runs the fixture under PYTHONOPTIMIZE=1 to show it.
-SYSTEMEXIT_ANDONS = 53          # across 22 files; 3 of those also hold assert ANDONs
+SYSTEMEXIT_ANDONS = 63          # across 25 files; 3 of those also hold assert ANDONs
 #                                 35/16 -> 36/17 at E55: e55_prompt_elements.py raises
 #                                 SystemExit for its Gate B halt, same shape as its
 #                                 neighbours. 45/21 -> 53/22 at v0.11.0-stage2a:
 #                                 verify/lookdev_sheet.py adds 8 SystemExit ANDON gates.
-SYSTEMEXIT_ANDON_FILES = 22
+#                                 53/22 -> 63/25 at v0.12.2 swarm Stage A: fail-closed
+#                                 ANDON checks added in rig_report.py, e12_offsurface.py,
+#                                 e12_thin_curve.py, and gate_mesh.py.
+SYSTEMEXIT_ANDON_FILES = 25
 
 # After E25 the only ANDON assert left anywhere under tools/ is superseded/'s one.
 # E22 Ruling 4 ruled it NEVER converted - those tools are kept so anyone can run them
