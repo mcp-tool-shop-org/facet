@@ -9,6 +9,11 @@
    "why": "The five named elements - the compact case. Identity belongs to the prompt; this file IS the longsword.",
    "from": "E14 Ruling 5b; authored forward per the galleon precedent, under the ruled register per the dragon's 12e lesson"
   },
+  "canon": {
+   "path": "canon/longsword.surfaces.json",
+   "why": "The machine-readable surface database for the longsword (already bound under tools['restylize_views.py'].canon). Putting it in _fixtures.canon exposes the same canonical path to tools that resolve _fixtures.canon.path first (e.g. brush_cloud_step.py and e12_pair_cloud_step.py) without duplicating a second surface file.",
+   "from": "Grok build #17 / t91; canon/longsword.surfaces.json"
+  },
   "palette": {
    "path": "canon/E14-longsword-palette.json",
    "why": "The off-palette gate's declared bands, RULED at E14 Ruling 17: floor 12.0 (inherited-and-vindicated at the measured knee); wine 332-32 merged (forced - the 60 deg span is the gem's instability made numeric) + gold 42-104 at the pre-stated 1% trim rule; the lavender-rim band ADMITTED AS A RIM-ADMISSION (not a material - placement-proven 93.1% within 2 px of the boundary) with the standing DEPTH DIAGNOSTIC beside every twin's totals; the gate REPORT-ONLY on every band, both bounds null until the twin-set ruling. COLOUR-NOT-PLACEMENT rides here (the 15j pattern): the gate cannot see occupancy failures - the rejected 770700's gold-on-crossguard is invisible to it by construction, demonstrated at handoff 3 Task 1 section 5b - so twin re-roll authority rests on the eye clause, and the 15j dark-shadow caveat applies to L2 blackened iron exactly as it did to charcoal.",
