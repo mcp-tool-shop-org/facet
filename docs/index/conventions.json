@@ -26,15 +26,22 @@
       "README.md",
       "docs/context-architecture.md",
       "docs/experiments/README.md",
+      "docs/findings.md",
       "docs/handbook/index.md",
       "docs/handbook/profiles.md",
+      "docs/handbook/props-and-rigs.md",
       "docs/handbook/subjects.md",
+      "docs/known-defects.md",
+      "docs/measurement-conventions.md",
       "docs/profiles-design.md",
-      "docs/style-registers.md"
+      "docs/style-registers.md",
+      "docs/tools.md"
     ],
     "profile_files": [
+      "profiles/a1.json",
       "profiles/beast.json",
       "profiles/character.json",
+      "profiles/prop.json",
       "profiles/ship.json"
     ],
     "experiments_table": "docs/experiments/README.md",
@@ -242,7 +249,11 @@
       "README.md",
       "docs/context-architecture.md",
       "docs/experiments/README.md",
-      "docs/style-registers.md"
+      "docs/findings.md",
+      "docs/known-defects.md",
+      "docs/measurement-conventions.md",
+      "docs/style-registers.md",
+      "docs/tools.md"
     ],
     "current_state_dirs": [
       "docs/handbook/",
@@ -465,13 +476,13 @@
         "E12",
         "ruling",
         1,
-        28
+        30
       ],
       [
         "E04",
         "ruling",
         1,
-        28
+        29
       ],
       [
         "E08",
@@ -492,16 +503,22 @@
         12
       ],
       [
+        "E10-offsurface",
+        "ruling",
+        1,
+        7
+      ],
+      [
         "E15",
         "ruling",
         1,
-        8
+        9
       ],
       [
         "E14",
         "ruling",
         1,
-        16
+        35
       ],
       [
         "E16",
@@ -514,6 +531,132 @@
         "ruling",
         1,
         4
+      ],
+      [
+        "E18",
+        "ruling",
+        1,
+        4
+      ],
+      [
+        "E19",
+        "ruling",
+        1,
+        7
+      ],
+      [
+        "E20",
+        "ruling",
+        1,
+        12
+      ],
+      [
+        "E21",
+        "ruling",
+        1,
+        9
+      ],
+      [
+        "E22",
+        "ruling",
+        1,
+        11
+      ],
+      [
+        "E23",
+        "ruling",
+        1,
+        13
+      ],
+      [
+        "E24",
+        "ruling",
+        1,
+        7
+      ],
+      [
+        "E25",
+        "ruling",
+        1,
+        10
+      ],
+      [
+        "E26",
+        "ruling",
+        1,
+        7
+      ],
+      [
+        "E27",
+        "ruling",
+        1,
+        9
+      ],
+      [
+        "E28",
+        "ruling",
+        1,
+        26
+      ],
+      [
+        "E29",
+        "ruling",
+        1,
+        12
+      ],
+      [
+        "E30",
+        "ruling",
+        1,
+        5
+      ],
+      [
+        "E31",
+        "ruling",
+        1,
+        11
+      ],
+      [
+        "E32",
+        "ruling",
+        1,
+        16
+      ],
+      [
+        "E34",
+        "ruling",
+        1,
+        9
+      ],
+      [
+        "E35",
+        "ruling",
+        1,
+        11
+      ],
+      [
+        "E36",
+        "ruling",
+        1,
+        4
+      ],
+      [
+        "E37",
+        "ruling",
+        1,
+        28
+      ],
+      [
+        "E52-target-first-flats",
+        "ruling",
+        1,
+        4
+      ],
+      [
+        "E53-n11-spec-arm",
+        "ruling",
+        1,
+        3
       ]
     ],
     "handoff_coverage": {

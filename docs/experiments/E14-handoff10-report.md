@@ -291,7 +291,7 @@ it.** The 1.3.0 contract requires `kind`, `reference` and `operands`, and offers
 `space`, `scope`, `record`, `reversible`. The block's stated purpose is that this
 lane measures colour and "an undeclared upstream tone map is a systematic
 covariate sitting under every one of those numbers"
-([`lib/asset-source.js:87–111`](file:///E:/AI/style-dataset-lab/lib/asset-source.js)).
+(`style-dataset-lab`, `lib/asset-source.js:87-111`).
 The garnet re-projection is exactly that object: deterministic, generation-free,
 applied to generated views before they became projection sources, and it moved
 **hue** — the quantity the lane's palette gate measures.

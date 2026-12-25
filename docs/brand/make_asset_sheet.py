@@ -34,10 +34,10 @@ from PIL import Image, ImageDraw, ImageFont
 # The four accepted assets, each with the camera the sheet uses and the ruling
 # that accepted it. Cameras chosen for legibility at sheet scale, not for flattery.
 SUBJECTS = [
-    ("galleon",   "E04_stroke/export/turnaround",  "y+030_e+00", "E04 Ruling 29"),
-    ("dragon",    "E13_stroke/export/turnaround",  "y+045_e+00", "E12 Ruling 28"),
-    ("character", "../facet_E08/ARMB/export/turnaround", "y+030_e+00", "E08 Amendment 35"),
-    ("longsword", "E14_strokes/export/turnaround", "y+000_e+00", "E14 Ruling 32"),
+    ("galleon",   "facet_next/E04_stroke/export/turnaround",  "y+030_e+00", "E04 Ruling 28"),
+    ("dragon",    "facet_next/E13_stroke/export/turnaround",  "y+045_e+00", "E12 Ruling 28"),
+    ("character", "facet_E08/ARMB/export/turnaround",         "y+030_e+00", "E08 Amendment 35"),
+    ("longsword", "facet_next/E14_strokes/export/turnaround", "y+000_e+00", "E14 Ruling 32"),
 ]
 
 GROUND = (19, 19, 24, 255)      # near-black, matches the org's dark landing pages
@@ -45,8 +45,38 @@ RULE   = (58, 58, 70, 255)
 WORD   = (233, 233, 240, 255)
 SUB    = (138, 138, 155, 255)
 
-FONT_BOLD = r"C:\Windows\Fonts\segoeuib.ttf"
-FONT_REG  = r"C:\Windows\Fonts\segoeui.ttf"
+FONT_BOLD_CANDIDATES = [
+    r"C:\Windows\Fonts\segoeuib.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+]
+FONT_REG_CANDIDATES = [
+    r"C:\Windows\Fonts\segoeui.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/System/Library/Fonts/Helvetica.ttc",
+]
+
+
+def load_font(candidates, size, override=None):
+    """Load the first available TrueType font, falling back to Pillow's default."""
+    if override is not None:
+        if not os.path.isfile(override):
+            raise SystemExit("ANDON: font file not found: %s" % override)
+        return ImageFont.truetype(override, size)
+    for path in candidates:
+        if os.path.isfile(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size=size)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def cut(root, rel, yaw):
@@ -57,7 +87,10 @@ def cut(root, rel, yaw):
     three times (E01, E08, the twins) and there is no reason to re-introduce it
     when geometry already answered the question.
     """
-    d = os.path.join(root, rel, "views", yaw)
+    root_real = os.path.realpath(root)
+    d = os.path.realpath(os.path.join(root_real, rel, "views", yaw))
+    if os.path.commonpath([root_real, d]) != root_real:
+        raise SystemExit("ANDON: subject path %s escapes --root %s" % (rel, root))
     asset = Image.open(os.path.join(d, "asset.png")).convert("RGB")
     sil = np.array(Image.open(os.path.join(d, "silhouette.png")).convert("L"))
     if sil.shape[:2] != (asset.height, asset.width):
@@ -81,7 +114,7 @@ def fit(img, box):
     return img
 
 
-def build(root, size, wordmark=True):
+def build(root, size, wordmark=True, font_bold=None, font_reg=None):
     W = H = size
     pad = int(size * 0.038)
     band = int(size * 0.150) if wordmark else 0
@@ -100,8 +133,8 @@ def build(root, size, wordmark=True):
         d = ImageDraw.Draw(canvas)
         y0 = H - band - pad // 2
         d.line([(pad, y0), (W - pad, y0)], fill=RULE, width=max(1, size // 700))
-        f1 = ImageFont.truetype(FONT_BOLD, int(size * 0.088))
-        f2 = ImageFont.truetype(FONT_REG, int(size * 0.035))
+        f1 = load_font(FONT_BOLD_CANDIDATES, int(size * 0.088), override=font_bold)
+        f2 = load_font(FONT_REG_CANDIDATES, int(size * 0.035), override=font_reg)
         d.text((W // 2, y0 + int(band * 0.36)), "facet", font=f1, fill=WORD, anchor="mm")
         d.text((W // 2, y0 + int(band * 0.75)),
                "styled 2D concept  \u2192  textured 3D asset",
@@ -112,18 +145,28 @@ def build(root, size, wordmark=True):
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--root", default=r"E:\AI\training\facet_next",
+    ap.add_argument("--root", default=r"E:\AI\training",
                     help="parent of the export trees (default: %(default)s)")
     ap.add_argument("--size", type=int, default=1060,
                     help="square edge in px; brand minimum is 530 (default: %(default)s)")
     ap.add_argument("--out", default="docs/brand/four-accepted-assets.png")
+    ap.add_argument("--font-bold", default=None,
+                    help="override path to bold TrueType font for wordmark")
+    ap.add_argument("--font-reg", default=None,
+                    help="override path to regular TrueType font for subtitle")
     ap.add_argument("--no-wordmark", action="store_true")
     args = ap.parse_args()
 
     if args.size < 530:
         raise SystemExit("ANDON: brand minimum is 530x530; asked for %d" % args.size)
 
-    img, prov = build(args.root, args.size, wordmark=not args.no_wordmark)
+    img, prov = build(
+        args.root,
+        args.size,
+        wordmark=not args.no_wordmark,
+        font_bold=args.font_bold,
+        font_reg=args.font_reg,
+    )
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
     img.convert("RGB").save(args.out)
 

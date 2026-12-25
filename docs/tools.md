@@ -110,3 +110,38 @@ classifier validated against the ship's ruled number before first use
 (`e12_offsurface.py`), and a two-class argparse help linter that gates rather than
 informs (`e12_help_format_scan.py` — literal `%` and non-cp1252 glyphs; it found six
 sites where a hand-search knew four, one of which could not crash at all).
+
+---
+
+## Added since E19 (index, MCP servers, canon, census, and `v0.9.0`–`v0.12.1` toolchain)
+
+The sections above preserve the original E19 README snapshot verbatim. The tools below
+were added afterward; see [handbook/props-and-rigs.md](handbook/props-and-rigs.md) for
+the full stage-after-paint and Charter Worlds lane documentation.
+
+### Record, MCP, canon, and census tools
+
+| tool | what it does |
+|---|---|
+| `facet_index.py` | facet's thin adapter over `record-index`, driven by `docs/index/conventions.json`; builds and verifies the SQLite+FTS5 record index and runs the report-only `claims` sweep |
+| `record_mcp.py` | stdio MCP server exposing the verified record index (`record_query`, `record_get`, `record_build`, `record_verify`, `record_health`, `record_claims`); refuses to serve if certificate verification fails or is missing |
+| `measure_mcp.py` | stdio MCP server wrapping facet's mesh/texture measurement instruments as subprocesses under the pinned interpreter without re-implementing them |
+| `canon_gate.py` | surface-keyed canon database gate (`canon/*.surfaces.json`): treats each surface as a row with nullable occupants so missing or out-of-scope elements fail explicitly |
+| `instrument_census.py` | committed, re-runnable census of `tools/diagnostics/` across mechanical axes (A–F) and judgment axis G |
+
+### Local rigging, decimation, preflight, and PBR toolchain (`v0.9.0`–`v0.12.1`)
+
+| tool | what it does |
+|---|---|
+| `blender_norm_decimate.py` | scale normalization, 3D UV-seam welding, UV/material-delimited Blender collapse decimation, AABB outlier clamping, and post-decimation open-edge (`R_open`) ANDON gate |
+| `unirig_local.py` | local MIT `VAST-AI/UniRig` auto-rigging wrapper with Windows `bpy`-first DLL guard, `sdpa` attention override, and scoped checkpoint allowlist |
+| `rig_anatomy.py` | archetype skeleton detection and canonical renaming (biped, quadruped, winged quadruped, arachnid, serpentine, multi-arm, tentacled) |
+| `pose_rig.py` | bone-direction posing with dual-quaternion skinning (`--dqs`), clavicle split, and welded-position Gaussian kNN weight smoothing |
+| `mesh_clean.py` | removes detached debris, slivers, and ventral floor-curtain stalactites while compacting custom attributes and morph targets in vertex lockstep |
+| `prop_scale.py` / `prop_mount.py` | declares and verifies real-world prop scale (`.prop.json` sidecar) and mounts calibrated props onto hand sockets |
+| `hand_face_rig.py` / `hero_face_detail.py` | validates 30 phalanges, appends jaw/eye sockets and 6 facial morph targets, and splits front-visible head triangles into a dedicated `1024x1024` detail primitive |
+| `kit_prepare.py` / `_blender_lod.py` | prepares kit/prop/foliage assets (ground pivots, grid snap, UV2 checks, `_COL` hulls, `_WIND_WEIGHT` attributes) and seam-welded `LOD0/1/2` decimation chains |
+| `ship_rig.py` | waterline alignment, rudder/tiller fit, rig sockets, tarred-hemp stays, canted dipping-lug sail (`_CLOTH_PIN`), and walkable compound `_COL` hulls |
+| `pbr_material_pack.py` | sanitizes embedded PBR textures by `--surface-class {dielectric,metal,mixed}`, enforces physical dielectric/steel floors, packs `4096x4096` ORM + normal maps, and handles transmissive glass primitives |
+| `charter_preflight.py` / `verify/lookdev_sheet.py` | enforces the 2-axis archetype + modifier preflight gates (`R_open`, `R_micro`, `N_stalks`, `_WIND_WEIGHT`/`_CLOTH_PIN`, PBR `--surface-class`, `--require-stage`) and renders neutral-HDRI lookdev + `1:1` inspection sheets |
+

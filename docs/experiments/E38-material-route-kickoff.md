@@ -37,7 +37,7 @@ space removes the failure classes by construction rather than fighting them —
 **The consult channel independently confirmed there is no served alternative**: `output_type=
 MATERIAL` returns zero nodes and MATERIAL is not a registered socket type, so no served path
 emits material maps without regenerating geometry. Authoring is the only route to
-register-by-construction. See [consult #10](comfy-consult-10.md) when folded.
+register-by-construction. See [consult #10](../comfy-consult-8-10-log.txt) when folded.
 
 ## The dispatches
 

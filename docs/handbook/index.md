@@ -287,7 +287,8 @@ against a 1.07 no-response floor — accepted, with the boundary recorded in eve
   falsification hardened the profile system rather than the subject breaking the
   route; and the off-palette gate did exactly what the sentence predicted, catching a
   garment no eye would have flagged on a subject nobody has priors for. The **dragon**
-  is in flight on the same template with its own profile and fixture. What remains
+  and **longsword** have since gone through the same template and been accepted with
+  their own profiles and fixtures. What remains
   true: every new subject class arrives with **no working prior** — the beast's reach
   landed interpolable from neither predecessor — so every value is measured on the
   subject, never inherited ([the profile design](../profiles-design.md),
@@ -295,7 +296,7 @@ against a 1.07 no-response floor — accepted, with the boundary recorded in eve
 
 ## How a new subject enters the route
 
-The template that carried the galleon and now carries the dragon
+The template that carried the galleon, the dragon, and the longsword
 ([E12's kickoff](../experiments/E12-executor-kickoff.md) is the worked current example):
 
 1. **Gate 0 — reconstruct every candidate, measure, sheet, and the Director
