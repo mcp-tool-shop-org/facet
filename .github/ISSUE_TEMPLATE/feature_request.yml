@@ -1,0 +1,63 @@
+name: Feature request
+description: Propose a new instrument, subject archetype, profile contract, or lane enhancement for facet.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the capability you need and any constraints that affect how it can ship.
+        For security vulnerabilities, follow `SECURITY.md` instead of opening a public issue.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem and desired outcome
+      description: What workflow gap does this address, and what should the change do?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: Target lane, tool, or archetype
+      description: Which part of facet does this request target?
+      options:
+        - Reconstruction / mesh generation
+        - Texture projection / restylization
+        - Measurement MCP (facet-measure)
+        - Decision-record MCP / index (facet-mcp / facet-index)
+        - Rigging / props / subject profiles
+        - Packaging / CLI / CI
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: venue
+    attributes:
+      label: Local vs cloud constraints
+      description: Where does this feature need to run?
+      options:
+        - Local CPU only
+        - Local GPU (single workstation)
+        - Cloud GPU / optional remote runner
+        - Either local or cloud
+    validations:
+      required: true
+
+  - type: textarea
+    id: license_constraints
+    attributes:
+      label: Commercial-license or dependency requirements
+      description: List any third-party models, weights, or packages involved and their SPDX license status (note non-commercial and unisolated GPL dependencies are blocked by PIPELINE_STACK.json).
+    validations:
+      required: false
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: Optional links to related experiments, profiles, or example inputs/outputs.
+    validations:
+      required: false
