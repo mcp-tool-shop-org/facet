@@ -2,7 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.mcp-tool-shop-org/facet",
   "title": "Facet Decision-Record & 3D Measurement MCP",
-  "description": "SQLite+FTS5 decision-record MCP (6 tools) and 3D mesh/UV measurement MCP (8 tools).",
+  "description": "SQLite+FTS5 record MCP (6 tools) & 3D mesh/UV measure MCP (8 tools; [measure-full]).",
+  "websiteUrl": "https://mcp-tool-shop-org.github.io/facet/",
   "repository": {
     "url": "https://github.com/mcp-tool-shop-org/facet",
     "source": "github"
@@ -13,17 +14,51 @@
       "registryType": "pypi",
       "identifier": "facet-mcp",
       "version": "0.12.1",
+      "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--db",
+          "description": "Optional path to a facet SQLite+FTS5 decision-record index database.",
+          "isRequired": false
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "FACET_INDEX_DB",
+          "description": "Optional path override for the facet SQLite+FTS5 decision-record index database.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     },
     {
       "registryType": "npm",
       "identifier": "@mcptoolshop/facet",
       "version": "0.12.1",
+      "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
-      }
+      },
+      "packageArguments": [
+        {
+          "type": "named",
+          "name": "--db",
+          "description": "Optional path to a facet SQLite+FTS5 decision-record index database.",
+          "isRequired": false
+        }
+      ],
+      "environmentVariables": [
+        {
+          "name": "FACET_INDEX_DB",
+          "description": "Optional path override for the facet SQLite+FTS5 decision-record index database.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
     }
   ]
 }
