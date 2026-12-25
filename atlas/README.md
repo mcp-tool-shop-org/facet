@@ -1,14 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit 441daeb by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit 75371b1 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (503 files); code in Python (343), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (504 files); code in Python (343), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (a2b324c)
+## What changed since 2026-12-25 (441daeb)
 
-Nothing structural changed since 2026-12-25; 1 file added and 23 changed content.
+Nothing structural changed since 2026-12-25; 1 file added and 12 changed content.
 
 ## What comes in
 
@@ -53,7 +53,7 @@ Nothing structural changed since 2026-12-25; 1 file added and 23 changed content
 ## What tends to change together
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 11 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 19 of 27 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 20 of 28 commits, though neither part imports the other.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 12 commits, inside the tests part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 - **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.

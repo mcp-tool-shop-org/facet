@@ -88,6 +88,10 @@
           "path": ".github/release-notes-v0.12.2.md"
         },
         {
+          "hash": "eb7a80c7de014aa7ad30cbee5e4b649b7910ec8b6e1f5a5d25acac575f29df91",
+          "path": ".github/release-notes-v0.12.3.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -179,7 +183,7 @@
               "line": 29
             }
           ],
-          "hash": "152ce71cbfdc655ae56f243a573e4aab42f894744ea8dcaf942d9be66f304052",
+          "hash": "a49fe1481b81929b83f4044e302b9e76236cada9f8994ebca112dc301edbe2ca",
           "importNames": [
             {
               "form": "require",
@@ -2398,7 +2402,7 @@
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "8ac4251da695c8d9ddb379f2f4d80cd5c39d15c5a85cc97ebe21f57b8db480cd",
+          "hash": "fdeede9eaa88a571fb6510a3beecf7decd3c92e138471d44650d549d85e8dc09",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2679,7 +2683,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "2bbeda8fbb3b360ce56009cb72a3f572e31858d99f30bf9645778c258ec4d6e4",
+          "hash": "d1f2401875296815a09a3e4529bc4ea39b6fa8c479285ccd22cf1e330175e97e",
           "path": "CHANGELOG.md"
         },
         {
@@ -2747,19 +2751,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "5b9e383c305a5773f01d6febe5a1198b730f43563ad6f142cca12ad76fc2d4bb",
+          "hash": "691e6e314125df125f9e09e0a0fb599c1b1684a6c4b039d42afacab087fc9f03",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "2bbec2d1723595d8fbb2a28aa247b9141f2a5eab6b01f182f6bd63fbd50701cc",
+          "hash": "457b0e48e51df69dd8d87bbeb568652eeb5e761a75dc55cc7d6ab63d9b06ebe1",
           "path": "package-lock.json"
         },
         {
-          "hash": "6526a60ede4e5e7a33b30931fe6426890b498f2a9e63e87e2f59b420b6d0fbee",
+          "hash": "495cab700745862959dd7d583af4631f9e3cfed9059db7e9b0e019c3ed49ab28",
           "path": "package.json"
         },
         {
-          "hash": "e5c820e57c619504542d6641fc055c4ad3541814a91779243ddf8d2b1404c56f",
+          "hash": "c71d8045f73f298692709e0fbb29605e81aeeaf8b09458a793415d512ba2aa71",
           "path": "pyproject.toml"
         },
         {
@@ -2767,11 +2771,11 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "cd8269131fee97a840c679f7bcbac665f54a7764f73c35e9d94649b9c8cb5832",
+          "hash": "6810191879071af3dac4b560eee808efc014e5774df136346d694c3d61025af6",
           "path": "server.json"
         },
         {
-          "hash": "23e065dca42ad38c6d6ae8ddcd5fa5d83d5ef06f4da6aad435884e9411ecf38f",
+          "hash": "d18424c0020e921c8abc200ec9b1374f14d80aa8eb5ed308b127bb34c7497ed1",
           "path": "uv.lock"
         }
       ],
@@ -2907,7 +2911,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "77b8d8259cb4b5bdb261d2d1ea0720975051f19f6ec67e95f84acbaf7d0b692b",
+          "hash": "73cb6df6c69ed1f8ffb0e460e233a3bd716d770628b0a48ca34e711bff47e36c",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -3039,7 +3043,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "26a216527ca2fa82b531fab8397375e93b646a5991eb024952c25d19ef2010ef",
+          "hash": "3a7f1021edfbc9cc293af6b5ddfe7e366d7c9d21d1994e92823703d3111a9780",
           "importNames": [
             {
               "form": "import",
@@ -13984,7 +13988,7 @@
               "line": 1276
             }
           ],
-          "hash": "e4765fabd13a2cadd5705dc8beb92cca9e07d167a45886ac6aecdcbdedfcbaef",
+          "hash": "f437e7cd8db2c21dc020fbde6265411b81497961820541bf263ae8cdc7c471bd",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -18032,8 +18036,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "441daebeed8317838f1df4b6163d60e079d9d302",
-    "tracked": 986
+    "commit": "75371b1443c9e00f8fcb5137763c06a3a5fcec52",
+    "tracked": 987
   },
   "landings": [
     {
@@ -26939,7 +26943,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.12.2"
+      "version": "0.12.3"
     },
     {
       "name": "site",
@@ -27024,7 +27028,7 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.12.2"
+      "version": "0.12.3"
     }
   ],
   "submodules": [],

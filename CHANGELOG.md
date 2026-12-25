@@ -22,6 +22,11 @@ per this repo's corrections rule.
 
 ## [Unreleased]
 
+## [0.12.3] - 2026-12-25
+
+### Fixed
+- **Immutable GitHub Release binary alignment (`bin/facet.js`, `package.json`, `pyproject.toml`, `server.json`, `tools/record_mcp.py`)**: `v0.12.2` published cleanly to PyPI, npm, and the Official MCP Registry, but creating a manual GitHub Release stub ahead of `release.yml` locked `tag_name: v0.12.2` under GitHub Immutable Releases (`HTTP 422: tag_name was used by an immutable release`), preventing `release.yml` from un-drafting the Cosign-signed `linux-x64` / `win-x64` launcher binaries. `v0.12.3` advances all five synchronized version declarations via pure tag-push release automation so `@mcptoolshop/facet@0.12.3` (`npx`), `facet-mcp==0.12.3`, the Official MCP Registry, and the immutable GitHub Release binary assets align 1:1.
+
 ## [0.12.2] - 2026-12-25
 
 ### Added
