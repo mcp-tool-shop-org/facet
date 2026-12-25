@@ -19,6 +19,10 @@ on:
         type: boolean
         default: false
 
+env:
+  MCP_PUBLISHER_VERSION: "v1.8.23"
+  MCP_PUBLISHER_SHA256: "d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
+
 permissions:
   contents: read
 
@@ -34,7 +38,7 @@ jobs:
   # ---------------------------------------------------------------------------
   binaries:
     name: Build ${{ matrix.label }}
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -105,7 +109,7 @@ jobs:
   release:
     name: Publish PyPI + npm, cut the Release
     needs: binaries
-    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) }}
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -177,7 +181,7 @@ jobs:
       - name: Build sdist + wheel
         run: uv build
 
-      - name: Verify the wheel runs from a clean isolated environment
+      - name: Verify wheel and sdist run from clean isolated environments
         run: |
           set -euo pipefail
           WHEEL=$(ls dist/*.whl | head -1)
@@ -202,6 +206,33 @@ jobs:
           esac
           echo "verbs run, the refusal returns 4, and the banner names $db"
 
+          SDIST=$(ls dist/*.tar.gz | head -1)
+          SDIST_TMP=$(mktemp -d)
+          (
+            trap 'rm -rf "$SDIST_TMP"' EXIT
+            uv venv "$SDIST_TMP/venv" > /dev/null
+            uv pip install --python "$SDIST_TMP/venv/bin/python" "$SDIST" > /dev/null
+            "$SDIST_TMP/venv/bin/facet-index" --help > /dev/null
+            "$SDIST_TMP/venv/bin/facet-mcp" --print-tools > /dev/null
+          )
+          echo "sdist installs cleanly in an isolated venv and runs facet-index and facet-mcp"
+
+      - name: Install locked npm dependencies and dry-run pack
+        run: |
+          npm ci --ignore-scripts
+          npm pack --dry-run
+
+      - name: Download mcp-publisher and validate server.json
+        run: |
+          set -euo pipefail
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
+          install -m 0755 "${TMP_DIR}/mcp-publisher" "${RUNNER_TEMP}/mcp-publisher"
+          "${RUNNER_TEMP}/mcp-publisher" validate server.json
+
       - name: Sign release artifacts with Cosign (keyless OIDC)
         run: |
           mkdir -p sigs
@@ -222,20 +253,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          gh release create "$TAG" \
-            --draft \
-            --title "facet ${TAG}" \
-            --notes-file ".github/release-notes-${TAG}.md" \
-            --verify-tag \
-            assets/* dist/* sigs/*
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Draft release ${TAG} already exists; clobbering assets and updating metadata..."
+            gh release upload "$TAG" assets/* dist/* sigs/* --clobber
+            gh release edit "$TAG" \
+              --title "facet ${TAG}" \
+              --notes-file ".github/release-notes-${TAG}.md"
+          else
+            gh release create "$TAG" \
+              --draft \
+              --title "facet ${TAG}" \
+              --notes-file ".github/release-notes-${TAG}.md" \
+              --verify-tag \
+              assets/* dist/* sigs/*
+          fi
 
       - name: Publish to PyPI (OIDC trusted publishing)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-
-      - name: Install locked npm dependencies and dry-run pack
-        run: |
-          npm ci --ignore-scripts
-          npm pack --dry-run
 
       - name: Publish to npm with provenance (OIDC trusted publisher)
         run: npm publish --provenance --access public
@@ -243,6 +277,7 @@ jobs:
       - name: Publish to Official MCP Registry (OIDC)
         run: |
           set -euo pipefail
+          trap 'rm -f "${RUNNER_TEMP}/mcp-publisher"' EXIT
           VERSION="$(node -p "require('./server.json').version")"
           echo "Waiting for PyPI facet-mcp==${VERSION} and npm @mcptoolshop/facet@${VERSION} CDN visibility..."
           pypi_ok=0
@@ -265,19 +300,10 @@ jobs:
             echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
             exit 1
           fi
-          MCP_PUBLISHER_VERSION="v1.8.23"
-          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
-          TMP_DIR="$(mktemp -d)"
-          trap 'rm -rf "$TMP_DIR"' EXIT
-          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"
-          echo "${MCP_PUBLISHER_SHA256}  ${TMP_DIR}/mcp-publisher.tar.gz" | sha256sum -c -
-          tar -xzf "${TMP_DIR}/mcp-publisher.tar.gz" -C "$TMP_DIR" mcp-publisher
-          chmod +x "${TMP_DIR}/mcp-publisher"
-          "${TMP_DIR}/mcp-publisher" validate server.json
-          "${TMP_DIR}/mcp-publisher" login github-oidc
+          "${RUNNER_TEMP}/mcp-publisher" login github-oidc
           published=0
           for retry in $(seq 1 5); do
-            if OUTPUT=$("${TMP_DIR}/mcp-publisher" publish server.json 2>&1); then
+            if OUTPUT=$("${RUNNER_TEMP}/mcp-publisher" publish server.json 2>&1); then
               echo "$OUTPUT"
               published=1
               break
@@ -346,8 +372,6 @@ jobs:
             echo "::error::Timed out waiting for registry propagation (pypi_ok=${pypi_ok}, npm_ok=${npm_ok})"
             exit 1
           fi
-          MCP_PUBLISHER_VERSION="v1.8.23"
-          MCP_PUBLISHER_SHA256="d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c"
           TMP_DIR="$(mktemp -d)"
           trap 'rm -rf "$TMP_DIR"' EXIT
           curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" -o "${TMP_DIR}/mcp-publisher.tar.gz"

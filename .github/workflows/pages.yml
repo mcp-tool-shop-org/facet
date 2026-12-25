@@ -18,6 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,7 +32,15 @@ jobs:
 
       - name: Install site dependencies
         working-directory: site
-        run: npm ci
+        run: npm ci --ignore-scripts
+
+      # Advisory until upstream astro/svgo/css-select resolves domutils <=4.0.2
+      # (verified locally: exit 1, 2 high in domutils; `npm audit fix --force`
+      # downgrades to astro@5.15.9). Remove continue-on-error once site/ upgrades.
+      - name: Audit site dependencies (advisory)
+        working-directory: site
+        continue-on-error: true
+        run: npm audit --audit-level=high
 
       - name: Build site
         working-directory: site
@@ -44,6 +53,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       pages: write
       id-token: write
