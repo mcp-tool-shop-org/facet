@@ -250,7 +250,8 @@ V100_BLOB = "ecdcbacb6e6ec51f5baf5afbd9ebd285a993aa50"
 def test_t84_repair_diff_applies_to_the_v100_blob(tmp_path):
     src = subprocess.check_output(
         ["git", "cat-file", "blob", V100_BLOB],
-        cwd=str(REPO))
+        cwd=str(REPO),
+        timeout=60)
     work = tmp_path / "apply"
     (work / "tools").mkdir(parents=True)
     (work / "tools" / "callieri_border.py").write_bytes(src)
