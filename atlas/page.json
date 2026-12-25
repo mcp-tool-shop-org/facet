@@ -24,22 +24,22 @@
     "fileCounts": {
       "added": 1,
       "assigned": 0,
-      "changed": 30,
+      "changed": 1,
       "moved": 0,
-      "parts": 5,
+      "parts": 2,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-25; 1 file added and 30 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-25; 1 file added and 1 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "848dd028c522e9cea65a9ce3fc4f034c571e0c26",
-      "generatedAt": "2026-12-25T02:26:14.852Z"
+      "commit": "e9534114317d0a8c13d1fbdda8fefedf6f048d1d",
+      "generatedAt": "2026-12-25T02:55:02.889Z"
     },
     "unchanged": true
   },
@@ -125,7 +125,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 12 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "e9534114317d0a8c13d1fbdda8fefedf6f048d1d",
+  "commit": "ae8ae371207b3de6b2fdede203c0ca779546a296",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (502 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
@@ -421,7 +421,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-25T02:55:02.889Z",
+  "generatedAt": "2026-12-25T02:57:05.897Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "103 writes and 54 reads use paths built at run time and are not named here.",

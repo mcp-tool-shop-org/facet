@@ -2594,7 +2594,7 @@
           "path": ".gitattributes"
         },
         {
-          "hash": "ee422f295be8b9f3bdac7a08228860ec23f5ad921a7f2297fb6f28bcfdc252f5",
+          "hash": "31a369ce28d42c18658bbb3fb9f139aaedb40ef59a329e4caf35235922c3bf18",
           "path": ".gitignore"
         },
         {
@@ -2779,6 +2779,10 @@
         {
           "hash": "d9ae2611c7a4a721ff2a798708a214cf7ffec50bc8a16e6282872dfb3d37852e",
           "path": "site/public/favicon.svg"
+        },
+        {
+          "hash": "d1140de7f68ac8601080f6beb1a2bf6fc0e4e399a7abd47066e400a4bf78c380",
+          "path": "site/public/four-accepted-assets.png"
         },
         {
           "constantOnly": true,
@@ -17643,8 +17647,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "e9534114317d0a8c13d1fbdda8fefedf6f048d1d",
-    "tracked": 979
+    "commit": "ae8ae371207b3de6b2fdede203c0ca779546a296",
+    "tracked": 980
   },
   "landings": [
     {
