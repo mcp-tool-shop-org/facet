@@ -254,9 +254,15 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
+            IS_DRAFT=$(gh release view "$TAG" --json isDraft --jq '.isDraft')
+            if [ "$IS_DRAFT" != "true" ]; then
+              echo "::error::Immutable published release ${TAG} already exists; refusing to overwrite assets"
+              exit 1
+            fi
             echo "Draft release ${TAG} already exists; clobbering assets and updating metadata..."
             gh release upload "$TAG" assets/* dist/* sigs/* --clobber
             gh release edit "$TAG" \
+              --draft \
               --title "facet ${TAG}" \
               --notes-file ".github/release-notes-${TAG}.md"
           else
