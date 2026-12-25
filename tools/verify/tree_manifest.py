@@ -127,7 +127,7 @@ def emit(root, out, occasion, exclude=()):
            "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(),
            "occasion": occasion, "excludes_self": True,
            "count": len(files), "total_bytes": total, "files": files}
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1)
         fh.write("\n")
@@ -146,7 +146,7 @@ def selftest():
         os.makedirs(root)
         for n, body in (("a.txt", b"alpha"), ("sub/b.bin", b"\x00\x01\x02")):
             p = os.path.join(root, n.replace("/", os.sep))
-            os.makedirs(os.path.dirname(p), exist_ok=True)
+            os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
             with open(p, "wb") as _fh:
                 _fh.write(body)
         mpath = os.path.join(root, "M_manifest.json")
@@ -241,6 +241,7 @@ if __name__ == "__main__":
     if a.verify:
         print("MANIFEST GATE: %s" % ("HELD" if all_held else "FIRED"))
         if a.out_json:
+            os.makedirs(os.path.dirname(os.path.abspath(a.out_json)), exist_ok=True)
             with open(a.out_json, "w") as _fh:
                 json.dump(rows, _fh, indent=1)
         if not all_held:

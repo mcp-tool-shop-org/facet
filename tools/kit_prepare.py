@@ -200,7 +200,12 @@ def _append_accessor(doc, bin_bytes, arr, acc_type, comp_type, target=None, incl
 def _is_col_node(node):
     name = str(node.get("name", ""))
     extras = node.get("extras") or {}
-    return name.endswith("_COL") or bool(extras.get("collision_hull"))
+    return (
+        name.endswith("_COL")
+        or "_COL_" in name
+        or bool(extras.get("collision_hull"))
+        or bool(extras.get("is_collider"))
+    )
 
 
 def _iter_mesh_primitives(doc, include_col=False):

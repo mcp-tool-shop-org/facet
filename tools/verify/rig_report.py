@@ -20,7 +20,7 @@ Reports:
   * the skeleton: joint count, the root, hand/finger joints by name, full hierarchy depth
   * skinning: whether primitives carry JOINTS_0 and WEIGHTS_0 at all
 
-⚠ USE --require-same-shape, NOT --require-same-mesh. The count-and-bbox form was written
+NOTE: USE --require-same-shape, NOT --require-same-mesh. The count-and-bbox form was written
 first and it is brittle in one direction that matters: a rig round trip can re-index or
 weld vertices on export and change the reported count without moving a single point, so a
 gate that refuses any count delta false-halts on a mesh that is geometrically intact. That
@@ -43,6 +43,7 @@ stated on the command line.
 """
 import argparse
 import json
+import os
 import struct
 import sys
 
@@ -55,21 +56,40 @@ FINGER_HINTS = ("thumb", "index", "middle", "ring", "pinky", "little", "finger")
 
 
 def read_gltf_json(path):
+    if not os.path.isfile(path):
+        raise SystemExit("ANDON: %s does not exist" % path)
     with open(path, "rb") as fh:
-        magic, version, _length = struct.unpack("<III", fh.read(12))
-        if magic != 0x46546C67:
-            raise SystemExit("ANDON: %s is not a GLB (magic %#x)" % (path, magic))
-        if version != 2:
-            raise SystemExit("ANDON: %s is glTF version %d, expected 2" % (path, version))
-        while True:
-            head = fh.read(8)
-            if len(head) < 8:
-                raise SystemExit("ANDON: %s has no JSON chunk" % path)
-            clen, ctype = struct.unpack("<II", head)
-            data = fh.read(clen)
-            if ctype == 0x4E4F534A:
-                return json.loads(data.decode("utf-8"))
-            # 0x004E4942 is BIN; skip it, the question is structural
+        raw = fh.read()
+    if len(raw) < 12:
+        raise SystemExit("ANDON: %s is truncated (< 12 bytes)" % path)
+    magic, version, total_len = struct.unpack_from("<III", raw, 0)
+    if magic != 0x46546C67:
+        raise SystemExit("ANDON: %s is not a GLB (magic %#x)" % (path, magic))
+    if version != 2:
+        raise SystemExit("ANDON: %s is glTF version %d, expected 2" % (path, version))
+    if total_len < 12 or total_len > len(raw):
+        raise SystemExit(
+            "ANDON: %s header length %d exceeds file size %d"
+            % (path, total_len, len(raw))
+        )
+    off = 12
+    while off + 8 <= total_len:
+        clen, ctype = struct.unpack_from("<II", raw, off)
+        off += 8
+        if off + clen > total_len:
+            raise SystemExit("ANDON: %s contains truncated chunk" % path)
+        data = raw[off : off + clen]
+        off += clen
+        if ctype == 0x4E4F534A:
+            try:
+                doc = json.loads(data.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                raise SystemExit("ANDON: %s has invalid JSON chunk: %s" % (path, exc))
+            if not isinstance(doc, dict):
+                raise SystemExit("ANDON: %s JSON chunk root must be an object" % path)
+            return doc
+        # 0x004E4942 is BIN; skip it, the question is structural
+    raise SystemExit("ANDON: %s has no JSON chunk" % path)
 
 
 def mesh_summary(g):

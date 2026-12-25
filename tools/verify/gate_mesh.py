@@ -47,7 +47,7 @@ Method (calibrated on 7 render control sets + 5 known meshes, 2026-08-02):
                            images)
             front_excess = s[0]-min(s)          (the on-axis view of a square head is
                            the most self-symmetric view)
-          ⚠ UNITS: these levels depend on render exposure (measured: the same square
+          NOTE: UNITS: these levels depend on render exposure (measured: the same square
           head reads pair 0.47 on a blown-out render set and ~10 on the gate's own
           properly-exposed renders). Bands are valid ONLY for the gate's own renders:
           straight ~10/3.5 (n=1 -- thin!), yawed 18.4-21.7 / 26.6-35.9, decorated
@@ -84,7 +84,7 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_BLENDER = "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe"
 
 # --- calibrated constants (2026-08-02; see module docstring for provenance) ---
-# ⚠ UNITS TRAP (measured): mirror-asym LEVELS depend on render exposure/lighting. The
+# NOTE: UNITS TRAP (measured): mirror-asym LEVELS depend on render exposure/lighting. The
 # original turn_clay control set was rendered near-blown-out (its straight head read
 # pair 0.47); the gate's own renders are properly exposed and the SAME square head
 # class reads pair ~10. All bands below are in the gate's OWN render units, calibrated
@@ -209,6 +209,8 @@ def pca_head_yaw(glb, n=200_000):
     else:
         geoms.append((sc, np.eye(4)))
     total = sum(float(g.area) for g, _ in geoms)
+    if total <= 0.0:
+        raise SystemExit("ANDON: mesh has zero total surface area; cannot compute PCA head yaw")
     pts = []
     for g, T in geoms:
         k = max(1, int(n * float(g.area) / total))
