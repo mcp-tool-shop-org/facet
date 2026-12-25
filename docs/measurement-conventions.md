@@ -15,9 +15,9 @@ page generalises — one site, promoted to a convention because a second instrum
 (E61's sleeve-occlusion readout) needed the identical distinction and had nowhere to
 cite it from.
 
-Checked before writing this page, not assumed: `docs/tools.md` (stale since the E19
-move, does not mention any tool built after E19 — wrong shape, a dead reference doc, not
-a place a live instrument should cite), `docs/known-defects.md` (a catalogue of specific
+Checked before writing this page, not assumed: `docs/tools.md` (the tool inventory,
+since updated with post-E19 tools, but a tool listing rather than a measurement
+methodology — the wrong shape for a live instrument to cite), `docs/known-defects.md` (a catalogue of specific
 measured defects, not a measurement methodology — the wrong shape even though its
 subject matter is adjacent), `docs/profiles-design.md` (a real design-boundary
 precedent for this kind of page, but about a different, specific question — the
