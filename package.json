@@ -2,7 +2,7 @@
   "name": "@mcptoolshop/facet",
   "version": "0.12.1",
   "mcpName": "io.github.mcp-tool-shop-org/facet",
-  "description": "Query a governed decision record instead of reading it — zero-prerequisite npx install (verified binary launcher) for facet's four-leg-verified SQLite+FTS5 record index, served over MCP.",
+  "description": "Four-leg-verified SQLite+FTS5 decision-record MCP (6 tools) and provenance-hashed 3D mesh/UV measurement MCP (8 tools) — zero-prerequisite npx binary launcher for facet.",
   "type": "commonjs",
   "license": "MIT",
   "engines": {

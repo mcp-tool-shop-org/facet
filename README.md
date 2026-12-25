@@ -7,18 +7,18 @@
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
+<h1 align="center">facet</h1>
+
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
   <a href="docs/experiments/"><img src="https://img.shields.io/badge/record-spec%20%E2%86%92%20report%20%E2%86%92%20ruling-8a6f3f" alt="The record"></a>
   <a href="https://mcp-tool-shop-org.github.io/facet/"><img src="https://img.shields.io/badge/landing%20page-live-2ea043" alt="Landing page"></a>
   <a href="https://m8ven.ai/mcp/mcp-tool-shop-org/facet?s=readme"><img src="https://m8ven.ai/badge/mcp/mcp-tool-shop-org/facet" alt="M8ven Score"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17748"><img src="https://www.bestpractices.dev/projects/17748/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
-
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <strong>A styled 2D concept goes in. A textured 3D asset comes out.</strong><br>
   Local-first — your own GPU, with a metered cloud step where it will not fit<br>
@@ -132,6 +132,10 @@ either**, which E24 found by running it. Both corrections are in
 **Four accepted assets, across four subject classes, at zero credits.** Each was ruled
 by the Director at his own zoom — on the GLB, or on full-size sheets — not by a metric
 clearing a threshold.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/facet/main/docs/brand/four-accepted-assets.png" alt="Four accepted 3D assets built by facet: Galleon, Dragon, Character (W3), and Garnet Longsword" width="760">
+</p>
 
 | subject | class | accepted | reference / brush / dilation |
 |---|---|---|---|
@@ -479,7 +483,7 @@ next session read as established fact. Nothing in that loop was checkable.
 
 ## Where everything is
 
-| | |
+| Document | What it covers |
 |---|---|
 | **[The handbook](docs/handbook/index.md)** | the guide — the route stage by stage, the subjects, the profile system |
 | **[Props and rigs](docs/handbook/props-and-rigs.md)** | the stage after paint: the subject that will not auto-rig, and the two contracts that make a prop a prop |

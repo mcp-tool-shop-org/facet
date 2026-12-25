@@ -235,6 +235,6 @@ same way.
 ## The two commands worth memorising
 
 ```bash
-python tools/facet_index.py q "<anything>"   # ask the record
-python -m pytest -m "not artifacts"          # the 1506 hermetic tests CI runs
+uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1506 hermetic tests CI runs
 ```

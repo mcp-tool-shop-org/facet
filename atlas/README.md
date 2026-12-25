@@ -1,15 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit 848dd02 by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit e953411 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (502 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (3d736e0)
+## What changed since 2026-12-25 (848dd02)
 
-- Deploy site to GitHub Pages now also starts on a pull request touching 2 paths.
-- 2 files added and 69 changed content, across 7 parts.
+Nothing structural changed since 2026-12-25; 1 file added and 30 changed content.
 
 ## What comes in
 

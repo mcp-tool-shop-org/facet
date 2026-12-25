@@ -11,7 +11,7 @@ whole of the setup.
 
 ## What you need
 
-| | |
+| Component | Requirement |
 |---|---|
 | **Python** | 3.11+, with `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, `spandrel`, `torch` |
 | **Blender** | 5.x, reachable on `PATH` or by absolute path |
@@ -29,9 +29,10 @@ under the first. A tool that fails to import on one is usually being asked from 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet
 cd facet
-# On Linux, install Open3D runtime libraries first: sudo apt-get install -y libgl1 libgomp1
-uv sync --frozen --all-extras
-python -m pytest -m "not artifacts"   # the 1506 hermetic tests CI reproduces.
+# On Linux, install Open3D 0.20.0 headless runtime libraries first:
+# sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
+uv sync --frozen --all-extras --dev
+uv run --frozen --all-extras pytest -m "not artifacts"   # the 1506 hermetic tests CI reproduces.
 ```
 
 The full suite is 1563 tests. The 57 it deselects are the *artifacts* tier — they replay
@@ -98,7 +99,7 @@ Three habits, each of which this repo paid for:
 Every non-trivial change here ran as a numbered experiment, with its predictions written
 before the measurement:
 
-```
+```text
 spec written BEFORE the work  →  report written AFTER  →  advisor ruling LAST
 ```
 

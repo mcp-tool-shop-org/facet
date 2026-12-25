@@ -572,7 +572,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 228,
+      "lines": 277,
       "parse_error": null
     },
     {
@@ -2266,7 +2266,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 248,
+      "lines": 255,
       "parse_error": null
     },
     {
@@ -3777,7 +3777,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 373,
+      "lines": 411,
       "parse_error": null
     },
     {
@@ -4061,8 +4061,8 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 15,
-      "cited_count_raw": 22,
+      "cited_count": 16,
+      "cited_count_raw": 23,
       "cited_in": [
         "README.md",
         "docs/experiments/E07-gate0.md",
@@ -4078,7 +4078,8 @@
         "docs/experiments/E30-polish-anchor-gates-kickoff.md",
         "docs/experiments/E30-polish-anchor-gates-report.md",
         "docs/experiments/E31-publish-the-pipeline-kickoff.md",
-        "docs/experiments/E34-projection-coverage-report.md"
+        "docs/experiments/E34-projection-coverage-report.md",
+        "docs/tools.md"
       ],
       "dir": "tools/diagnostics",
       "docstring_line1": "Where did this pixel's colour actually come from?",
@@ -4089,7 +4090,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 283,
+      "lines": 314,
       "parse_error": null
     },
     {

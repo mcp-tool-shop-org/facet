@@ -83,7 +83,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "docs",
-      "qualifyingSourceCommits": 3,
+      "qualifyingSourceCommits": 4,
       "rebaseline": null
     },
     {
@@ -187,7 +187,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 227,
+      "qualifyingSourceCommits": 228,
       "rebaseline": null
     }
   ],
@@ -330,8 +330,8 @@
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 14,
-        "lines": 1086,
+        "commits": 15,
+        "lines": 1098,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -435,8 +435,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 19,
-        "lines": 569,
+        "commits": 20,
+        "lines": 592,
         "path": "atlas/README.md"
       },
       {
@@ -445,18 +445,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 19,
-        "lines": 1889,
+        "commits": 20,
+        "lines": 1931,
         "path": "atlas/page.json"
       },
       {
-        "commits": 19,
-        "lines": 17355,
+        "commits": 20,
+        "lines": 17825,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 19,
-        "lines": 54382,
+        "commits": 20,
+        "lines": 55391,
         "path": "atlas/structure.json"
       },
       {
@@ -620,8 +620,8 @@
         "path": "docs/brand/facet-logo.png"
       },
       {
-        "commits": 5,
-        "lines": 225,
+        "commits": 7,
+        "lines": 339,
         "path": "docs/brand/make_asset_sheet.py"
       },
       {
@@ -2955,13 +2955,13 @@
         "path": "docs/grok-session-handoff.md"
       },
       {
-        "commits": 18,
-        "lines": 615,
+        "commits": 20,
+        "lines": 619,
         "path": "docs/handbook/index.md"
       },
       {
-        "commits": 9,
-        "lines": 113,
+        "commits": 11,
+        "lines": 129,
         "path": "docs/handbook/profiles.md"
       },
       {
@@ -2975,8 +2975,8 @@
         "path": "docs/handbook/subjects.md"
       },
       {
-        "commits": 6,
-        "lines": 306,
+        "commits": 8,
+        "lines": 310,
         "path": "docs/handbook/sync_to_site.py"
       },
       {
@@ -2985,13 +2985,13 @@
         "path": "docs/index/conventions.json"
       },
       {
-        "commits": 154,
+        "commits": 155,
         "lines": 0,
         "path": "docs/index/facet.db"
       },
       {
-        "commits": 121,
-        "lines": 4801,
+        "commits": 122,
+        "lines": 4821,
         "path": "docs/index/facet.db.cert.json"
       },
       {
@@ -3100,8 +3100,8 @@
         "path": "docs/style-registers.md"
       },
       {
-        "commits": 5,
-        "lines": 190,
+        "commits": 7,
+        "lines": 208,
         "path": "docs/tools.md"
       },
       {
@@ -3190,8 +3190,8 @@
         "path": "site/src/content.config.ts"
       },
       {
-        "commits": 87,
-        "lines": 439,
+        "commits": 88,
+        "lines": 447,
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
@@ -3200,13 +3200,13 @@
         "path": "site/src/content/docs/handbook/how-this-repo-is-run.md"
       },
       {
-        "commits": 8,
-        "lines": 461,
+        "commits": 9,
+        "lines": 482,
         "path": "site/src/content/docs/handbook/index.md"
       },
       {
-        "commits": 1,
-        "lines": 86,
+        "commits": 2,
+        "lines": 89,
         "path": "site/src/content/docs/handbook/profiles.md"
       },
       {
@@ -3220,8 +3220,8 @@
         "path": "site/src/content/docs/handbook/reference.md"
       },
       {
-        "commits": 7,
-        "lines": 566,
+        "commits": 8,
+        "lines": 568,
         "path": "site/src/content/docs/handbook/subjects.md"
       },
       {
@@ -3240,8 +3240,8 @@
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 5,
+        "commits": 2,
+        "lines": 14,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
@@ -4805,8 +4805,8 @@
         "path": "tools/mask_geometry.py"
       },
       {
-        "commits": 16,
-        "lines": 2538,
+        "commits": 18,
+        "lines": 2552,
         "path": "tools/measure_mcp.py"
       },
       {
@@ -4835,8 +4835,8 @@
         "path": "tools/pbr_material_pack.py"
       },
       {
-        "commits": 3,
-        "lines": 1057,
+        "commits": 5,
+        "lines": 1061,
         "path": "tools/pipeline_stack_audit.py"
       },
       {
@@ -5080,8 +5080,8 @@
         "path": "tools/verify/head_render.py"
       },
       {
-        "commits": 3,
-        "lines": 384,
+        "commits": 5,
+        "lines": 484,
         "path": "tools/verify/lookdev_sheet.py"
       },
       {
@@ -5130,9 +5130,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-25T02:26:14.852Z",
+  "generatedAt": "2026-12-25T02:55:02.889Z",
   "generatedFrom": {
-    "commit": "848dd028c522e9cea65a9ce3fc4f034c571e0c26"
+    "commit": "e9534114317d0a8c13d1fbdda8fefedf6f048d1d"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5195,9 +5195,9 @@
     {
       "a": "README.es.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 99,
+      "either": 100,
       "shared": 51,
-      "strength": 0.515152
+      "strength": 0.51
     },
     {
       "a": "README.es.md",
@@ -5258,9 +5258,9 @@
     {
       "a": "README.fr.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 98,
+      "either": 99,
       "shared": 51,
-      "strength": 0.520408
+      "strength": 0.515152
     },
     {
       "a": "README.fr.md",
@@ -5314,9 +5314,9 @@
     {
       "a": "README.hi.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 99,
+      "either": 100,
       "shared": 51,
-      "strength": 0.515152
+      "strength": 0.51
     },
     {
       "a": "README.hi.md",
@@ -5363,9 +5363,9 @@
     {
       "a": "README.it.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 98,
+      "either": 99,
       "shared": 51,
-      "strength": 0.520408
+      "strength": 0.515152
     },
     {
       "a": "README.it.md",
@@ -5405,9 +5405,9 @@
     {
       "a": "README.ja.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 99,
+      "either": 100,
       "shared": 51,
-      "strength": 0.515152
+      "strength": 0.51
     },
     {
       "a": "README.ja.md",
@@ -5440,9 +5440,9 @@
     {
       "a": "README.pt-BR.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 98,
+      "either": 99,
       "shared": 51,
-      "strength": 0.520408
+      "strength": 0.515152
     },
     {
       "a": "README.pt-BR.md",
@@ -5468,9 +5468,9 @@
     {
       "a": "README.zh.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 99,
+      "either": 100,
       "shared": 51,
-      "strength": 0.515152
+      "strength": 0.51
     },
     {
       "a": "README.zh.md",
@@ -5489,9 +5489,9 @@
     {
       "a": "SHIP_GATE.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 96,
+      "either": 97,
       "shared": 60,
-      "strength": 0.625
+      "strength": 0.618557
     },
     {
       "a": "SHIP_GATE.md",
@@ -5510,43 +5510,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 15,
-      "shared": 15,
+      "either": 16,
+      "shared": 16,
       "strength": 1
     },
     {
@@ -5580,9 +5580,9 @@
     {
       "a": "docs/advisor-kickoff.md",
       "b": "site/src/content/docs/handbook/getting-started.md",
-      "either": 133,
+      "either": 134,
       "shared": 70,
-      "strength": 0.526316
+      "strength": 0.522388
     },
     {
       "a": "docs/advisor-kickoff.md",
@@ -5594,9 +5594,9 @@
     {
       "a": "docs/index/facet.db",
       "b": "docs/index/facet.db.cert.json",
-      "either": 156,
-      "shared": 112,
-      "strength": 0.717949
+      "either": 157,
+      "shared": 113,
+      "strength": 0.719745
     },
     {
       "a": "docs/instrument-census.json",
@@ -5650,16 +5650,16 @@
     {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/content/docs/handbook/reference.md",
-      "either": 88,
+      "either": 89,
       "shared": 61,
-      "strength": 0.693182
+      "strength": 0.685393
     },
     {
       "a": "site/src/content/docs/handbook/getting-started.md",
       "b": "site/src/site-config.ts",
-      "either": 85,
+      "either": 86,
       "shared": 82,
-      "strength": 0.964706
+      "strength": 0.953488
     },
     {
       "a": "site/src/content/docs/handbook/reference.md",
@@ -5707,16 +5707,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-24T21:24:39-05:00",
-    "inScopeFiles": 983,
+    "headDate": "2026-12-24T21:47:46-05:00",
+    "inScopeFiles": 984,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 952,
+    "qualifyingCommits": 956,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-28T02:24:39.000Z",
+    "since": "2026-06-28T02:47:46.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

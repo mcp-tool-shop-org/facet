@@ -176,7 +176,7 @@
 | 112 | `prop_contact.py` | verify | no | 7 | no | 2 | yes | n/a | none | Contact gate for a held prop. A NUMBER, not an eye. |
 | 113 | `rig_report.py` | verify | yes | 9 | no | 2 | yes | yes | none | What came back from an auto-rig: is it OUR mesh, and what skeleton is on it? |
 | 114 | `silhouette_agree.py` | diagnostics | no | 8 | no | 4 | yes | n/a | ambiguous | Is project_twins' LIVE raycast silhouette the same object as the shipped sidecar mask? |
-| 115 | `texel_provenance.py` | diagnostics | no | 17 | no | 15 | yes | n/a | texel_provenance | Where did this pixel's colour actually come from? |
+| 115 | `texel_provenance.py` | diagnostics | no | 17 | no | 16 | yes | n/a | texel_provenance | Where did this pixel's colour actually come from? |
 | 116 | `texpass_metrics.py` | diagnostics | no | 7 | no | 2 | no | n/a | no opinion | E05 — one metric table, computed identically for every arm. |
 | 117 | `tree_manifest.py` | verify | yes | 7 | no | 9 | yes | yes | none | Protection manifests for the read-only trees: verify one, or emit a new one. |
 | 118 | `turn_render.py` | verify | no | 15 | no | 43 | yes | n/a | none | Matched-framing turnaround render of a GLB. |

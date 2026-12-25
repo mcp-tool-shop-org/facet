@@ -13,10 +13,9 @@
   <a href="docs/experiments/"><img src="https://img.shields.io/badge/record-spec%20%E2%86%92%20report%20%E2%86%92%20ruling-8a6f3f" alt="The record"></a>
   <a href="https://mcp-tool-shop-org.github.io/facet/"><img src="https://img.shields.io/badge/landing%20page-live-2ea043" alt="Landing page"></a>
   <a href="https://m8ven.ai/mcp/mcp-tool-shop-org/facet?s=readme"><img src="https://m8ven.ai/badge/mcp/mcp-tool-shop-org/facet" alt="M8ven Score"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17748"><img src="https://www.bestpractices.dev/projects/17748/badge" alt="OpenSSF Best Practices"></a>
 </p>
-
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
 
 <!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
@@ -395,7 +394,6 @@ CI esegue la sottosezione ermetica della suite su **ubuntu-latest / Python 3.12*
 
 ---
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   Built by <a href="https://mcp-tool-shop.github.io/">MCP Tool Shop</a>
 </p>

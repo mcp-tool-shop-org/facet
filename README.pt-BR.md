@@ -500,7 +500,6 @@ O CI executa o subconjunto hermético da suíte em **ubuntu-latest / Python 3.12
 
 ---
 
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   Built by <a href="https://mcp-tool-shop.github.io/">MCP Tool Shop</a>
 </p>

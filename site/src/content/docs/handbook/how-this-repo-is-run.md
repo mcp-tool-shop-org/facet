@@ -28,7 +28,7 @@ grade its results, and the session that runs it does not decide their meaning.**
 
 ## The loop
 
-```
+```text
 spec written BEFORE the work  →  report written AFTER  →  advisor ruling LAST
 ```
 

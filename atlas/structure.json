@@ -132,7 +132,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "4070a0d548a68e50405828261cd11766448f6d062f342fea8aae9adcb15e001c",
+          "hash": "3d57ce261f84c63fcc0f8af283790529237e941674000f40dedea3f99c07a437",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -364,70 +364,70 @@
             {
               "in": "load_font",
               "kind": "raise",
-              "line": 68
+              "line": 78
             },
             {
               "in": "load_font",
               "kind": "except",
-              "line": 74
+              "line": 84
             },
             {
               "in": "load_font",
               "kind": "except",
-              "line": 83
+              "line": 93
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 97
+              "line": 107
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 104
+              "line": 114
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 106
+              "line": 116
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 115
+              "line": 125
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 123
+              "line": 133
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 130
+              "line": 140
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 187
+              "line": 216
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 198
+              "line": 227
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 205
+              "line": 234
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 206
+              "line": 235
             }
           ],
-          "hash": "91dd147495484a780637560b63930fc834d62f39a46babfa9ef63b8645d9aba5",
+          "hash": "e3ee8b90b56c8e688fba735280243c8b314c72eaf50336d8614e66e9a1d189a0",
           "path": "docs/brand/make_asset_sheet.py"
         },
         {
@@ -2291,11 +2291,11 @@
           "path": "docs/grok-session-handoff.md"
         },
         {
-          "hash": "7392e1aa33e3cf1192b063704942fb49d2aa8f29016add8639ae1ab75e599124",
+          "hash": "c1a0c1bed8f0422d7379acafcfa046e31450c599139910402f7dd2dfb609436f",
           "path": "docs/handbook/index.md"
         },
         {
-          "hash": "ecc72deb13a097a0826d60577b528a34e94d36975879ed6b93c9baedf4ec577f",
+          "hash": "9481e005426cc5f640f31212017edd273f79ebb3736f9ef6e7be8da8f43271dc",
           "path": "docs/handbook/profiles.md"
         },
         {
@@ -2325,7 +2325,7 @@
               "line": 131
             }
           ],
-          "hash": "3ec0339224bd06780938870978db95ea08f69d3a729f87c0e731c58192de7e8a",
+          "hash": "243268e3e5ab42d7941f764f749ab0ee00e3fa6e5620ee28ef94420fb377a425",
           "path": "docs/handbook/sync_to_site.py"
         },
         {
@@ -2333,19 +2333,19 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "2f9ec6f15921bad26cb0d7dab8c87ba36ea797247c135d23d2196217366f3a09",
+          "hash": "5571762f30d75185f79048f95c9eebf498c522af8ee089aa259b9a24ee724117",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "342f44fc805a3732731c8b1895d55811e12ad512208394beaae67f6e81b4c8b0",
+          "hash": "e2ac9386fcdef229a9a013b3cf12b16b1b20caefb6ffad73fd275f8b9a4af6ee",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "a81067c0e43561bbf415706df49d4f996928956b30f53982c265d1c34385567e",
+          "hash": "237000c4604a859b7b2e2f3a7bf54788c63d20e88f6bf49e07e38c3f3e3e839e",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "3f723186ba29ca5bbdae901135e90a36aae3ffaf26c54dac0c7c7e854d9fc7c4",
+          "hash": "14850f9c07fe8cfe101a2a62c3187ea3d7bd1c3ff87fdf0e24d67cf8646bf539",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2425,7 +2425,7 @@
           "path": "docs/style-registers.md"
         },
         {
-          "hash": "fcda4c65b46bf8385ec5171d29b771815a09503690ac44689b9739ea3b8eed0b",
+          "hash": "53a31f9897c8311be3f2147cb088d8f07c02be9b7b5814c8da5a921a87616493",
           "path": "docs/tools.md"
         }
       ],
@@ -2626,35 +2626,35 @@
           "path": "LICENSE"
         },
         {
-          "hash": "d0bb47b1697d2c4083ba734d4b5e7718cbedbf77cb1e53d435ff3f6c2f5b336a",
+          "hash": "78f15c55d3174b4d73ffd947d617801e948662b557bd46b2aac8c54bd5c37568",
           "path": "README.es.md"
         },
         {
-          "hash": "9bc2573ec008a3b6624c4a74c4a5a5f045e34a26eb914aea6bf4231ecb7a9f59",
+          "hash": "718087fb38aa5c3f4aa51fe11b99a09c76717548c3ef844bb2e67920b7f502e5",
           "path": "README.fr.md"
         },
         {
-          "hash": "3ac8c3ba31f0656fa0828b1c5da14fb2d08c3e4196c50291dbd0b93b1114a9ab",
+          "hash": "7a93799623b5a5bd29141b57b5d714d20b4166c4415596130145cf4628b490dd",
           "path": "README.hi.md"
         },
         {
-          "hash": "8457308d6908ba0ed2b75ef2f51849d87f4e685aa5748e183956f92fb21a8e63",
+          "hash": "ec0c006fbda3f1106ddbd75122de366488a58d242396ec1dbd604e61e3845a70",
           "path": "README.it.md"
         },
         {
-          "hash": "91de957978fdf1c4a953446effe08bf07ec449ba511f7f1585386083c1034cda",
+          "hash": "4aae7fc411db33593eee936e6ebaad53499f0cc10c06f3f7cbfc5c16109f398f",
           "path": "README.ja.md"
         },
         {
-          "hash": "0136c58746611d328043166da20ed35b6140f036f56ecffde026456952efc696",
+          "hash": "f2816ddcfe2613c78c7e6527b88179168767e21f4ddd9b6b4fffe2bee8b7294e",
           "path": "README.md"
         },
         {
-          "hash": "f9ed9450630b512c1cb771e0d92cdbf85c49a958502527d7d05b67672a9a5cbc",
+          "hash": "9ee5eae33b06113e0f1602f4c1f5577fb955029a9cb43fd06bc69e59ade5494e",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "4d86b383de03983d07c800c5953e07ccb1a6853e82737091bc2ff09f45d97258",
+          "hash": "ef400ee26b557eea4bc66f3a18dd29782228de973151c9c12ee57d4ddf601f6e",
           "path": "README.zh.md"
         },
         {
@@ -2674,11 +2674,11 @@
           "path": "package-lock.json"
         },
         {
-          "hash": "afe0bc26f1064936267e95f60cd6cd6f3d35a0550810ca4420eed90e2b2a4800",
+          "hash": "756edba9df4c2977cb06bae8497bf0ecc7f275ff3d2c2dab52241dd0b1ee3ba2",
           "path": "package.json"
         },
         {
-          "hash": "14b95087d9982434362cc02bd7e31314380a21f4236e20ef2009a96296efbe39",
+          "hash": "1aa7c6b7723e8678f24697a8762f2b6902fc4d35f084f88b8351828865451830",
           "path": "pyproject.toml"
         },
         {
@@ -2713,7 +2713,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "3ca32f131cbfba47cf7a01f465638c7e70bddb36f8ddce545994127bff8ed9e0",
+          "hash": "2dd59754e143199ae1171e21938b501717ac20f3b8166bd860493b9eaa2871d8",
           "importNames": [
             {
               "form": "import",
@@ -2777,6 +2777,10 @@
           "path": "site/package.json"
         },
         {
+          "hash": "d9ae2611c7a4a721ff2a798708a214cf7ffec50bc8a16e6282872dfb3d37852e",
+          "path": "site/public/favicon.svg"
+        },
+        {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
           "importNames": [
@@ -2814,19 +2818,19 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "ac87625aa8c016f5310525f9f16fed4e2a254bccddfebb76ed28ef1643eed54a",
+          "hash": "3c8eedafc6dc001b8dc54e2b3641706e01feba54136f10fadf88e36012de9072",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
-          "hash": "3bcccde77b93c57d4ba5eabe96ee3ed756c5ec7bc7f2f4f95b8af346cd64b1bf",
+          "hash": "1ed1b065e52ae56d3a340a04cbcc2f87554cf3906ed11f3a3a8710c493cf3231",
           "path": "site/src/content/docs/handbook/how-this-repo-is-run.md"
         },
         {
-          "hash": "c9a26f28a49f5170e0842d1abd528e2d37b9915a4e7399fbc3a3da36902664e1",
+          "hash": "cf176eea5b08ee654035cebc981c42722288af5f98a5d46bd45f5b610e8d3606",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
-          "hash": "49cd35b9ffee5782143b7ed1b712ee8ed06de693222b03936366441f00982c8c",
+          "hash": "a6449f60cd44847a5909062bf23b1c042c62f672f50690a0a0adbb10d65f5b2c",
           "path": "site/src/content/docs/handbook/profiles.md"
         },
         {
@@ -2834,7 +2838,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "f7c2b938f0b046d470b753894d372e4ccbaef061cfa84a7a8563f7454f683867",
+          "hash": "b8e0e1ad18041b55f9bbbcb11c93214e1c50bc18f2daaf8987e7cfc23af2c394",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2842,7 +2846,7 @@
           "path": "site/src/content/docs/handbook/subjects.md"
         },
         {
-          "hash": "391533713539035d3c92282579d43de0f137067867fdb502d7eaea3c74601d2a",
+          "hash": "245ce422545b5a2565a3bd3e24d0d0ed5dbb78497a429517743a846861a0536e",
           "importNames": [
             {
               "form": "import",
@@ -12112,7 +12116,7 @@
               "line": 1548
             }
           ],
-          "hash": "ea8e9d6a657bad831a57dae12d979c9974520675d7aef9adc0b727bd2cc91a56",
+          "hash": "3fd7f176f9d65bda91565ae520e41b580d5dff4f8fe94e82b858e90ceae6d983",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -12363,7 +12367,7 @@
             {
               "calls": [
                 {
-                  "line": 1618,
+                  "line": 1623,
                   "name": "run_contract",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -12378,7 +12382,7 @@
             {
               "calls": [
                 {
-                  "line": 1622,
+                  "line": 1627,
                   "name": "ContractParser",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -12968,7 +12972,7 @@
               "line": 598
             }
           ],
-          "hash": "9384eebbc3931c4da86307282bc4edd136f99fad7a20ab7a9b9b62c70d0bed2d",
+          "hash": "04dd731641cfe21e952e29cbd54b8399174ab1dfaa49d6b5f103b2c2fc8309eb",
           "path": "tools/pipeline_stack_audit.py"
         },
         {
@@ -15976,47 +15980,52 @@
               "line": 73
             },
             {
-              "in": "compose_3x2_sheet",
-              "kind": "raise",
-              "line": 83
-            },
-            {
-              "in": "compose_3x2_sheet",
+              "in": "_load_ui_font",
               "kind": "except",
-              "line": 98
+              "line": 111
+            },
+            {
+              "in": "_load_ui_font",
+              "kind": "except",
+              "line": 115
             },
             {
               "in": "compose_3x2_sheet",
               "kind": "raise",
-              "line": 106
+              "line": 124
+            },
+            {
+              "in": "compose_3x2_sheet",
+              "kind": "raise",
+              "line": 144
             },
             {
               "in": "render_sheet_blender",
               "kind": "raise",
-              "line": 140
+              "line": 178
             },
             {
               "in": "clear_and_load",
               "kind": "raise",
-              "line": 158
+              "line": 196
             },
             {
               "in": "render_sheet_blender",
               "kind": "except",
-              "line": 320
+              "line": 358
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 363
+              "line": 401
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 365
+              "line": 403
             }
           ],
-          "hash": "5e8c79aaab7ef77217eebdc0cd6fb55c222aa7bfa95ecd5e458691e8764bf2cd",
+          "hash": "ece1e671c0b79aba9bc8f5b2baa611574db63e07ea47eed3f0da4637f21452bd",
           "path": "tools/verify/lookdev_sheet.py"
         },
         {
@@ -16927,6 +16936,14 @@
       "commands": [
         {
           "dir": "",
+          "job": "validate-dispatch",
+          "programs": [
+            "echo"
+          ],
+          "step": "Reject manual dispatch on non-tag ref"
+        },
+        {
+          "dir": "",
           "job": "binaries",
           "programs": [
             "uv"
@@ -17122,6 +17139,22 @@
         }
       ],
       "jobs": [
+        {
+          "basis": "declared",
+          "name": "validate-dispatch",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        },
         {
           "basis": "declared",
           "name": "binaries",
@@ -17610,8 +17643,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "848dd028c522e9cea65a9ce3fc4f034c571e0c26",
-    "tracked": 978
+    "commit": "e9534114317d0a8c13d1fbdda8fefedf6f048d1d",
+    "tracked": 979
   },
   "landings": [
     {

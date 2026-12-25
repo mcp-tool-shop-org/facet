@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "facet-mcp"
 version = "0.12.1"
-description = "Query a governed decision record instead of reading it — facet's four-leg-verified SQLite+FTS5 index, served over MCP."
+description = "Four-leg-verified SQLite+FTS5 decision-record MCP (6 tools) and provenance-hashed 3D mesh/UV measurement MCP (8 tools) for facet."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -13,7 +13,7 @@ license-files = ["LICENSE"]
 authors = [
     { name = "mcp-tool-shop", email = "64996768+mcp-tool-shop@users.noreply.github.com" },
 ]
-keywords = ["mcp", "model-context-protocol", "sqlite", "fts5", "provenance", "decision-record", "index"]
+keywords = ["mcp", "model-context-protocol", "sqlite", "fts5", "provenance", "decision-record", "index", "3d", "mesh", "gltf", "texturing"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
