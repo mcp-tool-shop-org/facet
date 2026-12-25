@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "facet-mcp"
-version = "0.12.3"
+version = "0.12.4"
 description = "Four-leg-verified SQLite+FTS5 decision-record MCP (6 tools) and provenance-hashed 3D mesh/UV measurement MCP (8 tools) for facet."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 authors = [
     { name = "mcp-tool-shop", email = "64996768+mcp-tool-shop@users.noreply.github.com" },
 ]
@@ -94,6 +94,12 @@ measure-full = [
     # to the 4-of-8 refusal rather than an install failure.
     "open3d>=0.20.0; python_version < '3.15'",
 ]
+face = [
+    "numpy>=1.26.0",
+    "scipy>=1.11.0",
+    "pillow>=10.0.0",
+    "ai-edge-litert>=2.5.0; python_version < '3.15'",
+]
 
 [project.urls]
 Homepage = "https://mcp-tool-shop-org.github.io/facet/"
@@ -151,7 +157,17 @@ facet-measure = "measure_mcp:main"
 # route needs. T62 and T63 pin the absence with that reasoning.
 [tool.setuptools]
 package-dir = { "" = "tools" }
-py-modules = ["facet_index", "record_mcp", "measure_mcp", "subject_profile"]
+py-modules = [
+    "facet_index",
+    "record_mcp",
+    "measure_mcp",
+    "subject_profile",
+    "semantic_binding",
+    "face_landmarks_478",
+    "face_muscle_rig",
+    "semantic_asset_adapters",
+    "face_mocap_bake",
+]
 packages = ["diagnostics", "verify"]
 
 [dependency-groups]

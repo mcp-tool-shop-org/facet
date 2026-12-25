@@ -1,0 +1,30 @@
+facet-mcp
+Copyright (c) 2026 mcp-tool-shop
+Licensed under the MIT License (see LICENSE).
+
+Third-Party Notices (Optional [face] Extra)
+-------------------------------------------
+
+When using the optional `facet-mcp[face]` surface (`face_landmarks_478.py` and
+`face_mocap_bake.py --capture-video / --capture-frames-dir`), runtime inference
+consumes the external Google AI Edge MediaPipe `face_landmarker.task` V2 bundle
+via `ai-edge-litert`. No model binary weights are distributed inside this
+repository or its Python wheel/sdist packages; callers supply the bundle path
+explicitly (or via `FACET_FACE_LANDMARKER_TASK`), verified by SHA-256 digest.
+
+1. Google AI Edge MediaPipe (`face_landmarker.task` V2 & Canonical Face Geometry)
+   Source: https://github.com/google-ai-edge/mediapipe
+   Copyright 2019-2026 The MediaPipe Authors. All Rights Reserved.
+   Licensed under the Apache License, Version 2.0:
+   https://www.apache.org/licenses/LICENSE-2.0
+
+   Canonical 468-vertex facial topology indices, 33-landmark Procrustes metric
+   weights, and the external `face_landmarker.task` V2 model bundle structure
+   (FaceDetectorShortRange, FaceLandmarksDetector V2, FaceBlendshapes V2) derive
+   from MediaPipe under Apache License 2.0.
+
+2. Google AI Edge LiteRT (`ai-edge-litert`)
+   Source: https://github.com/google-ai-edge/LiteRT
+   Copyright 2024-2026 The Google AI Edge Authors. All Rights Reserved.
+   Licensed under the Apache License, Version 2.0:
+   https://www.apache.org/licenses/LICENSE-2.0

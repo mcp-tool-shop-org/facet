@@ -132,6 +132,46 @@ def write_glb(path: Path, js_doc: dict[str, Any], bin_bytes: bytes) -> None:
     path.write_bytes(b"".join(parts))
 
 
+SPARSE_INDEX_DTYPES: dict[int, np.dtype[Any]] = {
+    5121: np.dtype("<u1"),
+    5123: np.dtype("<u2"),
+    5125: np.dtype("<u4"),
+}
+
+
+def _read_bv_array(
+    views: list[dict[str, Any]],
+    bin_bytes: bytes,
+    bv_idx: Any,
+    acc_offset: int,
+    count: int,
+    ncomp: int,
+    dtype: np.dtype[Any],
+    label: str,
+) -> np.ndarray:
+    if not isinstance(bv_idx, int) or bv_idx < 0 or bv_idx >= len(views):
+        raise SystemExit(f"ANDON: {label} missing valid bufferView")
+    bv = views[bv_idx]
+    bv_offset = int(bv.get("byteOffset", 0))
+    start = bv_offset + int(acc_offset)
+    item_bytes = dtype.itemsize * ncomp
+    stride = int(bv.get("byteStride") or item_bytes)
+    if stride < item_bytes:
+        raise SystemExit(f"ANDON: {label} invalid byteStride {stride} < {item_bytes}")
+    end = start + (count - 1) * stride + item_bytes if count > 0 else start
+    if bv_offset < 0 or acc_offset < 0 or start < 0 or end > len(bin_bytes):
+        raise SystemExit(f"ANDON: {label} byte range out of bounds")
+    if count == 0:
+        return np.zeros((0, ncomp), dtype=dtype)
+    if stride == item_bytes:
+        return np.frombuffer(bin_bytes, dtype=dtype, count=count * ncomp, offset=start).reshape((count, ncomp)).copy()
+    arr = np.empty((count, ncomp), dtype=dtype)
+    for i in range(count):
+        row_off = start + i * stride
+        arr[i] = np.frombuffer(bin_bytes, dtype=dtype, count=ncomp, offset=row_off)
+    return arr
+
+
 def _read_accessor(
     js_doc: dict[str, Any],
     bin_bytes: bytes,
@@ -151,31 +191,66 @@ def _read_accessor(
     dtype = COMPONENT_DTYPES[comp_type]
     ncomp = TYPE_COUNTS[acc_type]
     count = int(acc["count"])
+    if count < 0:
+        raise SystemExit(f"ANDON: negative accessor count {count}")
     normalized = bool(acc.get("normalized", False))
 
     bv_idx = acc.get("bufferView")
-    if not isinstance(bv_idx, int) or bv_idx < 0 or bv_idx >= len(views):
-        raise SystemExit(f"ANDON: accessor {acc_idx} missing valid bufferView")
-    bv = views[bv_idx]
-    bv_offset = int(bv.get("byteOffset", 0))
-    acc_offset = int(acc.get("byteOffset", 0))
-    start = bv_offset + acc_offset
-    item_bytes = dtype.itemsize * ncomp
-    stride = int(bv.get("byteStride") or item_bytes)
-    end = start + (count - 1) * stride + item_bytes if count > 0 else start
-    if start < 0 or end > len(bin_bytes):
-        raise SystemExit(f"ANDON: accessor {acc_idx} byte range out of bounds")
-
-    if stride == item_bytes:
-        arr = np.frombuffer(bin_bytes, dtype=dtype, count=count * ncomp, offset=start).copy()
-        arr = arr.reshape((count, ncomp)) if ncomp > 1 else arr
+    if bv_idx is None:
+        arr2d = np.zeros((count, ncomp), dtype=dtype)
     else:
-        arr = np.empty((count, ncomp), dtype=dtype)
-        for i in range(count):
-            row_off = start + i * stride
-            arr[i] = np.frombuffer(bin_bytes, dtype=dtype, count=ncomp, offset=row_off)
-        if ncomp == 1:
-            arr = arr.reshape((count,))
+        arr2d = _read_bv_array(
+            views,
+            bin_bytes,
+            bv_idx,
+            int(acc.get("byteOffset", 0)),
+            count,
+            ncomp,
+            dtype,
+            f"accessor {acc_idx}",
+        )
+
+    sparse = acc.get("sparse")
+    if sparse is not None:
+        if not isinstance(sparse, dict):
+            raise SystemExit(f"ANDON: accessor {acc_idx} sparse must be an object")
+        sp_count = int(sparse.get("count", 0))
+        if sp_count < 1 or sp_count > count:
+            raise SystemExit(f"ANDON: accessor {acc_idx} invalid sparse.count={sp_count}")
+        idx_obj = sparse.get("indices")
+        val_obj = sparse.get("values")
+        if not isinstance(idx_obj, dict) or not isinstance(val_obj, dict):
+            raise SystemExit(f"ANDON: accessor {acc_idx} sparse missing indices/values")
+        icomp = int(idx_obj.get("componentType", -1))
+        if icomp not in SPARSE_INDEX_DTYPES:
+            raise SystemExit(f"ANDON: accessor {acc_idx} unsupported sparse index componentType {icomp}")
+        sp_idx = _read_bv_array(
+            views,
+            bin_bytes,
+            idx_obj.get("bufferView"),
+            int(idx_obj.get("byteOffset", 0)),
+            sp_count,
+            1,
+            SPARSE_INDEX_DTYPES[icomp],
+            f"accessor {acc_idx} sparse.indices",
+        ).reshape(-1).astype(np.int64)
+        if np.any(sp_idx < 0) or np.any(sp_idx >= count):
+            raise SystemExit(f"ANDON: accessor {acc_idx} sparse index out of bounds")
+        if sp_count > 1 and np.any(np.diff(sp_idx) <= 0):
+            raise SystemExit(f"ANDON: accessor {acc_idx} sparse indices must be strictly increasing")
+        sp_vals = _read_bv_array(
+            views,
+            bin_bytes,
+            val_obj.get("bufferView"),
+            int(val_obj.get("byteOffset", 0)),
+            sp_count,
+            ncomp,
+            dtype,
+            f"accessor {acc_idx} sparse.values",
+        )
+        arr2d[sp_idx] = sp_vals
+
+    arr = arr2d.reshape((count,)) if ncomp == 1 else arr2d
     return arr, comp_type, normalized
 
 

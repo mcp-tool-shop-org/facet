@@ -208,17 +208,47 @@ def read_glb(path):
     return doc, bin_chunk
 
 
+SPARSE_INDEX_DTYPES = {
+    COMP_UNSIGNED_BYTE: np.dtype("<u1"),
+    COMP_UNSIGNED_SHORT: np.dtype("<u2"),
+    COMP_UNSIGNED_INT: np.dtype("<u4"),
+}
+
+
+def _read_bv_slice(buffer_views, bin_bytes, bv_idx, acc_off, count, n_comp, dtype, label):
+    if bv_idx is None or int(bv_idx) < 0 or int(bv_idx) >= len(buffer_views):
+        raise SystemExit(f"ANDON: {label} missing valid bufferView")
+    bv = buffer_views[int(bv_idx)]
+    elem_bytes = dtype.itemsize * n_comp
+    stride = int(bv.get("byteStride") or elem_bytes)
+    if stride < elem_bytes:
+        raise SystemExit(f"ANDON: invalid byteStride {stride} < {elem_bytes} on {label}")
+    bv_off = int(bv.get("byteOffset", 0))
+    off = int(acc_off)
+    base = bv_off + off
+    if bv_off < 0 or off < 0 or base < 0:
+        raise SystemExit(f"ANDON: negative byteOffset {base} on {label}")
+    if count == 0:
+        return np.zeros((0, n_comp), dtype=dtype)
+    end = base + (count - 1) * stride + elem_bytes
+    if end > len(bin_bytes):
+        raise SystemExit(f"ANDON: {label} extends past BIN length")
+    if stride == elem_bytes:
+        arr = np.frombuffer(bin_bytes, dtype=dtype, count=count * n_comp, offset=base)
+        return arr.reshape((count, n_comp)).copy()
+    out = np.empty((count, n_comp), dtype=dtype)
+    for idx in range(count):
+        out[idx] = np.frombuffer(bin_bytes, dtype=dtype, count=n_comp, offset=base + idx * stride)
+    return out
+
+
 def read_accessor(doc, bin_bytes, accessor_idx):
-    """Read an accessor into a (count, n_comp) numpy array."""
+    """Read an accessor (dense, implicit-zero, or glTF 2.0 sparse) into a (count, n_comp) numpy array."""
     accessors = doc.get("accessors") or []
     buffer_views = doc.get("bufferViews") or []
     if accessor_idx < 0 or accessor_idx >= len(accessors):
         raise SystemExit(f"ANDON: accessor index out of range: {accessor_idx}")
     acc = accessors[accessor_idx]
-    bv_idx = acc.get("bufferView")
-    if bv_idx is None or bv_idx < 0 or bv_idx >= len(buffer_views):
-        raise SystemExit(f"ANDON: accessor {accessor_idx} missing valid bufferView")
-    bv = buffer_views[bv_idx]
     comp_type = acc.get("componentType")
     acc_type = acc.get("type")
     if comp_type not in COMP_DTYPES:
@@ -228,23 +258,69 @@ def read_accessor(doc, bin_bytes, accessor_idx):
     dtype = COMP_DTYPES[comp_type]
     n_comp = TYPE_COUNTS[acc_type]
     count = int(acc.get("count", 0))
-    elem_bytes = dtype.itemsize * n_comp
-    stride = int(bv.get("byteStride") or elem_bytes)
-    if stride < elem_bytes:
-        raise SystemExit(f"ANDON: invalid byteStride {stride} < {elem_bytes}")
-    base = int(bv.get("byteOffset", 0)) + int(acc.get("byteOffset", 0))
-    if count == 0:
-        return np.zeros((0, n_comp), dtype=dtype)
-    end = base + (count - 1) * stride + elem_bytes
-    if end > len(bin_bytes):
-        raise SystemExit(f"ANDON: accessor {accessor_idx} extends past BIN length")
-    if stride == elem_bytes:
-        arr = np.frombuffer(bin_bytes, dtype=dtype, count=count * n_comp, offset=base)
-        return arr.reshape((count, n_comp)).copy()
-    out = np.empty((count, n_comp), dtype=dtype)
-    for idx in range(count):
-        off = base + idx * stride
-        out[idx] = np.frombuffer(bin_bytes, dtype=dtype, count=n_comp, offset=off)
+    if count < 0:
+        raise SystemExit(f"ANDON: negative accessor count {count}")
+
+    bv_idx = acc.get("bufferView")
+    if bv_idx is None:
+        out = np.zeros((count, n_comp), dtype=dtype)
+    else:
+        out = _read_bv_slice(
+            buffer_views,
+            bin_bytes,
+            bv_idx,
+            int(acc.get("byteOffset", 0)),
+            count,
+            n_comp,
+            dtype,
+            f"accessor {accessor_idx}",
+        )
+
+    sparse = acc.get("sparse")
+    if sparse is not None:
+        if not isinstance(sparse, dict):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse must be an object")
+        sp_count = int(sparse.get("count", 0))
+        if sp_count < 1 or sp_count > count:
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} invalid sparse.count={sp_count} (count={count})"
+            )
+        idx_obj = sparse.get("indices")
+        val_obj = sparse.get("values")
+        if not isinstance(idx_obj, dict) or not isinstance(val_obj, dict):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse missing indices/values")
+        icomp = idx_obj.get("componentType")
+        if icomp not in SPARSE_INDEX_DTYPES:
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} unsupported sparse index componentType {icomp}"
+            )
+        sp_idx = _read_bv_slice(
+            buffer_views,
+            bin_bytes,
+            idx_obj.get("bufferView"),
+            int(idx_obj.get("byteOffset", 0)),
+            sp_count,
+            1,
+            SPARSE_INDEX_DTYPES[icomp],
+            f"accessor {accessor_idx} sparse.indices",
+        ).reshape(-1).astype(np.int64)
+        if np.any(sp_idx < 0) or np.any(sp_idx >= count):
+            raise SystemExit(f"ANDON: accessor {accessor_idx} sparse index out of range")
+        if sp_count > 1 and np.any(np.diff(sp_idx) <= 0):
+            raise SystemExit(
+                f"ANDON: accessor {accessor_idx} sparse indices must be strictly increasing"
+            )
+        sp_vals = _read_bv_slice(
+            buffer_views,
+            bin_bytes,
+            val_obj.get("bufferView"),
+            int(val_obj.get("byteOffset", 0)),
+            sp_count,
+            n_comp,
+            dtype,
+            f"accessor {accessor_idx} sparse.values",
+        )
+        out[sp_idx] = sp_vals
     return out
 
 
@@ -2543,6 +2619,438 @@ def _check_rig_deformation(
     }
 
 
+def _face_rig_andon(clause: str, msg: str) -> None:
+    sys.stderr.write(f"ANDON: [FACE_RIG:{clause}] {msg}\n")
+    raise SystemExit(4)
+
+
+def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
+    """Axis 2 --check-face-rig: Clauses F1-F5 for musculature-aware 478-point facial rigs."""
+    import face_muscle_rig as fmr
+
+    nodes = doc.get("nodes") or []
+    meshes = doc.get("meshes") or []
+    skins = doc.get("skins") or []
+    if not skins:
+        _face_rig_andon("F1", "GLB has no skins[0]; --check-face-rig requires a skinned rig")
+
+    nodes_by_name = {str(n.get("name", "")): i for i, n in enumerate(nodes)}
+    for req_n in FACE_NODE_NAMES:
+        if req_n not in nodes_by_name:
+            _face_rig_andon("F1", f"missing required face node {req_n!r}")
+
+    head_candidates = [
+        i for i, n in enumerate(nodes)
+        if str(n.get("name", "")).lower() in ("head", "mixamorig:head")
+    ]
+    if not head_candidates:
+        _face_rig_andon("F1", "head node is absent from GLB")
+    head_idx = head_candidates[0]
+    jaw_idx = nodes_by_name["jaw"]
+    eye_l_idx = nodes_by_name["socket_eye_l"]
+    eye_r_idx = nodes_by_name["socket_eye_r"]
+
+    joint_nodes = [int(j) for j in (skins[0].get("joints") or [])]
+    if jaw_idx not in joint_nodes:
+        _face_rig_andon("F2", "jaw node is absent from skins[0].joints (unweighted placeholder jaw)")
+    jaw_slot = joint_nodes.index(jaw_idx)
+
+    worlds, _ = fmr.compute_node_world_matrices(doc)
+    p_jaw = worlds[jaw_idx][:3, 3]
+    p_el = worlds[eye_l_idx][:3, 3]
+    p_er = worlds[eye_r_idx][:3, 3]
+    iod_m = float(np.linalg.norm(p_el - p_er))
+
+    # Locate head mesh carrying facial targetNames
+    head_m_idx = None
+    for m_i, m_obj in enumerate(meshes):
+        tn = list((m_obj.get("extras") or {}).get("targetNames") or [])
+        if len(tn) >= len(MORPH_TARGET_NAMES) and tuple(tn[: len(MORPH_TARGET_NAMES)]) == MORPH_TARGET_NAMES:
+            head_m_idx = m_i
+            break
+    if head_m_idx is None:
+        _face_rig_andon("F2", f"no mesh carries extras.targetNames starting with {list(MORPH_TARGET_NAMES)}")
+
+    head_mesh = meshes[head_m_idx]
+    target_names = list((head_mesh.get("extras") or {}).get("targetNames") or [])
+    h_prim = head_mesh["primitives"][0]
+    h_attrs = h_prim["attributes"]
+    h_pos = read_accessor(doc, bin_bytes, int(h_attrs["POSITION"])).astype(np.float64)
+    if "indices" in h_prim:
+        h_tris = read_accessor(doc, bin_bytes, int(h_prim["indices"])).reshape(-1, 3).astype(np.int64)
+    else:
+        h_tris = np.arange(len(h_pos), dtype=np.int64).reshape(-1, 3)
+    h_joints = read_accessor(doc, bin_bytes, int(h_attrs["JOINTS_0"])).astype(np.int64)
+    h_weights = read_accessor(doc, bin_bytes, int(h_attrs["WEIGHTS_0"])).astype(np.float64)
+    if doc["accessors"][int(h_attrs["WEIGHTS_0"])].get("normalized"):
+        max_w = np.max(h_weights)
+        if max_w > 1.5:
+            h_weights = h_weights / (255.0 if max_w <= 255.5 else 65535.0)
+
+    # Clause F1: Orbital & TMJ head-hull proximity + distinct bilateral eye sockets
+    # Measure head envelope over head/jaw/eye-weighted vertices so unsplit full-body meshes use head span, not full body height
+    head_family_slots = [
+        si
+        for si, jn in enumerate(joint_nodes)
+        if jn in (head_idx, jaw_idx, eye_l_idx, eye_r_idx)
+        or any(tok in str(nodes[jn].get("name", "")).lower() for tok in ("head", "jaw", "eye", "tongue"))
+    ]
+    if head_family_slots:
+        head_w_sum = np.sum(np.where(np.isin(h_joints, head_family_slots), h_weights, 0.0), axis=1)
+        head_v_mask = head_w_sum > 0.25
+        h_pos_env = h_pos[head_v_mask] if int(np.sum(head_v_mask)) >= 8 else h_pos
+    else:
+        h_pos_env = h_pos
+    h_tree = cKDTree(h_pos_env)
+    h_lo = np.min(h_pos_env, axis=0)
+    h_hi = np.max(h_pos_env, axis=0)
+    h_ext = h_hi - h_lo
+    h_span = max(float(h_ext[1]), 0.05)
+    # Interior central pivots (such as the inter-condylar jaw midpoint on a hollow head shell)
+    # can sit up to one head half-radius from outer skin while remaining inside [h_lo, h_hi].
+    max_outside_aabb = max(0.025, 0.12 * h_span)
+    max_surf_dist = max(0.095, 0.55 * float(np.max(h_ext)))
+    for label, pt_w in (("jaw", p_jaw), ("socket_eye_l", p_el), ("socket_eye_r", p_er)):
+        outside_vec = np.maximum(0.0, np.maximum(h_lo - pt_w, pt_w - h_hi))
+        outside_dist = float(np.linalg.norm(outside_vec))
+        dist_s, _ = h_tree.query(pt_w, k=1)
+        if outside_dist > max_outside_aabb or float(dist_s) > max_surf_dist:
+            _face_rig_andon(
+                "F1",
+                f"{label} pivot sits outside head envelope "
+                f"(outside_aabb={outside_dist:.4f} m > {max_outside_aabb:.4f} m, surf_dist={float(dist_s):.4f} m)",
+            )
+    min_eye_sep = max(0.015, 0.10 * h_span)
+    if iod_m < min_eye_sep:
+        _face_rig_andon("F1", f"shared or collapsed eye socket centroids (iod={iod_m:.5f} m < {min_eye_sep:.5f} m)")
+
+    head_mid_x = float(0.5 * (np.min(h_pos_env[:, 0]) + np.max(h_pos_env[:, 0])))
+    asym_x = abs((float(p_el[0]) - head_mid_x) + (float(p_er[0]) - head_mid_x))
+    max_asym = max(0.012, 0.08 * h_span)
+    if not allow_asymmetric_eyes and asym_x > max_asym:
+        _face_rig_andon("F1", f"bilateral eye socket X-asymmetry {asym_x:.5f} m > {max_asym:.5f} m")
+
+    # Also verify distinct eye_l / eye_r mesh centroids when split_spheres mesh nodes are present
+    if (
+        "eye_l" in nodes_by_name
+        and "eye_r" in nodes_by_name
+        and "mesh" in nodes[nodes_by_name["eye_l"]]
+        and "mesh" in nodes[nodes_by_name["eye_r"]]
+    ):
+        el_m = meshes[int(nodes[nodes_by_name["eye_l"]]["mesh"])]["primitives"][0]
+        er_m = meshes[int(nodes[nodes_by_name["eye_r"]]["mesh"])]["primitives"][0]
+        c_el = np.mean(read_accessor(doc, bin_bytes, int(el_m["attributes"]["POSITION"])), axis=0)
+        c_er = np.mean(read_accessor(doc, bin_bytes, int(er_m["attributes"]["POSITION"])), axis=0)
+        if float(np.linalg.norm(c_el - c_er)) < min_eye_sep:
+            _face_rig_andon("F1", "split eyeball meshes eye_l and eye_r share a collapsed centroid")
+
+    # Load morph target deltas on head primitive
+    p_targets = h_prim.get("targets") or []
+    deltas_by_name = {}
+    for tn, tobj in zip(target_names, p_targets):
+        if "POSITION" in tobj:
+            deltas_by_name[tn] = read_accessor(doc, bin_bytes, int(tobj["POSITION"])).astype(np.float64)
+        else:
+            deltas_by_name[tn] = np.zeros_like(h_pos)
+
+    # Clause F2: Three-Arm Stomion Parting Independence (morph-only, jaw-only, combined)
+    jaw_delta = deltas_by_name["jaw_open"]
+    jaw_v_weight = np.sum(np.where(h_joints == jaw_slot, h_weights, 0.0), axis=1)
+    if float(np.max(jaw_v_weight)) < 0.05:
+        _face_rig_andon("F2", "jaw joint has zero effective vertex skin weights (< 0.05 max)")
+
+    # Identify upper-lip philtrum vs lower-lip stomion sample sets
+    bdoc = ((doc.get("asset") or {}).get("extras") or {}).get("semantic_binding_v1")
+    front_sign = -1.0 if str(((bdoc or {}).get("coordinates") or {}).get("front_axis", "+Z")).startswith("-") else 1.0
+    if isinstance(bdoc, dict) and "mp478_013" in (bdoc.get("points") or {}) and "mp478_014" in (bdoc.get("points") or {}):
+        p_up = np.asarray(bdoc["points"]["mp478_013"]["position_m"], dtype=np.float64)
+        p_lo = np.asarray(bdoc["points"]["mp478_014"]["position_m"], dtype=np.float64)
+        _, i_up = h_tree.query(p_up, k=min(4, len(h_pos)))
+        _, i_lo = h_tree.query(p_lo, k=min(4, len(h_pos)))
+        up_ids = np.atleast_1d(i_up)
+        lo_ids = np.atleast_1d(i_lo)
+        # Ensure lo_ids sit strictly on the downward-moving mandibular/lower-lip side
+        cand_lo = np.flatnonzero((jaw_delta[:, 1] < -1e-4) | (jaw_v_weight > 0.15))
+        if len(cand_lo) > 0:
+            d_cand = np.linalg.norm(h_pos[cand_lo] - p_lo[None, :], axis=1)
+            lo_ids = cand_lo[np.argsort(d_cand)[: min(6, len(cand_lo))]]
+        cand_up = np.flatnonzero((np.abs(jaw_delta[:, 1]) <= 0.20 * max(float(np.max(-jaw_delta[:, 1])), 1e-5)) & (jaw_v_weight < 0.05))
+        if len(cand_up) > 0:
+            d_up = np.linalg.norm(h_pos[cand_up] - p_up[None, :], axis=1)
+            up_ids = cand_up[np.argsort(d_up)[: min(6, len(cand_up))]]
+    else:
+        lo_ids = np.argsort(jaw_delta[:, 1])[:6]
+        up_ids = np.flatnonzero(np.abs(jaw_delta[:, 1]) <= 1e-5)[:6]
+        if len(up_ids) == 0:
+            up_ids = np.argsort(-h_pos[:, 1])[:6]
+
+    # Arm 2A: morph-only
+    up_dy_morph = float(np.mean(jaw_delta[up_ids, 1]))
+    lo_dy_morph = float(np.mean(jaw_delta[lo_ids, 1]))
+    morph_only_gain = up_dy_morph - lo_dy_morph
+    if morph_only_gain <= 0.002:
+        _face_rig_andon("F2", f"morph-only jaw_open stomion parting gain {morph_only_gain:.5f} m <= 0.002 m")
+    if abs(min(0.0, up_dy_morph)) > 0.25 * abs(lo_dy_morph):
+        _face_rig_andon(
+            "F2",
+            f"upper-lip downward drag {abs(min(0.0, up_dy_morph)):.5f} m exceeds 25% of lower-lip travel {abs(lo_dy_morph):.5f} m",
+        )
+
+    # Arm 2B: jaw-only 30-deg curved TMJ rotation (transformed into head parent frame + composed with bind_rot)
+    base_jq = list(nodes[jaw_idx].get("rotation") or [0.0, 0.0, 0.0, 1.0])
+    q_tmj, dt_tmj = fmr.evaluate_curved_tmj_transform(
+        math.radians(30.0),
+        iod_m=iod_m,
+        front_z_sign=front_sign,
+        parent_world_rot_3x3=worlds[head_idx][:3, :3],
+        bind_rot_xyzw=base_jq,
+    )
+    pose_doc = json.loads(json.dumps({"nodes": nodes}))
+    base_jt = list(nodes[jaw_idx].get("translation") or [0.0, 0.0, 0.0])
+    pose_doc["nodes"][jaw_idx]["rotation"] = q_tmj
+    pose_doc["nodes"][jaw_idx]["translation"] = [base_jt[k] + dt_tmj[k] for k in range(3)]
+    dyn_worlds, _ = fmr.compute_node_world_matrices(pose_doc)
+    ibm_raw = read_accessor(doc, bin_bytes, int(skins[0]["inverseBindMatrices"])).astype(np.float64)
+    ibms = [r.reshape(4, 4, order="F") for r in ibm_raw]
+    skin_mats = [dyn_worlds[jn] @ ibms[si] for si, jn in enumerate(joint_nodes)]
+
+    def _apply_lbs(v_in, j_arr, w_arr):
+        hom = np.concatenate([v_in, np.ones((len(v_in), 1), dtype=np.float64)], axis=1)
+        out = np.zeros_like(v_in)
+        for k in range(4):
+            wk = w_arr[:, k]
+            act = wk > 1e-6
+            if not np.any(act):
+                continue
+            for sl in np.unique(j_arr[act, k]):
+                sel = act & (j_arr[:, k] == sl)
+                out[sel] += wk[sel, None] * (hom[sel] @ skin_mats[int(sl)][:3, :].T)
+        return out
+
+    v_jaw_only = _apply_lbs(h_pos, h_joints, h_weights)
+    jaw_only_gain = float(np.mean((v_jaw_only[up_ids, 1] - h_pos[up_ids, 1])) - np.mean((v_jaw_only[lo_ids, 1] - h_pos[lo_ids, 1])))
+    if jaw_only_gain <= 0.001:
+        _face_rig_andon("F2", f"jaw-only 30-deg TMJ opening produced insufficient parting ({jaw_only_gain:.5f} m)")
+
+    # Arm 2C: combined morph + 30-deg curved TMJ
+    v_comb = _apply_lbs(h_pos + jaw_delta, h_joints, h_weights)
+    comb_gain = float(np.mean(v_comb[up_ids, 1] - h_pos[up_ids, 1]) - np.mean(v_comb[lo_ids, 1] - h_pos[lo_ids, 1]))
+    min_comb_gain = min(0.012, 0.16 * iod_m)
+    if comb_gain < min_comb_gain:
+        _face_rig_andon("F2", f"combined jaw_open + 30-deg TMJ parting {comb_gain:.5f} m < {min_comb_gain:.5f} m")
+
+    # Clause F3: smile / frown Non-Collinearity + Mentalis Chin-Boss +Y Lift
+    d_smile = deltas_by_name["smile"].reshape(-1)
+    d_frown = deltas_by_name["frown"].reshape(-1)
+    ns = float(np.linalg.norm(d_smile))
+    nf = float(np.linalg.norm(d_frown))
+    if ns <= 1e-7 or nf <= 1e-7:
+        _face_rig_andon("F3", "smile or frown morph has zero norm")
+    cos_sf = float(np.dot(d_smile, d_frown) / (ns * nf))
+    if cos_sf <= -0.65:
+        _face_rig_andon(
+            "F3",
+            f"frown is collinearly inverted smile (cos={cos_sf:.4f} <= -0.65); use anatomical DAO + mentalis",
+        )
+    max_frown_y = float(np.max(deltas_by_name["frown"][:, 1]))
+    if max_frown_y <= 1e-5:
+        _face_rig_andon("F3", f"frown lacks positive mentalis chin-boss +Y lift (max_dy={max_frown_y:.6f} m)")
+
+    # Clause F4: Neck-Seam Zero-Delta Lock & Equal World-Space Seam Deformation
+    head_sub_nodes = fmr._collect_node_subtree(nodes, head_idx)
+    head_sub_slots = np.asarray(
+        sorted({si for si, jn in enumerate(joint_nodes) if int(jn) in head_sub_nodes}),
+        dtype=np.int64,
+    )
+    non_head_jaw_w = np.sum(
+        np.where(~np.isin(h_joints, head_sub_slots), h_weights, 0.0),
+        axis=1,
+    )
+    neck_mask = non_head_jaw_w >= 0.50
+    seam_pairs = list((head_mesh.get("extras") or {}).get("seam_vertex_pairs") or [])
+    seam_head_ids = [int(pair[1]) for pair in seam_pairs if len(pair) == 2 and 0 <= int(pair[1]) < len(h_pos)]
+    locked_check = neck_mask.copy()
+    if seam_head_ids:
+        locked_check[seam_head_ids] = True
+
+    max_seam_morph_delta = 0.0
+    if np.any(locked_check):
+        for tn, d_arr in deltas_by_name.items():
+            md = float(np.max(np.linalg.norm(d_arr[locked_check], axis=1)))
+            if md > max_seam_morph_delta:
+                max_seam_morph_delta = md
+            if md > 1e-6:
+                _face_rig_andon("F4", f"morph target {tn!r} leaks {md:.6f} m onto neck/seam vertices (> 1e-6 m)")
+
+    neck_locked_vertex_count = int(np.sum(locked_check))
+    max_seam_world_gap: float | None = None
+    seam_world_gap_status = "NOT_APPLICABLE_PRE_SPLIT"
+    if seam_pairs and head_m_idx != 0:
+        b_prim = meshes[0]["primitives"][0]
+        b_attrs = b_prim["attributes"]
+        b_pos = read_accessor(doc, bin_bytes, int(b_attrs["POSITION"])).astype(np.float64)
+        b_joints = read_accessor(doc, bin_bytes, int(b_attrs["JOINTS_0"])).astype(np.int64)
+        b_weights = read_accessor(doc, bin_bytes, int(b_attrs["WEIGHTS_0"])).astype(np.float64)
+        b_world_def = _apply_lbs(b_pos, b_joints, b_weights)
+        b_idx_arr = np.array([int(p[0]) for p in seam_pairs], dtype=np.int64)
+        h_idx_arr = np.array([int(p[1]) for p in seam_pairs], dtype=np.int64)
+        valid_sp = (b_idx_arr < len(b_world_def)) & (h_idx_arr < len(v_comb))
+        if np.any(valid_sp):
+            seam_world_gap_status = "MEASURED"
+            gaps = np.linalg.norm(b_world_def[b_idx_arr[valid_sp]] - v_comb[h_idx_arr[valid_sp]], axis=1)
+            max_seam_world_gap = float(np.max(gaps))
+            if max_seam_world_gap > 1e-5:
+                _face_rig_andon(
+                    "F4",
+                    f"body/head split seam cracks by {max_seam_world_gap:.6f} m under combined jaw+morph deformation",
+                )
+
+    # Clause F5: Conditional DC Double-Wall Morph Lockstep (0 pairs -> UNMEASURED, never fake pass)
+    dc_res = fmr.detect_dc_solid_wall_pairs(h_pos, h_tris, max_radius_m=DC_WALL_RADIUS_M)
+    max_dc_morph_diff = None
+    if dc_res["pair_count"] > 0:
+        pa, pb = dc_res["pairs"][:, 0], dc_res["pairs"][:, 1]
+        max_dc_morph_diff = 0.0
+        for tn, d_arr in deltas_by_name.items():
+            diff = float(np.max(np.linalg.norm(d_arr[pa] - d_arr[pb], axis=1)))
+            if diff > max_dc_morph_diff:
+                max_dc_morph_diff = diff
+            if diff > 0.0015:
+                _face_rig_andon(
+                    "F5",
+                    f"morph target {tn!r} diverges by {diff:.5f} m across back-to-back DC walls (> 0.0015 m)",
+                )
+
+    # Clause F6: 3D Triangle Self-Intersection Refusal Gate (eyelids vs eyeballs & lips vs carved dental arches)
+    eye_hits_rest = 0
+    eye_hits_blink = 0
+    preexisting_eye_rest = 0
+    preexisting_eye_blink = 0
+    lip_hits_teeth_rest = 0
+    lip_hits_teeth_open = 0
+    lid_v_mask = (np.linalg.norm(deltas_by_name["blink_l"], axis=1) > 1e-4) | (
+        np.linalg.norm(deltas_by_name["blink_r"], axis=1) > 1e-4
+    )
+    lid_tris = h_tris[np.any(lid_v_mask[h_tris], axis=1)]
+    rest_skin_mats = [worlds[jn] @ ibms[si] for si, jn in enumerate(joint_nodes)]
+
+    def _apply_lbs_with(mats, v_in, j_arr, w_arr):
+        hom = np.concatenate([v_in, np.ones((len(v_in), 1), dtype=np.float64)], axis=1)
+        out = np.zeros_like(v_in)
+        for k in range(4):
+            wk = w_arr[:, k]
+            act = wk > 1e-6
+            if not np.any(act):
+                continue
+            for sl in np.unique(j_arr[act, k]):
+                sel = act & (j_arr[:, k] == sl)
+                out[sel] += wk[sel, None] * (hom[sel] @ mats[int(sl)][:3, :].T)
+        return out
+
+    h_pos_rest = _apply_lbs_with(rest_skin_mats, h_pos, h_joints, h_weights)
+    blink_pos = _apply_lbs_with(
+        rest_skin_mats,
+        h_pos + deltas_by_name["blink_l"] + deltas_by_name["blink_r"],
+        h_joints,
+        h_weights,
+    )
+    open_pos = v_comb
+    lip_v_mask = np.linalg.norm(jaw_delta, axis=1) > (0.35 * max(float(np.max(np.linalg.norm(jaw_delta, axis=1))), 1e-5))
+    lip_tris = h_tris[np.any(lip_v_mask[h_tris], axis=1)]
+
+    for nd_c in nodes:
+        if "mesh" not in nd_c or int(nd_c["mesh"]) == head_m_idx:
+            continue
+        cm = meshes[int(nd_c["mesh"])]
+        cm_name = str(cm.get("name") or nd_c.get("name") or "").lower()
+        is_compiler_eye = cm_name in ("eye_l_mesh", "eye_r_mesh") or str(nd_c.get("name") or "").lower() in ("eye_l", "eye_r")
+        is_artist_eye = (not is_compiler_eye) and any(tok in cm_name for tok in ("sclera", "eyeball"))
+        is_split_eye = is_compiler_eye or is_artist_eye
+        is_carved_teeth = "dental_arches" in cm_name
+        if not (is_split_eye or is_carved_teeth):
+            continue
+        for cprim in cm.get("primitives") or []:
+            cattrs = cprim.get("attributes") or {}
+            if "POSITION" not in cattrs:
+                continue
+            cv = read_accessor(doc, bin_bytes, int(cattrs["POSITION"])).astype(np.float64)
+            ct = (
+                read_accessor(doc, bin_bytes, int(cprim["indices"])).reshape(-1, 3).astype(np.int64)
+                if "indices" in cprim
+                else np.arange(len(cv), dtype=np.int64).reshape(-1, 3)
+            )
+            if "JOINTS_0" in cattrs and "WEIGHTS_0" in cattrs:
+                cj = read_accessor(doc, bin_bytes, int(cattrs["JOINTS_0"])).astype(np.int64)
+                cw_idx = int(cattrs["WEIGHTS_0"])
+                cw = read_accessor(doc, bin_bytes, cw_idx).astype(np.float64)
+                cw_comp = int(doc["accessors"][cw_idx].get("componentType", 0))
+                if cw_comp == COMP_UNSIGNED_BYTE:
+                    cw /= 255.0
+                elif cw_comp == COMP_UNSIGNED_SHORT:
+                    cw /= 65535.0
+                cv_rest = _apply_lbs_with(rest_skin_mats, cv, cj, cw)
+                cv_open = _apply_lbs_with(skin_mats, cv, cj, cw)
+            else:
+                cv_rest = cv
+                cv_open = cv
+            if is_compiler_eye and len(lid_tris) > 0:
+                eye_hits_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lid_tris, cv_rest, ct)
+                eye_hits_blink += fmr._triangles_intersect_pair_sets(blink_pos, lid_tris, cv_rest, ct)
+            elif is_artist_eye and len(lid_tris) > 0:
+                preexisting_eye_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lid_tris, cv_rest, ct)
+                preexisting_eye_blink += fmr._triangles_intersect_pair_sets(blink_pos, lid_tris, cv_rest, ct)
+            if is_carved_teeth and len(lip_tris) > 0:
+                lip_hits_teeth_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lip_tris, cv_rest, ct)
+                lip_hits_teeth_open += fmr._triangles_intersect_pair_sets(open_pos, lip_tris, cv_open, ct)
+
+    artist_eye_bad = preexisting_eye_blink > preexisting_eye_rest or preexisting_eye_rest > 200
+    if (eye_hits_rest + eye_hits_blink + lip_hits_teeth_rest + lip_hits_teeth_open) > 0 or artist_eye_bad:
+        _face_rig_andon(
+            "F6",
+            "3D facial triangle self-intersection detected "
+            f"(eye_rest={eye_hits_rest}, eye_blink={eye_hits_blink}, "
+            f"artist_eye_rest={preexisting_eye_rest}, artist_eye_blink={preexisting_eye_blink}, "
+            f"teeth_rest={lip_hits_teeth_rest}, teeth_open={lip_hits_teeth_open})",
+        )
+
+    return {
+        "ok": True,
+        "head_mesh_index": int(head_m_idx),
+        "morph_target_count": len(target_names),
+        "clause_f1_pivot_proximity": {
+            "iod_m": round(iod_m, 6),
+            "eye_x_asymmetry_m": round(asym_x, 6),
+        },
+        "clause_f2_stomion_parting": {
+            "morph_only_gain_m": round(morph_only_gain, 6),
+            "jaw_only_30deg_gain_m": round(jaw_only_gain, 6),
+            "combined_gain_m": round(comb_gain, 6),
+        },
+        "clause_f3_smile_frown": {
+            "cosine_similarity": round(cos_sf, 6),
+            "max_frown_mentalis_y_m": round(max_frown_y, 6),
+        },
+        "clause_f4_seam_lock": {
+            "seam_pair_count": len(seam_pairs),
+            "seam_world_gap_status": seam_world_gap_status,
+            "neck_locked_vertex_count": neck_locked_vertex_count,
+            "max_seam_morph_delta_m": round(max_seam_morph_delta, 8),
+            "max_seam_world_gap_m": None if max_seam_world_gap is None else round(max_seam_world_gap, 8),
+        },
+        "clause_f5_dc_wall_lockstep": {
+            "status": dc_res["status"],
+            "pair_count": dc_res["pair_count"],
+            "max_dc_morph_diff_m": None if max_dc_morph_diff is None else round(max_dc_morph_diff, 6),
+        },
+        "clause_f6_self_intersection": {
+            "eyelid_vs_eyeball_rest": int(eye_hits_rest),
+            "eyelid_vs_eyeball_blink": int(eye_hits_blink),
+            "lips_vs_teeth_rest": int(lip_hits_teeth_rest),
+            "lips_vs_teeth_open": int(lip_hits_teeth_open),
+        },
+    }
+
+
 def run_preflight(
     glb_path,
     archetype,
@@ -2562,6 +3070,8 @@ def run_preflight(
     skip_mesh_integrity=False,
     require_stage=None,
     check_rig_deformation=False,
+    check_face_rig=False,
+    allow_asymmetric_eyes=False,
     max_pivot_dist=DEFAULT_MAX_PIVOT_DIST,
     max_dc_weight_diff=DEFAULT_MAX_DC_WEIGHT_DIFF,
     max_lbs_stretch=DEFAULT_MAX_LBS_STRETCH,
@@ -2675,6 +3185,15 @@ def run_preflight(
         )
         modifiers["rig_deformation"] = rig_def_info
 
+    face_rig_info = None
+    if check_face_rig:
+        face_rig_info = _check_face_rig(
+            doc,
+            bin_bytes,
+            allow_asymmetric_eyes=bool(allow_asymmetric_eyes),
+        )
+        modifiers["face_rig"] = face_rig_info
+
     cert = {
         "glb": str(glb_path),
         "archetype": archetype,
@@ -2686,6 +3205,8 @@ def run_preflight(
     }
     if rig_def_info is not None:
         cert["rig_deformation"] = rig_def_info
+    if face_rig_info is not None:
+        cert["face_rig"] = face_rig_info
     return cert
 
 
@@ -2773,6 +3294,19 @@ def build_arg_parser():
         ),
     )
     parser.add_argument(
+        "--check-face-rig",
+        action="store_true",
+        help=(
+            "Axis 2: run musculature-aware facial rig checks (Clauses F1-F5: orbital/TMJ proximity, "
+            "3-arm stomion parting, smile/frown non-collinearity, seam lock, conditional DC wall lockstep)."
+        ),
+    )
+    parser.add_argument(
+        "--allow-asymmetric-eyes",
+        action="store_true",
+        help="Allow intentional lateral eye-socket asymmetry under --check-face-rig.",
+    )
+    parser.add_argument(
         "--max-pivot-dist",
         type=float,
         default=DEFAULT_MAX_PIVOT_DIST,
@@ -2835,6 +3369,8 @@ def main(argv=None):
         skip_mesh_integrity=args.skip_mesh_integrity,
         require_stage=args.require_stage,
         check_rig_deformation=args.check_rig_deformation,
+        check_face_rig=args.check_face_rig,
+        allow_asymmetric_eyes=args.allow_asymmetric_eyes,
         max_pivot_dist=args.max_pivot_dist,
         max_dc_weight_diff=args.max_dc_weight_diff,
         max_lbs_stretch=args.max_lbs_stretch,

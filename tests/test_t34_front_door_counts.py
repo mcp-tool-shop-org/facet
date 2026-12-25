@@ -181,7 +181,7 @@ def surfaces(root):
 # key: "full" | "hermetic" | "gap"; a two-group pattern takes a tuple of keys.
 PINS = [
     ("README.md", "the bullet, full",
-     r"\*\* [—-] (\d+) passing at two seats", "full"),
+     r"\*\* [—-] (\d+) collected across two tiers", "full"),
     ("README.md", "the bullet, hermetic",
      r"paths-gated CI on the (\d+) hermetic ones", "hermetic"),
     ("README.md", "Requirements, full",
@@ -203,7 +203,7 @@ PINS = [
      r"lineage(?: \d+ →)+ (\d+)\.", "full"),
 
     ("site/src/site-config.ts", "the card, full",
-     r"desc: '(\d+) tests passing at two seats", "full"),
+     r"desc: '(\d+) tests collected across two tiers", "full"),
     ("site/src/site-config.ts", "the card, hermetic",
      r"paths-gated CI on the (\d+) hermetic ones", "hermetic"),
 
@@ -689,8 +689,8 @@ def test_t34_a_stale_surface_fails_the_pin_leg(tmp_path, counts):
         "the MIRROR of HEAD already fails the pin leg, so the next assertion "
         "would prove nothing about staleness")
     _rewrite(os.path.join(root, "README.md"),
-             "%d passing at two seats" % counts[0],
-             "%d passing at two seats" % (counts[0] + 15))
+             "%d collected across two tiers" % counts[0],
+             "%d collected across two tiers" % (counts[0] + 15))
     bad = _pin_failures(root, counts)
     assert len(bad) == 1, "expected exactly one pin to fail, got %r" % (bad,)
     assert bad[0][0] == "README.md" and "full" in bad[0][2], (

@@ -17,8 +17,8 @@
     "py_files_total": 118
   },
   "provenance": {
-    "corpus_files": 439,
-    "corpus_files_before_self_exclusion": 449,
+    "corpus_files": 440,
+    "corpus_files_before_self_exclusion": 450,
     "probe_interpreter": "E:\\AI-Models\\facet-env\\Scripts\\python.exe",
     "probe_interpreter_version": "3.12.16",
     "probe_skipped": false,
@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 129
+    "test_files": 133
   },
   "rows": [
     {
@@ -3680,9 +3680,11 @@
       "a_argparse": true,
       "a_main_guard": false,
       "a_parse_args_module_level": true,
-      "anchored": false,
+      "anchored": true,
       "anchored_basename_only": false,
-      "anchored_in": [],
+      "anchored_in": [
+        "tests/test_t131_face_mocap_jali_and_pmbank.py"
+      ],
       "anchored_in_basename_only": [],
       "b1_literals": [],
       "b2_literals": [],
@@ -3930,6 +3932,7 @@
       "anchored_basename_only": true,
       "anchored_in": [
         "tests/test_t100_prop_contact_gate.py",
+        "tests/test_t130_multi_asset_semantic_meshing.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
@@ -4250,7 +4253,7 @@
     }
   ],
   "totals": {
-    "anchored": 66,
+    "anchored": 67,
     "anchored_basename_only": 66,
     "any_add_argument": 112,
     "argparse": 112,
