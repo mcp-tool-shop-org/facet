@@ -217,9 +217,16 @@ print("       %-12s %14s %10s %s" % ("thin_extent", "in emit px", "FIGURE", "REG
 curve = {}
 for val in VALUES:
     fig = 100.0 * tot_thin[val] / max(tot_hit, 1)
-    reg = 100.0 * reg_thin[val] / max(reg_hit, 1) if box is not None else float("nan")
-    curve["%g" % val] = {"figure_pct": round(fig, 4), "region_pct": round(reg, 4),
-                         "ratio_region_over_figure": round(reg / fig, 3) if fig > 0 else None}
+    if box is not None:
+        reg = 100.0 * reg_thin[val] / max(reg_hit, 1)
+        reg_pct = round(reg, 4)
+        ratio = round(reg / fig, 3) if fig > 0 else None
+    else:
+        reg = None
+        reg_pct = None
+        ratio = None
+    curve["%g" % val] = {"figure_pct": round(fig, 4), "region_pct": reg_pct,
+                         "ratio_region_over_figure": ratio}
     tag = ""
     if val == 0.0:
         tag = "  <- the TOOL default: undecided runs the guard DISABLED"
@@ -242,6 +249,6 @@ rec = {"glb": os.path.abspath(args.glb), "aspect": [W, H], "margin": args.margin
                          "proper loses, never an overstatement.")}
 if args.out:
     os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    with open(args.out, "w") as _fh:
-        json.dump(rec, _fh, indent=1)
+    with open(args.out, "w", encoding="utf-8") as _fh:
+        json.dump(rec, _fh, indent=1, allow_nan=False)
     print("\n[thin] wrote %s" % os.path.abspath(args.out))

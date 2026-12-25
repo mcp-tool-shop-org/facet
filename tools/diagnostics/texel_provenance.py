@@ -3,12 +3,12 @@
 Three provenances are possible for any texel in a finished asset, and they mean
 completely different things:
 
-  TWINS      — stage 1 projected it from twin_front/twin_back. It is the styled
+  TWINS      - stage 1 projected it from twin_front/twin_back. It is the styled
                reference being carried faithfully. If a patch is grime in the twin,
                it is grime here, and it is canon.
-  BRUSH n    — stroke n synthesised it. That is invention, the same class as the
+  BRUSH n    - stroke n synthesised it. That is invention, the same class as the
                belt braid E02 caught, and it is only as trustworthy as the prompt.
-  DILATION   — no camera painted it; texpass_finalize grew it in from neighbours.
+  DILATION   - no camera painted it; texpass_finalize grew it in from neighbours.
                Atlas adjacency is not surface adjacency, so the colour may have come
                from a geometrically unrelated island. This is the defect class.
 
@@ -31,15 +31,15 @@ the mesh graph; this tool does not compute one and does not pretend to.
 The per-stroke claim is reconstructed by REPLAYING texpass_iter.commit's filter chain
 offline from the saved job directories, in stroke order, starting from stage 1's hole
 map. commit is deterministic given (holes, job mask, inpainted image, cam, prep), all
-of which are on disk, so the replay is exact and costs no GPU — rather than re-running
+of which are on disk, so the replay is exact and costs no GPU - rather than re-running
 the loop and trusting that the brush reproduces byte-for-byte.
 
   texel_provenance.py --prep DIR --state DIR --stage1 styled_stage1.png
                       --order y+045_e+00,y+315_e+00,... [--render head.png]
                       [--regions "forehead:480,340,55;temple:430,415,35"]
 
-Standards compliance: PIN_PER_STEP — stroke order and every path are explicit.
-EXTERNAL_VERIFIER — reports provenance counts; it does not say whether any of them is
+Standards compliance: PIN_PER_STEP - stroke order and every path are explicit.
+EXTERNAL_VERIFIER - reports provenance counts; it does not say whether any of them is
 good, which is the Director's call.
 """
 import argparse
@@ -170,10 +170,13 @@ CLASSES = ([("TWINS (stage 1)", claim == 0)]
            + [("DILATION (never painted)", claim == 255)])
 
 vf = valid.reshape(-1)
-print(f"\n[prov] whole atlas, valid texels {int(vf.sum()):,}")
+valid_total = int(vf.sum())
+print(f"\n[prov] whole atlas, valid texels {valid_total:,}")
+class_counts = []
 for lab, sel in CLASSES:
     n = int((sel.reshape(-1) & vf).sum())
-    print(f"[prov]   {lab:<34s} {n:>9,}  {n/max(int(vf.sum()),1)*100:5.1f}%")
+    class_counts.append(n)
+    print(f"[prov]   {lab:<34s} {n:>9,}  {n/max(valid_total,1)*100:5.1f}%")
 
 # The TOTAL above and the LARGEST COMPONENT below are the two thresholds the
 # record's law asks for: a total alone must choose between missing one wrong
@@ -189,6 +192,7 @@ print("[prov]   UV seams split one surface region into several atlas"
       " components, so each")
 print("[prov]   figure is a LOWER BOUND on that class's largest"
       " surface-contiguous run.")
+class_lccs = []
 for lab, sel in CLASSES:
     m2 = (sel.reshape(-1) & vf).reshape(RES, RES)
     n = int(m2.sum())
@@ -197,10 +201,34 @@ for lab, sel in CLASSES:
         comp, ncomp = label(m2)
         if ncomp:
             lcc = int(np.bincount(comp.reshape(-1))[1:].max())
+    class_lccs.append(lcc)
     print(f"[prov]   lcc {lab:<34s} {lcc:>9,} of {n:>9,}  "
           f"{lcc/max(n,1)*100:5.1f}% of class")
 
 if not args.render:
+    if args.out_json:
+        census_doc = {
+            "valid_texels": valid_total,
+            "twins": class_counts[0],
+            "twins_largest_component": class_lccs[0],
+            "strokes": [
+                {
+                    "stroke": i,
+                    "key": order[i - 1],
+                    "texels": class_counts[i],
+                    "largest_component": class_lccs[i],
+                }
+                for i in range(1, len(order) + 1)
+            ],
+            "dilation": class_counts[-1],
+            "dilation_largest_component": class_lccs[-1],
+        }
+        out_dir = os.path.dirname(os.path.abspath(args.out_json))
+        if out_dir:
+            os.makedirs(out_dir, exist_ok=True)
+        with open(args.out_json, "w", encoding="utf-8") as _fh:
+            json.dump({"census": census_doc, "head_render": None}, _fh, indent=1)
+        print(f"\n[prov] wrote {args.out_json}")
     raise SystemExit(0)
 
 # ---- head camera, matching tools/verify/head_render.py exactly ----
@@ -275,7 +303,10 @@ for spec in [s for s in args.regions.split(";") if s.strip()]:
     report[name + "_clean"] = hist(disc & hit & ~blotch, f"{name}: clean")
 
 if args.out_json:
-    with open(args.out_json, "w") as _fh:
+    out_dir = os.path.dirname(os.path.abspath(args.out_json))
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
+    with open(args.out_json, "w", encoding="utf-8") as _fh:
         json.dump(report, _fh, indent=1)
     print(f"\n[prov] wrote {args.out_json}")
 np.save(os.path.join(args.state, "claim.npy"), claim.reshape(RES, RES))
