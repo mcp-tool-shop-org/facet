@@ -123,7 +123,7 @@ def test_full_ship_assembly_and_validation_under_O(tmp_path):
             str(r_path),
         ],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
         check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
@@ -203,7 +203,7 @@ def test_furl_ratio_changes_sail_drop(tmp_path):
                 furl,
             ],
             capture_output=True,
-            text=True,
+            text=True, encoding="utf-8", errors="replace",
             check=False, timeout=120
         )
         assert res.returncode == 0, res.stderr + res.stdout

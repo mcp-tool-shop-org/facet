@@ -60,7 +60,7 @@ def _mask(path, inset=2):
 
 def _run(args):
     return subprocess.run([sys.executable, tool("twin_fuse.py")] + args,
-                          capture_output=True, text=True, timeout=120)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
 
 
 def _fuse(tmp_path, images, extra=()):
@@ -261,7 +261,7 @@ def test_andon_survives_optimize(tmp_path, mode):
     r = subprocess.run(cmd + [tool("twin_fuse.py"), "--images", str(a), str(b), str(c),
                               "--mask", str(tmp_path / "m.png"),
                               "--out", str(tmp_path / "f.png")],
-                       capture_output=True, text=True, env=env, timeout=120)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     assert r.returncode != 0, "the ANDON was DELETED under %s - it is not a gate" % mode
     assert "ANDON" in (r.stdout + r.stderr)
 

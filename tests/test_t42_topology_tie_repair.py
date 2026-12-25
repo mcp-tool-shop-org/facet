@@ -38,7 +38,7 @@ import sys
 import numpy as np
 import pytest
 
-from conftest import REPO, ASSETS_ENV, DEFAULT_ASSETS
+from conftest import REPO, need
 
 TOOL = os.path.join(str(REPO), "tools", "diagnostics", "e14_topology.py")
 CUBE = os.path.join(str(REPO), "tests", "fixtures", "measure_min", "meshes",
@@ -244,15 +244,12 @@ RECORDED_SUBJECTS = [
 
 @pytest.mark.artifacts
 @pytest.mark.parametrize("rel", RECORDED_SUBJECTS)
-def test_t42_every_recorded_subject_has_distinct_extents(rel):
+def test_t42_every_recorded_subject_has_distinct_extents(rel, assets):
     """P9b, pinned. A tie in a recorded mesh would mean the old tool cannot
     produce bytes there and the byte-identity claim narrows - the falsifier
     the predictions file names. Skips with a printed reason when the recorded
     trees are absent (CI), per the artifacts-tier contract."""
-    root = os.environ.get(ASSETS_ENV, DEFAULT_ASSETS)
-    p = os.path.join(root, rel.replace("/", os.sep))
-    if not os.path.exists(p):
-        pytest.skip("recorded tree absent: %s" % p)
+    p = str(need(assets, rel))
     import trimesh
     m = trimesh.load(p, force="mesh", process=False)
     m.merge_vertices(merge_tex=True, merge_norm=True)

@@ -12,7 +12,7 @@ import os
 
 import pytest
 
-from conftest import ASSETS_ENV, DEFAULT_ASSETS
+from conftest import need
 from measure_support import MESHES, call, payload, refusal
 
 # small grid for the hermetic legs: the instrument's arithmetic is per-pixel
@@ -67,7 +67,7 @@ def test_t44_missing_mesh_refuses_naming_it():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.artifacts
-def test_t44_served_tool_reproduces_e12s_recorded_curve():
+def test_t44_served_tool_reproduces_e12s_recorded_curve(assets):
     """E12-task2b-report.md: on the dragon's ruled framing one emit pixel is
     6.718107e-04 canonical units; the ship's 0.01 withholds 15.304% of the
     figure and 26.819% of the wing region; the character's 0.03 withholds
@@ -84,10 +84,7 @@ def test_t44_served_tool_reproduces_e12s_recorded_curve():
     exactly that, with every value consistent with the record. Each pin below
     prints to the recorded digits: 15.3043 -> 15.304, 26.8195 -> 26.819,
     33.8626 -> 33.863, 60.418 -> 60.418, 6.7181068e-04 -> 6.718107e-04."""
-    root = os.environ.get(ASSETS_ENV, DEFAULT_ASSETS)
-    glb = os.path.join(root, "facet_next", "E12_prep", "prep_uv.glb")
-    if not os.path.exists(glb):
-        pytest.skip("recorded tree absent: %s" % glb)
+    glb = str(need(assets, "facet_next/E12_prep/prep_uv.glb"))
     doc = payload(call("thin_extent_curve", {
         "glb": glb, "aspect": "1792,1024", "fit_axis": "width",
         "views": "0,45,90,135,180,225,270,315",

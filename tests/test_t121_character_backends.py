@@ -27,7 +27,7 @@ def _run_cli(args: list[str], *, optimize: bool = False) -> subprocess.Completed
     if optimize:
         cmd.append("-O")
     cmd.extend([str(SCRIPT), *args])
-    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=120)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", check=False, timeout=120)
 
 
 def test_source_ascii_hygiene_and_banned_words() -> None:

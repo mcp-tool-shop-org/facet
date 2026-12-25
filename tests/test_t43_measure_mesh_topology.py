@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from conftest import ASSETS_ENV, DEFAULT_ASSETS
+from conftest import need
 from measure_support import MESHES, call, payload, refusal
 
 
@@ -91,17 +91,13 @@ def test_t43_missing_mesh_refuses_naming_it():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.artifacts
-def test_t43_served_tool_reproduces_e14_gate0s_recorded_topology():
+def test_t43_served_tool_reproduces_e14_gate0s_recorded_topology(assets):
     """E14-gate0-report.md, the candidate table: longsword_00001 measured
     shells (welded) 1, boundary edges 0, total boundary length 0.00000000,
     non-manifold edges 121 (0.0081%). The SERVED tool must reproduce every
     digit - the wrap is proven not to change the instrument, which is the one
     thing it exists not to do (T37's pattern)."""
-    root = os.environ.get(ASSETS_ENV, DEFAULT_ASSETS)
-    glb = os.path.join(root, "facet_next", "E14_gate0",
-                       "longsword_00001_raw.glb")
-    if not os.path.exists(glb):
-        pytest.skip("recorded tree absent: %s" % glb)
+    glb = str(need(assets, "facet_next/E14_gate0/longsword_00001_raw.glb"))
     doc = payload(call("mesh_topology", {"glb": glb}))
     assert doc["shells"] == 1
     assert doc["boundary_edges"] == 0

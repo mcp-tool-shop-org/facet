@@ -72,7 +72,7 @@ def _run(prep_dir, out_dir, depth_dir=None, script=None, env_extra=None, expect_
         args += ["--depth", depth_dir]
     env = dict(os.environ)
     env.update(env_extra or {})
-    p = subprocess.run([sys.executable] + args, capture_output=True, text=True, env=env, timeout=120)
+    p = subprocess.run([sys.executable] + args, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
     if expect_ok and p.returncode != 0:
         raise AssertionError("tool exited %d\nSTDOUT:\n%s\nSTDERR:\n%s"
                              % (p.returncode, p.stdout, p.stderr))
