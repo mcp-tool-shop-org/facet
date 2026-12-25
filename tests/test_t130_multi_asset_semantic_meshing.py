@@ -118,7 +118,7 @@ def _make_armored_knight_glb(out_path: Path) -> Path:
                 tris.extend([[a, b, d], [a, d, c]])
 
     _add_cyl(0.0, 0.0, 1.48, 0.20, 0.14, 14, 16)     # armored torso/legs
-    _add_cyl(0.0, 1.50, 1.78, 0.115, 0.125, 16, 24)  # helmet dome + visor
+    _add_cyl(0.0, 1.50, 1.78, 0.115, 0.125, 28, 36)  # dense helmet dome + visor slit
     _add_cyl(0.28, 1.32, 1.48, 0.09, 0.09, 8, 14)    # left pauldron
     _add_cyl(-0.28, 1.32, 1.48, 0.09, 0.09, 8, 14)   # right pauldron
     return _write_mesh_glb(out_path, np.asarray(verts), np.asarray(tris), "armored_knight")
@@ -191,21 +191,23 @@ def test_t130_monster_armor_prop_bindings_and_semantic_adaptive_retopo(tmp_path:
     y_sec = b_sword["frames"]["socket_grip_secondary"]["origin_m"][1]
     assert y_guard > y_prim > y_sec > 0.0
 
-    # Prove semantic-guided simplification retains >= 2.2x more protected visor-slit triangles than uniform
+    # Semantic-guided simplification retains >= 2.2x more protected visor-slit triangles over a NON-ZERO uniform baseline
+    # AND achieves lower 3D feature surface RMS error (mm)!
     _doc, _bin, _mi, _pi, k_verts, k_tris, _ = saa._load_primary_mesh(knight_p)
     sem_simp = saa.semantic_adaptive_simplify(
-        k_verts, k_tris, b_knight, base_cell_m=0.055, curve_band_m=0.045, curve_boost=4.0
+        k_verts, k_tris, b_knight, base_cell_m=0.040, curve_band_m=0.045, curve_boost=4.0
     )
     uni_simp = saa.semantic_adaptive_simplify(
-        k_verts, k_tris, None, base_cell_m=0.055
+        k_verts, k_tris, None, base_cell_m=0.040, curve_band_m=0.045, curve_boost=4.0, eval_binding_doc=b_knight
     )
-    # Measure how many of b_knight's high-priority visor-seam triangles survived in each pass
-    tri_w = sb.compute_semantic_triangle_weights(b_knight, k_verts, k_tris, curve_band_m=0.045, curve_boost=4.0)
-    feat_ids = set(np.flatnonzero(tri_w >= 2.0).tolist())
-    assert len(feat_ids) >= 8
-    sem_feat_kept = len(feat_ids & set(sem_simp["kept_original_triangles"].tolist()))
-    uni_feat_kept = len(feat_ids & set(uni_simp["kept_original_triangles"].tolist()))
-    assert sem_feat_kept > max(uni_feat_kept, 1) * 2, (sem_feat_kept, uni_feat_kept)
+    sem_feat_kept = sem_simp["feature_triangles_retained"]
+    uni_feat_kept = uni_simp["feature_triangles_retained"]
+    assert uni_feat_kept >= 4, f"Uniform baseline collapsed to {uni_feat_kept}; non-zero denominator required"
+    assert sem_feat_kept >= 2.2 * uni_feat_kept, (sem_feat_kept, uni_feat_kept)
+    assert sem_simp["feature_surface_rms_mm"] < uni_simp["feature_surface_rms_mm"], (
+        sem_simp["feature_surface_rms_mm"],
+        uni_simp["feature_surface_rms_mm"],
+    )
 
     sheet_p = saa.render_multi_asset_binding_sheet(
         [
@@ -216,3 +218,61 @@ def test_t130_monster_armor_prop_bindings_and_semantic_adaptive_retopo(tmp_path:
         tmp_path / "multi_asset_sheet.png",
     )
     assert sheet_p.is_file() and sheet_p.stat().st_size > 8000
+
+
+def test_t130_robot_mechanism_articulation_and_prop_mount_contact(tmp_path: Path) -> None:
+    import pytest
+
+    spider_p = _make_spider_glb(tmp_path / "spider_act.glb")
+    robot_p = saa.build_synthetic_robot_mechanism_glb(tmp_path / "robot_turret.glb")
+    knight_p = _make_armored_knight_glb(tmp_path / "knight_act.glb")
+    sword_p = _make_longsword_glb(tmp_path / "sword_act.glb")
+
+    b_spider = saa.bind_monster_arachnid(spider_p)
+    b_robot = saa.bind_robot_mechanism(robot_p)
+    b_knight = saa.bind_robot_or_rigid_armor(knight_p)
+    b_sword = saa.bind_prop_weapon(sword_p)
+
+    assert b_robot["subject_family"] == "robot_mechanism"
+    assert b_robot["axes"]["turret_yaw_axis"]["axis_type"] == "revolute"
+    assert b_robot["axes"]["barrel_pitch_axis"]["axis_type"] == "revolute"
+    assert b_robot["axes"]["recoil_slider_axis"]["axis_type"] == "prismatic"
+    assert b_robot["controls"]["recoil_stroke"]["kind"] == "prismatic_m"
+
+    act = saa.exercise_multi_asset_articulation_and_mount(
+        spider_glb=spider_p,
+        spider_binding=b_spider,
+        robot_glb=robot_p,
+        robot_binding=b_robot,
+        armor_glb=knight_p,
+        armor_binding=b_knight,
+        sword_glb=sword_p,
+        sword_binding=b_sword,
+        out_dir=tmp_path / "action_out",
+    )
+    # 1. Arachnid fangs open cleanly with zero prosoma intersections
+    assert act["arachnid_articulation"]["open_tip_gap_mm"] > act["arachnid_articulation"]["rest_tip_gap_mm"] + 12.0
+    assert act["arachnid_articulation"]["prosoma_chelicera_intersections"] == 0
+
+    # 2. Robot turret animates revolute yaw/pitch + prismatic recoil within bound limits
+    rb = act["robot_mechanism_animation"]
+    assert Path(rb["animated_glb"]).is_file()
+    assert rb["limit_violations"] == 0
+    assert rb["peak_recoil_stroke_mm"] > 50.0
+    rdoc, _, _ = hfr.read_glb(rb["animated_glb"])
+    assert len(rdoc["animations"][0]["channels"]) == 3
+
+    # 3. Rigid armor visor lifts cleanly with 1.0000x rigid edge preservation
+    am = act["rigid_armor_articulation"]
+    assert am["visor_slit_lift_mm"] > 20.0
+    assert am["max_rigid_edge_stretch_ratio"] == pytest.approx(1.0, abs=1e-4)
+
+    # 4. Mounted HEMA longsword achieves exact socket lock and sub-millimeter palmar grip contact
+    mp = act["mounted_prop_contact"]
+    assert mp["socket_lock_residual_mm"] == 0.0
+    assert mp["min_grip_contact_distance_mm"] <= 0.5
+    assert mp["estimated_grip_contact_cm2"] > 8.0
+    assert mp["crossguard_hand_clearance_mm"] > 15.0
+
+    action_png = saa.render_multi_asset_action_and_mount_sheet(act, tmp_path / "action_sheet.png")
+    assert action_png.is_file() and action_png.stat().st_size > 12000

@@ -743,7 +743,6 @@ class LiteRTFaceLandmarkerV2:
                 if name == "_neutral":
                     continue
                 blendshapes_51[name] = float(np.clip(score, 0.0, 1.0))
-            blendshapes_51["tongueOut"] = 0.0
 
             # Metric weak-perspective coordinates centered at image center for Procrustes head pose
             focal_px = float(max(w, h))
@@ -770,6 +769,7 @@ class LiteRTFaceLandmarkerV2:
                     "neutral_score": round(float(bs_raw52[0]), 6),
                     "landmarks_norm": lm_norm,
                     "landmarks_px": lm_px,
+                    "blendshapes": {"_neutral": round(float(bs_raw52[0]), 6), **blendshapes_51},
                     "blendshapes_51": blendshapes_51,
                     "blendshapes_raw_52": bs_raw52,
                     "head_pose": pose,
@@ -935,7 +935,7 @@ def _sample_glb_vertex_rgb(doc: dict[str, Any], bin_bytes: bytes, prim: dict[str
     import hero_face_detail as hfd
 
     attrs = prim.get("attributes") or {}
-    if "TEXCOORD_0" not in attrs or "material" not in prim:
+    if "material" not in prim:
         return None
     mats = doc.get("materials") or []
     m_idx = int(prim["material"])
@@ -943,7 +943,7 @@ def _sample_glb_vertex_rgb(doc: dict[str, Any], bin_bytes: bytes, prim: dict[str
         return None
     pbr = mats[m_idx].get("pbrMetallicRoughness") or {}
     btex = pbr.get("baseColorTexture")
-    if btex is None:
+    if btex is None or "TEXCOORD_0" not in attrs:
         bfac = pbr.get("baseColorFactor")
         if isinstance(bfac, list) and len(bfac) >= 3:
             return np.tile(np.asarray(bfac[:3], dtype=np.float64), (n_verts, 1))
@@ -1078,6 +1078,7 @@ def register_character_face_478(
     view_specs = (("front", 0.0), ("three_quarter_l", -26.0), ("three_quarter_r", 26.0))
     rendered_views: list[dict[str, Any]] = []
     per_lm_hits: list[list[tuple[Any, float, str, tuple[float, float]]]] = [[] for _ in range(478)]
+    per_view_hit_counts: dict[str, int] = {}
 
     for v_name, yaw_deg in view_specs:
         rv = render_orthographic_head_view(
@@ -1094,6 +1095,7 @@ def register_character_face_478(
         rv["detection"] = face_obj
         rv["view_name"] = v_name
         rendered_views.append(rv)
+        v_hits = 0
 
         if face_obj is not None:
             pts_px = face_obj["landmarks_px"]
@@ -1101,17 +1103,48 @@ def register_character_face_478(
             tmap = rv["tri_map"]
             bmap = rv["bary_map"]
             cnz = rv["cam_normals_z"]
+            upper_rim_set = {246, 161, 160, 159, 158, 157, 173, 466, 388, 387, 386, 385, 384, 398, *LIP_UPPER_STOMION}
+            lower_rim_set = {7, 163, 144, 145, 153, 154, 155, 249, 390, 373, 374, 380, 381, 382, *LIP_LOWER_STOMION}
             for li in range(478):
                 ix = int(round(float(pts_px[li, 0])))
                 iy = int(round(float(pts_px[li, 1])))
                 if 0 <= ix < resolution and 0 <= iy < resolution:
                     tid = int(tmap[iy, ix])
+                    sx, sy = ix, iy
+                    if tid < 0 and li < 468:
+                        # Open eye-socket or open-mouth aperture miss: snap to nearest rendered rim pixel within 10 px
+                        best_d2 = 1e9
+                        r_snap = 10
+                        y0_s, y1_s = max(0, iy - r_snap), min(resolution - 1, iy + r_snap)
+                        x0_s, x1_s = max(0, ix - r_snap), min(resolution - 1, ix + r_snap)
+                        sub_tm = tmap[y0_s : y1_s + 1, x0_s : x1_s + 1]
+                        hy, hx = np.nonzero(sub_tm >= 0)
+                        if len(hy) > 0:
+                            cy_arr = y0_s + hy
+                            cx_arr = x0_s + hx
+                            dy_arr = cy_arr - iy
+                            dx_arr = cx_arr - ix
+                            if li in upper_rim_set and np.any(dy_arr <= 0):
+                                m_dir = dy_arr <= 0
+                                cy_arr, cx_arr, dy_arr, dx_arr = cy_arr[m_dir], cx_arr[m_dir], dy_arr[m_dir], dx_arr[m_dir]
+                            elif li in lower_rim_set and np.any(dy_arr >= 0):
+                                m_dir = dy_arr >= 0
+                                cy_arr, cx_arr, dy_arr, dx_arr = cy_arr[m_dir], cx_arr[m_dir], dy_arr[m_dir], dx_arr[m_dir]
+                            d2_arr = dx_arr * dx_arr + dy_arr * dy_arr
+                            best_k = int(np.argmin(d2_arr))
+                            best_d2 = float(d2_arr[best_k])
+                            if best_d2 <= float(r_snap * r_snap):
+                                sy, sx = int(cy_arr[best_k]), int(cx_arr[best_k])
+                                tid = int(tmap[sy, sx])
                     if tid >= 0:
-                        uvw = bmap[iy, ix]
+                        uvw = bmap[sy, sx]
                         tri = tris[tid]
                         w_pt = uvw[0] * verts[tri[0]] + uvw[1] * verts[tri[1]] + uvw[2] * verts[tri[2]]
                         weight = max(0.05, float(cnz[tid])) * pres
-                        per_lm_hits[li].append((w_pt, weight, v_name, (float(pts_px[li, 0]), float(pts_px[li, 1]))))
+                        per_lm_hits[li].append((w_pt, weight, v_name, (float(sx), float(sy))))
+                        if li < 468:
+                            v_hits += 1
+        per_view_hit_counts[v_name] = v_hits
 
     subj = subject_id or p.stem
     bdoc = sb.new_semantic_binding(
@@ -1332,34 +1365,69 @@ def register_character_face_478(
 
     sb.validate_semantic_binding(bdoc, mesh_triangle_counts={(chosen_m, chosen_p): int(len(tris))})
 
+    # Compute multi-view 3D raycast spread in mm across landmarks observed in >= 2 views
+    spreads_mm = []
+    for li in range(468):
+        if len(per_lm_hits[li]) >= 2 and not used_geometric_template:
+            p_obs = np.stack([h[0] for h in per_lm_hits[li]], axis=0)
+            spreads_mm.append(1000.0 * float(np.mean(np.linalg.norm(p_obs - consensus_pts[li][None, :], axis=1))))
+    med_spread_mm = float(np.median(spreads_mm)) if spreads_mm else 0.0
+
     if overlay_png is not None:
+        from PIL import ImageDraw
+
         panels = []
         for rv in rendered_views:
             proj = project_world_to_ortho_px(
                 consensus_pts, center_m, span_m, rv["yaw_deg"], best_sign, resolution
             )
-            pts_map = {f"mp478_{i:03d}": (float(proj[i, 0]), float(proj[i, 1])) for i in range(478)}
-            tmp_buf = io.BytesIO()
+            im_p = Image.fromarray(rv["image_rgb"], mode="RGB")
+            dr_p = ImageDraw.Draw(im_p)
             curves_draw = [
                 ([f"mp478_{i:03d}" for i in LIP_RING_1_OUTER], True, (255, 95, 110)),
                 ([f"mp478_{i:03d}" for i in LIP_RING_4_INNER_STOMION], True, (255, 210, 80)),
                 ([f"mp478_{i:03d}" for i in EYE_RIM_RIGHT_16], True, (80, 220, 255)),
                 ([f"mp478_{i:03d}" for i in EYE_RIM_LEFT_16], True, (80, 220, 255)),
             ]
-            # Render panel via semantic_binding helper
-            panel_path = Path(overlay_png).parent / f"._tmp_{rv['view_name']}.png"
-            sb.render_semantic_overlay_png(
-                rv["image_rgb"],
-                pts_map,
-                curves_draw,
-                panel_path,
-                title=f"{subj} | {rv['view_name']} (yaw={rv['yaw_deg']}d, det={detected_count}/468)",
+            pts_map = {f"mp478_{i:03d}": (float(proj[i, 0]), float(proj[i, 1])) for i in range(478)}
+            for pids, closed, col in curves_draw:
+                poly = [pts_map[pid] for pid in pids if pid in pts_map]
+                if len(poly) >= 2:
+                    if closed and len(poly) >= 3:
+                        poly = poly + [poly[0]]
+                    dr_p.line(poly, fill=col, width=1)
+            # Color points strictly by provenance + view observation count
+            for li in range(478):
+                pid = f"mp478_{li:03d}"
+                prec = bdoc["points"].get(pid) or {}
+                prov = str(prec.get("provenance") or "unresolved")
+                n_obs = len(prec.get("views_observed") or [])
+                px, py = pts_map[pid]
+                if prov == "detected" and n_obs >= 2:
+                    pcol, rad = (45, 240, 210), 2
+                elif prov == "detected":
+                    pcol, rad = (95, 175, 255), 2
+                elif prov == "manual":
+                    pcol, rad = (240, 95, 255), 3
+                elif prov == "derived":
+                    pcol, rad = (255, 175, 45), 2
+                else:
+                    pcol, rad = (130, 140, 155), 2
+                dr_p.ellipse((px - rad, py - rad, px + rad, py + rad), fill=pcol)
+            vh = per_view_hit_counts.get(rv["view_name"], 0)
+            dr_p.rectangle((0, 0, resolution, 24), fill=(14, 18, 24))
+            dr_p.text(
+                (8, 6),
+                f"{subj} | {rv['view_name']} ({rv['yaw_deg']}d) view_hits={vh}/468 union={detected_count}/468 spread={med_spread_mm:.2f}mm",
+                fill=(235, 242, 248),
             )
-            panels.append(np.asarray(Image.open(panel_path).convert("RGB"), dtype=np.uint8))
-            try:
-                panel_path.unlink()
-            except OSError:
-                pass
+            dr_p.rectangle((0, resolution - 22, resolution, resolution), fill=(14, 18, 24))
+            dr_p.text(
+                (8, resolution - 17),
+                "Provenance: [Cyan] Detected >=2v  [Blue] Detected 1v  [Amber] Derived Fallback  [Pink] Manual",
+                fill=(198, 210, 226),
+            )
+            panels.append(np.asarray(im_p, dtype=np.uint8))
         strip = np.concatenate(panels, axis=1)
         out_ov = Path(overlay_png)
         out_ov.parent.mkdir(parents=True, exist_ok=True)
@@ -1368,10 +1436,94 @@ def register_character_face_478(
     return {
         "binding": bdoc,
         "detected_skin_landmarks": detected_count,
+        "per_view_hit_counts": per_view_hit_counts,
+        "median_multiview_spread_mm": round(med_spread_mm, 4),
         "used_geometric_fallback": used_geometric_template,
         "front_z_sign": best_sign,
         "eye_radius_m": round(r_eye_m, 6),
         "iod_m": round(iod_m, 6),
+    }
+
+
+def render_sdk_conformance_sheet(
+    rgb: Any,
+    sdk_pts_norm: Any,
+    sdk_blendshapes: dict[str, float],
+    our_face: dict[str, Any],
+    out_png_path: str | Path,
+) -> dict[str, Any]:
+    """Render a 3-panel SDK Reference | Direct LiteRT Output | Residual & 52-Blendshape Delta diagnostic PNG."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    img = np.asarray(rgb, dtype=np.uint8)
+    h, w = img.shape[:2]
+    sdk_xy = np.asarray(sdk_pts_norm, dtype=np.float64)[:, :2]
+    our_xy = np.asarray(our_face["landmarks_norm"], dtype=np.float64)[:, :2]
+    xy_err = np.linalg.norm(our_xy - sdk_xy, axis=1)
+    mean_xy_err = float(np.mean(xy_err))
+    max_xy_err = float(np.max(xy_err))
+
+    our_bs = our_face.get("blendshapes") or our_face.get("blendshapes_51") or {}
+    bs_diffs: dict[str, float] = {}
+    for k_bs, v_sdk in sdk_blendshapes.items():
+        if k_bs == "_neutral":
+            continue
+        if k_bs in our_bs:
+            bs_diffs[k_bs] = abs(float(our_bs[k_bs]) - float(v_sdk))
+    max_bs_err = max(bs_diffs.values()) if bs_diffs else 0.0
+    mean_bs_err = (sum(bs_diffs.values()) / float(len(bs_diffs))) if bs_diffs else 0.0
+
+    p1 = Image.fromarray(img.copy(), mode="RGB")
+    d1 = ImageDraw.Draw(p1)
+    for px_n, py_n in sdk_xy:
+        x_p, y_p = float(px_n * w), float(py_n * h)
+        d1.ellipse((x_p - 2, y_p - 2, x_p + 2, y_p + 2), fill=(255, 195, 65))
+    d1.rectangle((0, 0, w, 26), fill=(14, 18, 24))
+    d1.text((8, 7), "1. MediaPipe SDK Reference (478 pts)", fill=(240, 244, 250))
+
+    p2 = Image.fromarray(img.copy(), mode="RGB")
+    d2 = ImageDraw.Draw(p2)
+    for px_n, py_n in our_xy:
+        x_p, y_p = float(px_n * w), float(py_n * h)
+        d2.ellipse((x_p - 2, y_p - 2, x_p + 2, y_p + 2), fill=(45, 240, 210))
+    d2.rectangle((0, 0, w, 26), fill=(14, 18, 24))
+    d2.text((8, 7), f"2. Direct LiteRT V2 Output (pres={our_face['presence_score']:.3f})", fill=(240, 244, 250))
+
+    p3 = Image.new("RGB", (w, h), (16, 20, 28))
+    d3 = ImageDraw.Draw(p3)
+    d3.rectangle((0, 0, w, 26), fill=(14, 18, 24))
+    d3.text((8, 7), "3. XY Residual Vectors (x10) & 51-HUND Blendshape Delta", fill=(240, 244, 250))
+    for i_pt in range(len(our_xy)):
+        sx, sy = float(sdk_xy[i_pt, 0] * w), float(sdk_xy[i_pt, 1] * (0.62 * h) + 28)
+        dx, dy = float((our_xy[i_pt, 0] - sdk_xy[i_pt, 0]) * w * 10.0), float((our_xy[i_pt, 1] - sdk_xy[i_pt, 1]) * (0.62 * h) * 10.0)
+        t_heat = min(1.0, float(xy_err[i_pt]) / 0.015)
+        hcol = (int(50 + 205 * t_heat), int(235 - 165 * t_heat), int(140 - 100 * t_heat))
+        d3.ellipse((sx - 2, sy - 2, sx + 2, sy + 2), fill=hcol)
+        d3.line([(sx, sy), (sx + dx, sy + dy)], fill=hcol, width=1)
+
+    y_txt = int(0.68 * h)
+    d3.line([(10, y_txt - 6), (w - 10, y_txt - 6)], fill=(55, 68, 86), width=1)
+    d3.text((12, y_txt), f"478 Landmark XY: mean={mean_xy_err:.6f}  max={max_xy_err:.6f}", fill=(225, 235, 245))
+    d3.text((12, y_txt + 20), f"51 HUND Blendshapes ({len(bs_diffs)} ch): mean_abs_diff={mean_bs_err:.8f}", fill=(120, 245, 180))
+    d3.text((12, y_txt + 40), f"51 HUND Blendshapes max_abs_diff={max_bs_err:.8f}", fill=(120, 245, 180))
+    top_bs = sorted(our_bs.items(), key=lambda kv: -float(kv[1]))[:4]
+    d3.text(
+        (12, y_txt + 64),
+        "Top active channels: " + ", ".join(f"{k}={v:.3f}" for k, v in top_bs),
+        fill=(190, 205, 225),
+    )
+
+    sheet = np.concatenate([np.asarray(p1), np.asarray(p2), np.asarray(p3)], axis=1)
+    out_p = Path(out_png_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(sheet, mode="RGB").save(out_p, format="PNG")
+    return {
+        "mean_xy_err": round(mean_xy_err, 8),
+        "max_xy_err": round(max_xy_err, 8),
+        "compared_blendshapes": len(bs_diffs),
+        "mean_blendshape_abs_diff": round(mean_bs_err, 8),
+        "max_blendshape_abs_diff": round(max_bs_err, 8),
     }
 
 

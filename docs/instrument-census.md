@@ -13,8 +13,8 @@
 | `.py` files in `tools/verify` | **13** |
 | — files of any other extension there | 0 |
 | **total members** | **118** |
-| corpus files read for axis D | 439 |
-| test files read for axis E | 129 |
+| corpus files read for axis D | 440 |
+| test files read for axis E | 133 |
 | probe interpreter | `E:\AI-Models\facet-env\Scripts\python.exe` (3.12.16) |
 
 ## Totals
@@ -33,7 +33,7 @@
 | C | has a docstring | 118 | 118 |
 | D | **cited** in ≥1 corpus file | **100** | 118 |
 | D | — with this arc's own documents left IN (the contaminated read) | 116 | 118 |
-| E | **anchored** — basename *or* module name as literal text under `tests/` | **66** | 118 |
+| E | **anchored** — basename *or* module name as literal text under `tests/` | **67** | 118 |
 | E | — basename-with-`.py` only (the stricter read) | 66 | 118 |
 | F | **import-safe** in all three modes | **14** | 118 |
 | F | — not clean in some mode | 0 | 118 |
@@ -167,7 +167,7 @@
 | 103 | `hair_edge.py` | diagnostics | no | 8 | no | 0 | no | n/a | none | Extract the mesh's OWN hair/face boundary as a control hint. |
 | 104 | `head_crop.py` | verify | no | 13 | no | 4 | no | n/a | measure_report | Head-crop comparison sheet, with the head band LOCATED rather than guessed. |
 | 105 | `head_render.py` | verify | no | 11 | no | 19 | yes | n/a | none | Head-framed close-up renders of a GLB — the Director-zoom verification camera. |
-| 106 | `head_yaw.py` | diagnostics | no | 6 | no | 0 | no | n/a | none | Locate the direction a MESH's head actually faces, by mirror symmetry. |
+| 106 | `head_yaw.py` | diagnostics | no | 6 | no | 0 | yes | n/a | none | Locate the direction a MESH's head actually faces, by mirror symmetry. |
 | 107 | `keyed_outside.py` | diagnostics | no | 9 | no | 3 | yes | n/a | ambiguous | How much of each twin's keyed paint sits on no surface at all? |
 | 108 | `lookdev_sheet.py` | verify | yes | 14 | no | 2 | yes | yes | measure_report | Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy). |
 | 109 | `mesh_stats.py` | verify | no | 9 | no | 27 | yes | n/a | mesh_stats | Identical measurement of any mesh — the numeric half of a comparison. |

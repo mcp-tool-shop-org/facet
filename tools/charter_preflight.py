@@ -2906,6 +2906,98 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
                     f"morph target {tn!r} diverges by {diff:.5f} m across back-to-back DC walls (> 0.0015 m)",
                 )
 
+    # Clause F6: 3D Triangle Self-Intersection Refusal Gate (eyelids vs eyeballs & lips vs carved dental arches)
+    eye_hits_rest = 0
+    eye_hits_blink = 0
+    preexisting_eye_rest = 0
+    preexisting_eye_blink = 0
+    lip_hits_teeth_rest = 0
+    lip_hits_teeth_open = 0
+    lid_v_mask = (np.linalg.norm(deltas_by_name["blink_l"], axis=1) > 1e-4) | (
+        np.linalg.norm(deltas_by_name["blink_r"], axis=1) > 1e-4
+    )
+    lid_tris = h_tris[np.any(lid_v_mask[h_tris], axis=1)]
+    rest_skin_mats = [worlds[jn] @ ibms[si] for si, jn in enumerate(joint_nodes)]
+
+    def _apply_lbs_with(mats, v_in, j_arr, w_arr):
+        hom = np.concatenate([v_in, np.ones((len(v_in), 1), dtype=np.float64)], axis=1)
+        out = np.zeros_like(v_in)
+        for k in range(4):
+            wk = w_arr[:, k]
+            act = wk > 1e-6
+            if not np.any(act):
+                continue
+            for sl in np.unique(j_arr[act, k]):
+                sel = act & (j_arr[:, k] == sl)
+                out[sel] += wk[sel, None] * (hom[sel] @ mats[int(sl)][:3, :].T)
+        return out
+
+    h_pos_rest = _apply_lbs_with(rest_skin_mats, h_pos, h_joints, h_weights)
+    blink_pos = _apply_lbs_with(
+        rest_skin_mats,
+        h_pos + deltas_by_name["blink_l"] + deltas_by_name["blink_r"],
+        h_joints,
+        h_weights,
+    )
+    open_pos = v_comb
+    lip_v_mask = np.linalg.norm(jaw_delta, axis=1) > (0.35 * max(float(np.max(np.linalg.norm(jaw_delta, axis=1))), 1e-5))
+    lip_tris = h_tris[np.any(lip_v_mask[h_tris], axis=1)]
+
+    for nd_c in nodes:
+        if "mesh" not in nd_c or int(nd_c["mesh"]) == head_m_idx:
+            continue
+        cm = meshes[int(nd_c["mesh"])]
+        cm_name = str(cm.get("name") or nd_c.get("name") or "").lower()
+        is_compiler_eye = cm_name in ("eye_l_mesh", "eye_r_mesh") or str(nd_c.get("name") or "").lower() in ("eye_l", "eye_r")
+        is_artist_eye = (not is_compiler_eye) and any(tok in cm_name for tok in ("sclera", "eyeball"))
+        is_split_eye = is_compiler_eye or is_artist_eye
+        is_carved_teeth = "dental_arches" in cm_name
+        if not (is_split_eye or is_carved_teeth):
+            continue
+        for cprim in cm.get("primitives") or []:
+            cattrs = cprim.get("attributes") or {}
+            if "POSITION" not in cattrs:
+                continue
+            cv = read_accessor(doc, bin_bytes, int(cattrs["POSITION"])).astype(np.float64)
+            ct = (
+                read_accessor(doc, bin_bytes, int(cprim["indices"])).reshape(-1, 3).astype(np.int64)
+                if "indices" in cprim
+                else np.arange(len(cv), dtype=np.int64).reshape(-1, 3)
+            )
+            if "JOINTS_0" in cattrs and "WEIGHTS_0" in cattrs:
+                cj = read_accessor(doc, bin_bytes, int(cattrs["JOINTS_0"])).astype(np.int64)
+                cw_idx = int(cattrs["WEIGHTS_0"])
+                cw = read_accessor(doc, bin_bytes, cw_idx).astype(np.float64)
+                cw_comp = int(doc["accessors"][cw_idx].get("componentType", 0))
+                if cw_comp == COMP_UNSIGNED_BYTE:
+                    cw /= 255.0
+                elif cw_comp == COMP_UNSIGNED_SHORT:
+                    cw /= 65535.0
+                cv_rest = _apply_lbs_with(rest_skin_mats, cv, cj, cw)
+                cv_open = _apply_lbs_with(skin_mats, cv, cj, cw)
+            else:
+                cv_rest = cv
+                cv_open = cv
+            if is_compiler_eye and len(lid_tris) > 0:
+                eye_hits_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lid_tris, cv_rest, ct)
+                eye_hits_blink += fmr._triangles_intersect_pair_sets(blink_pos, lid_tris, cv_rest, ct)
+            elif is_artist_eye and len(lid_tris) > 0:
+                preexisting_eye_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lid_tris, cv_rest, ct)
+                preexisting_eye_blink += fmr._triangles_intersect_pair_sets(blink_pos, lid_tris, cv_rest, ct)
+            if is_carved_teeth and len(lip_tris) > 0:
+                lip_hits_teeth_rest += fmr._triangles_intersect_pair_sets(h_pos_rest, lip_tris, cv_rest, ct)
+                lip_hits_teeth_open += fmr._triangles_intersect_pair_sets(open_pos, lip_tris, cv_open, ct)
+
+    artist_eye_bad = preexisting_eye_blink > preexisting_eye_rest or preexisting_eye_rest > 200
+    if (eye_hits_rest + eye_hits_blink + lip_hits_teeth_rest + lip_hits_teeth_open) > 0 or artist_eye_bad:
+        _face_rig_andon(
+            "F6",
+            "3D facial triangle self-intersection detected "
+            f"(eye_rest={eye_hits_rest}, eye_blink={eye_hits_blink}, "
+            f"artist_eye_rest={preexisting_eye_rest}, artist_eye_blink={preexisting_eye_blink}, "
+            f"teeth_rest={lip_hits_teeth_rest}, teeth_open={lip_hits_teeth_open})",
+        )
+
     return {
         "ok": True,
         "head_mesh_index": int(head_m_idx),
@@ -2932,6 +3024,12 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
             "status": dc_res["status"],
             "pair_count": dc_res["pair_count"],
             "max_dc_morph_diff_m": None if max_dc_morph_diff is None else round(max_dc_morph_diff, 6),
+        },
+        "clause_f6_self_intersection": {
+            "eyelid_vs_eyeball_rest": int(eye_hits_rest),
+            "eyelid_vs_eyeball_blink": int(eye_hits_blink),
+            "lips_vs_teeth_rest": int(lip_hits_teeth_rest),
+            "lips_vs_teeth_open": int(lip_hits_teeth_open),
         },
     }
 

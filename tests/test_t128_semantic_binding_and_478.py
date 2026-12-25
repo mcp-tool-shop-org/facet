@@ -340,6 +340,66 @@ def test_t128_hand_face_rig_and_multi_primitive_order_independence(tmp_path: Pat
         timeout=60,
     )
     assert r_b3.returncode == 0, r_b3.stderr + r_b3.stdout
+    doc_b, bin_b2, _ = hfr.read_glb(out_hfd)
+    checked_b = hfr.validate_face_rig(doc_b, bin_b2)
+    assert checked_b["morph_target_count"] == checked["morph_target_count"] == 6
+
+    # Output equivalence across hero_face_detail <-> hand_face_rig orderings:
+    # identical joint list, identical morph target names, and identical deformed 3D triangle geometry
+    joints_a = [doc_a["nodes"][j].get("name") for j in doc_a["skins"][0]["joints"]]
+    joints_b = [doc_b["nodes"][j].get("name") for j in doc_b["skins"][0]["joints"]]
+    assert joints_a == joints_b
+    names_a = doc_a["meshes"][0]["extras"]["targetNames"]
+    names_b = doc_b["meshes"][0]["extras"]["targetNames"]
+    assert names_a == names_b == list(hfr.MORPH_TARGET_NAMES)
+
+    def _deformed_tri_centroids(d: dict, b: bytes, target_idx: int) -> np.ndarray:
+        cents = []
+        for pr in d["meshes"][0]["primitives"]:
+            pos = hfr.read_accessor(d, b, pr["attributes"]["POSITION"]).astype(np.float64)
+            if "targets" in pr and target_idx < len(pr["targets"]):
+                pos = pos + hfr.read_accessor(d, b, pr["targets"][target_idx]["POSITION"]).astype(np.float64)
+            tri_idx = hfr.read_accessor(d, b, pr["indices"]).reshape(-1, 3).astype(np.int64)
+            c = (pos[tri_idx[:, 0]] + pos[tri_idx[:, 1]] + pos[tri_idx[:, 2]]) / 3.0
+            cents.append(c)
+        all_c = np.vstack(cents)
+        order = np.lexsort((np.round(all_c[:, 2], 6), np.round(all_c[:, 1], 6), np.round(all_c[:, 0], 6)))
+        return all_c[order]
+
+    base_c_a = _deformed_tri_centroids(doc_a, bin_a, 999)
+    base_c_b = _deformed_tri_centroids(doc_b, bin_b2, 999)
+    np.testing.assert_allclose(base_c_a, base_c_b, atol=1e-6)
+    for ti in range(len(names_a)):
+        def_c_a = _deformed_tri_centroids(doc_a, bin_a, ti)
+        def_c_b = _deformed_tri_centroids(doc_b, bin_b2, ti)
+        assert float(np.max(np.abs(def_c_a - base_c_a))) > 1e-4
+        np.testing.assert_allclose(def_c_a, def_c_b, atol=1e-6)
+
+
+def test_t128_wheel_py_modules_and_apache_notice() -> None:
+    import tomllib
+
+    pyproj = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    py_mods = set(pyproj["tool"]["setuptools"]["py-modules"])
+    expected_new = {
+        "semantic_binding",
+        "face_landmarks_478",
+        "face_muscle_rig",
+        "semantic_asset_adapters",
+        "face_mocap_bake",
+    }
+    assert expected_new <= py_mods
+    for mod in expected_new:
+        assert (TOOLS / f"{mod}.py").is_file()
+
+    lic_files = set(pyproj["project"].get("license-files", []))
+    assert {"LICENSE", "NOTICE"} <= lic_files
+    notice_p = REPO / "NOTICE"
+    assert notice_p.is_file()
+    notice_txt = notice_p.read_bytes().decode("ascii")
+    assert "Apache License, Version 2.0" in notice_txt
+    assert "mediapipe" in notice_txt.lower()
+    assert "ai-edge-litert" in notice_txt.lower()
 
 
 def test_t128_canonical_obj_uv_bijection_zero_identity_order_and_refusal() -> None:
@@ -481,6 +541,14 @@ def test_t128_litert_478_bundle_integrity_no_face_and_sdk_conformance(tmp_path: 
         )
         assert (tmp_path / "drell_overlay.png").is_file()
         assert len(reg["binding"]["points"]) == 480
+        assert "per_view_hit_counts" in reg
+        assert "median_multiview_spread_mm" in reg
+        prov_set = {
+            p["provenance"]
+            for k, p in reg["binding"]["points"].items()
+            if k.startswith("mp478_")
+        }
+        assert prov_set <= {"detected", "derived"}
 
     if _HAS_MEDIAPIPE_SDK:
         import mediapipe as mp
@@ -529,7 +597,38 @@ def test_t128_litert_478_bundle_integrity_no_face_and_sdk_conformance(tmp_path: 
                     )
                     our_pts = our_res["faces"][0]["landmarks_norm"][:, :2]
                     mean_err = float(np.mean(np.linalg.norm(our_pts - sdk_pts, axis=1)))
-                    assert mean_err < 0.015, f"{vname} mean normalized XY drift {mean_err:.5f} >= 0.015"
+                    assert mean_err < 0.003, f"{vname} mean normalized XY drift {mean_err:.5f} >= 0.003"
+
+                    # 1. Exact 52-channel HUND submodel parity (< 1e-6) given identical 146 XY points (proving aspect unskew & indices)
+                    assert len(sdk_res.face_blendshapes) == 1, vname
+                    sdk_bs = {c.category_name: float(c.score) for c in sdk_res.face_blendshapes[0]}
+                    h_im, w_im = rgb.shape[:2]
+                    sub_idx = np.asarray(fl478.K_LANDMARKS_SUBSET_146, dtype=np.int64)
+                    bs_in_exact = (sdk_pts[sub_idx] * np.array([[w_im, h_im]])).astype(np.float32)[None, :, :]
+                    lm._bs.set_tensor(lm._bs_in, bs_in_exact)
+                    lm._bs.invoke()
+                    raw52_exact = lm._bs.get_tensor(lm._bs_out).reshape(52)
+                    submodel_max_diff = max(
+                        abs(float(raw52_exact[i]) - sdk_bs[n])
+                        for i, n in enumerate(fl478.BLENDSHAPE_CATEGORY_NAMES_52)
+                    )
+                    assert submodel_max_diff < 1e-6, f"{vname} HUND submodel drift {submodel_max_diff:.8f}"
+
+                    # 2. End-to-end BlazeFace -> 478 Landmarker -> 52-channel HUND blendshape parity
+                    our_bs = our_res["faces"][0]["blendshapes"]
+                    assert set(sdk_bs) == set(our_bs) and len(our_bs) == 52
+                    bs_diffs = [abs(our_bs[k] - sdk_bs[k]) for k in sdk_bs]
+                    assert float(np.mean(bs_diffs)) < 0.015, f"{vname} mean blendshape diff {np.mean(bs_diffs):.5f}"
+                    assert max(bs_diffs) < 0.16, f"{vname} max blendshape diff {max(bs_diffs):.5f}"
+
+                    if vname == "frontal":
+                        conf_png = tmp_path / "sdk_conformance_3panel.png"
+                        conf_metrics = fl478.render_sdk_conformance_sheet(
+                            rgb, sdk_pts, sdk_bs, our_res["faces"][0], conf_png
+                        )
+                        assert conf_png.is_file() and conf_png.stat().st_size > 10000
+                        assert conf_metrics["compared_blendshapes"] == 51
+                        assert conf_metrics["mean_blendshape_abs_diff"] < 0.015
 
                     # Verify tracking + tracking-loss reacquisition
                     lm.reset_tracking()

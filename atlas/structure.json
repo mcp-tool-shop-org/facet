@@ -353,7 +353,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "308c0655679bfdf26344db017e7db166707744be50646f9d6ff03e5563269a30",
+          "hash": "4fb4980d6c1a699081eaefbcedb26f0b4832641257ea5f606bdfab452ba443fb",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2227,6 +2227,10 @@
           "path": "docs/experiments/E73-treatment-0-8-1-report.md"
         },
         {
+          "hash": "11cbc8e322e48002c3c54dd2486dcb88bf0b63dd1f356e24f63a36163c7ad201",
+          "path": "docs/experiments/E74-semantic-face-478-report.md"
+        },
+        {
           "hash": "ebac32cda7b41c6ec7d08429f49749290cd0f1789ce7b8206b19330319e3810c",
           "path": "docs/experiments/G7_FULL_sheet.png"
         },
@@ -2235,7 +2239,7 @@
           "path": "docs/experiments/G7_ZOOM_sheet.png"
         },
         {
-          "hash": "bdd4dd7936c54647e465ef5cb6b73f7b6f13b388b2732f24defb32b9238797bc",
+          "hash": "ba11327b6d8429ab824ccb167f4f5c2c08fa7e1236f2a500d3f39e0f227d2133",
           "path": "docs/experiments/README.md"
         },
         {
@@ -2394,23 +2398,23 @@
           "sequences": []
         },
         {
-          "hash": "94f01d352480ace91e2adcf050a792999ba996d710f09608a7efbe3b13bb1df5",
+          "hash": "d8a4c0844cfa391177169934900226498642e721d4d465e9bef7ee6b399baf7f",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "3f3194ebb7409152fb09dd7178b4f028fed1b3de0d6d044af4fef592d4e59d31",
+          "hash": "2fa932e1020cc2ba5ae4d1cd63c09cb362108b292bd444eb9edb23a3a20a4fda",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "ba558bb0ef6c9304addba876045b8b0c739880ded178e2cb36f8958b7a001403",
+          "hash": "8d461cc7dd69e4678544926139d06523e33f444b3aa2a325ad625ca9202f7b58",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "e67e5d91c8460e88cdd1f82203f55facefeb41d56c8d7cb3cc547f38b19f0836",
+          "hash": "5a28042ab75d3b879db723fc34537a26291e9d59fc444e41d5d250f1556ac717",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "ca66a69b770f4684a192b04583489b2e6e8d89c64c048d5d00bb9c47f597c465",
+          "hash": "a532c0f27fd77762f382962035bd14d40d8ff2a15d0a6ef27794bdfe13d54a36",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2707,39 +2711,43 @@
           "path": "LICENSE"
         },
         {
+          "hash": "1564dde913d62cb2a0728fcbf55aad6bb02e8d697de97453e59cbd4dc64b80ae",
+          "path": "NOTICE"
+        },
+        {
           "hash": "ff61f5f5e09c2ef7436b1bddec4d7dcf499d774fe411f3aa02aa893896dea8c8",
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "b0c78737f73ab08cc8ecb1c86ac8693f0beadc38ef448557eb8fd22efcb323e7",
+          "hash": "0558d09219ed79f59e555aaf6dece2e6307a44c2af7699004cb2ea7f445128f6",
           "path": "README.es.md"
         },
         {
-          "hash": "24172575f0d1c68fce619125d352a8e9ddaae0ff9b52529eaf674290969eed81",
+          "hash": "1f0f9c5f928a8220192f3355301a4c112d867644eaa42696248eb83333cb8ae3",
           "path": "README.fr.md"
         },
         {
-          "hash": "edeb9fdaa608201d8224d748ab5804cb8cbcab1c12eb8f253be0430899e35970",
+          "hash": "243b2448cebbcea14e5a25e9c6cab6c18129f0aa6ee1fec0e3475905220f0cb5",
           "path": "README.hi.md"
         },
         {
-          "hash": "7c5bd66aebd1d5d1a659360d0424e2687b7315447f0d21bc4a62e6446cf9b0da",
+          "hash": "882374db4fa58d338f052f078d3b3caac9c4eff031b1f746fcf7a66042b6b22a",
           "path": "README.it.md"
         },
         {
-          "hash": "e9dd808da766fb7b6ed26f07aa59ded9da95fdc65570907244f518d5ebe6f4cc",
+          "hash": "6c584322fcc11e842db21eddc210321a060a20536ce24d3883a4e45480ef8ec6",
           "path": "README.ja.md"
         },
         {
-          "hash": "6af0b8af24ee6d39cd39fcf76f5605517a16b617aa7ce163e5693cf2c07b80f7",
+          "hash": "94ab1cad388b554f16f4317aeeb53749bc8d287a8824d21d905a3249840468a5",
           "path": "README.md"
         },
         {
-          "hash": "34e801b352f896ed626d5c392b0889dfc41b4f07632f29252c2f27c8ae6981c9",
+          "hash": "1234ac502eb6faca01ff708420dbc04cc8bf95b4c41ee752e5a5160af687c5fd",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "6266394c18a1735b9ebaa897debb54be912345b4fde909b6900af32196e8a505",
+          "hash": "2b07d04c73e27c6cf50554fb86871599b9f38688fdff0b0dd9017372e1c7676b",
           "path": "README.zh.md"
         },
         {
@@ -2751,7 +2759,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "9e01eebbf1cd21bc160de97964a9c61953c1fcc2b929a2396366a6cc09f98847",
+          "hash": "e693ac5680f39c03f45dcee5f536b2fd29048051ab3a8d9aded6fd95d4a53d9d",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2763,7 +2771,7 @@
           "path": "package.json"
         },
         {
-          "hash": "6d74dead96fee0300206465d45c21a87d5ee0216995fe935f9aa3ccbbf3af48f",
+          "hash": "1f3896c34ffaac8a6f4b319303d74f9b76c0a5b9846a9489de8f87a1f7dbef34",
           "path": "pyproject.toml"
         },
         {
@@ -2911,7 +2919,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "1eb5d88c4c63949d2076a2d418d95b9b9ea00c2256d2e03131aed22f8c48d26b",
+          "hash": "7d7ae6320b9043bce512e1d78a88ccd167c1c3698d5716cbbca80d0105f040d8",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2931,7 +2939,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "7da4360b4abf0817f14897a2a7ab9090f85a17fa4a1d3bf26a61a91eb5319156",
+          "hash": "4f18143417aaee39969785f045e70ecd512502ddb962b083047a41c7a80a9487",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3043,7 +3051,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "c78005789a5f769ba5ea5949ff741ce233e6dc1dcd65277db4873d1905b4e65e",
+          "hash": "85637408634f3f50d92616f0e2feab8f81e355d5d02a85dd9480abbc1cf1ba44",
           "importNames": [
             {
               "form": "import",
@@ -4044,9 +4052,10 @@
             "test_t128_hand_face_rig_and_multi_primitive_order_independence",
             "test_t128_litert_478_bundle_integrity_no_face_and_sdk_conformance",
             "test_t128_semantic_binding_schema_manual_import_retopo_weights_and_uv_keepout",
-            "test_t128_stage1_hygiene_ascii_no_bare_andon_and_pipeline_stack"
+            "test_t128_stage1_hygiene_ascii_no_bare_andon_and_pipeline_stack",
+            "test_t128_wheel_py_modules_and_apache_notice"
           ],
-          "hash": "39491e9c134e6546272fe3714d9ceb880c305cff53ffd1c6a768d9b13aafb97a",
+          "hash": "11176c7f90e35c03f7743f474869f8daaafa63e5fa17958ebce1eaf3c6446c80",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_landmarks_478.py",
@@ -4064,9 +4073,10 @@
           "exports": [
             "test_t129_face_muscle_rig_hygiene_ascii_and_no_banned_words",
             "test_t129_stage2_tier1_double_wall_preflight_clauses_f1_to_f5_and_refusals",
-            "test_t129_stage4_tier2_anatomical_32_correctives_and_watertight_oral_pocket"
+            "test_t129_stage4_tier2_anatomical_32_correctives_and_watertight_oral_pocket",
+            "test_t129_tier3_arkit_60_normal_deltas_closeups_and_f6_self_intersection_refusal"
           ],
-          "hash": "35b9ea4e381ddaded85461b4426f71c2b2f4a96be4228bfbfdfaa5214db88373",
+          "hash": "b03b912e1674f5541a36462112c0aad52e26b33377eee6a38bb7e936be5bb452",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_muscle_rig.py",
@@ -4095,25 +4105,28 @@
         {
           "exports": [
             "test_t130_monster_armor_prop_bindings_and_semantic_adaptive_retopo",
+            "test_t130_robot_mechanism_articulation_and_prop_mount_contact",
             "test_t130_semantic_asset_adapters_hygiene_ascii_and_no_banned_words"
           ],
-          "hash": "d51911717501f5b4c69dbce95f92f2c75b82f7cbccaf9b6605bd79d85cdbeac4",
+          "hash": "04ff8cc619388f9d66fbc3a0312e23c104da2094f6eb07e26ea2c8a89a616662",
           "importsFiles": [
             "tools/hand_face_rig.py",
             "tools/semantic_asset_adapters.py",
             "tools/semantic_binding.py"
           ],
           "path": "tests/test_t130_multi_asset_semantic_meshing.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
+            "test_t131_captured_performance_cli_neutral_subtraction_and_craniofacial_retarget",
             "test_t131_face_mocap_bake_hygiene_ascii_and_no_banned_words",
             "test_t131_five_region_1euro_cuts_stationary_jitter_while_preserving_fast_blink_peak",
-            "test_t131_jali_bilabial_pbm_closure_distinct_character_profiles_and_pmbank_roundtrip",
+            "test_t131_jali_order_invariance_3d_stomion_closure_correctives_and_pmbank_roundtrip",
             "test_t131_monocular_compensators_glare_gating_optional_yaw_and_antagonism"
           ],
-          "hash": "cbb2087944e182106ff5e1f9e3e239a435cf203505673ea12a6d5342ab724415",
+          "hash": "e78fdce5a9c7a5aa1aad0d6e11c04d392de4eb636779a82c157868ba675b5478",
           "importOrder": [
             "tools/face_mocap_bake.py",
             "tools/face_muscle_rig.py",
@@ -8786,39 +8799,39 @@
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2966
+              "line": 3064
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2968
+              "line": 3066
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2980
+              "line": 3078
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3281
+              "line": 3379
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3285
+              "line": 3383
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3287
+              "line": 3385
             },
             {
               "kind": "raise",
-              "line": 3301
+              "line": 3399
             }
           ],
-          "hash": "672ea2daac241a4486c5034af10ad54021f8132f63a2f6a99aa33c405339cb99",
+          "hash": "a92efd299cbde8b06b8dd80cd5af974b5fcb46953ac70f3e29f75de1e42cde19",
           "importOrder": [
             "tools/rigid_armor_weights.py",
             "tools/face_muscle_rig.py"
@@ -11524,6 +11537,7 @@
             "project_world_to_ortho_px",
             "register_character_face_478",
             "render_orthographic_head_view",
+            "render_sdk_conformance_sheet",
             "resolve_default_task_path",
             "solve_weighted_procrustes_head_pose"
           ],
@@ -11544,16 +11558,11 @@
               "line": 488
             },
             {
-              "in": "register_character_face_478",
-              "kind": "except",
-              "line": 1361
-            },
-            {
               "kind": "raise",
-              "line": 1472
+              "line": 1624
             }
           ],
-          "hash": "fe5164be29c00073ea38c01b5287ac9cf340b01658824ea8c339d65019eee8d6",
+          "hash": "a48964d7223ae2486fb3ea2edf3242bf6906373f9e506006085105799ef5de31",
           "importOrder": [
             "tools/hero_face_detail.py",
             "tools/charter_preflight.py",
@@ -11572,14 +11581,20 @@
             "apply_monocular_compensators",
             "bake_gltf_facial_animation",
             "build_arg_parser",
-            "compute_pairwise_trajectory_correlation",
+            "compute_piecewise_lip_path_ratio",
+            "compute_trajectory_pearson_r",
+            "convert_captured_frames_to_rig_tracks",
             "enforce_muscular_antagonism",
             "eval_k8_fourier_17",
+            "extract_capture_tracks_from_media",
+            "extract_craniofacial_metrics",
             "filter_1euro_series",
             "filter_multichannel_tracks",
             "fit_k8_fourier_17",
             "main",
+            "measure_baked_glb_stomion_aperture_m",
             "pack_face_pmbank_v1",
+            "populate_quadratic_correctives",
             "synthesize_jali_coarticulated_speech",
             "unpack_face_pmbank_v1"
           ],
@@ -11591,11 +11606,17 @@
             },
             {
               "kind": "raise",
-              "line": 786
+              "line": 1364
             }
           ],
-          "hash": "29210351859312c81835fa00864b02ce1847f36d94fa37a1983142cfd68a5f8a",
+          "hash": "4d1471230b084493197a279bc126e485b1aaac9a778b7a6964f0fc932726a90a",
+          "importOrder": [
+            "tools/face_muscle_rig.py",
+            "tools/hand_face_rig.py",
+            "tools/face_landmarks_478.py"
+          ],
           "importsFiles": [
+            "tools/face_landmarks_478.py",
             "tools/face_muscle_rig.py",
             "tools/hand_face_rig.py"
           ],
@@ -11614,6 +11635,7 @@
             "evaluate_geodesic_wendland_field",
             "main",
             "render_face_rig_proof_sheet",
+            "render_fullsize_expression_frames",
             "wendland_c2"
           ],
           "failurePaths": [
@@ -11624,10 +11646,10 @@
             },
             {
               "kind": "raise",
-              "line": 2189
+              "line": 2645
             }
           ],
-          "hash": "67e4c095677d6813611705b1ef6cf6fbb698853e77261532e4d99f25e7bbfa74",
+          "hash": "8f69b7dc44f46373f662ab3f01f312f1b0914755e2a6a5c05056556e2d7234d0",
           "importOrder": [
             "tools/face_landmarks_478.py",
             "tools/hand_face_rig.py",
@@ -15730,9 +15752,13 @@
           "exports": [
             "bind_monster_arachnid",
             "bind_prop_weapon",
+            "bind_robot_mechanism",
             "bind_robot_or_rigid_armor",
             "build_arg_parser",
+            "build_synthetic_robot_mechanism_glb",
+            "exercise_multi_asset_articulation_and_mount",
             "main",
+            "render_multi_asset_action_and_mount_sheet",
             "render_multi_asset_binding_sheet",
             "semantic_adaptive_simplify"
           ],
@@ -15740,22 +15766,26 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 33
+              "line": 34
             },
             {
               "kind": "raise",
-              "line": 677
+              "line": 1467
             }
           ],
-          "hash": "b1954d2f6515b04642ff8ac9504c8b33920402a38d0563dbf065d2e6f739a696",
+          "hash": "866aea49b9c6ffbd29d8f48622ca3fe1aa00970d94be05d942787adf6849f16a",
           "importOrder": [
             "tools/charter_preflight.py",
             "tools/semantic_binding.py",
-            "tools/face_landmarks_478.py"
+            "tools/hand_face_rig.py",
+            "tools/face_landmarks_478.py",
+            "tools/face_muscle_rig.py"
           ],
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_landmarks_478.py",
+            "tools/face_muscle_rig.py",
+            "tools/hand_face_rig.py",
             "tools/semantic_binding.py"
           ],
           "path": "tools/semantic_asset_adapters.py"
@@ -15788,14 +15818,14 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 84
+              "line": 85
             },
             {
               "kind": "raise",
-              "line": 1113
+              "line": 1114
             }
           ],
-          "hash": "3a7e41a76ae686517658bfbf9b27cc1205184640c3a0cfd099f1bbc4bc1004c3",
+          "hash": "4a8e8da2e2db1e7769ee400439743dd0adf629296831fe1d2316cabc1b3670fd",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/hand_face_rig.py"
@@ -17158,11 +17188,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 167,
+          "reads": 172,
           "where": [
             "caller"
           ],
-          "writes": 508
+          "writes": 509
         },
         {
           "reads": 2,
@@ -17258,8 +17288,8 @@
           "writes": 0
         }
       ],
-      "outsideReads": 189,
-      "outsideWrites": 513,
+      "outsideReads": 194,
+      "outsideWrites": 514,
       "role": "code",
       "testRunners": [
         "pytest"
@@ -18500,8 +18530,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "fd7b708b311be6be6676574dfedd743dbb8a5666",
-    "tracked": 996
+    "commit": "ac7be21324f3b161a9fa8d02fa2fd00229b6404b",
+    "tracked": 998
   },
   "landings": [
     {
@@ -18636,6 +18666,12 @@
           "by": "pyproject.toml",
           "call": "configuration",
           "confidence": "config"
+        },
+        {
+          "by": "tests/test_t128_semantic_binding_and_478.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "LICENSE",
@@ -18644,8 +18680,30 @@
     {
       "readers": [
         {
+          "by": "pyproject.toml",
+          "call": "configuration",
+          "confidence": "config"
+        },
+        {
+          "by": "tests/test_t128_semantic_binding_and_478.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "NOTICE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": ".github/workflows/ci.yml",
           "confidence": "config"
+        },
+        {
+          "by": "docs/experiments/E74-semantic-face-478-report.md",
+          "call": "--manifest",
+          "confidence": "text"
         }
       ],
       "target": "PIPELINE_STACK.json",
@@ -24859,6 +24917,17 @@
     {
       "readers": [
         {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E74-semantic-face-478-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "docs/index/conventions.json",
           "call": "literal",
           "confidence": "text"
@@ -26275,6 +26344,28 @@
         }
       ],
       "target": "tests/test_t12_mesh_stats.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/instrument-census.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tests/test_t130_multi_asset_semantic_meshing.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/instrument-census.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tests/test_t131_face_mocap_jali_and_pmbank.py",
       "writers": []
     },
     {

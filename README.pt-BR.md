@@ -351,8 +351,8 @@ todas as seis ainda podem ser lidas ao lado do que as substituiu.
 não é um arquivo — qualquer pessoa pode executar essas ferramentas e observar que elas falham da mesma maneira.
 - **Um resultado negativo é um sucesso total**, relatado e encerrado, em vez de ajustado para um
 número.
-- **Os testes acompanham o commit que toca o código** — 1588 aprovados em duas etapas, com
-CI com restrições de caminho nos 1531 herméticos.
+- **Os testes acompanham o commit que toca o código** — 1592 aprovados em duas etapas, com
+CI com restrições de caminho nos 1535 herméticos.
 - **O registro é pesquisável.** Um SQLite + FTS5 índice em todo o histórico, verificado em
 quatro etapas. Ele encontrou uma contagem de decisões que o texto havia errado em três locais, contando
 o próprio registro.
@@ -461,8 +461,8 @@ caminho explícito `-Python` / `--trellis-repo`).
 
 O CI executa o subconjunto hermético do conjunto em **ubuntu-latest / Python 3.12** com
 instalações fixas (`.github/workflows/ci.yml`); a camada de artefatos precisa das árvores registradas em `E:\AI\training`, que não estão no git, portanto, o CI as exclui por design.
-Localmente, `python -m pytest` executa todos os **1588** testes e `python -m pytest -m "not artifacts"`
-executa os **1531** que o CI reproduz.
+Localmente, `python -m pytest` executa todos os **1592** testes e `python -m pytest -m "not artifacts"`
+executa os **1535** que o CI reproduz.
 
 ---
 

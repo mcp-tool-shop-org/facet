@@ -52,6 +52,7 @@ SUBJECT_FAMILIES = (
     "humanoid",
     "monster",
     "robot_armor",
+    "robot_mechanism",
     "prop",
     "vehicle_architecture",
 )

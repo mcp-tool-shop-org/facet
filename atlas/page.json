@@ -22,9 +22,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 9,
+      "added": 2,
       "assigned": 0,
-      "changed": 21,
+      "changed": 30,
       "moved": 0,
       "parts": 5,
       "removed": 0,
@@ -33,26 +33,27 @@
     "items": [
       {
         "kind": "landing",
-        "sentence": "tools/charter_preflight.py is now also read by tests/test_t128_semantic_binding_and_478.py.",
+        "sentence": "LICENSE is now also read by tests/test_t128_semantic_binding_and_478.py.",
         "subjects": [
-          "tools/charter_preflight.py",
+          "LICENSE",
           "tests/test_t128_semantic_binding_and_478.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tools/face_landmarks_478.py is now read by tests/test_t128_semantic_binding_and_478.py.",
+        "sentence": "NOTICE is now read by pyproject.toml and tests/test_t128_semantic_binding_and_478.py.",
         "subjects": [
-          "tools/face_landmarks_478.py",
+          "NOTICE",
+          "pyproject.toml",
           "tests/test_t128_semantic_binding_and_478.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "tools/hand_face_rig.py is now read by tests/test_t128_semantic_binding_and_478.py.",
+        "sentence": "PIPELINE_STACK.json is now also read by docs/experiments/E74-semantic-face-478-report.md.",
         "subjects": [
-          "tools/hand_face_rig.py",
-          "tests/test_t128_semantic_binding_and_478.py"
+          "PIPELINE_STACK.json",
+          "docs/experiments/E74-semantic-face-478-report.md"
         ]
       },
       {
@@ -62,13 +63,13 @@
       },
       {
         "kind": "counts",
-        "sentence": "9 files added and 21 changed content, across 5 parts.",
+        "sentence": "2 files added and 30 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "75371b1443c9e00f8fcb5137763c06a3a5fcec52",
-      "generatedAt": "2026-12-25T07:26:22.746Z"
+      "commit": "fd7b708b311be6be6676574dfedd743dbb8a5666",
+      "generatedAt": "2026-12-25T13:54:24.316Z"
     },
     "unchanged": false
   },
@@ -151,12 +152,12 @@
   ],
   "changesTogetherNote": [
     "Confidence is low: fewer than 25 source files reach 10 revisions in the window.",
-    "Window: 180 days; a pair counts from 3 shared commits, since 12 source files reach 10 revisions; the floor rises to 10 when 25 do."
+    "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "fd7b708b311be6be6676574dfedd743dbb8a5666",
+  "commit": "ac7be21324f3b161a9fa8d02fa2fd00229b6404b",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (504 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (505 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -455,12 +456,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-25T13:54:24.316Z",
+  "generatedAt": "2026-12-25T17:13:05.787Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "103 writes and 54 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "512 writes and 168 reads go to a path their caller passes, not to this repository.",
+    "513 writes and 173 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."

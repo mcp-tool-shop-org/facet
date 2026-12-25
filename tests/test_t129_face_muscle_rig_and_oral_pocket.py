@@ -477,3 +477,100 @@ def test_t129_stage4_tier2_anatomical_32_correctives_and_watertight_oral_pocket(
     cert_t2 = cp.run_preflight(out_t2, "hero_face_hands", skip_mesh_integrity=True, check_face_rig=True)
     assert cert_t2["face_rig"]["ok"] is True
     assert cert_t2["face_rig"]["morph_target_count"] == 32
+    assert sum(cert_t2["face_rig"]["clause_f6_self_intersection"].values()) == 0
+
+
+def test_t129_tier3_arkit_60_normal_deltas_closeups_and_f6_self_intersection_refusal(tmp_path: Path) -> None:
+    in_glb, bdoc = _build_double_wall_hero_glb(tmp_path / "hero_t3.glb", double_wall=True)
+    out_t3 = tmp_path / "hero_t3_arkit60.glb"
+
+    rec_t3 = fmr.compile_face_muscle_rig(
+        in_glb,
+        out_glb_path=out_t3,
+        binding_doc=bdoc,
+        face_tier="tier3_arkit_60",
+        eye_rig_mode="split_spheres",
+        carve_oral_pocket=True,
+        sparse_morphs=True,
+        split_head_mesh=True,
+    )
+    assert rec_t3["morph_target_count"] == 60
+    assert sum(rec_t3["self_intersection_audit"].values()) == 0
+
+    # Verify NORMAL morph target deltas are emitted alongside POSITION on hero_head_mesh
+    doc_t3, bin_t3, _ = hfr.read_glb(out_t3)
+    hm_idx = [i for i, m in enumerate(doc_t3["meshes"]) if m.get("name") == "hero_head_mesh"][0]
+    head_prim = doc_t3["meshes"][hm_idx]["primitives"][0]
+    assert len(head_prim["targets"]) == 60
+    assert "POSITION" in head_prim["targets"][0] and "NORMAL" in head_prim["targets"][0]
+    tn_list = doc_t3["meshes"][hm_idx]["extras"]["targetNames"]
+    n_delta_open = hfr.read_accessor(doc_t3, bin_t3, head_prim["targets"][tn_list.index("jaw_open")]["NORMAL"])
+    assert float(np.max(np.linalg.norm(n_delta_open, axis=1))) > 1e-3
+
+    # Verify native 1:1 closeup rendering helper produces 4 distinct frames
+    closeups = fmr.render_fullsize_expression_frames(out_t3, tmp_path / "closeups", resolution=256)
+    assert len(closeups) == 4 and all(p.is_file() for p in closeups)
+
+    cert_t3 = cp.run_preflight(out_t3, "hero_face_hands", skip_mesh_integrity=True, check_face_rig=True)
+    assert cert_t3["face_rig"]["ok"] is True
+    assert cert_t3["face_rig"]["morph_target_count"] == 60
+    assert sum(cert_t3["face_rig"]["clause_f6_self_intersection"].values()) == 0
+
+    # Negative Control 4 (Clause F6): Translating eyeball sphere forward through eyelid shell MUST refuse (exit 4)!
+    doc_bad_f6, bin_bad_f6, _ = hfr.read_glb(out_t3)
+    for nd in doc_bad_f6["nodes"]:
+        if nd.get("name") == "socket_eye_l":
+            tr = list(nd.get("translation", [0.0, 0.0, 0.0]))
+            tr[2] += 0.015  # push eyeball 15 mm forward straight through eyelid shell (stays < 0.08 m F1 head bbox!)
+            nd["translation"] = tr
+    bad_f6_p = tmp_path / "bad_f6.glb"
+    hfr.write_glb(bad_f6_p, doc_bad_f6, bin_bad_f6)
+    r_f6 = subprocess.run(
+        [
+            sys.executable,
+            "-O",
+            str(TOOLS / "charter_preflight.py"),
+            "--glb",
+            str(bad_f6_p),
+            "--archetype",
+            "hero_face_hands",
+            "--skip-mesh-integrity",
+            "--check-face-rig",
+        ],
+        capture_output=True, text=True, encoding="utf-8", check=False, timeout=60,
+    )
+    assert r_f6.returncode == 4
+    assert "FACE_RIG:F6" in r_f6.stderr
+
+    # Also verify compile_face_muscle_rig itself refuses by default (fail_on_self_intersection=True) on an intersecting eyeball mesh
+    doc_col_in, bin_col_in, _ = hfr.read_glb(out_t3)
+    for em in doc_col_in["meshes"]:
+        if em.get("name") == "eye_l_mesh":
+            p_idx_e = em["primitives"][0]["attributes"]["POSITION"]
+            ev_arr = hfr.read_accessor(doc_col_in, bin_col_in, p_idx_e).copy()
+            ev_arr[:, 2] += 0.015  # shift eyeball mesh straight through eyelid shell
+            em["primitives"][0]["attributes"]["POSITION"] = hfr._append_accessor(
+                doc_col_in, bin_col_in, ev_arr.astype(np.float32), "VEC3", hfr.COMP_FLOAT, target=34962, include_minmax=True
+            )
+    col_in_p = tmp_path / "col_in.glb"
+    hfr.write_glb(col_in_p, doc_col_in, bin_col_in)
+    bdoc_col = json.loads(json.dumps(bdoc))
+    bdoc_col["asset_sha256"] = sb.sha256_file(col_in_p)
+    with pytest.raises(SystemExit) as exc_col:
+        fmr.compile_face_muscle_rig(col_in_p, out_glb_path=tmp_path / "col_out.glb", binding_doc=bdoc_col)
+    assert exc_col.value.code == 4
+
+    # Negative Control 5 (enforce_topology_admission=True): Fused upper/lower stomion on identical triangle refuses!
+    bdoc_fused = json.loads(json.dumps(bdoc))
+    same_pt = bdoc_fused["points"]["mp478_013"]
+    for pid_f in bdoc_fused["curves"]["lip_ring_4_stomion"]["point_ids"]:
+        bdoc_fused["points"][pid_f] = json.loads(json.dumps(same_pt))
+        bdoc_fused["points"][pid_f]["id"] = pid_f
+    with pytest.raises(SystemExit) as exc_adm:
+        fmr.compile_face_muscle_rig(
+            in_glb,
+            out_glb_path=tmp_path / "fused_out.glb",
+            binding_doc=bdoc_fused,
+            enforce_topology_admission=True,
+        )
+    assert exc_adm.value.code == 4

@@ -1,18 +1,18 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit fd7b708 by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit ac7be21 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (504 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (505 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (75371b1)
+## What changed since 2026-12-25 (fd7b708)
 
-- tools/charter_preflight.py is now also read by tests/test_t128_semantic_binding_and_478.py.
-- tools/face_landmarks_478.py is now read by tests/test_t128_semantic_binding_and_478.py.
-- tools/hand_face_rig.py is now read by tests/test_t128_semantic_binding_and_478.py.
+- LICENSE is now also read by tests/test_t128_semantic_binding_and_478.py.
+- NOTICE is now read by pyproject.toml and tests/test_t128_semantic_binding_and_478.py.
+- PIPELINE_STACK.json is now also read by docs/experiments/E74-semantic-face-478-report.md.
 - And 3 more new writers and readers of places.
-- 9 files added and 21 changed content, across 5 parts.
+- 2 files added and 30 changed content, across 5 parts.
 
 ## What comes in
 
@@ -64,7 +64,7 @@ Mapped at 2026-12-25 from commit fd7b708 by Atlas 1.29.0.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
-Window: 180 days; a pair counts from 3 shared commits, since 12 source files reach 10 revisions; the floor rises to 10 when 25 do.
+Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do.
 
 ## What no test touches
 
@@ -102,7 +102,7 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
 - 103 writes and 54 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 512 writes and 168 reads go to a path their caller passes, not to this repository.
+- 513 writes and 173 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
