@@ -73,6 +73,11 @@ def load_font(candidates, size, override=None):
                 return ImageFont.truetype(path, size)
             except OSError:
                 continue
+    print(
+        "[warn] no TrueType font found in candidates; falling back to Pillow's default "
+        "bitmap font (pass --font-bold / --font-reg to override)",
+        file=sys.stderr,
+    )
     try:
         return ImageFont.load_default(size=size)
     except TypeError:
@@ -88,11 +93,32 @@ def cut(root, rel, yaw):
     when geometry already answered the question.
     """
     root_real = os.path.realpath(root)
+    if not os.path.isdir(root_real):
+        raise SystemExit(
+            "ANDON: export root directory not found: %s — the E04/E08/E12/E14 export "
+            "trees are external non-git artifacts; pass --root <training-dir> pointing "
+            "to them." % root_real
+        )
     d = os.path.realpath(os.path.join(root_real, rel, "views", yaw))
     if os.path.commonpath([root_real, d]) != root_real:
         raise SystemExit("ANDON: subject path %s escapes --root %s" % (rel, root))
-    asset = Image.open(os.path.join(d, "asset.png")).convert("RGB")
-    sil = np.array(Image.open(os.path.join(d, "silhouette.png")).convert("L"))
+    if not os.path.isdir(d):
+        raise SystemExit(
+            "ANDON: subject export directory not found: %s — the E04/E08/E12/E14 export "
+            "trees are external non-git artifacts; pass --root <training-dir> pointing "
+            "to them." % d
+        )
+    asset_path = os.path.join(d, "asset.png")
+    sil_path = os.path.join(d, "silhouette.png")
+    for p in (asset_path, sil_path):
+        if not os.path.isfile(p):
+            raise SystemExit(
+                "ANDON: missing export file %s — the E04/E08/E12/E14 export trees are "
+                "external non-git artifacts; pass --root <training-dir> pointing to "
+                "them." % p
+            )
+    asset = Image.open(asset_path).convert("RGB")
+    sil = np.array(Image.open(sil_path).convert("L"))
     if sil.shape[:2] != (asset.height, asset.width):
         raise SystemExit("ANDON: silhouette %s does not match asset %s at %s"
                          % (sil.shape[:2], (asset.height, asset.width), d))
@@ -167,10 +193,19 @@ def main():
         font_bold=args.font_bold,
         font_reg=args.font_reg,
     )
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)) or ".", exist_ok=True)
-    img.convert("RGB").save(args.out)
+    out_path = os.path.abspath(args.out)
+    if os.path.isdir(out_path):
+        raise SystemExit(
+            "ANDON: --out %s is a directory; pass an image file path (e.g. .png)."
+            % args.out
+        )
+    try:
+        os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+        img.convert("RGB").save(out_path)
+    except (OSError, ValueError) as exc:
+        raise SystemExit("ANDON: could not save output image to %s: %s" % (args.out, exc))
 
-    with open(args.out, "rb") as fh:
+    with open(out_path, "rb") as fh:
         sha = hashlib.sha256(fh.read()).hexdigest()[:16]
     print("wrote %s  %dx%d  sha256:%s" % (args.out, img.width, img.height, sha))
     print(json.dumps(prov, indent=2))

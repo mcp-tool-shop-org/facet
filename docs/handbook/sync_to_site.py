@@ -46,7 +46,7 @@ SYNCED = {
     ),
     "subjects": (
         "The subjects",
-        "Four subject classes through the route — character, galleon, dragon, longsword — with their numbers and, crucially, their denominators.",
+        "Five subjects across four classes through the route — character (W3 and A1), galleon, dragon, longsword — with their numbers and, crucially, their denominators.",
         2,
     ),
     "profiles": (
@@ -97,28 +97,42 @@ def esc(s):
 
 def render(name):
     title, desc, order = SYNCED[name]
-    with io.open(os.path.join(SRC, name + ".md"), encoding="utf-8") as fh:
-        body = fh.read().replace("\r\n", "\n")
+    src_path = os.path.join(SRC, name + ".md")
+    if not os.path.isfile(src_path):
+        raise SystemExit(
+            "ANDON: missing handbook source %s for SYNCED[%r] (expected under %s)"
+            % (src_path, name, SRC)
+        )
+    with io.open(src_path, encoding="utf-8") as fh:
+        raw_body = fh.read().replace("\r\n", "\n")
 
     # Starlight renders the frontmatter title as the page h1, so drop the source's
     # own leading h1 rather than shipping two.
-    body = re.sub(r"\A#\s+[^\n]*\n+", "", body)
+    h1_match = re.match(r"\A#\s+[^\n]*\n+", raw_body)
+    line_offset = h1_match.group(0).count("\n") if h1_match else 0
+    body = raw_body[h1_match.end():] if h1_match else raw_body
 
     rules = rewrites_for(name)
     # Scan the SOURCE for repo-relative links no rule handles, before rewriting —
     # scanning afterwards would flag the rules' own output (`../profiles/`), which is
     # the "guard that fires on a correct input" this repo has already paid for once.
-    stray = [
-        m.group(0)
-        for m in re.finditer(r"\]\([^)#][^)]*\)", body)
-        if not m.group(0).startswith("](http")
-        and not any(pat.match(m.group(0)) for pat, _ in rules)
-    ]
+    stray = []
+    for m in re.finditer(r"\]\(([^)#][^)]*)\)", body):
+        link = m.group(0)
+        target = m.group(1)
+        if target.startswith(("http://", "https://", "mailto:", "data:")):
+            continue
+        if any(pat.match(link) for pat, _ in rules):
+            continue
+        line_no = line_offset + body.count("\n", 0, m.start()) + 1
+        stray.append((line_no, link))
     if stray:
+        first = ", ".join("handbook/%s.md:%d %s" % (name, ln, lk) for ln, lk in stray[:3])
         raise SystemExit(
-            "ANDON: %s.md carries %d link(s) with no rewrite rule — the site copy "
-            "would ship dead links. First three: %s"
-            % (name, len(stray), stray[:3])
+            "ANDON: %s.md carries %d relative link(s) with no rewrite rule — the site copy "
+            "would ship dead links. Add a rule in REWRITES / rewrites_for() in "
+            "docs/handbook/sync_to_site.py (or fix the target if it is a typo). First %d: %s"
+            % (name, len(stray), min(3, len(stray)), first)
         )
 
     for pat, rep in rules:

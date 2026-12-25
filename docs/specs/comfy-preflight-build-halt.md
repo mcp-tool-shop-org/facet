@@ -33,7 +33,7 @@ Both conditions checked at this seat:
 words: *ask; do not run it.*
 
 Nothing was scaffolded into an unpushed directory — the dispatch forbids it and
-[repo-first.md](../../../.claude/rules/repo-first.md) makes it a hard gate.
+`.claude/rules/repo-first.md` (studio rule, external to this repo) makes it a hard gate.
 
 ## 2. The fixture resource, ENUMERATED before anything is commissioned
 
