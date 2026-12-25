@@ -1296,6 +1296,45 @@ def record_claims() -> dict:
 # main
 # ---------------------------------------------------------------------------
 
+def _run_self_check(as_json=False):
+    """Read-only index health diagnostic without starting stdio."""
+    db = _db_path()
+    h = health(db)
+    report = {
+        "tool": "facet-mcp",
+        "version": SERVER_VERSION,
+        "db": db,
+        "certificate": cert_path(db),
+        "state": h["state"],
+        "serving": bool(h["serving"]),
+        "ok": h["state"] == "SERVING",
+        "health": h,
+    }
+    if as_json:
+        print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
+    else:
+        print("facet-mcp %s" % SERVER_VERSION)
+        print("state: %s" % h["state"])
+        print("serving: %s" % ("true" if h["serving"] else "false"))
+        print("db: %s" % db)
+        print("certificate: %s" % cert_path(db))
+        if h.get("staleness") and h["staleness"].get("banner"):
+            print("staleness: %s" % h["staleness"]["banner"])
+        if h.get("error"):
+            err = h["error"]
+            print("error_code: %s" % err.get("code"))
+            print("message: %s" % err.get("message"))
+            print("hint: %s" % err.get("hint"))
+    if not h["serving"]:
+        err = h.get("error") or {}
+        sys.stderr.write(
+            "ANDON: facet-mcp self-check refused (%s: %s)\n"
+            % (err.get("code", "REFUSING"), err.get("message", "index refusing"))
+        )
+        return facet_index.EXIT_REFUSED
+    return facet_index.EXIT_OK
+
+
 def _print_tools():
     """The surface, printable without a client. ASCII on every print path."""
     print("facet record-index MCP - %d tools (spec docs/specs/index-mcp-spec.md)"
@@ -1333,6 +1372,12 @@ def _main(argv=None):
     ap.add_argument("--db", default=None,
                     help="the derived index to serve (default %s, or $%s)"
                          % (facet_index.DB_REL, DB_ENV))
+    ap.add_argument("--version", action="store_true",
+                    help="print server version and exit")
+    ap.add_argument("--self-check", action="store_true",
+                    help="run read-only health check without starting stdio")
+    ap.add_argument("--json", action="store_true",
+                    help="format --self-check output as JSON")
     ap.add_argument("--print-tools", action="store_true",
                     help="print the tool surface and exit; no server, no client")
     # NOT A BYPASS, and T21 pins that it is not: this flag reaches exactly one
@@ -1345,6 +1390,11 @@ def _main(argv=None):
     args = ap.parse_args(argv)
     if args.db:
         os.environ[DB_ENV] = os.path.abspath(args.db)
+    if args.version:
+        print("facet-mcp %s" % SERVER_VERSION)
+        return facet_index.EXIT_OK
+    if args.self_check:
+        return _run_self_check(as_json=args.json)
     if args.print_tools:
         return _print_tools()
     srv.run("stdio")

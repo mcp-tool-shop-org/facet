@@ -19,10 +19,12 @@ from __future__ import annotations
 import argparse
 from datetime import date, datetime, timezone
 import hashlib
+import importlib.metadata
 import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 from typing import Any
@@ -85,9 +87,18 @@ REQUIRED_TOP_KEYS = (
 VALID_ISOLATIONS = ("in_process", "os_subprocess_only", "blocked", "eval_candidate")
 
 
-def _andon(msg: str) -> None:
+class _AndonExit(SystemExit):
+    """SystemExit(4) carrying refusal text and optional env drift details."""
+
+    def __init__(self, msg: str, *, env_drift: list[dict[str, Any]] | None = None) -> None:
+        super().__init__(4)
+        self.andon_message = msg
+        self.env_drift = list(env_drift or [])
+
+
+def _andon(msg: str, *, env_drift: list[dict[str, Any]] | None = None) -> None:
     sys.stderr.write(f"ANDON: {msg}\n")
-    raise SystemExit(4)
+    raise _AndonExit(msg, env_drift=env_drift)
 
 
 def _sha256_file(path: Path) -> str:
@@ -160,12 +171,41 @@ def _has_gpl_marker(spdx: str, flags: list[str]) -> bool:
     return any("gpl" in str(fl).lower() for fl in flags)
 
 
+def _probe_git_head(repo_dir: Path, timeout: int = 15) -> tuple[str | None, str | None]:
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            stdin=subprocess.DEVNULL,
+            timeout=timeout,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return None, str(exc)
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout).strip() or f"exit {proc.returncode}"
+        return None, err
+    return proc.stdout.strip(), None
+
+
+def _normalize_pin_version(pin: str) -> str:
+    s = pin.strip()
+    if s.startswith("=="):
+        return s[2:].strip()
+    return s
+
+
 def validate_manifest(
     doc: dict[str, Any],
     *,
     as_of: date | None = None,
     verify_disk: bool = False,
     verify_hashes: bool = False,
+    check_env: bool = False,
+    strict_env: bool = False,
 ) -> dict[str, Any]:
     """Audit a parsed PIPELINE_STACK manifest dictionary; halts via exit 4 on policy breach."""
     if not isinstance(doc, dict):
@@ -503,6 +543,135 @@ def validate_manifest(
                     f"restore the dependabot config or update local_root/config_path"
                 )
 
+    for idx, tc in enumerate(toolchains):
+        _require_dict(tc, f"toolchains[{idx}]")
+        raw_name = tc.get("name")
+        if not isinstance(raw_name, str) or not raw_name.strip():
+            _andon(
+                f"toolchains[{idx}] missing non-empty string 'name'; "
+                f"set a non-empty string name for every toolchain entry"
+            )
+        tname = raw_name.strip()
+        raw_pin = tc.get("version_pin")
+        if not isinstance(raw_pin, str) or not raw_pin.strip():
+            _andon(
+                f"toolchains[{tname}] missing non-empty string 'version_pin'; "
+                f"pin an explicit version_pin string"
+            )
+        if "python_package" in tc and tc["python_package"] is not None:
+            if not isinstance(tc["python_package"], str) or not tc["python_package"].strip():
+                _andon(
+                    f"toolchains[{tname}].python_package must be a non-empty string; "
+                    f"fix or remove python_package"
+                )
+        if tc.get("spdx") is not None:
+            tc_spdx = str(tc["spdx"]).strip()
+            tc_status = str(tc.get("status", "active"))
+            tc_iso = str(tc.get("isolation", "os_subprocess_only"))
+            if tc_status != "blocked" and tc_iso != "blocked":
+                _check_active_spdx(
+                    f"toolchains[{tname}].spdx",
+                    tc_spdx,
+                    bool(tc.get("commercial_ok", True)),
+                )
+        if tc.get("re_audit_due"):
+            _check_reaudit(f"toolchains[{tname}]", str(tc["re_audit_due"]))
+
+    env_drift: list[dict[str, Any]] = []
+    if check_env or strict_env:
+        for repo in research_repos:
+            rid = str(repo.get("id", "<unnamed>"))
+            isolation = str(repo.get("isolation", ""))
+            if isolation == "blocked":
+                continue
+            local_repo = repo.get("local_repo")
+            expected_sha = str(repo.get("head_sha", "")).strip()
+            if local_repo and Path(str(local_repo)).is_dir() and expected_sha:
+                rp = Path(str(local_repo))
+                actual_sha, git_err = _probe_git_head(rp)
+                if git_err is not None:
+                    env_drift.append(
+                        {
+                            "kind": "git_head",
+                            "section": "research_repos",
+                            "id": rid,
+                            "local_repo": str(rp),
+                            "expected": expected_sha,
+                            "actual": None,
+                            "status": "unreadable",
+                            "detail": git_err,
+                        }
+                    )
+                    warnings.append(
+                        f"env_drift: research_repos[{rid}] git HEAD unreadable at {rp}: {git_err}"
+                    )
+                elif actual_sha != expected_sha:
+                    env_drift.append(
+                        {
+                            "kind": "git_head",
+                            "section": "research_repos",
+                            "id": rid,
+                            "local_repo": str(rp),
+                            "expected": expected_sha,
+                            "actual": actual_sha,
+                            "status": "drifted",
+                        }
+                    )
+                    warnings.append(
+                        f"env_drift: research_repos[{rid}] HEAD {actual_sha} != pinned {expected_sha}"
+                    )
+
+        for tc in toolchains:
+            tname = str(tc["name"]).strip()
+            pin = str(tc["version_pin"]).strip()
+            norm_pin = _normalize_pin_version(pin)
+            explicit_pkg = tc.get("python_package")
+            pkg_name = str(explicit_pkg).strip() if explicit_pkg else tname
+            try:
+                actual_ver = importlib.metadata.version(pkg_name)
+            except importlib.metadata.PackageNotFoundError:
+                if explicit_pkg:
+                    env_drift.append(
+                        {
+                            "kind": "python_package",
+                            "section": "toolchains",
+                            "id": tname,
+                            "package": pkg_name,
+                            "expected": pin,
+                            "actual": None,
+                            "status": "missing",
+                        }
+                    )
+                    warnings.append(
+                        f"env_drift: toolchains[{tname}] python_package {pkg_name!r} "
+                        f"not installed (pinned {pin})"
+                    )
+                continue
+            if actual_ver != norm_pin:
+                env_drift.append(
+                    {
+                        "kind": "python_package",
+                        "section": "toolchains",
+                        "id": tname,
+                        "package": pkg_name,
+                        "expected": pin,
+                        "actual": actual_ver,
+                        "status": "drifted",
+                    }
+                )
+                warnings.append(
+                    f"env_drift: toolchains[{tname}] package {pkg_name!r} "
+                    f"version {actual_ver} != pinned {pin}"
+                )
+
+    if strict_env and env_drift:
+        ids = ", ".join(str(d.get("id", "<unnamed>")) for d in env_drift[:6])
+        _andon(
+            f"env_drift detected ({len(env_drift)} item(s): {ids}) under --strict-env; "
+            f"align local environment or update manifest pins",
+            env_drift=env_drift,
+        )
+
     return {
         "ok": True,
         "schema_version": doc["schema_version"],
@@ -517,6 +686,7 @@ def validate_manifest(
         "dogfood_findings": len(dogfood_findings),
         "checked_disk_files": checked_disk_files,
         "skipped_no_local_path": skipped_no_local_path,
+        "env_drift": env_drift,
         "warnings": warnings,
     }
 
@@ -542,6 +712,16 @@ def build_arg_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Re-compute SHA-256 digests for pinned files present on disk.",
     )
+    ap.add_argument(
+        "--check-env",
+        action="store_true",
+        help="Check installed python package versions and local git HEAD SHAs against manifest pins.",
+    )
+    ap.add_argument(
+        "--strict-env",
+        action="store_true",
+        help="Refuse with exit 4 ANDON when --check-env detects environment drift.",
+    )
     ap.add_argument("--json", action="store_true", help="Print JSON audit summary to stdout.")
     ap.add_argument("--json-out", default=None, help="Optional path to write JSON audit summary.")
     return ap
@@ -549,27 +729,49 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    mpath = Path(args.manifest)
-    if not mpath.is_file():
-        _andon(f"manifest not found: {mpath}; pass a valid path via --manifest")
     try:
-        doc = json.loads(mpath.read_text(encoding="utf-8"))
-    except Exception as exc:
-        _andon(f"failed to parse {mpath}: {exc}; fix JSON syntax and re-run")
-
-    as_of_date: date | None = None
-    if args.as_of is not None:
+        mpath = Path(args.manifest)
+        if not mpath.is_file():
+            _andon(f"manifest not found: {mpath}; pass a valid path via --manifest")
         try:
-            as_of_date = date.fromisoformat(str(args.as_of))
-        except ValueError:
-            _andon(f"invalid --as-of ISO date: {args.as_of!r} (expected YYYY-MM-DD)")
+            doc = json.loads(mpath.read_text(encoding="utf-8"))
+        except Exception as exc:
+            _andon(f"failed to parse {mpath}: {exc}; fix JSON syntax and re-run")
 
-    summary = validate_manifest(
-        doc,
-        as_of=as_of_date,
-        verify_disk=args.verify_disk,
-        verify_hashes=args.verify_hashes,
-    )
+        as_of_date: date | None = None
+        if args.as_of is not None:
+            try:
+                as_of_date = date.fromisoformat(str(args.as_of))
+            except ValueError:
+                _andon(f"invalid --as-of ISO date: {args.as_of!r} (expected YYYY-MM-DD)")
+
+        summary = validate_manifest(
+            doc,
+            as_of=as_of_date,
+            verify_disk=args.verify_disk,
+            verify_hashes=args.verify_hashes,
+            check_env=args.check_env,
+            strict_env=args.strict_env,
+        )
+    except _AndonExit as exc:
+        if args.json or args.json_out:
+            refusal = {
+                "ok": False,
+                "exit_code": 4,
+                "error": exc.andon_message,
+                "violations": [{"code": "ANDON", "message": exc.andon_message}],
+                "env_drift": exc.env_drift,
+            }
+            payload_text = json.dumps(refusal, indent=2, sort_keys=True) + "\n"
+            if args.json_out:
+                try:
+                    _write_text_atomic(Path(args.json_out), payload_text)
+                except _AndonExit:
+                    pass
+            if args.json:
+                sys.stdout.write(payload_text)
+        raise SystemExit(4) from None
+
     if args.json_out:
         _write_text_atomic(Path(args.json_out), json.dumps(summary, indent=2, sort_keys=True) + "\n")
 
