@@ -1,7 +1,8 @@
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
+
+<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
@@ -140,8 +141,7 @@ it exits **`4` REFUSED**, naming both directories it tried and both markers it l
 *corpus*. Measured on a wheel built from `main` and installed into a clean venv —
 [E24](docs/experiments/E24-ruling.md).
 
-*This block has been corrected twice. It first read `pipx install facet-mcp # or the
-Python package directly`, until v0.3.0's read-back ran a **verb** instead of `--help`.
+*This block has been corrected twice. It first read `pipx install facet-mcp # or the Python package directly`, until v0.3.0's read-back ran a **verb** instead of `--help`.
 It then said the wheel "works only for `q` and `claims`" — **`claims` did not work
 either**, which E24 found by running it. Both corrections are in
 [known-defects.md](docs/known-defects.md) with their measurements.*
@@ -166,8 +166,7 @@ clearing a threshold.
 Shares are of valid texels, and **they are not comparable across subjects** — a ship
 hides most of itself from eye level and an animal hides half. Read each against its own
 pre-registered reach ceiling, against which they land **86–93%**: the difference between
-the rows is geometry, not regression. [Full numbers, with their
-denominators](docs/handbook/subjects.md).
+the rows is geometry, not regression. [Full numbers, with their denominators](docs/handbook/subjects.md).
 
 **A fifth subject is mid-loop, and it is the first built reference-first
 (2026-08-17 → 2026-08-19).** A1, "the archivist", was started from a reference carrying its
@@ -332,8 +331,7 @@ the only question that promotes it, so it stays a candidate with its evidence re
 ## What makes it work
 
 Six findings, each of which cost an experiment and each of which generalises beyond the
-subject that produced it. [The long form, with the
-measurements](docs/findings.md).
+subject that produced it. [The long form, with the measurements](docs/findings.md).
 
 - **Form first, style second.** Reconstructors read surface noise as geometry. A clean
   sculpt-like clay with deliberately exaggerated planes comes back with better topology
@@ -361,8 +359,7 @@ measurements](docs/findings.md).
 
 ## What is not solved
 
-Named and measured, on the front page rather than in a footnote. [All of them, located in
-code](docs/known-defects.md).
+Named and measured, on the front page rather than in a footnote. [All of them, located in code](docs/known-defects.md).
 
 - **Some visible surface maps to atlas space that no bake ever writes**, and renders as the
   image's untouched default black. Blender's baker uses texel-centre sampling, so a triangle

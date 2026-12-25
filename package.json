@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/facet",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "mcpName": "io.github.mcp-tool-shop-org/facet",
   "description": "Four-leg-verified SQLite+FTS5 decision-record MCP (6 tools) and provenance-hashed 3D mesh/UV measurement MCP (8 tools) — zero-prerequisite npx binary launcher for facet.",
   "type": "commonjs",

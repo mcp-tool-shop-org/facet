@@ -2,10 +2,10 @@
  "andon": [],
  "corpus": {
   "files": 454,
-  "id": "5caaa02c9857779eab3b98ec4ba8a7a635a273d9b83a24caa8cc4240d0604fbc",
+  "id": "6d203ad0e01c9b2515413c1aa849fb7ed277e4a09ecb5a9bb8ece1df2bf2aae6",
   "manifest": {
    "CLAUDE.md": "2562a97a5dd8ecc584f38cfc0131d56bfad2fd236efe858a181bc6a5d72411bb",
-   "README.md": "edca589ba152c03d035e4c3cf51d042e677f24a6eb05fd0b4823a0ddbb47bf1c",
+   "README.md": "466b625e201e0c6c6eee074c8d7410aad9cdb735a657a4d8a1c8509326ec7f24",
    "docs/advisor-kickoff.md": "ca83a41296231db8fe9d2ee53bd3bf48180fd2e40b7926f9bd8f3dc4800c516e",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "23301a2cbacd16655cfef7df9c76632c7c92731a5deeb31bb75892f7221136a9",
@@ -474,7 +474,7 @@
  "db": {
   "bytes": 17408000,
   "path": "docs/index/facet.db",
-  "sha256": "fc1f5e80565bcfcfddc0e6aa31c5d1b418f4a2fb014ee833111cf42e6531cde0"
+  "sha256": "8b38db6db9bb85dd31a54d8aeb48a80da77ad915099389b45c92a2a8424698bb"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -486,7 +486,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.12.1",
+ "server_version": "0.12.2",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -709,7 +709,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-25T03:36:24Z",
+ "verified_utc": "2026-12-25T04:51:58Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

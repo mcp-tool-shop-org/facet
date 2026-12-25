@@ -39,7 +39,7 @@ The full suite is 1573 tests. The 57 it deselects are the *artifacts* tier — t
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 
-## Install & Charter Worlds lanes (v0.12.1)
+## Install & Charter Worlds lanes (v0.12.2)
 
 Install the published MCP servers and CLI directly from PyPI or npm:
 

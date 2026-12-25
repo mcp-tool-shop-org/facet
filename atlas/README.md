@@ -1,20 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit a2b324c by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit 441daeb by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (502 files); code in Python (343), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (503 files); code in Python (343), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (ae8ae37)
+## What changed since 2026-12-25 (a2b324c)
 
-- ci's push trigger now also names `PIPELINE_STACK.json`, `docs/handbook/**` and `site/src/content/docs/handbook/**`.
-- ci now also runs docs/handbook/sync_to_site.py, tests/test_t27_packaging_shape.py and tools/pipeline_stack_audit.py.
-- .github/dependabot.yml is now also read by PIPELINE_STACK.json.
-- PIPELINE_STACK.json is now read by .github/workflows/ci.yml.
-- canon/E12-beast-palette.json is now read by profiles/beast.json.
-- And 6 more new writers and readers of places.
-- 5 files added and 51 changed content, across 8 parts.
+Nothing structural changed since 2026-12-25; 1 file added and 23 changed content.
 
 ## What comes in
 

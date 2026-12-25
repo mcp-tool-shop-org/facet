@@ -84,6 +84,10 @@
           "path": ".github/release-notes-v0.12.1.md"
         },
         {
+          "hash": "0df48f9ca8c1003bbc14650fd91593e323ca5085793a1f06e0d0cde1d4550e48",
+          "path": ".github/release-notes-v0.12.2.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -175,7 +179,7 @@
               "line": 29
             }
           ],
-          "hash": "8213b406bd7ab195d06bc61aaeec3ba0ee0f9996163c96e25b6af2d9bdf55908",
+          "hash": "152ce71cbfdc655ae56f243a573e4aab42f894744ea8dcaf942d9be66f304052",
           "importNames": [
             {
               "form": "require",
@@ -2390,11 +2394,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "fc1f5e80565bcfcfddc0e6aa31c5d1b418f4a2fb014ee833111cf42e6531cde0",
+          "hash": "8b38db6db9bb85dd31a54d8aeb48a80da77ad915099389b45c92a2a8424698bb",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "d56884f88bb581c04930147f06e216ad53044a36a3f5d1267e5439488b4ef952",
+          "hash": "8ac4251da695c8d9ddb379f2f4d80cd5c39d15c5a85cc97ebe21f57b8db480cd",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2675,7 +2679,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "7d03e5741c3d2d6d2dfe1465378495269c503cddf13532aa08636ab3c456e6e8",
+          "hash": "2bbeda8fbb3b360ce56009cb72a3f572e31858d99f30bf9645778c258ec4d6e4",
           "path": "CHANGELOG.md"
         },
         {
@@ -2703,35 +2707,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "bc6ea495a974ea60c048ad55b2c25eb50414a820889b1f87272bf87d0cbb2145",
+          "hash": "fcdac4a2d39168f2b4bc4e2626f5723436abdbdebc91966e0c5dd37a896ad8f1",
           "path": "README.es.md"
         },
         {
-          "hash": "4f91497728cc8ddbd3a24ce48001522a66970f0fdfc35332d77748923a006b66",
+          "hash": "585a677b3d4287619f8f1f525460b00d142b41986d4dbdf9b20b92943afb82b2",
           "path": "README.fr.md"
         },
         {
-          "hash": "e511ae19782d137deb4c314ab4c3d4b2a495730174175e8aab451c494e0e3e9f",
+          "hash": "106115962451aa146cc34b30260ae1227b4daf49bf79c191ae65958d45485f0e",
           "path": "README.hi.md"
         },
         {
-          "hash": "06958b5084b1d8b8a7971bcffdacc265245f643ea002de51a3ccb7c353bf439e",
+          "hash": "89c9cb8f52e6f3600259898dd4963607f55c68aa3410cbc5cd4856be847b2288",
           "path": "README.it.md"
         },
         {
-          "hash": "f103777a3adfce2306df401986890b22385a796018fbab081317642bdc183318",
+          "hash": "5b94be6ba46252b6cefbd15eea83459d2efd4789edb4c9ec3fed27d043f5a3d4",
           "path": "README.ja.md"
         },
         {
-          "hash": "edca589ba152c03d035e4c3cf51d042e677f24a6eb05fd0b4823a0ddbb47bf1c",
+          "hash": "466b625e201e0c6c6eee074c8d7410aad9cdb735a657a4d8a1c8509326ec7f24",
           "path": "README.md"
         },
         {
-          "hash": "3305af263fa3e4244cfd7b45411a360709a42d3f347d3248f0a31504ef4950ee",
+          "hash": "b7d713ad50aced41a174925a813d4444c3393318417b0a4454cbf1cd2fb4d6e8",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "3d28c693940d0b37f0ef725d4f8f6aca6d8ff77f349549c114570ac3801a5793",
+          "hash": "d5c843b68bc268fc31d8dd1d28ab499fd5089d895a136383fa1c55d97e3bedfb",
           "path": "README.zh.md"
         },
         {
@@ -2743,19 +2747,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "e6969d59139a033b5b110997dc81340728d15c10862139a244388172e1f31727",
+          "hash": "5b9e383c305a5773f01d6febe5a1198b730f43563ad6f142cca12ad76fc2d4bb",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "ae1a1e47f0716ddce5a3f0f0d2daf5b33895c8ab402dfe109dcbedaddf72ca0f",
+          "hash": "2bbec2d1723595d8fbb2a28aa247b9141f2a5eab6b01f182f6bd63fbd50701cc",
           "path": "package-lock.json"
         },
         {
-          "hash": "392abae1e3ef7811c0c86eee29453f8073910c8c7b21f159c375a2be5ff9d632",
+          "hash": "6526a60ede4e5e7a33b30931fe6426890b498f2a9e63e87e2f59b420b6d0fbee",
           "path": "package.json"
         },
         {
-          "hash": "591815715385eff2c668846f435688e22078735aa1bd57353f2acafc8bd37673",
+          "hash": "e5c820e57c619504542d6641fc055c4ad3541814a91779243ddf8d2b1404c56f",
           "path": "pyproject.toml"
         },
         {
@@ -2763,11 +2767,11 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "9246e9acab4cab87a696ae10df7639b6074a5d43b1f684d35c3190e270863187",
+          "hash": "cd8269131fee97a840c679f7bcbac665f54a7764f73c35e9d94649b9c8cb5832",
           "path": "server.json"
         },
         {
-          "hash": "afe9d98f65ceb7aa402adf941705d5e88422d72f2236a97e96b5f6f7dee61856",
+          "hash": "23e065dca42ad38c6d6ae8ddcd5fa5d83d5ef06f4da6aad435884e9411ecf38f",
           "path": "uv.lock"
         }
       ],
@@ -2903,7 +2907,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "63b4c58a28497468f9c7fd78dcb8add3b62988edce9e5a6bf29761e2c87f6a1a",
+          "hash": "77b8d8259cb4b5bdb261d2d1ea0720975051f19f6ec67e95f84acbaf7d0b692b",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -3035,7 +3039,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "49f4309a28192c0e25d9fc2b6b2de88ab995c96a37724beddcb74c056cb6c11c",
+          "hash": "26a216527ca2fa82b531fab8397375e93b646a5991eb024952c25d19ef2010ef",
           "importNames": [
             {
               "form": "import",
@@ -4017,7 +4021,7 @@
             "test_t127_committed_pipeline_stack_check_env_and_json_refusal",
             "test_t127_measure_and_record_mcp_version_and_self_check"
           ],
-          "hash": "03a78b2b3f3dbdce672c6f5501d8cb0c836daec9ce441ce4e17fcda8ea0a303c",
+          "hash": "048999bc18b1e5e4ce443d2ceaba3439eed6d45ce4a3da6c554cbe733524cdbe",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/measure_mcp.py",
@@ -4292,7 +4296,7 @@
             "test_t21_stale_banner_names_the_file_that_moved",
             "test_t21_there_is_no_skip_flag"
           ],
-          "hash": "f1aaee8c18bcc0938feebdad3810b1089ee6008fca0e34a7f57706a8f1cbacdc",
+          "hash": "47edc04975c9c7752c1f22fce750e6d67197f77e8e087fb22295244826a64200",
           "importsFiles": [
             "tests/mcp_support.py",
             "tools/facet_index.py"
@@ -13980,7 +13984,7 @@
               "line": 1276
             }
           ],
-          "hash": "cb83e9fb99ea0da954e6d4571c571a9f58ec68c4d338b652430e50d65eb7c423",
+          "hash": "e4765fabd13a2cadd5705dc8beb92cca9e07d167a45886ac6aecdcbdedfcbaef",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -18028,8 +18032,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "a2b324c925f0664361eab991970d340a4c9806e4",
-    "tracked": 985
+    "commit": "441daebeed8317838f1df4b6163d60e079d9d302",
+    "tracked": 986
   },
   "landings": [
     {
@@ -26935,7 +26939,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.12.1"
+      "version": "0.12.2"
     },
     {
       "name": "site",
@@ -27020,7 +27024,7 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.12.1"
+      "version": "0.12.2"
     }
   ],
   "submodules": [],

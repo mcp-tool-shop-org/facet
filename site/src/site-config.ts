@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.12.1 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
+    badge: 'v0.12.2 · 4 clay-route assets · 7 Charter Worlds lanes · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,10 +55,10 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane & character toolkit (v0.12.1)',
+      title: 'Charter Worlds 7-lane & character toolkit (v0.12.2)',
       subtitle:
-        'Seven local asset lanes plus v0.12.0–v0.12.1 license-clean character backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, dominant-shell cleanup, signed DC-wall/LSE geodesic skinning, and pipeline_stack_audit.py), dielectric PBR calibration, albedo delighting, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
-      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.1 result'],
+        'Seven local asset lanes plus v0.12.0–v0.12.2 license-clean character backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, dominant-shell cleanup, signed DC-wall/LSE geodesic skinning, --check-rig-deformation preflight, and PIPELINE_STACK.json + pipeline_stack_audit.py), dielectric PBR calibration, albedo delighting, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.2 result'],
       rows: [
         [
           'Architecture kit',
@@ -104,9 +104,9 @@ export const config: SiteConfig = {
         ],
         [
           'Character backends & preflight',
-          'hero_character (v0.12.0–v0.12.1)',
-          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, cumesh_preflight.py, pipeline_stack_audit.py',
-          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard, NC stacks refused); dominant-shell cleanup; signed DC-wall/LSE geodesic skinning; dielectric roughness calibration (p50 0.52->0.80); delighting; 5-fix Blackwell sm_120 CuMesh & PIPELINE_STACK.json preflight',
+          'hero_character (v0.12.0–v0.12.2)',
+          'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
+          'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard, NC stacks refused); dominant-shell cleanup; signed DC-wall/LSE geodesic skinning; --check-rig-deformation preflight; dielectric roughness calibration (p50 0.52->0.80); delighting; 5-fix Blackwell sm_120 CuMesh & PIPELINE_STACK.json live drift preflight',
         ],
       ],
     },
