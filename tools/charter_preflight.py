@@ -26,12 +26,14 @@ import math
 import os
 import re
 import struct
+import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 GLB_MAGIC = 0x46546C67
 GLB_VERSION = 2
@@ -133,6 +135,31 @@ GRID_TOL = 1e-3
 DEFAULT_UV2_GRID = 128
 DEFAULT_MAX_OVERLAP = 0.005
 DEFAULT_TEX_RES = 1024
+DEFAULT_MAX_PIVOT_DIST = 0.14
+DEFAULT_MAX_DC_WEIGHT_DIFF = 0.35
+DEFAULT_MAX_LBS_STRETCH = 2.25
+DC_WALL_RADIUS_M = 0.009
+RIGID_PLATE_DOMINANT_FLOOR = 0.85
+HINGE_BEND_DEG = 45.0
+HINGE_JOINT_TOKENS = (
+    "elbow",
+    "forearm",
+    "knee",
+    "shin",
+    "calf",
+    "thigh",
+    "upper_arm",
+    "front_leg",
+    "hind_leg",
+    "rear_leg",
+    "fore_leg",
+    "wing",
+    "tail",
+    "neck",
+    "spine",
+    "arm",
+    "leg",
+)
 
 GENERIC_BONE_RE = re.compile(r"^bone_\d+$")
 LEG_CHAIN_RE = re.compile(r"^(?:leg|limb|front_leg|hind_leg|fore_leg|rear_leg)_([a-z0-9]+(?:_[lr])?)(?:_\d+)?$")
@@ -2038,6 +2065,484 @@ def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None, archet
     }
 
 
+def _rig_def_andon(msg):
+    sys.stderr.write(f"ANDON: {msg}\n")
+    raise SystemExit(4)
+
+
+def _load_rigid_armor_weights():
+    tools_dir = str(Path(__file__).resolve().parent)
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import rigid_armor_weights as raw_mod
+
+    return raw_mod
+
+
+def _node_local_matrix(node):
+    """Return 4x4 float64 local transform matrix for a glTF node."""
+    if "matrix" in node:
+        mat = node["matrix"]
+        if len(mat) != 16:
+            _rig_def_andon(
+                f"node {node.get('name')!r} has invalid matrix length {len(mat)}"
+            )
+        return np.array(mat, dtype=np.float64).reshape((4, 4), order="F")
+
+    t = np.array(node.get("translation", (0.0, 0.0, 0.0)), dtype=np.float64)
+    q = np.array(node.get("rotation", (0.0, 0.0, 0.0, 1.0)), dtype=np.float64)
+    s = np.array(node.get("scale", (1.0, 1.0, 1.0)), dtype=np.float64)
+
+    x, y, z, w = float(q[0]), float(q[1]), float(q[2]), float(q[3])
+    norm = math.sqrt(x * x + y * y + z * z + w * w)
+    if norm > 1e-12:
+        x, y, z, w = x / norm, y / norm, z / norm, w / norm
+    else:
+        x, y, z, w = 0.0, 0.0, 0.0, 1.0
+
+    rot = np.array(
+        [
+            [1.0 - 2.0 * (y * y + z * z), 2.0 * (x * y - z * w), 2.0 * (x * z + y * w)],
+            [2.0 * (x * y + z * w), 1.0 - 2.0 * (x * x + z * z), 2.0 * (y * z - x * w)],
+            [2.0 * (x * z - y * w), 2.0 * (y * z + x * w), 1.0 - 2.0 * (x * x + y * y)],
+        ],
+        dtype=np.float64,
+    )
+
+    m = np.eye(4, dtype=np.float64)
+    m[:3, :3] = rot * s[np.newaxis, :]
+    m[:3, 3] = t
+    return m
+
+
+def _compute_node_world_transforms(doc):
+    """Compute world 4x4 matrices and parent map for all glTF nodes."""
+    nodes = doc.get("nodes") or []
+    n = len(nodes)
+    parent_of = {}
+    for idx, node in enumerate(nodes):
+        for child in node.get("children") or []:
+            parent_of[int(child)] = idx
+
+    world = [None] * n
+
+    def resolve(idx, visiting):
+        if world[idx] is not None:
+            return world[idx]
+        if idx in visiting:
+            _rig_def_andon(f"cycle detected in glTF node hierarchy at node {idx}")
+        visiting.add(idx)
+        local = _node_local_matrix(nodes[idx])
+        p = parent_of.get(idx)
+        wmat = local if p is None else (resolve(p, visiting) @ local)
+        visiting.remove(idx)
+        world[idx] = wmat
+        return wmat
+
+    for idx in range(n):
+        resolve(idx, set())
+    return world, parent_of
+
+
+def _axis_angle_matrix(axis, angle_rad):
+    ax = np.asarray(axis, dtype=np.float64)
+    nrm = float(np.linalg.norm(ax))
+    if nrm <= 1e-12:
+        ax = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    else:
+        ax = ax / nrm
+    kx, ky, kz = float(ax[0]), float(ax[1]), float(ax[2])
+    k_mat = np.array(
+        [[0.0, -kz, ky], [kz, 0.0, -kx], [-ky, kx, 0.0]],
+        dtype=np.float64,
+    )
+    rot3 = (
+        np.eye(3, dtype=np.float64)
+        + math.sin(angle_rad) * k_mat
+        + (1.0 - math.cos(angle_rad)) * (k_mat @ k_mat)
+    )
+    mat = np.eye(4, dtype=np.float64)
+    mat[:3, :3] = rot3
+    return mat
+
+
+def _check_rig_deformation(
+    doc,
+    bin_bytes,
+    archetype,
+    *,
+    max_pivot_dist=DEFAULT_MAX_PIVOT_DIST,
+    max_dc_weight_diff=DEFAULT_MAX_DC_WEIGHT_DIFF,
+    max_lbs_stretch=DEFAULT_MAX_LBS_STRETCH,
+):
+    """Axis 2 rig deformation audit: pivot containment, DC walls, rigid plates, LBS bend."""
+    skins = doc.get("skins") or []
+    if not skins or not (skins[0].get("joints") or []):
+        _rig_def_andon(
+            "--check-rig-deformation requires a skinned GLB with non-empty skins[0].joints"
+        )
+
+    nodes = doc.get("nodes") or []
+    joint_indices = [int(j) for j in skins[0]["joints"]]
+    n_joints = len(joint_indices)
+    for j_idx in joint_indices:
+        if j_idx < 0 or j_idx >= len(nodes):
+            _rig_def_andon(f"skins[0].joints index out of range: {j_idx}")
+    joint_names = [str(nodes[j_idx].get("name") or f"node_{j_idx}") for j_idx in joint_indices]
+
+    world_mats, parent_of = _compute_node_world_transforms(doc)
+    joint_world_pos = np.stack([world_mats[j_idx][:3, 3] for j_idx in joint_indices], axis=0)
+
+    col_meshes = {
+        int(n["mesh"])
+        for n in nodes
+        if _is_col_node(n) and "mesh" in n
+    }
+    materials = doc.get("materials") or []
+    skinned_prims = []
+    for m_idx, mesh in enumerate(doc.get("meshes") or []):
+        if m_idx in col_meshes:
+            continue
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs or "JOINTS_0" not in attrs or "WEIGHTS_0" not in attrs:
+                continue
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            j_arr = read_accessor(doc, bin_bytes, int(attrs["JOINTS_0"])).astype(np.int64)
+            w_idx = int(attrs["WEIGHTS_0"])
+            w_acc = doc["accessors"][w_idx]
+            w_arr = read_accessor(doc, bin_bytes, w_idx).astype(np.float64)
+            w_comp = int(w_acc.get("componentType", 0))
+            if w_comp == COMP_UNSIGNED_BYTE:
+                w_arr = w_arr / 255.0
+            elif w_comp == COMP_UNSIGNED_SHORT:
+                w_arr = w_arr / 65535.0
+            if len(pos) == 0 or j_arr.shape[1] != 4 or w_arr.shape[1] != 4:
+                continue
+            faces = _prim_faces(doc, bin_bytes, prim, len(pos))
+            uvs = (
+                read_accessor(doc, bin_bytes, int(attrs["TEXCOORD_0"])).astype(np.float64)
+                if "TEXCOORD_0" in attrs
+                else None
+            )
+            mat_i = prim.get("material")
+            mat_idx = int(mat_i) if mat_i is not None and 0 <= int(mat_i) < len(materials) else None
+            skinned_prims.append(
+                {
+                    "mesh_index": m_idx,
+                    "prim_index": p_idx,
+                    "pos": pos,
+                    "faces": faces,
+                    "joints": j_arr,
+                    "weights": w_arr,
+                    "uvs": uvs,
+                    "mat_idx": mat_idx,
+                }
+            )
+
+    if not skinned_prims:
+        _rig_def_andon(
+            "--check-rig-deformation requires at least one mesh primitive with JOINTS_0 and WEIGHTS_0"
+        )
+
+    raw_mod = _load_rigid_armor_weights()
+
+    all_v_list = []
+    all_f_list = []
+    all_j_list = []
+    all_w_list = []
+    v_off = 0
+    for sp in skinned_prims:
+        all_v_list.append(sp["pos"])
+        all_j_list.append(sp["joints"])
+        all_w_list.append(sp["weights"])
+        if len(sp["faces"]) > 0:
+            all_f_list.append(sp["faces"] + v_off)
+        v_off += len(sp["pos"])
+
+    all_verts = np.vstack(all_v_list)
+    all_joints = np.vstack(all_j_list)
+    all_weights = np.vstack(all_w_list)
+    all_faces = (
+        np.vstack(all_f_list) if all_f_list else np.zeros((0, 3), dtype=np.int64)
+    )
+
+    if int(np.sum((all_joints < 0) | (all_joints >= n_joints))) > 0:
+        _rig_def_andon("out-of-range JOINTS_0 indices encountered during --check-rig-deformation")
+
+    # 1. World-space joint-pivot surface containment
+    try:
+        pivot_res = raw_mod.verify_joint_pivots_inside_surface(
+            all_verts,
+            joint_world_pos,
+            max_dist_m=float(max_pivot_dist),
+            joint_names=joint_names,
+        )
+    except SystemExit as exc:
+        msg = str(exc.code)
+        if msg.startswith("ANDON:"):
+            sys.stderr.write(f"{msg}\n")
+            raise SystemExit(4) from None
+        _rig_def_andon(msg)
+
+    pivot_info = {
+        "ok": True,
+        "joint_count": int(n_joints),
+        "max_pivot_to_surface_m": round(float(pivot_res["max_pivot_to_surface_m"]), 6),
+        "threshold_m": float(max_pivot_dist),
+    }
+
+    # 2. Back-to-back Dual-Contouring double-wall skin-weight agreement
+    dc_pair_count = 0
+    dc_max_l1 = 0.0
+    dc_p95_l1 = 0.0
+    dc_divergent = 0
+    if len(all_faces) > 0:
+        vn = raw_mod._recompute_welded_vertex_normals(all_verts, all_faces)
+        tree = cKDTree(all_verts)
+        dc_pairs = tree.query_pairs(r=DC_WALL_RADIUS_M, output_type="ndarray")
+        if len(dc_pairs) > 0:
+            du, dv = dc_pairs[:, 0], dc_pairs[:, 1]
+            dvec = all_verts[dv] - all_verts[du]
+            dot_u = np.sum(dvec * vn[du], axis=1)
+            dot_v = np.sum((-dvec) * vn[dv], axis=1)
+            ndot = np.sum(vn[du] * vn[dv], axis=1)
+            is_solid_wall = (dot_u < -0.0004) & (dot_v < -0.0004) & (ndot < -0.25)
+            if np.any(is_solid_wall):
+                su = du[is_solid_wall]
+                sv = dv[is_solid_wall]
+                dc_pair_count = int(len(su))
+                uniq_v, inv = np.unique(np.concatenate([su, sv]), return_inverse=True)
+                w_dense = np.zeros((len(uniq_v), n_joints), dtype=np.float64)
+                ju_sub = all_joints[uniq_v]
+                wu_sub = all_weights[uniq_v]
+                row_idx = np.arange(len(uniq_v))
+                for slot in range(4):
+                    np.add.at(w_dense, (row_idx, ju_sub[:, slot]), wu_sub[:, slot])
+                half = len(su)
+                diff_l1 = np.sum(np.abs(w_dense[inv[:half]] - w_dense[inv[half:]]), axis=1)
+                dc_max_l1 = float(np.max(diff_l1))
+                dc_p95_l1 = float(np.percentile(diff_l1, 95.0))
+                dc_divergent = int(np.sum(diff_l1 > float(max_dc_weight_diff)))
+                if dc_max_l1 > float(max_dc_weight_diff):
+                    _rig_def_andon(
+                        f"DC double-wall weight divergence L1={dc_max_l1:.4f} > "
+                        f"{float(max_dc_weight_diff):.4f} across {dc_divergent}/{dc_pair_count} "
+                        f"back-to-back wall pairs (radius={DC_WALL_RADIUS_M}m); "
+                        "run tools/rigid_armor_weights.py (compute_lse_geodesic_skin_weights with "
+                        "dc_wall_radius_m=0.009) to pair inner/outer cavity walls"
+                    )
+
+    dc_info = {
+        "ok": True,
+        "radius_m": DC_WALL_RADIUS_M,
+        "pair_count": dc_pair_count,
+        "max_weight_l1": round(dc_max_l1, 6),
+        "p95_weight_l1": round(dc_p95_l1, 6),
+        "divergent_pairs": dc_divergent,
+        "threshold": float(max_dc_weight_diff),
+    }
+
+    # 3. Rigid metallic-plate weight purity check
+    mr_tex_cache = {}
+    islands_checked = 0
+    min_dom_conc = 1.0
+    for sp in skinned_prims:
+        mat_idx = sp["mat_idx"]
+        if mat_idx is None or len(sp["faces"]) == 0:
+            continue
+        pbr = materials[mat_idx].get("pbrMetallicRoughness") or {}
+        metallic = None
+        metal_thresh = 0.55
+        if "metallicRoughnessTexture" in pbr and sp["uvs"] is not None:
+            mr_ref = pbr["metallicRoughnessTexture"]
+            t_key = int(mr_ref.get("index", -1))
+            if t_key not in mr_tex_cache:
+                mr_tex_cache[t_key] = _decode_embedded_image(
+                    doc, bin_bytes, mr_ref, "metallicRoughness"
+                )
+            mr_img = mr_tex_cache[t_key]
+            mh, mw = mr_img.shape[:2]
+            u_wrap = np.mod(sp["uvs"][:, 0], 1.0)
+            v_wrap = np.mod(sp["uvs"][:, 1], 1.0)
+            px = np.clip(np.round(u_wrap * float(mw - 1)).astype(np.int64), 0, mw - 1)
+            py = np.clip(np.round(v_wrap * float(mh - 1)).astype(np.int64), 0, mh - 1)
+            m_fac = float(pbr.get("metallicFactor", 1.0))
+            metallic = np.clip(mr_img[py, px, 2].astype(np.float64) * m_fac, 0.0, 1.0)
+            metal_thresh = 0.55
+        elif "metallicFactor" in pbr:
+            m_fac = float(pbr["metallicFactor"])
+            metal_thresh = 0.55 if archetype == "biped_armored" else 0.75
+            metallic = np.full(len(sp["pos"]), np.clip(m_fac, 0.0, 1.0), dtype=np.float64)
+
+        if metallic is None:
+            continue
+        metallic_mask = metallic >= metal_thresh
+        if int(np.count_nonzero(metallic_mask)) < 24:
+            continue
+        islands, _ = raw_mod._find_metallic_islands(sp["faces"], metallic_mask, min_island_verts=24)
+        if not islands:
+            continue
+        area_w = raw_mod._vertex_area_weights(sp["pos"], sp["faces"], len(sp["pos"]))
+        j_p = sp["joints"]
+        w_p = sp["weights"]
+        for island_id, island_verts in enumerate(islands):
+            joint_totals = {}
+            for v in island_verts:
+                vw = float(area_w[v])
+                for slot in range(4):
+                    wt = float(w_p[v, slot])
+                    if wt > 0.0:
+                        jid = int(j_p[v, slot])
+                        joint_totals[jid] = joint_totals.get(jid, 0.0) + wt * vw
+            if not joint_totals:
+                continue
+            dom_joint = max(joint_totals.items(), key=lambda item: (item[1], -item[0]))[0]
+            dom_shares = []
+            for v in island_verts:
+                share = 0.0
+                for slot in range(4):
+                    if int(j_p[v, slot]) == dom_joint:
+                        share += float(w_p[v, slot])
+                dom_shares.append(share)
+            mean_dom = float(np.mean(dom_shares))
+            islands_checked += 1
+            if mean_dom < min_dom_conc:
+                min_dom_conc = mean_dom
+            if mean_dom < RIGID_PLATE_DOMINANT_FLOOR:
+                _rig_def_andon(
+                    f"rigid metallic plate island {island_id} ({len(island_verts)} verts on "
+                    f"mesh {sp['mesh_index']} prim {sp['prim_index']}) has low dominant-joint "
+                    f"concentration {mean_dom:.4f} < {RIGID_PLATE_DOMINANT_FLOOR:.2f} "
+                    "(unlocked rubber-stretching plate); run tools/rigid_armor_weights.py "
+                    "--mode dominant or --mode shoulder_blend"
+                )
+
+    plate_info = {
+        "ok": True,
+        "islands_checked": int(islands_checked),
+        "min_dominant_weight": round(float(min_dom_conc), 6),
+        "threshold": RIGID_PLATE_DOMINANT_FLOOR,
+    }
+
+    # 4. Bounded synthetic 45-degree hinge-bend LBS triangle-edge stretch check
+    node_to_joint = {node_idx: ji for ji, node_idx in enumerate(joint_indices)}
+    joint_parent = [None] * n_joints
+    joint_children = [[] for _ in range(n_joints)]
+    for ji, node_idx in enumerate(joint_indices):
+        cur = parent_of.get(node_idx)
+        while cur is not None:
+            if cur in node_to_joint:
+                pj = node_to_joint[cur]
+                joint_parent[ji] = pj
+                joint_children[pj].append(ji)
+                break
+            cur = parent_of.get(cur)
+
+    def _subtree(root_j):
+        out = {root_j}
+        stack = [root_j]
+        while stack:
+            cur_j = stack.pop()
+            for ch in joint_children[cur_j]:
+                if ch not in out:
+                    out.add(ch)
+                    stack.append(ch)
+        return out
+
+    active_joints = set()
+    active_mask = all_weights > 0.10
+    if np.any(active_mask):
+        active_joints = {int(j) for j in np.unique(all_joints[active_mask])}
+
+    named_hinges = []
+    fallback_hinges = []
+    for ji, jname in enumerate(joint_names):
+        low = jname.lower()
+        if ji == 0 and n_joints > 1 and joint_parent[ji] is None:
+            continue
+        if any(tok in low for tok in HINGE_JOINT_TOKENS):
+            named_hinges.append(ji)
+        else:
+            fallback_hinges.append(ji)
+
+    active_named = [ji for ji in named_hinges if ji in active_joints]
+    active_fallback = [ji for ji in fallback_hinges if ji in active_joints]
+    candidates = active_named + active_fallback
+    if not candidates and n_joints > 1:
+        candidates = (named_hinges + fallback_hinges)[:2]
+    selected_hinges = candidates[:6]
+
+    frames = []
+    tested_names = []
+    angle_rad = math.radians(HINGE_BEND_DEG)
+    for ji in selected_hinges:
+        pivot = joint_world_pos[ji]
+        bone_vec = None
+        if joint_parent[ji] is not None:
+            bone_vec = pivot - joint_world_pos[joint_parent[ji]]
+        elif joint_children[ji]:
+            bone_vec = joint_world_pos[joint_children[ji][0]] - pivot
+        axis = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+        if bone_vec is not None:
+            b_norm = float(np.linalg.norm(bone_vec))
+            if b_norm > 1e-6 and abs(float(bone_vec[0]) / b_norm) > 0.85:
+                axis = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+
+        t_to = np.eye(4, dtype=np.float64)
+        t_to[:3, 3] = pivot
+        t_from = np.eye(4, dtype=np.float64)
+        t_from[:3, 3] = -pivot
+        t_bend = t_to @ _axis_angle_matrix(axis, angle_rad) @ t_from
+
+        sub = _subtree(ji)
+        frame = np.repeat(np.eye(4, dtype=np.float64)[None, ...], n_joints, axis=0)
+        for sj in sub:
+            frame[sj] = t_bend
+        frames.append(frame)
+        tested_names.append(joint_names[ji])
+
+    lbs_max = 1.0
+    lbs_p99 = 1.0
+    lbs_min_ratio = 1.0
+    if frames and len(all_faces) > 0:
+        lbs_res = raw_mod.audit_lbs_triangle_edge_stretch(
+            all_verts,
+            all_faces,
+            all_joints,
+            all_weights,
+            np.stack(frames, axis=0),
+        )
+        lbs_max = float(lbs_res["max_edge_stretch"])
+        lbs_p99 = float(lbs_res["p99_edge_stretch"])
+        lbs_min_ratio = float(lbs_res["min_edge_ratio"])
+        if lbs_max > float(max_lbs_stretch):
+            _rig_def_andon(
+                f"synthetic {HINGE_BEND_DEG:.0f}-deg hinge-bend LBS max_edge_stretch={lbs_max:.4f} > "
+                f"{float(max_lbs_stretch):.4f} across joints {tested_names} "
+                "(cross-limb weight leak or unbridged inner wall); "
+                "re-solve geodesic weights with tools/rigid_armor_weights.py"
+            )
+
+    lbs_info = {
+        "ok": True,
+        "angle_deg": HINGE_BEND_DEG,
+        "joints_tested": tested_names,
+        "max_edge_stretch": round(lbs_max, 6),
+        "p99_edge_stretch": round(lbs_p99, 6),
+        "min_edge_ratio": round(lbs_min_ratio, 6),
+        "threshold": float(max_lbs_stretch),
+    }
+
+    return {
+        "ok": True,
+        "pivot_containment": pivot_info,
+        "dc_double_wall": dc_info,
+        "rigid_plate_purity": plate_info,
+        "lbs_hinge_stretch": lbs_info,
+    }
+
+
 def run_preflight(
     glb_path,
     archetype,
@@ -2056,6 +2561,10 @@ def run_preflight(
     check_mesh_integrity=False,
     skip_mesh_integrity=False,
     require_stage=None,
+    check_rig_deformation=False,
+    max_pivot_dist=DEFAULT_MAX_PIVOT_DIST,
+    max_dc_weight_diff=DEFAULT_MAX_DC_WEIGHT_DIFF,
+    max_lbs_stretch=DEFAULT_MAX_LBS_STRETCH,
 ):
     """Run all Charter preflight gates and return the certificate dict."""
     if archetype not in ARCHETYPES:
@@ -2154,7 +2663,19 @@ def run_preflight(
     )
     modifiers["lod"] = lod_info
 
-    return {
+    rig_def_info = None
+    if check_rig_deformation:
+        rig_def_info = _check_rig_deformation(
+            doc,
+            bin_bytes,
+            archetype,
+            max_pivot_dist=max_pivot_dist,
+            max_dc_weight_diff=max_dc_weight_diff,
+            max_lbs_stretch=max_lbs_stretch,
+        )
+        modifiers["rig_deformation"] = rig_def_info
+
+    cert = {
         "glb": str(glb_path),
         "archetype": archetype,
         "require_uv": bool(require_uv),
@@ -2163,6 +2684,9 @@ def run_preflight(
         "anatomy": anatomy_info,
         "modifiers": modifiers,
     }
+    if rig_def_info is not None:
+        cert["rig_deformation"] = rig_def_info
+    return cert
 
 
 def build_arg_parser():
@@ -2241,6 +2765,32 @@ def build_arg_parser():
         help="Comma-separated required asset.extras.facet_stages stage entries (e.g. mesh_clean).",
     )
     parser.add_argument(
+        "--check-rig-deformation",
+        action="store_true",
+        help=(
+            "Axis 2: run rig deformation checks (joint-pivot surface containment, DC double-wall "
+            "weight agreement, rigid metallic-plate purity, synthetic 45-deg LBS edge stretch)."
+        ),
+    )
+    parser.add_argument(
+        "--max-pivot-dist",
+        type=float,
+        default=DEFAULT_MAX_PIVOT_DIST,
+        help=f"Max joint-pivot distance outside mesh surface in meters (default: {DEFAULT_MAX_PIVOT_DIST}).",
+    )
+    parser.add_argument(
+        "--max-dc-weight-diff",
+        type=float,
+        default=DEFAULT_MAX_DC_WEIGHT_DIFF,
+        help=f"Max L1 weight divergence across back-to-back DC walls (default: {DEFAULT_MAX_DC_WEIGHT_DIFF}).",
+    )
+    parser.add_argument(
+        "--max-lbs-stretch",
+        type=float,
+        default=DEFAULT_MAX_LBS_STRETCH,
+        help=f"Max triangle edge stretch under synthetic 45-deg hinge bend (default: {DEFAULT_MAX_LBS_STRETCH}).",
+    )
+    parser.add_argument(
         "--lod-tier",
         default="none",
         choices=LOD_TIERS,
@@ -2284,6 +2834,10 @@ def main(argv=None):
         check_mesh_integrity=args.check_mesh_integrity,
         skip_mesh_integrity=args.skip_mesh_integrity,
         require_stage=args.require_stage,
+        check_rig_deformation=args.check_rig_deformation,
+        max_pivot_dist=args.max_pivot_dist,
+        max_dc_weight_diff=args.max_dc_weight_diff,
+        max_lbs_stretch=args.max_lbs_stretch,
     )
     if args.json_out:
         out_path = Path(args.json_out)

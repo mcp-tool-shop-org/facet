@@ -117,6 +117,7 @@ Standards compliance
                       not graded by their own wrapper.
 """
 import hashlib
+import importlib.util
 import json
 import locale
 import math
@@ -1597,6 +1598,106 @@ WRAPPED = {
     "measure_report": "tools/verify/gate1_sheet.py",
 }
 
+_OPEN3D_TOOLS = frozenset((
+    "reach_ceiling",
+    "thin_extent_curve",
+    "offsurface_rate",
+    "texel_provenance",
+))
+
+
+def self_check_report():
+    """Inspect wrapped instruments and runtime dependencies without stdio."""
+    light_deps = {
+        mod: importlib.util.find_spec(mod) is not None
+        for mod in _LIGHT_MODULES
+    }
+    light_ok = all(light_deps.values())
+    open3d_available = importlib.util.find_spec("open3d") is not None
+    missing_light = [m for m, present in light_deps.items() if not present]
+
+    instruments = {}
+    missing_scripts = []
+    tools_ready = 0
+    for name in TOOL_ORDER:
+        rel = WRAPPED[name]
+        resolved = tool_path(rel)
+        exists = os.path.isfile(resolved)
+        sha256 = _sha256_file(resolved) if exists else None
+        needs_open3d = name in _OPEN3D_TOOLS
+        missing_deps = list(missing_light)
+        if needs_open3d and not open3d_available:
+            missing_deps.append("open3d")
+        if not exists:
+            missing_scripts.append(rel)
+            status = "missing_instrument"
+            hint = "Reinstall facet-mcp or run from a complete checkout containing %s." % rel
+        elif missing_deps:
+            status = "missing_dependency"
+            hint = _install_hint(missing_deps[0])
+        else:
+            status = "runnable"
+            hint = None
+            tools_ready += 1
+        instruments[name] = {
+            "path": rel,
+            "resolved_path": resolved,
+            "exists": exists,
+            "sha256": sha256,
+            "requires_open3d": needs_open3d,
+            "status": status,
+            "missing_deps": missing_deps,
+            "hint": hint,
+        }
+
+    ok = light_ok and not missing_scripts
+    return {
+        "tool": SERVER_NAME,
+        "version": MEASURE_VERSION,
+        "python_version": "%d.%d.%d" % sys.version_info[:3],
+        "tier": "measure-full" if open3d_available else "measure",
+        "open3d_available": open3d_available,
+        "light_deps": light_deps,
+        "light_deps_available": light_ok,
+        "tools_ready": tools_ready,
+        "runnable_count": tools_ready,
+        "tools_total": len(TOOL_ORDER),
+        "sealed_root": sealed_root(),
+        "instruments": instruments,
+        "missing_instruments": missing_scripts,
+        "ok": ok,
+    }
+
+
+def _run_self_check(as_json=False):
+    report = self_check_report()
+    if as_json:
+        print(json.dumps(report, ensure_ascii=True, indent=2, sort_keys=True))
+    else:
+        print("%s %s (python %s, tier=%s)" % (
+            report["tool"], report["version"],
+            report["python_version"], report["tier"]))
+        print("open3d_available: %s" % ("true" if report["open3d_available"] else "false"))
+        print("tools_ready: %d/%d" % (report["tools_ready"], report["tools_total"]))
+        print("sealed_root: %s" % report["sealed_root"])
+        for name in TOOL_ORDER:
+            info = report["instruments"][name]
+            digest = info["sha256"][:12] if info["sha256"] else "missing"
+            print("  %-18s %-19s sha256=%s  %s" % (
+                name, info["status"], digest, info["path"]))
+            if info["hint"]:
+                print("  %-18s   hint: %s" % ("", info["hint"]))
+    if not report["ok"]:
+        reasons = []
+        if report["missing_instruments"]:
+            reasons.append("missing instrument(s): %s" % ", ".join(report["missing_instruments"]))
+        missing_light = [m for m, present in report["light_deps"].items() if not present]
+        if missing_light:
+            reasons.append("missing core dep(s): %s" % ", ".join(missing_light))
+        sys.stderr.write("ANDON: facet-measure self-check refused (%s)\n" % "; ".join(reasons))
+        return facet_index.EXIT_REFUSED
+    return facet_index.EXIT_OK
+
 
 def _print_tools():
     """The surface, printable without a client. ASCII on every print path."""
@@ -1627,11 +1728,23 @@ def _main(argv=None):
     ap = facet_index.ContractParser(
         description="the mesh/texture measurement MCP server over facet's "
                     "instruments")
+    ap.add_argument("--version", action="store_true",
+                    help="print server version and exit")
+    ap.add_argument("--self-check", action="store_true",
+                    help="check wrapped instruments and dependencies without "
+                         "starting stdio")
+    ap.add_argument("--json", action="store_true",
+                    help="format --self-check output as JSON")
     ap.add_argument("--print-tools", action="store_true",
                     help="print the tool surface and exit; no server, no "
                          "client")
     ap.add_argument("--debug", action="store_true", help=facet_index.DEBUG_HELP)
     args = ap.parse_args(argv)
+    if args.version:
+        print("%s %s" % (SERVER_NAME, MEASURE_VERSION))
+        return facet_index.EXIT_OK
+    if args.self_check:
+        return _run_self_check(as_json=args.json)
     if args.print_tools:
         return _print_tools()
     srv.run("stdio")
