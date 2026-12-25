@@ -385,6 +385,12 @@ def run_instrument(rel, args, timeout=3600):
             "%s exceeded %d s" % (rel, timeout),
             "The subject may be far larger than this instrument expects; "
             "run the tool directly to watch it."))
+    except OSError as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "could not execute %s via %s: %s" % (rel, sys.executable, exc),
+            "Verify that %s and %s exist and are executable in this "
+            "environment." % (sys.executable, tool_path(rel))))
     out = p.stdout.decode(enc, errors="replace")
     err = p.stderr.decode(enc, errors="replace")
     if p.returncode != 0:
@@ -402,11 +408,43 @@ def run_instrument(rel, args, timeout=3600):
                 "the instrument %s needs %s, which this environment does not "
                 "have" % (rel, missing),
                 _install_hint(missing)))
+        if tail:
+            hint = "Its own last lines:\n%s" % tail
+        else:
+            sig_note = (
+                " (terminated by signal %d)" % (-p.returncode)
+                if p.returncode < 0 else ""
+            )
+            hint = (
+                "The instrument produced no stdout/stderr%s (possible OOM "
+                "kill, watchdog termination, or hard crash). Run directly to "
+                "inspect: %s %s" % (sig_note, sys.executable, tool_path(rel))
+            )
         _raise(MeasureError(
             "INSTRUMENT_FAILED",
             "%s exited %d" % (rel, p.returncode),
-            "Its own last lines:\n%s" % tail))
+            hint))
     return out, err
+
+
+def _read_instrument_json(path, label, rel):
+    """Read and decode a JSON output file produced by an instrument."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "%s wrote unreadable or invalid JSON: %s" % (label, exc),
+            "The instrument exited 0 without producing valid JSON at %s; "
+            "run %s directly to inspect its output." % (path, rel)))
+    if not isinstance(doc, dict):
+        _raise(MeasureError(
+            "INSTRUMENT_FAILED",
+            "%s JSON root is not an object" % label,
+            "Its output shape changed under this server; run %s directly."
+            % rel))
+    return doc
 
 
 # The four that LIGHT carries and the four it does not, kept beside the hint
@@ -636,8 +674,8 @@ def mesh_topology(
     try:
         out, _ = run_instrument("diagnostics/e14_topology.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "mesh_topology",
+                                    "tools/diagnostics/e14_topology.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -713,8 +751,23 @@ def reach_ceiling(
                    "prep member %s" % member,
                    "reach_ceiling reads the full bake-prep; this file is "
                    "part of its contract.")
-    with open(os.path.join(prep, "meta.json"), encoding="utf-8") as fh:
-        meta = json.load(fh)
+    meta_path = os.path.join(prep, "meta.json")
+    try:
+        with open(meta_path, encoding="utf-8") as fh:
+            meta = json.load(fh)
+    except (OSError, ValueError) as exc:
+        _raise(MeasureError(
+            "PRECONDITION_MISSING",
+            "meta.json at %s is unreadable or invalid JSON: %s"
+            % (meta_path, exc),
+            "Repair or regenerate the bake-prep directory so meta.json is "
+            "valid JSON."))
+    if not isinstance(meta, dict):
+        _raise(MeasureError(
+            "PRECONDITION_MISSING",
+            "meta.json at %s is not a JSON object" % meta_path,
+            "Repair or regenerate the bake-prep directory so meta.json is "
+            "a JSON object."))
     missing = [k for k in ("res", "lo", "hi", "maxabs", "crop", "crop_res")
                if k not in meta]
     if missing:
@@ -751,8 +804,8 @@ def reach_ceiling(
     try:
         out, _ = run_instrument("diagnostics/e08_ceiling.py",
                                 args + ["--out-json", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "reach_ceiling",
+                                    "tools/diagnostics/e08_ceiling.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -825,8 +878,8 @@ def thin_extent_curve(
     try:
         out, _ = run_instrument("diagnostics/e12_thin_curve.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "thin_extent_curve",
+                                    "tools/diagnostics/e12_thin_curve.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -903,8 +956,8 @@ def offsurface_rate(
     try:
         out, _ = run_instrument("diagnostics/e12_offsurface.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "offsurface_rate",
+                                    "tools/diagnostics/e12_offsurface.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -1281,8 +1334,8 @@ def anchor_check(
     try:
         out, _ = run_instrument("verify/anchor_compare.py",
                                 args + ["--out", out_json])
-        with open(out_json, encoding="utf-8") as fh:
-            doc = json.load(fh)
+        doc = _read_instrument_json(out_json, "anchor_check",
+                                    "tools/verify/anchor_compare.py")
     finally:
         if os.path.exists(out_json):
             os.remove(out_json)
@@ -1492,7 +1545,7 @@ def measure_report(
                 try:
                     with open(out_json, encoding="utf-8") as fh:
                         stats = json.load(fh)
-                except ValueError as exc:
+                except (OSError, ValueError) as exc:
                     _raise(MeasureError(
                         "INSTRUMENT_FAILED",
                         "gate1_sheet wrote invalid JSON: %s" % exc,
