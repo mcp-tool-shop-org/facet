@@ -2,8 +2,8 @@
 "use strict";
 
 // Pure JSON config - npm-launcher derives the asset names from convention:
-//   binary:    facet-0.2.0-linux-x64  /  facet-0.2.0-win-x64.exe
-//   checksums: checksums-0.2.0.txt
+//   binary:    facet-0.12.1-linux-x64  /  facet-0.12.1-win-x64.exe
+//   checksums: checksums-0.12.1.txt
 // It downloads from the GitHub Release for `tag`, verifies SHA256, caches, and
 // execs with argv passthrough.
 //
@@ -24,4 +24,22 @@ process.env.MCPTOOLSHOP_LAUNCH_CONFIG = JSON.stringify({
   tag: "v0.12.1",
 });
 
-require("@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js");
+try {
+  require("@mcptoolshop/npm-launcher/bin/mcptoolshop-launch.js");
+} catch (err) {
+  if (err && err.code === "MODULE_NOT_FOUND") {
+    process.stderr.write(
+      "[facet] Failed to load @mcptoolshop/npm-launcher. Run 'npm install' " +
+        "(or 'npx --yes @mcptoolshop/facet') to restore dependencies, or use " +
+        "'pip install facet-mcp'.\n"
+    );
+    process.exit(1);
+  }
+  process.stderr.write(
+    "[facet] Failed to launch via @mcptoolshop/npm-launcher (" +
+      (err && err.message ? err.message : String(err)) +
+      "). Run 'npm install' (or 'npx --yes @mcptoolshop/facet'), check " +
+      "network/offline cache, or use 'pip install facet-mcp'.\n"
+  );
+  process.exit(1);
+}

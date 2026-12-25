@@ -23,8 +23,10 @@ import argparse
 import io
 import json
 import math
+import os
 import re
 import struct
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -349,9 +351,24 @@ def _check_geometry_and_uv(doc, bin_bytes, primitives, glb_path, archetype, prop
             raise SystemExit(
                 "ANDON: prop sidecar missing 'stored_longest_axis_units'"
             )
-        stored_axis = float(sidecar_data["stored_longest_axis_units"])
+        raw_stored_axis = sidecar_data["stored_longest_axis_units"]
+        if isinstance(raw_stored_axis, bool):
+            raise SystemExit(
+                f"ANDON: prop sidecar stored_longest_axis_units must be a finite number "
+                f"(got bool); set a positive finite float in {sidecar_path}"
+            )
+        try:
+            stored_axis = float(raw_stored_axis)
+        except (TypeError, ValueError) as exc:
+            raise SystemExit(
+                f"ANDON: prop sidecar stored_longest_axis_units is not a finite number "
+                f"({raw_stored_axis!r}); set a positive finite float in {sidecar_path}"
+            ) from exc
         if not np.isfinite(stored_axis):
-            raise SystemExit("ANDON: prop sidecar stored_longest_axis_units is non-finite")
+            raise SystemExit(
+                f"ANDON: prop sidecar stored_longest_axis_units is non-finite; "
+                f"set a positive finite float in {sidecar_path}"
+            )
         if abs(longest_axis - stored_axis) > 1e-3:
             raise SystemExit(
                 f"ANDON: prop longest axis {longest_axis:.5f} != "
@@ -858,7 +875,8 @@ def _check_vertex_color_gate(doc, bin_bytes, primitives, allow_vertex_color=Fals
         label = f"mesh {m_idx} prim {p_idx}"
         if not allow_vertex_color:
             raise SystemExit(
-                f"ANDON: COLOR_0 present on {label}; shader weights must use _WIND_WEIGHT or _CLOTH_PIN"
+                f"ANDON: COLOR_0 present on {label}; shader weights must use _WIND_WEIGHT or _CLOTH_PIN "
+                "(strip COLOR_0 or pass --allow-vertex-color if intentional)"
             )
         col_arr = _read_color0_normalized(doc, bin_bytes, attrs, label)
         if col_arr.shape[1] < 3:
@@ -868,7 +886,8 @@ def _check_vertex_color_gate(doc, bin_bytes, primitives, allow_vertex_color=Fals
         if float(np.min(meds)) < 0.05 and float(np.max(meds)) > 0.15:
             raise SystemExit(
                 f"ANDON: {label} COLOR_0 dead-channel shader-mask bleed detected "
-                f"(medians={[round(float(x), 4) for x in meds]})"
+                f"(medians={[round(float(x), 4) for x in meds]}); "
+                "strip shader-mask COLOR_0 or move weights to _WIND_WEIGHT/_CLOTH_PIN"
             )
         min_ch = np.min(rgb, axis=1)
         blackout_frac = float(np.mean(min_ch <= 0.005))
@@ -876,7 +895,8 @@ def _check_vertex_color_gate(doc, bin_bytes, primitives, allow_vertex_color=Fals
         if blackout_frac > 0.10 or luma_mean < 0.25:
             raise SystemExit(
                 f"ANDON: {label} COLOR_0 channel-zero blackout detected "
-                f"(zero_frac={blackout_frac:.4f}, mean_luma={luma_mean:.4f})"
+                f"(zero_frac={blackout_frac:.4f}, mean_luma={luma_mean:.4f}); "
+                "strip corrupted COLOR_0 or bake clean vertex colors"
             )
         checked_prims += 1
     return {"color0_primitives_checked": checked_prims, "allow_vertex_color": bool(allow_vertex_color)}
@@ -1010,7 +1030,8 @@ def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_s
         raise SystemExit(
             f"ANDON: {label} torn Swiss-cheese mesh topology failed Gate 1 "
             f"(R_open={r_open:.4f} [max {max_r_open:.3f}], "
-            f"R_micro={r_micro:.2f}/1k tris [max {max_r_micro:.2f}], micro_holes={n_micro})"
+            f"R_micro={r_micro:.2f}/1k tris [max {max_r_micro:.2f}], micro_holes={n_micro}); "
+            "run tools/mesh_clean.py or remesh before handoff"
         )
     out["r_open"] = round(r_open, 6)
     out["n_micro"] = int(n_micro)
@@ -1080,7 +1101,8 @@ def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_s
     if n_stalks > max_stalks:
         raise SystemExit(
             f"ANDON: {label} vertical stalactite barcode curtain failed Gate 2A "
-            f"(N_stalks={n_stalks} > max {max_stalks})"
+            f"(N_stalks={n_stalks} > max {max_stalks}); "
+            "run tools/mesh_clean.py --prune-floor-curtains"
         )
 
     # Clause 2B: Fused thin vertical shadow-curtain wall area ratio in lower 45% height
@@ -1126,7 +1148,8 @@ def _check_mesh_integrity_gates(doc, bin_bytes, archetype, label="LOD0", check_s
     if curtain_ratio > max_curtain_ratio:
         raise SystemExit(
             f"ANDON: {label} fused ventral shadow-curtain wall failed Gate 2B "
-            f"(curtain_area_ratio={curtain_ratio:.4f} > {max_curtain_ratio:.3f})"
+            f"(curtain_area_ratio={curtain_ratio:.4f} > {max_curtain_ratio:.3f}); "
+            "run tools/mesh_clean.py --prune-floor-curtains or re-reconstruct with clean alpha matte"
         )
 
     out["n_stalks"] = int(n_stalks)
@@ -1572,8 +1595,19 @@ def _decode_embedded_image(doc, bin_bytes, tex_info, label):
     if bv_idx is None or bv_idx < 0 or bv_idx >= len(bvs):
         raise SystemExit(f"ANDON: {label} image must be embedded via bufferView")
     bv = bvs[bv_idx]
-    off = int(bv.get("byteOffset", 0))
-    length = int(bv.get("byteLength", 0))
+    try:
+        off = int(bv.get("byteOffset", 0))
+        length = int(bv.get("byteLength", 0))
+    except (TypeError, ValueError) as exc:
+        raise SystemExit(
+            f"ANDON: {label} image bufferView {bv_idx} has non-integer byteOffset/byteLength; "
+            "re-export the GLB with embedded textures"
+        ) from exc
+    if off < 0 or length <= 0 or off + length > len(bin_bytes):
+        raise SystemExit(
+            f"ANDON: {label} image bufferView {bv_idx} bounds [{off}:{off + length}] "
+            f"out of range for BIN chunk ({len(bin_bytes)} bytes); re-export the GLB"
+        )
     raw = bin_bytes[off : off + length]
     try:
         with Image.open(io.BytesIO(raw)) as img:
@@ -1723,31 +1757,44 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
     if ao_p10 < 0.20 or ao_med < 0.45:
         raise SystemExit(
             f"ANDON: crushed ambient occlusion failed Gate 4 "
-            f"(ao_p10={ao_p10:.4f} [min 0.20], ao_median={ao_med:.4f} [min 0.45])"
+            f"(ao_p10={ao_p10:.4f} [min 0.20], ao_median={ao_med:.4f} [min 0.45]); "
+            f"run tools/pbr_material_pack.py --surface-class {surface_class}"
         )
 
     if surface_class == "dielectric":
         if m_p95 > 0.08 or m_med > 0.04:
             raise SystemExit(
                 f"ANDON: dielectric chrome-metallic hallucination failed Gate 4 "
-                f"(metal_median={m_med:.4f} [max 0.04], metal_p95={m_p95:.4f} [max 0.08])"
+                f"(metal_median={m_med:.4f} [max 0.04], metal_p95={m_p95:.4f} [max 0.08]); "
+                "run tools/pbr_material_pack.py --surface-class dielectric"
             )
         if not (0.35 <= r_med <= 0.96):
             raise SystemExit(
-                f"ANDON: dielectric roughness median {r_med:.4f} outside [0.35, 0.96]"
+                f"ANDON: dielectric roughness median {r_med:.4f} outside [0.35, 0.96]; "
+                "run tools/pbr_material_pack.py --surface-class dielectric"
             )
         if l_med < 0.12 or l_p90 < 0.24:
             raise SystemExit(
                 f"ANDON: under-exposed tar-black dielectric albedo failed Gate 4 "
-                f"(luma_median={l_med:.4f} [min 0.12], luma_p90={l_p90:.4f} [min 0.24])"
+                f"(luma_median={l_med:.4f} [min 0.12], luma_p90={l_p90:.4f} [min 0.24]); "
+                "run tools/pbr_material_pack.py --surface-class dielectric --min-albedo-luma 0.30"
             )
     elif surface_class == "metal":
         if m_med < 0.70:
-            raise SystemExit(f"ANDON: metal surface_class median metallic {m_med:.4f} < 0.70")
+            raise SystemExit(
+                f"ANDON: metal surface_class median metallic {m_med:.4f} < 0.70; "
+                "run tools/pbr_material_pack.py --surface-class metal"
+            )
         if not (0.12 <= r_med <= 0.72):
-            raise SystemExit(f"ANDON: metal surface_class median roughness {r_med:.4f} outside [0.12, 0.72]")
+            raise SystemExit(
+                f"ANDON: metal surface_class median roughness {r_med:.4f} outside [0.12, 0.72]; "
+                "run tools/pbr_material_pack.py --surface-class metal"
+            )
         if l_med < 0.22:
-            raise SystemExit(f"ANDON: metal surface_class F0 albedo luma median {l_med:.4f} < 0.22")
+            raise SystemExit(
+                f"ANDON: metal surface_class F0 albedo luma median {l_med:.4f} < 0.22; "
+                "run tools/pbr_material_pack.py --surface-class metal"
+            )
     elif surface_class == "mixed":
         dark_mask = luma < 0.18
         if np.any(dark_mask) and float(np.sum(w[dark_mask])) > 0.02 * float(np.sum(w)):
@@ -1755,7 +1802,8 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
             if dark_m_p90 > 0.10:
                 raise SystemExit(
                     f"ANDON: mixed dark-albedo chrome hallucination failed Gate 4 "
-                    f"(p90 metallic on luma<0.18 = {dark_m_p90:.4f} > 0.10)"
+                    f"(p90 metallic on luma<0.18 = {dark_m_p90:.4f} > 0.10); "
+                    "run tools/pbr_material_pack.py --surface-class mixed"
                 )
 
     return {
@@ -1814,15 +1862,22 @@ def _check_pbr_and_materials(
             if nrm_tex is None and "normalTexture" in mat:
                 nrm_tex = mat["normalTexture"]
         if mr_tex is None:
-            raise SystemExit("ANDON: --require-pbr missing metallicRoughnessTexture")
+            raise SystemExit(
+                "ANDON: --require-pbr missing metallicRoughnessTexture; "
+                "pack ORM maps with tools/pbr_material_pack.py"
+            )
         if nrm_tex is None:
-            raise SystemExit("ANDON: --require-pbr missing normalTexture")
+            raise SystemExit(
+                "ANDON: --require-pbr missing normalTexture; "
+                "bake or pack normal map with tools/pbr_material_pack.py"
+            )
         orm_arr = _decode_embedded_image(doc, bin_bytes, mr_tex, "metallicRoughness")
         std_g = float(np.std(orm_arr[:, :, 1]))
         std_b = float(np.std(orm_arr[:, :, 2]))
         if std_g <= CHANNEL_STD_FLOOR and std_b <= CHANNEL_STD_FLOOR:
             raise SystemExit(
-                f"ANDON: constant ORM map rejected (std_g={std_g:.5f}, std_b={std_b:.5f} <= {CHANNEL_STD_FLOOR})"
+                f"ANDON: constant ORM map rejected (std_g={std_g:.5f}, std_b={std_b:.5f} <= {CHANNEL_STD_FLOOR}); "
+                "pack spatially varying roughness/metallic with tools/pbr_material_pack.py"
             )
         result["pbr"] = {
             "orm_std_g": round(std_g, 6),
@@ -1833,14 +1888,24 @@ def _check_pbr_and_materials(
     if surface_class:
         result["surface_pbr"] = _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class)
 
-    if material_profile:
-        requested = [p.strip() for p in material_profile.split(",") if p.strip()]
+    if material_profile is not None:
+        raw_tokens = [p.strip() for p in str(material_profile).split(",")]
+        if not raw_tokens or any(not tok for tok in raw_tokens):
+            raise SystemExit(
+                f"ANDON: --material-profile contains empty or blank token(s) in {material_profile!r}; "
+                f"pass a non-empty CSV from {', '.join(MATERIAL_PROFILES)}"
+            )
+        requested = raw_tokens
         for prof in requested:
             if prof not in MATERIAL_PROFILES:
-                raise SystemExit(f"ANDON: unknown material profile {prof!r}")
+                raise SystemExit(
+                    f"ANDON: unknown material profile {prof!r}; "
+                    f"expected one of {', '.join(MATERIAL_PROFILES)}"
+                )
             if not any(_material_matches_profile(m, prof) for m in mats):
                 raise SystemExit(
-                    f"ANDON: missing or out-of-spec material matching profile {prof!r}"
+                    f"ANDON: missing or out-of-spec material matching profile {prof!r}; "
+                    "configure the required glTF material slot or adjust --material-profile"
                 )
         result["material_profiles"] = requested
 
@@ -2222,8 +2287,32 @@ def main(argv=None):
     )
     if args.json_out:
         out_path = Path(args.json_out)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        out_path.write_text(json.dumps(cert, indent=2) + "\n", encoding="ascii")
+        tmp_path = None
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="ascii",
+                newline="\n",
+                dir=str(out_path.parent),
+                prefix=f".{out_path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as fh:
+                tmp_path = fh.name
+                fh.write(json.dumps(cert, indent=2) + "\n")
+                fh.flush()
+            os.replace(tmp_path, out_path)
+        except OSError as exc:
+            if tmp_path and os.path.exists(tmp_path):
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+            raise SystemExit(
+                f"ANDON: failed to write --json-out {out_path}: {exc}; "
+                "check directory permissions and disk space"
+            ) from exc
 
     print(
         f"CHARTER PREFLIGHT OK: archetype={cert['archetype']} "

@@ -89,6 +89,7 @@ import pathlib
 import re
 import sqlite3
 import sys
+import tempfile
 from datetime import datetime, timezone
 from typing import Annotated
 
@@ -593,9 +594,29 @@ def write_certificate(db_path, verb, parsed, transcript, counts=None):
     d = os.path.dirname(path)
     if d and not os.path.isdir(d):
         os.makedirs(d)                       # scripts create their own dirs
-    with open(path, "w", encoding="ascii", newline="\n") as fh:
-        json.dump(doc, fh, ensure_ascii=True, indent=1, sort_keys=True)
-        fh.write("\n")
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="ascii",
+            newline="\n",
+            dir=d or ".",
+            prefix=".cert_",
+            suffix=".tmp",
+            delete=False,
+        ) as fh:
+            tmp_path = fh.name
+            json.dump(doc, fh, ensure_ascii=True, indent=1, sort_keys=True)
+            fh.write("\n")
+            fh.flush()
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+        raise
     return doc
 
 
@@ -650,7 +671,15 @@ def read_certificate(db_path):
             "Run %s. If it still fails, the corpus moved something a row points "
             "at - the failing rows are in the certificate's transcript."
             % FIX_COMMAND)
-    live = _sha256_file(db_path)
+    try:
+        live = _sha256_file(db_path)
+    except OSError as exc:
+        raise RecordError(
+            "INDEX_NEVER_VERIFIED",
+            "the index at %s could not be read for checksum check: %s"
+            % (db_path, exc),
+            "Check file permissions or rebuild the index. Run %s"
+            % FIX_COMMAND, retryable=True)
     recorded = (doc.get("db") or {}).get("sha256")
     if recorded and live != recorded:
         raise RecordError(
@@ -1116,6 +1145,11 @@ def record_build() -> dict:
         _raise(RecordError(
             "INTERNAL", "verify after build failed: %s" % exc,
             "Run tools/facet_index.py verify to inspect the database directly."))
+    except OSError as exc:
+        _raise(RecordError(
+            "INTERNAL", "failed to write certificate or read index: %s" % exc,
+            "Check write permissions and free disk space for %s, then re-run %s."
+            % (cert_path(db), FIX_COMMAND)))
     return {"built": True, "counts": counts,
             "certificate_path": _display_path(cert_path(db)),
             **_verify_result(doc, parsed)}
@@ -1160,6 +1194,11 @@ def record_verify() -> dict:
         _raise(RecordError(
             "INTERNAL", "verify failed: %s" % exc,
             "Run tools/facet_index.py verify to inspect the database directly."))
+    except OSError as exc:
+        _raise(RecordError(
+            "INTERNAL", "failed to write certificate or read index: %s" % exc,
+            "Check write permissions and free disk space for %s, then re-run %s."
+            % (cert_path(db), FIX_COMMAND)))
     return _verify_result(doc, parsed)
 
 
