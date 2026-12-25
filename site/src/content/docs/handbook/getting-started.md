@@ -32,10 +32,10 @@ cd facet
 # On Linux, install Open3D 0.20.0 headless runtime libraries first:
 # sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
 uv sync --frozen --all-extras --dev
-uv run --frozen --all-extras pytest -m "not artifacts"   # the 1506 hermetic tests CI reproduces.
+uv run --frozen --all-extras pytest -m "not artifacts"   # the 1516 hermetic tests CI reproduces.
 ```
 
-The full suite is 1563 tests. The 57 it deselects are the *artifacts* tier — they replay
+The full suite is 1573 tests. The 57 it deselects are the *artifacts* tier — they replay
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 
@@ -45,7 +45,26 @@ Install the published MCP servers and CLI directly from PyPI or npm:
 
 ```bash
 pip install "facet-mcp[measure-full]"   # facet-mcp, facet-index, facet-measure
-npx @mcptoolshop/facet                  # zero-Python launcher
+npx -y @mcptoolshop/facet               # zero-Python launcher
+facet-measure --self-check --json       # confirm 8/8 Open3D tool readiness
+facet-mcp --self-check --json           # confirm four-leg index certificate
+```
+
+Add both stdio servers to your MCP client configuration (`mcpServers`):
+
+```json
+{
+  "mcpServers": {
+    "facet-record": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/facet"],
+      "env": { "FACET_INDEX_DB": "/path/to/facet/docs/index/facet.db" }
+    },
+    "facet-measure": {
+      "command": "facet-measure"
+    }
+  }
+}
 ```
 
 For the local `$0.00` Charter Worlds pipeline (Blender `5.2.x / 5.3.x`, MIT `TRELLIS.2`,

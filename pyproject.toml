@@ -26,6 +26,8 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Documentation",
     "Topic :: Text Processing :: Indexing",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+    "Topic :: Scientific/Engineering :: Visualization",
 ]
 dependencies = [
     "mcp>=2.0.0",
@@ -98,6 +100,7 @@ Homepage = "https://mcp-tool-shop-org.github.io/facet/"
 Handbook = "https://mcp-tool-shop-org.github.io/facet/handbook/"
 Source = "https://github.com/mcp-tool-shop-org/facet"
 Issues = "https://github.com/mcp-tool-shop-org/facet/issues"
+Security = "https://github.com/mcp-tool-shop-org/facet/blob/main/SECURITY.md"
 Changelog = "https://github.com/mcp-tool-shop-org/facet/blob/main/CHANGELOG.md"
 
 # Three commands, all under the shared 0/1/2/4 exit-code contract:

@@ -14,7 +14,7 @@
 | — files of any other extension there | 0 |
 | **total members** | **118** |
 | corpus files read for axis D | 439 |
-| test files read for axis E | 128 |
+| test files read for axis E | 129 |
 | probe interpreter | `E:\AI-Models\facet-env\Scripts\python.exe` (3.12.16) |
 
 ## Totals

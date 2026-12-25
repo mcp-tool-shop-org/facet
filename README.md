@@ -7,8 +7,6 @@
   <img src="https://raw.githubusercontent.com/mcp-tool-shop-org/brand/main/logos/facet/readme.png" alt="facet" width="400">
 </p>
 
-<h1 align="center">facet</h1>
-
 <p align="center">
   <a href="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml"><img src="https://github.com/mcp-tool-shop-org/facet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
@@ -46,8 +44,29 @@ v0.4.0 and unified across Python 3.11–3.14 in v0.9.0), so two assets measured 
 go through one provenance-hashed code path.
 
 ```bash
-npx @mcptoolshop/facet                 # record index MCP/CLI; zero-prerequisite binary launcher
+npx -y @mcptoolshop/facet              # record index MCP/CLI; zero-prerequisite binary launcher
 pip install "facet-mcp[measure-full]"  # facet-mcp + facet-index + all 8 facet-measure tools
+facet-measure --self-check --json      # check 8-of-8 Open3D tool readiness & SHA-256 hashes
+facet-mcp --self-check --json          # check four-leg index certificate without starting stdio
+```
+
+*Headless Linux (Debian/Ubuntu) note:* `open3d 0.20.0` links runtime shared libraries not preinstalled on minimal containers — run `sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1` before `facet-measure`.
+
+Add both stdio servers to your MCP client configuration (`claude_desktop_config.json`, `.mcp.json`, or IDE settings):
+
+```json
+{
+  "mcpServers": {
+    "facet-record": {
+      "command": "npx",
+      "args": ["-y", "@mcptoolshop/facet"],
+      "env": { "FACET_INDEX_DB": "/path/to/facet/docs/index/facet.db" }
+    },
+    "facet-measure": {
+      "command": "facet-measure"
+    }
+  }
+}
 ```
 
 `facet-mcp` is the stdio MCP server over the record (six tools, with the four-leg verify
@@ -475,8 +494,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1563 passing at two seats' hands, with
-  paths-gated CI on the 1506 hermetic ones.
+- **Tests ride the commit that touches the code** — 1573 passing at two seats' hands, with
+  paths-gated CI on the 1516 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -605,8 +624,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1563** tests and `python -m pytest -m "not artifacts"`
-runs the **1506** CI reproduces.
+Locally, `python -m pytest` runs all **1573** tests and `python -m pytest -m "not artifacts"`
+runs the **1516** CI reproduces.
 
 ---
 

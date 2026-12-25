@@ -23,16 +23,16 @@ export const config: SiteConfig = {
     secondaryCta: { href: 'handbook/', label: 'Read the Handbook' },
     previews: [
       {
-        label: 'Weld, then allocate density',
-        code: 'python tools/smart_decimate.py --target 150000',
+        label: 'Zero-Python MCP record index & self-check',
+        code: 'npx -y @mcptoolshop/facet --self-check --json',
       },
       {
-        label: 'Twin this mesh, then project',
-        code: 'python tools/project_twins.py --prep prep/ --out state/',
+        label: 'Install all 8 3D measurement MCP tools',
+        code: 'pip install "facet-mcp[measure-full]" && facet-measure --self-check',
       },
       {
-        label: 'Preflight any Charter Worlds lane',
-        code: 'python tools/charter_preflight.py --glb asset.glb --archetype hero_face_hands --require-uv',
+        label: 'Preflight geometry, UVs & zero-clip rig weights',
+        code: 'python tools/charter_preflight.py --glb asset.glb --archetype hero_face_hands --require-uv --check-rig-deformation',
       },
     ],
   },
@@ -171,7 +171,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1563 tests passing at two seats’ hands, with paths-gated CI on the 1506 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1573 tests passing at two seats’ hands, with paths-gated CI on the 1516 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

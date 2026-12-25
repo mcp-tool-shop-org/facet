@@ -37,6 +37,9 @@
     "decision-record",
     "provenance",
     "3d",
+    "mesh",
+    "gltf",
+    "uv",
     "texturing"
   ],
   "publishConfig": {

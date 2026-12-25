@@ -219,7 +219,7 @@ form-exaggerated clay concept ──► image-to-3D ──► weld ──► den
 - **修正会保留在相应的位置，与推翻它们的测量结果并列**，而不是以静默删除的方式进行。仅在初始环节中，就有六项已有的声明被证明是虚假的，并且这六项声明仍然可以与替代它们的内容并列查看。
 - **失败的结果会保留在仓库中，并附带其原因。** [`tools/superseded/`](docs/tools.md)不是一个存档——任何人都可以运行这些工具，并观察它们以相同的方式失败。
 - **负面结果就是完全的成功**，它会被报告并关闭，而不是调整到某个数值。
-- **测试与修改代码的提交相关联**——在两个测试人员手中，有 1563 个测试通过，并且有 1506 个经过路径限制的 CI 测试。
+- **测试与修改代码的提交相关联**——在两个测试人员手中，有 1573 个测试通过，并且有 1516 个经过路径限制的 CI 测试。
 - **记录可以进行查询。** 整个流程都有一个 SQLite + FTS5 索引，并且经过了四次验证。它发现评估计数与文本中描述的不同，通过统计记录本身来确定。
 
 ## 所有内容的位置
@@ -272,7 +272,7 @@ Blender 5.x、Python 3.11+，以及 `numpy`、`scipy`、`trimesh`、`open3d`、`
 **环境架构。** 测试套件、已发布的 MCP 工具（`facet-mcp` 和 `facet-measure`，所有 8 个工具通过 `open3d>=0.20.0`，Python 3.11–3.14），以及在锁定的 Python 3.11–3.14 环境下运行的每个测量（`uv.lock`）。在运行 `TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` CUDA 扩展的工作站上（例如 Python 3.13 + `torch` CUDA `sm_120`），重建将在 `$FACET_MODELS/trellis2-env` 中运行（或在显式 `-Python` / `--trellis-repo` 路径中运行）。
 
 CI 在 **ubuntu-latest / Python 3.12** 上运行代码库的隔离子集，并使用固定的安装（`.github/workflows/ci.yml`）；工件层需要记录在 `E:\AI\training` 下的树，这些树不在 git 中，因此 CI 会按设计选择不使用它们。
-在本地，`python -m pytest` 会运行所有 **1563** 个测试，并且 `python -m pytest -m "not artifacts"` 会运行 **1506** 个 CI 重现的测试。
+在本地，`python -m pytest` 会运行所有 **1573** 个测试，并且 `python -m pytest -m "not artifacts"` 会运行 **1516** 个 CI 重现的测试。
 
 ---
 

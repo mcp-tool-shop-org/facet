@@ -18,14 +18,28 @@ export default defineConfig({
           tag: 'meta',
           attrs: {
             property: 'og:image',
-            content: 'https://mcp-tool-shop-org.github.io/facet/four-accepted-assets.png',
+            content: 'https://mcp-tool-shop-org.github.io/facet/og-card.png',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:width',
+            content: '1200',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            property: 'og:image:height',
+            content: '630',
           },
         },
         {
           tag: 'meta',
           attrs: {
             property: 'og:image:alt',
-            content: 'Four accepted 3D assets built by facet: Galleon, Dragon, Character (W3), and Garnet Longsword',
+            content: 'facet — styled 2D concept to textured 3D asset across Galleon, Dragon, Character (W3), and Garnet Longsword',
           },
         },
         {
@@ -39,7 +53,14 @@ export default defineConfig({
           tag: 'meta',
           attrs: {
             name: 'twitter:image',
-            content: 'https://mcp-tool-shop-org.github.io/facet/four-accepted-assets.png',
+            content: 'https://mcp-tool-shop-org.github.io/facet/og-card.png',
+          },
+        },
+        {
+          tag: 'meta',
+          attrs: {
+            name: 'twitter:image:alt',
+            content: 'facet — styled 2D concept to textured 3D asset across Galleon, Dragon, Character (W3), and Garnet Longsword',
           },
         },
       ],

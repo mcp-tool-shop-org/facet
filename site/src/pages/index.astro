@@ -10,7 +10,8 @@ import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
 import { config } from '../site-config';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
-const ogImage = 'https://mcp-tool-shop-org.github.io/facet/four-accepted-assets.png';
+const ogImage = 'https://mcp-tool-shop-org.github.io/facet/og-card.png';
+const ogAlt = 'facet — styled 2D concept to textured 3D asset across Galleon, Dragon, Character (W3), and Garnet Longsword';
 const navLabels: Record<string, string> = {
   assets: 'Assets',
   'charter-lanes': 'Lanes',
@@ -37,9 +38,12 @@ const navItems = [
 >
   <Fragment slot="head">
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:alt" content="Four accepted 3D assets built by facet: Galleon, Dragon, Character (W3), and Garnet Longsword" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
   </Fragment>
 
   <Hero {...config.hero} />

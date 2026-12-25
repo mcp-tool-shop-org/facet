@@ -13,12 +13,10 @@
   <a href="docs/experiments/"><img src="https://img.shields.io/badge/record-spec%20%E2%86%92%20report%20%E2%86%92%20ruling-8a6f3f" alt="The record"></a>
   <a href="https://mcp-tool-shop-org.github.io/facet/"><img src="https://img.shields.io/badge/landing%20page-live-2ea043" alt="Landing page"></a>
   <a href="https://m8ven.ai/mcp/mcp-tool-shop-org/facet?s=readme"><img src="https://m8ven.ai/badge/mcp/mcp-tool-shop-org/facet" alt="M8ven Score"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/17748"><img src="https://www.bestpractices.dev/projects/17748/badge" alt="OpenSSF Melhores Práticas"></a>
 </p>
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/facet/badge)](https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/facet)
-[![OpenSSF Melhores Práticas](https://www.bestpractices.dev/projects/17748/badge)](https://www.bestpractices.dev/projects/17748)
-
-<!-- mcp-name: io.github.mcp-tool-shop-org/facet -->
 <p align="center">
   <strong>A styled 2D concept goes in. A textured 3D asset comes out.</strong><br>
   Local-first — your own GPU, with a metered cloud step where it will not fit<br>
@@ -413,8 +411,8 @@ todas as seis ainda podem ser lidas ao lado do que as substituiu.
 não é um arquivo — qualquer pessoa pode executar essas ferramentas e observar que elas falham da mesma maneira.
 - **Um resultado negativo é um sucesso total**, relatado e encerrado, em vez de ajustado para um
 número.
-- **Os testes acompanham o "commit" que toca o código** — 1563 aprovados em duas etapas, com
-"CI" com restrições de caminho nos 1506 herméticos.
+- **Os testes acompanham o "commit" que toca o código** — 1573 aprovados em duas etapas, com
+"CI" com restrições de caminho nos 1516 herméticos.
 - **O registro é pesquisável.** Um SQLite + FTS5 índice em todo o histórico, verificado em
 quatro etapas. Ele encontrou uma contagem de decisão que o texto havia errado em três locais, contando
 o próprio registro.
@@ -496,7 +494,7 @@ Blender 5.x, Python 3.11+ com `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, `
 
 **Arquitetura do ambiente.** A suíte, as ferramentas MCP servidas (`facet-mcp` e `facet-measure`, todas as 8 ferramentas via `open3d>=0.20.0` em Python 3.11–3.14) e cada execução de medição em um ambiente Python 3.11–3.14 bloqueado (`uv.lock`). Em estações de trabalho executando `TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` extensões CUDA (como Python 3.13 + `torch` CUDA `sm_120`), as execuções de reconstrução ocorrem em `$FACET_MODELS/trellis2-env` (ou um caminho explícito `-Python` / `--trellis-repo`).
 
-O CI executa o subconjunto hermético da suíte em **ubuntu-latest / Python 3.12** com instalações fixas (`.github/workflows/ci.yml`); a camada de artefatos precisa das árvores registradas sob `E:\AI\training`, que não estão no git, então o CI as desativa por design. Localmente, `python -m pytest` executa todos os **1563** testes e `python -m pytest -m "not artifacts"` executa os **1506** que o CI reproduz.
+O CI executa o subconjunto hermético da suíte em **ubuntu-latest / Python 3.12** com instalações fixas (`.github/workflows/ci.yml`); a camada de artefatos precisa das árvores registradas sob `E:\AI\training`, que não estão no git, então o CI as desativa por design. Localmente, `python -m pytest` executa todos os **1573** testes e `python -m pytest -m "not artifacts"` executa os **1516** que o CI reproduz.
 
 ---
 

@@ -36,6 +36,14 @@
           "path": ".github/ISSUE_TEMPLATE/bug_report.yml"
         },
         {
+          "hash": "7205ec11294e82eb5ebe541281ecce8d846589a25a05d1c1367767a9514d5849",
+          "path": ".github/ISSUE_TEMPLATE/config.yml"
+        },
+        {
+          "hash": "35bdd98c24533d3184f3671972c0e72ad6ad840c733698d0c9294ba33d9e1fb1",
+          "path": ".github/ISSUE_TEMPLATE/feature_request.yml"
+        },
+        {
           "hash": "29e5cd76126f1963be63e93b310535d0841b12eb90ed6c636e4bb3127026938e",
           "path": ".github/dependabot.yml"
         },
@@ -124,7 +132,7 @@
           "path": ".github/release-notes-v0.9.0.md"
         },
         {
-          "hash": "00b802c4a689711bdefc58de4ea9307f9bb9d4c643aae387a95d5900afc83d15",
+          "hash": "2828da02561501bdd0103eac2dad199f4b218ada9934058700bca61793876a5b",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -132,7 +140,7 @@
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "3d57ce261f84c63fcc0f8af283790529237e941674000f40dedea3f99c07a437",
+          "hash": "6c0438684232ee81f8ecbbeedcc46a49f7c2cc0360e603358567a2313d3ed5a4",
           "path": ".github/workflows/release.yml"
         },
         {
@@ -337,7 +345,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "3c53156cdf58c65801b7b8f171b9f2e58f26687a43be426e12d370fe160570c3",
+          "hash": "ca83a41296231db8fe9d2ee53bd3bf48180fd2e40b7926f9bd8f3dc4800c516e",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -345,7 +353,7 @@
           "path": "docs/arc-history.md"
         },
         {
-          "hash": "a8969b3b5631a2ff802e965458ec8309fed397bee3728420164dce01d24bb451",
+          "hash": "23301a2cbacd16655cfef7df9c76632c7c92731a5deeb31bb75892f7221136a9",
           "path": "docs/brand/README.md"
         },
         {
@@ -355,6 +363,7 @@
         {
           "exports": [
             "build",
+            "build_social",
             "cut",
             "fit",
             "load_font",
@@ -364,37 +373,22 @@
             {
               "in": "load_font",
               "kind": "raise",
-              "line": 78
+              "line": 97
             },
             {
               "in": "load_font",
               "kind": "except",
-              "line": 84
+              "line": 103
             },
             {
               "in": "load_font",
               "kind": "except",
-              "line": 93
+              "line": 112
             },
             {
               "in": "cut",
               "kind": "raise",
-              "line": 107
-            },
-            {
-              "in": "cut",
-              "kind": "raise",
-              "line": 114
-            },
-            {
-              "in": "cut",
-              "kind": "raise",
-              "line": 116
-            },
-            {
-              "in": "cut",
-              "kind": "raise",
-              "line": 125
+              "line": 126
             },
             {
               "in": "cut",
@@ -404,30 +398,80 @@
             {
               "in": "cut",
               "kind": "raise",
-              "line": 140
+              "line": 135
+            },
+            {
+              "in": "cut",
+              "kind": "raise",
+              "line": 144
+            },
+            {
+              "in": "cut",
+              "kind": "raise",
+              "line": 152
+            },
+            {
+              "in": "cut",
+              "kind": "raise",
+              "line": 159
+            },
+            {
+              "in": "build_social",
+              "kind": "raise",
+              "line": 347
+            },
+            {
+              "in": "build_social",
+              "kind": "except",
+              "line": 351
+            },
+            {
+              "in": "build_social",
+              "kind": "raise",
+              "line": 352
+            },
+            {
+              "in": "_check_stale",
+              "kind": "except",
+              "line": 400
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 216
+              "line": 456
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 227
+              "line": 471
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 482
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 234
+              "line": 489
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 235
+              "line": 490
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 515
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 516
             }
           ],
-          "hash": "e3ee8b90b56c8e688fba735280243c8b314c72eaf50336d8614e66e9a1d189a0",
+          "hash": "d6c2b0279b2f42ecd4a3d9bd8149cf8818e4cd2849b3998340f149dc3bb78616",
           "path": "docs/brand/make_asset_sheet.py"
         },
         {
@@ -2291,7 +2335,7 @@
           "path": "docs/grok-session-handoff.md"
         },
         {
-          "hash": "c1a0c1bed8f0422d7379acafcfa046e31450c599139910402f7dd2dfb609436f",
+          "hash": "bd363fe34fa01b0adecfa2a3ae8e8c183923a1112c4ecc370f7df998846fafd6",
           "path": "docs/handbook/index.md"
         },
         {
@@ -2299,7 +2343,7 @@
           "path": "docs/handbook/profiles.md"
         },
         {
-          "hash": "1cd9a71772526df5a84c03ca6752dd0b69905fb2a6e6e4c374315ea29e732d5c",
+          "hash": "160a932fa4edb5527c29f8c054a458ab867ba97435f1a4de112366de451a48a1",
           "path": "docs/handbook/props-and-rigs.md"
         },
         {
@@ -2307,6 +2351,8 @@
           "path": "docs/handbook/subjects.md"
         },
         {
+          "entry": "main",
+          "entryRule": 1,
           "exports": [
             "esc",
             "main",
@@ -2321,31 +2367,42 @@
             },
             {
               "in": "render",
+              "kind": "except",
+              "line": 135
+            },
+            {
+              "in": "render",
               "kind": "raise",
-              "line": 131
+              "line": 141
+            },
+            {
+              "in": "render",
+              "kind": "raise",
+              "line": 154
             }
           ],
-          "hash": "243268e3e5ab42d7941f764f749ab0ee00e3fa6e5620ee28ef94420fb377a425",
-          "path": "docs/handbook/sync_to_site.py"
+          "hash": "ea04846aee31b5159a23b6bd5f9a01a2893a6827d1673c24d28b158f859626de",
+          "path": "docs/handbook/sync_to_site.py",
+          "sequences": []
         },
         {
           "hash": "94f01d352480ace91e2adcf050a792999ba996d710f09608a7efbe3b13bb1df5",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "5571762f30d75185f79048f95c9eebf498c522af8ee089aa259b9a24ee724117",
+          "hash": "fc1f5e80565bcfcfddc0e6aa31c5d1b418f4a2fb014ee833111cf42e6531cde0",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "e2ac9386fcdef229a9a013b3cf12b16b1b20caefb6ffad73fd275f8b9a4af6ee",
+          "hash": "d56884f88bb581c04930147f06e216ad53044a36a3f5d1267e5439488b4ef952",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "237000c4604a859b7b2e2f3a7bf54788c63d20e88f6bf49e07e38c3f3e3e839e",
+          "hash": "e67e5d91c8460e88cdd1f82203f55facefeb41d56c8d7cb3cc547f38b19f0836",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "14850f9c07fe8cfe101a2a62c3187ea3d7bd1c3ff87fdf0e24d67cf8646bf539",
+          "hash": "ca66a69b770f4684a192b04583489b2e6e8d89c64c048d5d00bb9c47f597c465",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2425,7 +2482,7 @@
           "path": "docs/style-registers.md"
         },
         {
-          "hash": "53a31f9897c8311be3f2147cb088d8f07c02be9b7b5814c8da5a921a87616493",
+          "hash": "e1c0146b2e19bdb1379c8394139a04873b763b6993490ca176632976208031f2",
           "path": "docs/tools.md"
         }
       ],
@@ -2437,11 +2494,11 @@
       "origin": "mixed",
       "outsidePlaces": [
         {
-          "reads": 0,
+          "reads": 1,
           "where": [
             "caller"
           ],
-          "writes": 1
+          "writes": 3
         },
         {
           "reads": 1,
@@ -2452,8 +2509,8 @@
           "writes": 1
         }
       ],
-      "outsideReads": 1,
-      "outsideWrites": 2,
+      "outsideReads": 2,
+      "outsideWrites": 4,
       "role": "docs",
       "testedBy": 0,
       "unresolvedSites": 0
@@ -2474,32 +2531,37 @@
           "failurePaths": [
             {
               "kind": "except",
-              "line": 22
+              "line": 23
             },
             {
               "in": "Fuzz",
               "kind": "raise",
-              "line": 34
+              "line": 35
             },
             {
               "in": "TestOneInput",
               "kind": "except",
-              "line": 74
+              "line": 76
             },
             {
               "in": "TestOneInput",
               "kind": "except",
-              "line": 98
+              "line": 93
             },
             {
               "in": "TestOneInput",
               "kind": "except",
-              "line": 110
+              "line": 99
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "raise",
+              "line": 101
             },
             {
               "in": "TestOneInput",
               "kind": "except",
-              "line": 124
+              "line": 114
             },
             {
               "in": "TestOneInput",
@@ -2508,14 +2570,25 @@
             },
             {
               "in": "TestOneInput",
+              "kind": "except",
+              "line": 140
+            },
+            {
+              "in": "TestOneInput",
+              "kind": "except",
+              "line": 142
+            },
+            {
+              "in": "TestOneInput",
               "kind": "raise",
-              "line": 128
+              "line": 144
             }
           ],
-          "hash": "2ea3814e6f9900b0bb3fe12579c74172f09cb033d6096dff144c95a0d7260fa0",
+          "hash": "a89afd5b16e384de07dbc765ccd4d7acbf836f9d4614e8a2bc413d2ab757aafe",
           "importsFiles": [
             "tools/canon_gate.py",
             "tools/canon_worksheet.py",
+            "tools/pipeline_stack_audit.py",
             "tools/record_mcp.py",
             "tools/subject_profile.py"
           ],
@@ -2555,7 +2628,7 @@
           "path": "profiles/a1.json"
         },
         {
-          "hash": "dfdac8d7643a3115be871d376edf458d6df0782757b808502a3fd61c3fb8dc6e",
+          "hash": "27e17a27ec769897302ddc88daea962b15c46ac7c3755c5b46b689fd6f617c9e",
           "path": "profiles/beast.json"
         },
         {
@@ -2563,7 +2636,7 @@
           "path": "profiles/character.json"
         },
         {
-          "hash": "936006e530bec89b1090f2d3174db6ad7f564fc1bf893891f4cf1e271c7c2075",
+          "hash": "2294a3c6808f134a1051ec379b4a651aa668a3036cc0b04b77c3419ccadc39f9",
           "path": "profiles/prop.json"
         },
         {
@@ -2606,7 +2679,7 @@
           "path": "CHANGELOG.md"
         },
         {
-          "hash": "b9eb2e9ea94ec7f6f6519c25e4c69167eea4810061268d9a7d5094a0620b4217",
+          "hash": "2562a97a5dd8ecc584f38cfc0131d56bfad2fd236efe858a181bc6a5d72411bb",
           "path": "CLAUDE.md"
         },
         {
@@ -2618,7 +2691,7 @@
           "path": "CONTRIBUTING.md"
         },
         {
-          "hash": "8fe1f96f07b7053ca0e634e281e91599045b377ffe5d0f97e37a0c874a0c4920",
+          "hash": "750c2abcf0e78b69ccaeb09e6c2b67469ea5cdb15bf48e9cda353ea5a2cff182",
           "path": "GOVERNANCE.md"
         },
         {
@@ -2626,35 +2699,39 @@
           "path": "LICENSE"
         },
         {
-          "hash": "78f15c55d3174b4d73ffd947d617801e948662b557bd46b2aac8c54bd5c37568",
+          "hash": "e809e006142737b078707bf1d59bb6341bf6caaa630cd3c2c4765457a52396f3",
+          "path": "PIPELINE_STACK.json"
+        },
+        {
+          "hash": "bc6ea495a974ea60c048ad55b2c25eb50414a820889b1f87272bf87d0cbb2145",
           "path": "README.es.md"
         },
         {
-          "hash": "718087fb38aa5c3f4aa51fe11b99a09c76717548c3ef844bb2e67920b7f502e5",
+          "hash": "4f91497728cc8ddbd3a24ce48001522a66970f0fdfc35332d77748923a006b66",
           "path": "README.fr.md"
         },
         {
-          "hash": "7a93799623b5a5bd29141b57b5d714d20b4166c4415596130145cf4628b490dd",
+          "hash": "e511ae19782d137deb4c314ab4c3d4b2a495730174175e8aab451c494e0e3e9f",
           "path": "README.hi.md"
         },
         {
-          "hash": "ec0c006fbda3f1106ddbd75122de366488a58d242396ec1dbd604e61e3845a70",
+          "hash": "06958b5084b1d8b8a7971bcffdacc265245f643ea002de51a3ccb7c353bf439e",
           "path": "README.it.md"
         },
         {
-          "hash": "4aae7fc411db33593eee936e6ebaad53499f0cc10c06f3f7cbfc5c16109f398f",
+          "hash": "f103777a3adfce2306df401986890b22385a796018fbab081317642bdc183318",
           "path": "README.ja.md"
         },
         {
-          "hash": "f2816ddcfe2613c78c7e6527b88179168767e21f4ddd9b6b4fffe2bee8b7294e",
+          "hash": "edca589ba152c03d035e4c3cf51d042e677f24a6eb05fd0b4823a0ddbb47bf1c",
           "path": "README.md"
         },
         {
-          "hash": "9ee5eae33b06113e0f1602f4c1f5577fb955029a9cb43fd06bc69e59ade5494e",
+          "hash": "3305af263fa3e4244cfd7b45411a360709a42d3f347d3248f0a31504ef4950ee",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "ef400ee26b557eea4bc66f3a18dd29782228de973151c9c12ee57d4ddf601f6e",
+          "hash": "3d28c693940d0b37f0ef725d4f8f6aca6d8ff77f349549c114570ac3801a5793",
           "path": "README.zh.md"
         },
         {
@@ -2666,7 +2743,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "9d39606b71a44409ed020a523ea228853b9d234b813ee89cd2574af9c7a832cf",
+          "hash": "e6969d59139a033b5b110997dc81340728d15c10862139a244388172e1f31727",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2674,11 +2751,11 @@
           "path": "package-lock.json"
         },
         {
-          "hash": "756edba9df4c2977cb06bae8497bf0ecc7f275ff3d2c2dab52241dd0b1ee3ba2",
+          "hash": "392abae1e3ef7811c0c86eee29453f8073910c8c7b21f159c375a2be5ff9d632",
           "path": "package.json"
         },
         {
-          "hash": "1aa7c6b7723e8678f24697a8762f2b6902fc4d35f084f88b8351828865451830",
+          "hash": "591815715385eff2c668846f435688e22078735aa1bd57353f2acafc8bd37673",
           "path": "pyproject.toml"
         },
         {
@@ -2686,7 +2763,7 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "9d891d32349ddc9e8e1cd1baf4e99eec4b410ad98b44642a33ca95ea5a1019e0",
+          "hash": "9246e9acab4cab87a696ae10df7639b6074a5d43b1f684d35c3190e270863187",
           "path": "server.json"
         },
         {
@@ -2713,7 +2790,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "2dd59754e143199ae1171e21938b501717ac20f3b8166bd860493b9eaa2871d8",
+          "hash": "ecb3255f60a80cbbb09e64c5ef19ec8bb65186bfc3baf250b1f6e9311fd32421",
           "importNames": [
             {
               "form": "import",
@@ -2785,6 +2862,10 @@
           "path": "site/public/four-accepted-assets.png"
         },
         {
+          "hash": "42f535067eca1c3f13053b987986a6856e27ccd9b4da71ddf7bfb2335164438a",
+          "path": "site/public/og-card.png"
+        },
+        {
           "constantOnly": true,
           "hash": "ee756dfba4122d2acc94a39b2555d9f200fff56a87a8c0b10f9cd01df26a8b62",
           "importNames": [
@@ -2822,7 +2903,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "3c8eedafc6dc001b8dc54e2b3641706e01feba54136f10fadf88e36012de9072",
+          "hash": "63b4c58a28497468f9c7fd78dcb8add3b62988edce9e5a6bf29761e2c87f6a1a",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2830,7 +2911,7 @@
           "path": "site/src/content/docs/handbook/how-this-repo-is-run.md"
         },
         {
-          "hash": "cf176eea5b08ee654035cebc981c42722288af5f98a5d46bd45f5b610e8d3606",
+          "hash": "04958f293b9c70140e1bac51e48b6dd1e8df74780755253de04fb31def23aefe",
           "path": "site/src/content/docs/handbook/index.md"
         },
         {
@@ -2838,11 +2919,11 @@
           "path": "site/src/content/docs/handbook/profiles.md"
         },
         {
-          "hash": "f9e0ba4b7ed67056142dfd2f0cc6fdbd3351ab1d25ee6aa81cefad6d503f47dd",
+          "hash": "e62f0556de1b9b061b5ded0489636c2d66b2a0fe3827616cdbba1b3a0a89343c",
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "b8e0e1ad18041b55f9bbbcb11c93214e1c50bc18f2daaf8987e7cfc23af2c394",
+          "hash": "76d546660dcad27c97dde1fc67e99b02e820e55af84f06537ad58552fed453f9",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -2850,7 +2931,7 @@
           "path": "site/src/content/docs/handbook/subjects.md"
         },
         {
-          "hash": "245ce422545b5a2565a3bd3e24d0d0ed5dbb78497a429517743a846861a0536e",
+          "hash": "78d683668c69568aa92f5a6bd060e58b6c9a26e4426fbee7369623937ca591f6",
           "importNames": [
             {
               "form": "import",
@@ -2954,7 +3035,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "e9becb32db2e40f06d81c42f5814acbc5ec4c5111433b7aadb446bbf2f5c23b0",
+          "hash": "49f4309a28192c0e25d9fc2b6b2de88ab995c96a37724beddcb74c056cb6c11c",
           "importNames": [
             {
               "form": "import",
@@ -3025,7 +3106,7 @@
             "run_py",
             "tool"
           ],
-          "hash": "52070ef3c12ad8333a4832601349269d260354373199e08c681d1607d378eae4",
+          "hash": "5ff3bb3525c45d45c07200b1ae7465ced694a28a0de1a6de70002128bd9472b0",
           "names": [
             "tools/facet_index.py"
           ],
@@ -3223,13 +3304,15 @@
             "test_fuzz_corpus_valid_and_edge_inputs",
             "test_fuzz_deterministic_pseudo_random_bytes",
             "test_fuzz_malformed_canon_schemas_refuse_without_unhandled_crash",
+            "test_fuzz_malformed_pipeline_stack_manifests_refuse_with_exit_4",
             "test_fuzz_malformed_subject_profiles_refuse_without_type_error"
           ],
-          "hash": "5c7f4c0a55d3649ff5d8b5e18f37da4f1111060115c954fad5bf76bc038034e5",
+          "hash": "8ebc4b5e03da54aa74b88a7b0c46c2deb13cb75ebc16684f25b52e6b8826e90d",
           "importsFiles": [
             "tests/conftest.py",
             "tools/canon_gate.py",
             "tools/canon_worksheet.py",
+            "tools/pipeline_stack_audit.py",
             "tools/subject_profile.py"
           ],
           "path": "tests/test_fuzz_corpus.py",
@@ -3801,12 +3884,13 @@
             "test_build_pixal3d_clean_config_rejects_tainted_dinov3",
             "test_build_pixal3d_clean_config_single_and_mv",
             "test_cli_list_and_dry_run",
+            "test_cli_recommend_mode_guards_tainted_dinov3_and_env_resolution",
             "test_recommend_backends_roles_and_flags",
             "test_registry_counts_and_fields",
             "test_source_ascii_hygiene_and_banned_words",
             "test_unknown_backend_halts_under_optimize"
           ],
-          "hash": "28f4ef3835f3c8e18b0d7dd18b591e6e8f8eba3f99828022cc543f776bb3deca",
+          "hash": "7f36fcd0e6bbd4da325b3a5b3f8ff7af4f4e583ac3739dd0d689866d901449dd",
           "importsFiles": [
             "tools/character_backends.py"
           ],
@@ -3907,6 +3991,7 @@
             "test_t126_coronal_foot_z_alignment_and_pivot_surface_gate",
             "test_t126_dc_wall_pairs_solid_flesh_never_air_gap_and_cuts_cavity_stretch",
             "test_t126_mesh_clean_keep_dominant_shell_only",
+            "test_t126_pipeline_stack_audit_edge_branches_atomic_write_and_exit_codes",
             "test_t126_pipeline_stack_audit_pass_disk_hashes_and_staleness",
             "test_t126_pipeline_stack_audit_refusals_exit_4_under_python_O",
             "test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet",
@@ -3914,7 +3999,7 @@
             "test_t126_source_hygiene_ascii_no_bare_andon_and_stdlib_only_audit",
             "test_t126_validate_pre_matted_rgba_and_alpha_guard"
           ],
-          "hash": "a1aeb0d18bfea6a0564d7f15f6644220760d7f3af71568d4e2a335004413af9b",
+          "hash": "55c121a2266fd77ecd20f4f43e5312184d323f3a8045c3ec1e863a23f49f46ab",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/mesh_clean.py",
@@ -3923,6 +4008,24 @@
             "tools/rigid_armor_weights.py"
           ],
           "path": "tests/test_t126_sprint90_dogfood.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_t127_charter_preflight_check_rig_deformation_and_stage_stamp",
+            "test_t127_committed_pipeline_stack_check_env_and_json_refusal",
+            "test_t127_measure_and_record_mcp_version_and_self_check"
+          ],
+          "hash": "03a78b2b3f3dbdce672c6f5501d8cb0c836daec9ce441ce4e17fcda8ea0a303c",
+          "importsFiles": [
+            "tools/charter_preflight.py",
+            "tools/measure_mcp.py",
+            "tools/pipeline_stack_audit.py",
+            "tools/record_mcp.py",
+            "tools/rigid_armor_weights.py"
+          ],
+          "path": "tests/test_t127_wave14_features.py",
           "pytestStyle": true,
           "testFramework": "pytest"
         },
@@ -3975,12 +4078,13 @@
         {
           "exports": [
             "test_t18_probe_detects_an_absent_module",
+            "test_t18_probe_failure_reports_probe_error_not_all_modules",
             "test_t18_probe_passes_on_this_interpreter",
             "test_t18_refusal_names_the_law_and_the_module",
             "test_t18_required_set_is_not_silently_empty",
             "test_t18_wrong_interpreter_refuses_once_and_runs_nothing"
           ],
-          "hash": "0ab567ed7bbf17d320782c9a6f50dd18485f2fdedf57efe8ba6f9849c823eb4f",
+          "hash": "ee428b292c7c6dd2cb7de08dde282a8f4b3785cfb585753eb70f29a135f2985d",
           "importsFiles": [
             "tests/conftest.py"
           ],
@@ -4032,6 +4136,7 @@
             "tests/test_t124_rigid_armor_weights.py",
             "tests/test_t125_cumesh_preflight.py",
             "tests/test_t126_sprint90_dogfood.py",
+            "tests/test_t127_wave14_features.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
@@ -4146,6 +4251,7 @@
             "test_t20_a_failed_verify_still_writes_the_db_and_a_failed_certificate",
             "test_t20_a_lying_transcript_is_refused",
             "test_t20_an_unattributable_failure_cannot_become_a_pass",
+            "test_t20_atomic_write_cleanup_and_checksum_oserror",
             "test_t20_build_runs_verify_and_writes_the_certificate",
             "test_t20_certificate_is_a_sidecar_and_leaves_the_db_untouched",
             "test_t20_certificate_is_ascii_bytes",
@@ -4155,7 +4261,7 @@
             "test_t20_parse_reads_a_real_verify",
             "test_t20_verify_then_build_in_one_process"
           ],
-          "hash": "1d240385828143de397277a8bbb46f015d25f34387c9b5f91a96c1c1461ab285",
+          "hash": "0ecb2004b719130213f0e1b8b2b2a89ead9bd430b6a9b6a62f277f7cc54ff88a",
           "importsFiles": [
             "tests/conftest.py",
             "tests/mcp_support.py"
@@ -4359,6 +4465,8 @@
           "testFramework": "pytest"
         },
         {
+          "entry": "test_t27_every_console_script_resolves_to_a_real_callable",
+          "entryRule": 4,
           "exports": [
             "test_t27_all_four_version_declarations_agree",
             "test_t27_every_console_script_resolves_to_a_real_callable",
@@ -4371,15 +4479,31 @@
             "test_t27_release_workflow_filename_is_the_one_both_publishers_are_bound_to",
             "test_t27_the_agreement_check_can_fail",
             "test_t27_wrapper_declares_the_launcher_as_a_dependency",
+            "test_t27_wrapper_executes_launcher_handoff_and_error_paths",
             "test_t27_wrapper_source_is_ascii"
           ],
-          "hash": "423c17677d7bf1f69626729c460ab1f5ab07d21eb24119646605cc3908e26a27",
+          "hash": "5d88d5d5b4c48aa74be65d209673c8a28dd92c6dc22f4fda4305e03555e2b592",
           "names": [
             "bin/facet.js",
             "tools/record_mcp.py"
           ],
           "path": "tests/test_t27_packaging_shape.py",
           "pytestStyle": true,
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 170,
+                  "name": "partition",
+                  "target": null
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "test_t27_every_console_script_resolves_to_a_real_callable"
+            }
+          ],
           "testFramework": "pytest"
         },
         {
@@ -4541,7 +4665,7 @@
             "test_t32_transplanted_module_refuses_outside_a_checkout",
             "test_t32_transplanted_server_banner_names_a_real_path"
           ],
-          "hash": "fb758e5dd3654d62a1360b7b020331e9e5a3709cb5ef6b77e1721dffeaec3237",
+          "hash": "219fc91b5df7ad8a4fb757598c06b0916c6d67bba544e706d92818194b8c000f",
           "importsFiles": [
             "tests/conftest.py",
             "tools/facet_index.py",
@@ -4840,6 +4964,7 @@
             "tests/test_t124_rigid_armor_weights.py",
             "tests/test_t125_cumesh_preflight.py",
             "tests/test_t126_sprint90_dogfood.py",
+            "tests/test_t127_wave14_features.py",
             "tests/test_t12_mesh_stats.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
@@ -4931,10 +5056,11 @@
             "test_t35_config_hash_is_deterministic_and_parameter_sensitive",
             "test_t35_envelope_carries_version_instrument_hash_and_config_hash",
             "test_t35_every_ratio_names_numerator_and_denominator",
+            "test_t35_instrument_json_guards_spawn_errors_and_print_tools_joining",
             "test_t35_print_tools_runs_under_the_exit_contract",
             "test_t35_the_surface_is_exactly_the_specs_eight_tools"
           ],
-          "hash": "aed0992912f3c9f7a49d9145d0f48a6eb0db591a567a2f23f9008cf70609b68c",
+          "hash": "882eadb464d1daf09d11fc39a25a007e8489028eeed90d2e6669bc0b825825f9",
           "importsFiles": [
             "tests/conftest.py",
             "tests/measure_support.py"
@@ -4944,7 +5070,8 @@
             "tools/verify/mesh_stats.py"
           ],
           "path": "tests/test_t35_measure_mcp_surface.py",
-          "pytestStyle": true
+          "pytestStyle": true,
+          "testFramework": "pytest"
         },
         {
           "exports": [
@@ -7745,172 +7872,132 @@
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 146
+              "line": 173
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 149
+              "line": 176
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 152
+              "line": 179
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 154
+              "line": 181
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 156
+              "line": 183
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 165
+              "line": 192
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 174
+              "line": 201
             },
             {
               "in": "read_glb",
               "kind": "except",
-              "line": 177
+              "line": 204
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 178
+              "line": 205
             },
             {
               "in": "read_glb",
-              "kind": "raise",
-              "line": 180
-            },
-            {
-              "in": "read_accessor",
-              "kind": "raise",
-              "line": 189
-            },
-            {
-              "in": "read_accessor",
-              "kind": "raise",
-              "line": 193
-            },
-            {
-              "in": "read_accessor",
-              "kind": "raise",
-              "line": 198
-            },
-            {
-              "in": "read_accessor",
-              "kind": "raise",
-              "line": 200
-            },
-            {
-              "in": "read_accessor",
               "kind": "raise",
               "line": 207
             },
             {
               "in": "read_accessor",
               "kind": "raise",
-              "line": 213
+              "line": 216
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 220
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 225
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 227
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 234
+            },
+            {
+              "in": "read_accessor",
+              "kind": "raise",
+              "line": 240
             },
             {
               "in": "_collect_primitives",
               "kind": "raise",
-              "line": 238
+              "line": 265
             },
             {
               "in": "_collect_primitives",
               "kind": "raise",
-              "line": 252
+              "line": 279
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 283
+              "line": 310
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 287
+              "line": 314
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 292
+              "line": 319
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 294
+              "line": 321
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 301
+              "line": 328
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 307
+              "line": 334
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 312
+              "line": 339
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 326
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 336
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "except",
-              "line": 342
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 343
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 345
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 347
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 351
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 356
-            },
-            {
-              "in": "_check_geometry_and_uv",
-              "kind": "except",
-              "line": 362
+              "line": 353
             },
             {
               "in": "_check_geometry_and_uv",
@@ -7919,13 +8006,28 @@
             },
             {
               "in": "_check_geometry_and_uv",
-              "kind": "raise",
-              "line": 368
+              "kind": "except",
+              "line": 369
             },
             {
               "in": "_check_geometry_and_uv",
               "kind": "raise",
-              "line": 373
+              "line": 370
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 372
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 374
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 378
             },
             {
               "in": "_check_geometry_and_uv",
@@ -7933,44 +8035,49 @@
               "line": 383
             },
             {
+              "in": "_check_geometry_and_uv",
+              "kind": "except",
+              "line": 389
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 390
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 395
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 400
+            },
+            {
+              "in": "_check_geometry_and_uv",
+              "kind": "raise",
+              "line": 410
+            },
+            {
               "in": "_check_ground_pivot",
               "kind": "raise",
-              "line": 407
+              "line": 434
             },
             {
               "in": "_check_col_nodes",
-              "kind": "raise",
-              "line": 430
-            },
-            {
-              "in": "_check_col_nodes",
-              "kind": "raise",
-              "line": 432
-            },
-            {
-              "in": "_check_col_nodes",
-              "kind": "raise",
-              "line": 436
-            },
-            {
-              "in": "_check_skin_and_weights",
-              "kind": "raise",
-              "line": 449
-            },
-            {
-              "in": "_check_skin_and_weights",
-              "kind": "raise",
-              "line": 452
-            },
-            {
-              "in": "_check_skin_and_weights",
               "kind": "raise",
               "line": 457
             },
             {
-              "in": "_check_skin_and_weights",
+              "in": "_check_col_nodes",
               "kind": "raise",
-              "line": 464
+              "line": 459
+            },
+            {
+              "in": "_check_col_nodes",
+              "kind": "raise",
+              "line": 463
             },
             {
               "in": "_check_skin_and_weights",
@@ -7980,277 +8087,292 @@
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
+              "line": 479
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
               "line": 484
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 488
+              "line": 491
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 507
+              "line": 503
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 509
+              "line": 511
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 514
+              "line": 515
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 519
+              "line": 534
             },
             {
               "in": "_check_skin_and_weights",
               "kind": "raise",
-              "line": 524
+              "line": 536
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 541
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 546
+            },
+            {
+              "in": "_check_skin_and_weights",
+              "kind": "raise",
+              "line": 551
             },
             {
               "in": "_measure_axilla_clearance",
               "kind": "raise",
-              "line": 569
+              "line": 596
             },
             {
               "in": "_measure_axilla_clearance",
               "kind": "raise",
-              "line": 577
+              "line": 604
             },
             {
               "in": "_measure_axilla_clearance",
               "kind": "raise",
-              "line": 600
+              "line": 627
             },
             {
               "in": "_check_biped_core",
               "kind": "raise",
-              "line": 616
+              "line": 643
             },
             {
               "in": "_check_biped_core",
               "kind": "raise",
-              "line": 641
+              "line": 668
             },
             {
               "in": "_check_quadruped_anatomy",
               "kind": "raise",
-              "line": 649
+              "line": 676
             },
             {
               "in": "_check_quadruped_anatomy",
               "kind": "raise",
-              "line": 672
+              "line": 699
             },
             {
               "in": "_check_grid_snap",
               "kind": "raise",
-              "line": 680
+              "line": 707
             },
             {
               "in": "_check_grid_snap",
               "kind": "raise",
-              "line": 694
+              "line": 721
             },
             {
               "in": "_check_uv2_non_overlap",
               "kind": "raise",
-              "line": 720
+              "line": 747
             },
             {
               "in": "_check_uv2_non_overlap",
               "kind": "raise",
-              "line": 726
+              "line": 753
             },
             {
               "in": "_check_uv2_non_overlap",
               "kind": "raise",
-              "line": 731
+              "line": 758
             },
             {
               "in": "_check_uv2_non_overlap",
               "kind": "raise",
-              "line": 763
+              "line": 790
             },
             {
               "in": "_check_texel_density",
               "kind": "raise",
-              "line": 805
+              "line": 832
             },
             {
               "in": "_read_color0_normalized",
               "kind": "raise",
-              "line": 849
+              "line": 876
             },
             {
               "in": "_read_scalar_or_channel0",
               "kind": "raise",
-              "line": 865
+              "line": 892
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 877
+              "line": 904
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 883
+              "line": 910
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 887
+              "line": 914
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 896
+              "line": 923
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 998
+              "line": 1025
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1007
+              "line": 1034
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1030
+              "line": 1057
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1102
+              "line": 1129
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1149
+              "line": 1176
             },
             {
               "in": "_check_foliage",
-              "kind": "raise",
-              "line": 1168
-            },
-            {
-              "in": "_check_foliage",
-              "kind": "raise",
-              "line": 1178
-            },
-            {
-              "in": "_check_vehicle_ship",
               "kind": "raise",
               "line": 1195
             },
             {
-              "in": "_check_vehicle_ship",
+              "in": "_check_foliage",
               "kind": "raise",
-              "line": 1201
+              "line": 1205
             },
             {
-              "in": "_check_multi_limb_exotic",
+              "in": "_check_vehicle_ship",
               "kind": "raise",
               "line": 1222
             },
             {
-              "in": "_check_multi_limb_exotic",
+              "in": "_check_vehicle_ship",
               "kind": "raise",
-              "line": 1227
+              "line": 1228
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1231
+              "line": 1249
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1261
+              "line": 1254
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1265
+              "line": 1258
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1270
+              "line": 1288
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1275
+              "line": 1292
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1280
+              "line": 1297
             },
             {
-              "in": "_check_hero_face_hands",
+              "in": "_check_multi_limb_exotic",
+              "kind": "raise",
+              "line": 1302
+            },
+            {
+              "in": "_check_multi_limb_exotic",
               "kind": "raise",
               "line": 1307
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1330
+              "line": 1334
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1338
+              "line": 1357
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1361
+              "line": 1365
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1366
+              "line": 1388
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1376
+              "line": 1393
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1384
+              "line": 1403
+            },
+            {
+              "in": "_check_hero_face_hands",
+              "kind": "raise",
+              "line": 1411
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1418
+              "line": 1445
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1426
+              "line": 1453
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1435
-            },
-            {
-              "in": "_check_wearable_modular",
-              "kind": "raise",
-              "line": 1443
+              "line": 1462
             },
             {
               "in": "_check_wearable_modular",
@@ -8260,72 +8382,42 @@
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1483
+              "line": 1497
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1488
+              "line": 1510
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1494
+              "line": 1515
+            },
+            {
+              "in": "_check_wearable_modular",
+              "kind": "raise",
+              "line": 1521
             },
             {
               "in": "_check_anatomy",
               "kind": "raise",
-              "line": 1532
+              "line": 1559
             },
             {
               "in": "_check_anatomy",
               "kind": "raise",
-              "line": 1546
+              "line": 1573
             },
             {
               "in": "_decode_embedded_image",
               "kind": "except",
-              "line": 1582
+              "line": 1609
             },
             {
               "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 1583
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1589
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1592
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1596
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "except",
-              "line": 1601
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1602
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1607
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "except",
-              "line": 1615
+              "line": 1610
             },
             {
               "in": "_decode_embedded_image",
@@ -8333,164 +8425,159 @@
               "line": 1616
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 1637
+              "line": 1619
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1623
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "except",
+              "line": 1628
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1629
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1634
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "except",
+              "line": 1642
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1643
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1669
+              "line": 1664
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1676
+              "line": 1696
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1741
+              "line": 1703
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1758
+              "line": 1768
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1766
+              "line": 1785
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1772
+              "line": 1793
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1777
+              "line": 1799
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1784
+              "line": 1804
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1789
+              "line": 1811
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1794
+              "line": 1816
             },
             {
               "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1803
+              "line": 1821
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 1830
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1849
+              "line": 1876
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1865
+              "line": 1892
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1870
+              "line": 1897
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1878
+              "line": 1905
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1894
+              "line": 1921
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1901
+              "line": 1928
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1906
+              "line": 1933
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1915
+              "line": 1942
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1938
+              "line": 1965
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 1954
+              "line": 1981
             },
             {
               "in": "_glb_tri_count_and_aabb",
-              "kind": "raise",
-              "line": 1982
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 1993
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 1995
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2004
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2007
-            },
-            {
-              "in": "_check_lod_tier",
               "kind": "raise",
               "line": 2009
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2011
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2013
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2015
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2017
+              "line": 2020
             },
             {
               "in": "_check_lod_tier",
@@ -8500,44 +8587,102 @@
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2024
+              "line": 2031
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2034
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2036
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2038
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2040
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2042
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2044
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2049
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2051
+            },
+            {
+              "in": "_rig_def_andon",
+              "kind": "raise",
+              "line": 2070
+            },
+            {
+              "in": "_check_rig_deformation",
+              "kind": "except",
+              "line": 2281
+            },
+            {
+              "in": "_check_rig_deformation",
+              "kind": "raise",
+              "line": 2285
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2062
+              "line": 2571
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2064
+              "line": 2573
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 2076
+              "line": 2585
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 2306
+              "line": 2860
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 2310
+              "line": 2864
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 2312
+              "line": 2866
             },
             {
               "kind": "raise",
-              "line": 2326
+              "line": 2880
             }
           ],
-          "hash": "821a6820ad299250863630ccdfd48f3e7253fc4c6968e4cdd6638c982bd5d999",
+          "hash": "77761e89ca60cb18359fe32ac0f934162bc5fef12b2b5fae05828b4b2860f7db",
+          "importsFiles": [
+            "tools/rigid_armor_weights.py"
+          ],
           "path": "tools/charter_preflight.py"
         },
         {
@@ -12052,6 +12197,7 @@
             "reach_ceiling",
             "run_instrument",
             "sealed_root",
+            "self_check_report",
             "texel_provenance",
             "thin_extent_curve",
             "tool_path",
@@ -12062,65 +12208,65 @@
             {
               "in": "under_sealed_root",
               "kind": "except",
-              "line": 196
+              "line": 197
             },
             {
               "in": "__init__",
               "kind": "raise",
-              "line": 228
+              "line": 229
             },
             {
               "in": "_raise",
               "kind": "raise",
-              "line": 252
+              "line": 253
             },
             {
               "in": "run_instrument",
               "kind": "except",
-              "line": 382
+              "line": 383
             },
             {
               "in": "run_instrument",
               "kind": "except",
-              "line": 388
+              "line": 389
             },
             {
               "in": "_read_instrument_json",
               "kind": "except",
-              "line": 435
+              "line": 436
             },
             {
               "in": "mesh_stats",
               "kind": "except",
-              "line": 602
+              "line": 603
             },
             {
               "in": "reach_ceiling",
               "kind": "except",
-              "line": 758
+              "line": 759
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 1006
+              "line": 1007
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 1053
+              "line": 1054
             },
             {
               "in": "_resolve_regions_spec",
               "kind": "except",
-              "line": 1078
+              "line": 1079
             },
             {
               "in": "measure_report",
               "kind": "except",
-              "line": 1548
+              "line": 1549
             }
           ],
-          "hash": "3fd7f176f9d65bda91565ae520e41b580d5dff4f8fe94e82b858e90ceae6d983",
+          "hash": "73f696c97bbe399c04feaa1ac322a1e1d19b6ac56b5a970e60693b76dc723717",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -12129,7 +12275,7 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null
                 }
@@ -12142,7 +12288,7 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
@@ -12156,7 +12302,7 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
@@ -12170,7 +12316,7 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
@@ -12184,7 +12330,7 @@
             {
               "calls": [
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null
                 }
@@ -12197,13 +12343,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12217,13 +12363,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12237,13 +12383,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12257,13 +12403,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12277,13 +12423,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12297,7 +12443,7 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
@@ -12311,13 +12457,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12331,13 +12477,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12351,13 +12497,13 @@
             {
               "calls": [
                 {
-                  "line": 252,
+                  "line": 253,
                   "name": "loud",
                   "target": null,
                   "via": "_raise"
                 },
                 {
-                  "line": 500,
+                  "line": 501,
                   "name": "splitlines",
                   "target": null,
                   "via": "warning_lines"
@@ -12371,7 +12517,7 @@
             {
               "calls": [
                 {
-                  "line": 1623,
+                  "line": 1724,
                   "name": "run_contract",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -12386,7 +12532,7 @@
             {
               "calls": [
                 {
-                  "line": 1627,
+                  "line": 1728,
                   "name": "ContractParser",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -12925,6 +13071,8 @@
           "path": "tools/pbr_material_pack.py"
         },
         {
+          "entry": "main",
+          "entryRule": 1,
           "exports": [
             "build_arg_parser",
             "main",
@@ -12934,50 +13082,118 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 90
+              "line": 101
             },
             {
               "in": "_write_text_atomic",
               "kind": "except",
-              "line": 118
+              "line": 129
             },
             {
               "in": "_write_text_atomic",
               "kind": "except",
-              "line": 122
+              "line": 133
+            },
+            {
+              "in": "_probe_git_head",
+              "kind": "except",
+              "line": 196
             },
             {
               "in": "_check_reaudit",
               "kind": "except",
-              "line": 261
+              "line": 311
             },
             {
               "in": "validate_manifest",
               "kind": "except",
-              "line": 355
+              "line": 404
             },
             {
               "in": "validate_manifest",
               "kind": "except",
-              "line": 411
+              "line": 460
+            },
+            {
+              "in": "validate_manifest",
+              "kind": "except",
+              "line": 641
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 557
+              "line": 747
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 564
+              "line": 754
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 765
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 778
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 782
             },
             {
               "kind": "raise",
-              "line": 598
+              "line": 809
             }
           ],
-          "hash": "04dd731641cfe21e952e29cbd54b8399174ab1dfaa49d6b5f103b2c2fc8309eb",
-          "path": "tools/pipeline_stack_audit.py"
+          "hash": "f914bf2557770dec87a4bfcc1717c836f490c9f72effde26b0de577a2427d25a",
+          "path": "tools/pipeline_stack_audit.py",
+          "sequences": [
+            {
+              "calls": [
+                {
+                  "line": 106,
+                  "name": "open",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_sha256_file"
+            },
+            {
+              "calls": [
+                {
+                  "line": 106,
+                  "name": "open",
+                  "target": null,
+                  "via": "_sha256_file"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "validate_manifest"
+            },
+            {
+              "calls": [
+                {
+                  "line": 106,
+                  "name": "open",
+                  "target": null,
+                  "via": "_sha256_file"
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": true,
+              "isDefaultExport": false,
+              "name": "main"
+            }
+          ]
         },
         {
           "exports": [
@@ -13764,7 +13980,7 @@
               "line": 1276
             }
           ],
-          "hash": "ef68f35a25092572d6cb9f525a9cbc3b800ccebe2bebe37c83240745a0cc51b9",
+          "hash": "cb83e9fb99ea0da954e6d4571c571a9f58ec68c4d338b652430e50d65eb7c423",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -14349,7 +14565,40 @@
             {
               "calls": [
                 {
-                  "line": 1327,
+                  "line": 413,
+                  "name": "facet_index",
+                  "passed": true,
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_check_conventions"
+                },
+                {
+                  "line": 319,
+                  "name": "record_markdown",
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_corpus_files"
+                },
+                {
+                  "line": 359,
+                  "name": "read",
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_corpus_manifest"
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "_run_self_check"
+            },
+            {
+              "calls": [
+                {
+                  "line": 1366,
                   "name": "run_contract",
                   "target": {
                     "file": "tools/facet_index.py"
@@ -14364,11 +14613,39 @@
             {
               "calls": [
                 {
-                  "line": 1331,
+                  "line": 1370,
                   "name": "ContractParser",
                   "target": {
                     "file": "tools/facet_index.py"
                   }
+                },
+                {
+                  "branch": "args.self_check",
+                  "line": 413,
+                  "name": "facet_index",
+                  "passed": true,
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_check_conventions"
+                },
+                {
+                  "branch": "args.self_check",
+                  "line": 319,
+                  "name": "record_markdown",
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_corpus_files"
+                },
+                {
+                  "branch": "args.self_check",
+                  "line": 359,
+                  "name": "read",
+                  "target": {
+                    "file": "tools/facet_index.py"
+                  },
+                  "via": "_corpus_manifest"
                 }
               ],
               "exported": false,
@@ -14732,132 +15009,127 @@
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 124
+              "line": 143
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 128
+              "line": 147
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 131
+              "line": 150
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 139
+              "line": 158
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 148
+              "line": 167
             },
             {
               "in": "_sample_material_metallic",
               "kind": "raise",
-              "line": 215
+              "line": 234
             },
             {
               "in": "_sample_material_metallic",
               "kind": "raise",
-              "line": 222
+              "line": 241
             },
             {
               "in": "_sample_material_metallic",
               "kind": "raise",
-              "line": 225
+              "line": 244
             },
             {
               "in": "_sample_material_metallic",
               "kind": "raise",
-              "line": 228
+              "line": 247
             },
             {
               "in": "build_dc_paired_surface_graph",
               "kind": "raise",
-              "line": 397
+              "line": 416
             },
             {
               "in": "build_dc_paired_surface_graph",
               "kind": "raise",
-              "line": 399
+              "line": 418
             },
             {
               "in": "compute_lse_geodesic_skin_weights",
               "kind": "raise",
-              "line": 506
+              "line": 525
             },
             {
               "in": "compute_lse_geodesic_skin_weights",
               "kind": "raise",
-              "line": 520
+              "line": 539
             },
             {
               "in": "align_coronal_foot_z_origin",
               "kind": "raise",
-              "line": 629
+              "line": 648
             },
             {
               "in": "verify_joint_pivots_inside_surface",
               "kind": "raise",
-              "line": 650
+              "line": 669
             },
             {
               "in": "verify_joint_pivots_inside_surface",
               "kind": "raise",
-              "line": 675
+              "line": 694
             },
             {
               "in": "audit_lbs_triangle_edge_stretch",
               "kind": "raise",
-              "line": 705
+              "line": 724
             },
             {
               "in": "audit_lbs_triangle_edge_stretch",
               "kind": "raise",
-              "line": 707
+              "line": 726
             },
             {
               "in": "audit_lbs_triangle_edge_stretch",
               "kind": "raise",
-              "line": 714
+              "line": 733
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 755
+              "line": 774
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 757
+              "line": 776
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 759
+              "line": 778
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 761
+              "line": 780
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 763
+              "line": 782
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 784
-            },
-            {
-              "in": "process_glb",
-              "kind": "raise",
-              "line": 786
+              "line": 803
             },
             {
               "in": "process_glb",
@@ -14867,29 +15139,34 @@
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 880
+              "line": 824
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 884
+              "line": 899
             },
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 928
+              "line": 903
+            },
+            {
+              "in": "process_glb",
+              "kind": "raise",
+              "line": 947
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 974
+              "line": 993
             },
             {
               "kind": "raise",
-              "line": 995
+              "line": 1014
             }
           ],
-          "hash": "2d9887b2e0a0ab75227eee69b5f3e3612ea51fa4e453b0bba0d32217b597a259",
+          "hash": "6d85e5f641bd68db8825af9650b66c2f15a0d7a23dfb9b2f57199a31796e4312",
           "path": "tools/rigid_armor_weights.py"
         },
         {
@@ -16409,7 +16686,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 160,
+          "reads": 161,
           "where": [
             "caller"
           ],
@@ -16509,13 +16786,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 182,
+      "outsideReads": 183,
       "outsideWrites": 507,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 73,
+      "testedBy": 74,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -16550,10 +16827,34 @@
           "dir": "",
           "job": "hermetic",
           "programs": [
+            "uv"
+          ],
+          "step": "Pipeline stack license & pin audit"
+        },
+        {
+          "dir": "",
+          "job": "hermetic",
+          "programs": [
+            "uv"
+          ],
+          "step": "Handbook sync check"
+        },
+        {
+          "dir": "",
+          "job": "hermetic",
+          "programs": [
             "sudo",
             "uv"
           ],
           "step": "Install headless Linux runtime libraries for Open3D 0.20.0"
+        },
+        {
+          "dir": "",
+          "job": "hermetic",
+          "programs": [
+            "uv"
+          ],
+          "step": "Five-site version & MCP registry parity"
         },
         {
           "dir": "",
@@ -16632,8 +16933,15 @@
           ]
         }
       ],
-      "landings": [],
-      "mentions": [],
+      "landings": [
+        "site/src/content/docs/handbook"
+      ],
+      "mentions": [
+        {
+          "job": "hermetic",
+          "path": "PIPELINE_STACK.json"
+        }
+      ],
       "name": "ci",
       "permissions": [
         "contents:read"
@@ -16653,7 +16961,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 128
+          "files": 129
         },
         {
           "boundary": "tools",
@@ -16661,7 +16969,21 @@
           "files": 211
         }
       ],
-      "readers": [],
+      "readers": [
+        {
+          "by": "site/astro.config.mjs",
+          "call": "autogenerate",
+          "confidence": "ast",
+          "target": "site/src/content/docs/handbook"
+        },
+        {
+          "by": "tests/test_t34_front_door_counts.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true,
+          "target": "site/src/content/docs/handbook"
+        }
+      ],
       "runs": [
         {
           "directory": true,
@@ -16670,6 +16992,11 @@
           "path": "docs/",
           "runKind": "checks",
           "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "path": "docs/handbook/sync_to_site.py",
+          "runKind": "executes"
         },
         {
           "directory": true,
@@ -16688,15 +17015,25 @@
           "via": "pytest pytest.ini"
         },
         {
+          "job": "hermetic",
+          "path": "tests/test_t27_packaging_shape.py",
+          "runKind": "executes"
+        },
+        {
           "directory": true,
           "job": "hermetic",
           "matched": true,
           "path": "tools/",
           "runKind": "checks",
           "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "path": "tools/pipeline_stack_audit.py",
+          "runKind": "executes"
         }
       ],
-      "runsCount": 4,
+      "runsCount": 7,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -16712,7 +17049,14 @@
       "tests": [
         {
           "config": "pytest.ini",
-          "files": 128,
+          "files": 1,
+          "job": "hermetic",
+          "runner": "pytest",
+          "step": "Five-site version & MCP registry parity"
+        },
+        {
+          "config": "pytest.ini",
+          "files": 129,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -16733,8 +17077,10 @@
             "CODE_OF_CONDUCT.md",
             "CONTRIBUTING.md",
             "GOVERNANCE.md",
+            "PIPELINE_STACK.json",
             "atlas/**",
             "bin/**",
+            "docs/handbook/**",
             "docs/index/conventions.json",
             "fuzz/**",
             "package-lock.json",
@@ -16742,6 +17088,7 @@
             "pyproject.toml",
             "pytest.ini",
             "server.json",
+            "site/src/content/docs/handbook/**",
             "tests/**",
             "tools/**",
             "uv.lock"
@@ -16948,6 +17295,14 @@
         },
         {
           "dir": "",
+          "job": "preflight-tag",
+          "programs": [
+            "python"
+          ],
+          "step": "Verify tag matches every declared version and release notes exist"
+        },
+        {
+          "dir": "",
           "job": "binaries",
           "programs": [
             "uv"
@@ -16979,14 +17334,6 @@
             "chmod"
           ],
           "step": "Smoke-test the binary before it can ever reach a user"
-        },
-        {
-          "dir": "",
-          "job": "release",
-          "programs": [
-            "python"
-          ],
-          "step": "Verify tag matches every declared version"
         },
         {
           "dir": "",
@@ -17124,6 +17471,7 @@
         {
           "jobs": [
             "binaries",
+            "preflight-tag",
             "release"
           ],
           "pushes": false,
@@ -17156,6 +17504,35 @@
                 "libc": "glibc",
                 "os": "linux"
               }
+            }
+          ]
+        },
+        {
+          "basis": "declared",
+          "name": "preflight-tag",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ],
+          "setup": [
+            {
+              "ranges": [
+                {
+                  "from": "3.12",
+                  "range": ">=3.12.0 <3.13.0-0"
+                }
+              ],
+              "step": "1",
+              "uses": "actions/setup-python",
+              "version": "3.12"
             }
           ]
         },
@@ -17257,19 +17634,23 @@
       "landings": [],
       "mentions": [
         {
-          "job": "release",
+          "job": "preflight-tag",
           "path": "bin/facet.js"
         },
         {
-          "job": "release",
+          "job": "preflight-tag",
           "path": "package.json"
         },
         {
-          "job": "release",
+          "job": "preflight-tag",
           "path": "pyproject.toml"
         },
         {
-          "job": "release",
+          "job": "preflight-tag",
+          "path": "server.json"
+        },
+        {
+          "job": "preflight-tag",
           "path": "tools/record_mcp.py"
         }
       ],
@@ -17647,8 +18028,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "ae8ae371207b3de6b2fdede203c0ca779546a296",
-    "tracked": 980
+    "commit": "a2b324c925f0664361eab991970d340a4c9806e4",
+    "tracked": 985
   },
   "landings": [
     {
@@ -17665,6 +18046,11 @@
     },
     {
       "readers": [
+        {
+          "by": "PIPELINE_STACK.json",
+          "call": "literal",
+          "confidence": "text"
+        },
         {
           "by": "tests/test_t126_sprint90_dogfood.py",
           "call": "literal",
@@ -17781,6 +18167,16 @@
         }
       ],
       "target": "LICENSE",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": ".github/workflows/ci.yml",
+          "confidence": "config"
+        }
+      ],
+      "target": "PIPELINE_STACK.json",
       "writers": []
     },
     {
@@ -18071,6 +18467,17 @@
         }
       ],
       "target": "canon/E10-LAYER-IDENTITY.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "profiles/beast.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "canon/E12-beast-palette.json",
       "writers": []
     },
     {
@@ -18380,6 +18787,17 @@
           "fromCwd": true
         }
       ]
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/brand/make_asset_sheet.py",
+          "call": "open",
+          "confidence": "ast"
+        }
+      ],
+      "target": "docs/brand/make_asset_sheet.py",
+      "writers": []
     },
     {
       "readers": [
@@ -25016,6 +25434,10 @@
     {
       "readers": [
         {
+          "by": ".github/workflows/release.yml",
+          "confidence": "config"
+        },
+        {
           "by": "tests/test_t27_packaging_shape.py",
           "call": "literal",
           "confidence": "ast",
@@ -25961,6 +26383,17 @@
     {
       "readers": [
         {
+          "by": "PIPELINE_STACK.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tools/charter_preflight.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "docs/instrument-census.json",
           "call": "literal",
           "confidence": "text"
@@ -26219,6 +26652,17 @@
     {
       "readers": [
         {
+          "by": "PIPELINE_STACK.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tools/mesh_clean.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "tools/boundary_repair.py",
           "call": "literal",
           "confidence": "ast"
@@ -26252,6 +26696,11 @@
     },
     {
       "readers": [
+        {
+          "by": "PIPELINE_STACK.json",
+          "call": "literal",
+          "confidence": "text"
+        },
         {
           "by": "tools/reconstruct_mesh.py",
           "call": "open",
@@ -26320,6 +26769,17 @@
         }
       ],
       "target": "tools/rig_anatomy.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "PIPELINE_STACK.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "tools/rigid_armor_weights.py",
       "writers": []
     },
     {
@@ -26565,6 +27025,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 159,
+  "testFiles": 160,
   "unassigned": []
 }

@@ -894,7 +894,7 @@ with released `0.20.0`, moving the dependency behind every open3d-measured numbe
 repo with nothing in the identity envelope able to see it.
 
 `facet-env` is **Python 3.12.13 carrying CI's exact pins**, the same version `ci.yml` uses,
-with `open3d==0.19.0` restored. `trellis2-env` is deliberately left alone: it hosts
+with `open3d==0.19.0` restored (*⚑ Updated 2026-12-19 at `v0.9.0`: `facet-env` now carries `open3d==0.20.0` matching `pyproject.toml` and `uv.lock`; for Python 3.13 + CUDA `sm_120` `TRELLIS.2` / `CuMesh` reconstruction see `README.md` §Requirements*). `trellis2-env` is deliberately left alone: it hosts
 `torch 2.14.0+cu130` and the TRELLIS.2 wheels, and reconstruction works on it today. All
 four TRELLIS wheels actually installed ship cp311/cp312/cp313 builds, so the 3.10 rebuild
 was never forced by them.

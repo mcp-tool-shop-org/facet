@@ -155,6 +155,16 @@ def _optional_list(val: Any, label: str) -> list[Any]:
     return val
 
 
+def _optional_str_list(val: Any, label: str) -> list[str]:
+    items = _optional_list(val, label)
+    out: list[str] = []
+    for item in items:
+        if not isinstance(item, str):
+            _andon(f"{label} items must be strings; fix the manifest schema")
+        out.append(item)
+    return out
+
+
 def _is_non_commercial_or_denied(spdx: str, manifest_denied: set[str]) -> bool:
     if spdx in DENIED_NON_COMMERCIAL_OR_COPYLEFT_SPDX or spdx in manifest_denied:
         return True
@@ -232,13 +242,13 @@ def validate_manifest(
     gates = _require_dict(doc["audit_gates"], "audit_gates")
     dep_sync = _require_dict(doc["dependabot_sync"], "dependabot_sync")
 
-    manifest_allowed = set(_optional_list(policy.get("allowed_spdx"), "owner_policy.allowed_spdx"))
+    manifest_allowed = set(_optional_str_list(policy.get("allowed_spdx"), "owner_policy.allowed_spdx"))
     manifest_conditional = set(
-        _optional_list(policy.get("conditional_tracked_spdx"), "owner_policy.conditional_tracked_spdx")
+        _optional_str_list(policy.get("conditional_tracked_spdx"), "owner_policy.conditional_tracked_spdx")
     )
-    manifest_denied = set(_optional_list(policy.get("denied_spdx"), "owner_policy.denied_spdx"))
+    manifest_denied = set(_optional_str_list(policy.get("denied_spdx"), "owner_policy.denied_spdx"))
     denied_territories = set(
-        _optional_list(policy.get("territorial_exclusions"), "owner_policy.territorial_exclusions")
+        _optional_str_list(policy.get("territorial_exclusions"), "owner_policy.territorial_exclusions")
     )
 
     bad_policy_allow = [
@@ -324,10 +334,9 @@ def validate_manifest(
         comm_ok = bool(item.get("commercial_ok"))
         status = str(item.get("status", "active"))
         isolation = str(item.get("isolation", "os_subprocess_only"))
-        flags = [
-            str(f)
-            for f in _optional_list(item.get("dependency_flags"), f"hf_checkpoints[{cid}].dependency_flags")
-        ]
+        flags = _optional_str_list(
+            item.get("dependency_flags"), f"hf_checkpoints[{cid}].dependency_flags"
+        )
 
         if status == "blocked" or isolation == "blocked":
             blocked_hf += 1
@@ -356,7 +365,7 @@ def validate_manifest(
             comm_ok,
         )
         t_flags = set(
-            _optional_list(item.get("territorial_flags"), f"hf_checkpoints[{cid}].territorial_flags")
+            _optional_str_list(item.get("territorial_flags"), f"hf_checkpoints[{cid}].territorial_flags")
         )
         overlap = t_flags & denied_territories
         if overlap:
