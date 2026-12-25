@@ -93,66 +93,80 @@ if not (have.any()):
         "ANDON: nothing is painted - nowhere to source colour from")
 
 if args.surface_aware:
-    from scipy.spatial import cKDTree
-    with open(os.path.join(args.prep, "meta.json")) as _fh:
-        meta = json.load(_fh)
-    lo = np.array(meta["lo"])
-    hi = np.array(meta["hi"])
-    P = (np.load(os.path.join(args.prep, "pos.npy")).astype(np.float64)
-         * (hi - lo) + lo) / meta["maxabs"] * 0.5
-    N = np.load(os.path.join(args.prep, "nor.npy")).astype(np.float64) * 2.0 - 1.0
-    N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
-    src_i = np.flatnonzero(have.reshape(-1))
     tgt_i = np.flatnonzero(need.reshape(-1))
-    Pf, Nf = P.reshape(-1, 3), N.reshape(-1, 3)
-    tree = cKDTree(Pf[src_i])
-    dist, j = tree.query(Pf[tgt_i], k=1, workers=-1)
-    pick = src_i[j]
-    img.reshape(-1, 3)[tgt_i] = atlas.reshape(-1, 3)[pick]
+    if len(tgt_i) == 0:
+        rep.update(
+            median_edge_len=None,
+            dist_median=0.0,
+            dist_median_edges=0.0,
+            dist_p95=0.0,
+            dist_max=0.0,
+            dist_gt_5edge_pct=0.0,
+            dist_beyond_pct=0.0,
+            normal_disagree_gt60_pct=0.0,
+            normal_back_facing_pct=0.0)
+        print("[finalize]   0 hole texels - skipping 3D nearest-painted lookup",
+              flush=True)
+    else:
+        from scipy.spatial import cKDTree
+        with open(os.path.join(args.prep, "meta.json")) as _fh:
+            meta = json.load(_fh)
+        lo = np.array(meta["lo"])
+        hi = np.array(meta["hi"])
+        P = (np.load(os.path.join(args.prep, "pos.npy")).astype(np.float64)
+             * (hi - lo) + lo) / meta["maxabs"] * 0.5
+        N = np.load(os.path.join(args.prep, "nor.npy")).astype(np.float64) * 2.0 - 1.0
+        N /= np.linalg.norm(N, axis=-1, keepdims=True) + 1e-12
+        src_i = np.flatnonzero(have.reshape(-1))
+        Pf, Nf = P.reshape(-1, 3), N.reshape(-1, 3)
+        tree = cKDTree(Pf[src_i])
+        dist, j = tree.query(Pf[tgt_i], k=1, workers=-1)
+        pick = src_i[j]
+        img.reshape(-1, 3)[tgt_i] = atlas.reshape(-1, 3)[pick]
 
-    # Report the operation's FAILURE mode, not its success mode: how far away, on the
-    # actual surface, the colour came from. The scale must come from THIS mesh - a
-    # hardcoded constant is the same family as the blade pixel-rectangle the loop was
-    # rewritten to remove, and it is load-bearing now that the gate is stated in edges.
-    import trimesh
-    _m = trimesh.load(os.path.join(args.prep, "prep_uv.glb"), force="mesh", process=False)
-    _v = np.asarray(_m.vertices, dtype=np.float64)
-    _f = np.asarray(_m.faces, dtype=np.int64)
-    _vz = np.stack([_v[:, 0], -_v[:, 2], _v[:, 1]], axis=1) / np.abs(_v).max() * 0.5
-    _t = _vz[_f]
-    edge = float(np.median(np.linalg.norm(
-        np.concatenate([_t[:, 1] - _t[:, 0], _t[:, 2] - _t[:, 1], _t[:, 0] - _t[:, 2]]),
-        axis=1)))
-    dot = np.einsum("ij,ij->i", Nf[tgt_i], Nf[pick])
-    over60 = float((dot < 0.5).mean())
-    back = float((dot < 0.0).mean())
-    med_e = float(np.median(dist)) / edge
-    beyond = float((dist > args.beyond_edges * edge).mean())
-    rep.update(
-        median_edge_len=round(edge, 6),
-        dist_median=round(float(np.median(dist)), 6),
-        dist_median_edges=round(med_e, 3),
-        dist_p95=round(float(np.percentile(dist, 95)), 6),
-        dist_max=round(float(dist.max()), 6),
-        dist_gt_5edge_pct=round(float((dist > 5 * edge).mean() * 100), 2),
-        dist_beyond_pct=round(beyond * 100, 3),
-        normal_disagree_gt60_pct=round(over60 * 100, 2),
-        normal_back_facing_pct=round(back * 100, 2))
-    print(f"[finalize]   median triangle edge {edge:.5f}  (measured on this mesh)")
-    print(f"[finalize]   source distance  median {np.median(dist):.5f} = "
-          f"{med_e:.2f} edges   p95 {np.percentile(dist,95):.5f}   max {dist.max():.5f}")
-    print(f"[finalize]   beyond 5 edges {(dist>5*edge).mean()*100:5.2f}%   "
-          f"beyond {args.beyond_edges:.0f} edges {beyond*100:5.3f}%")
-    print(f"[finalize]   normal disagrees >60deg {over60*100:5.2f}%   back-facing "
-          f"{back*100:5.2f}%   (REPORTED, not gated - E07 Gate 0.5)")
-    if not (med_e <= args.max_edge_median):
-        raise AssertionError(
-            f"ANDON: median source distance {med_e:.2f} edges, over the "
-            f"{args.max_edge_median} limit - colour is coming from elsewhere on the figure.")
-    if not (beyond <= args.max_frac_beyond):
-        raise AssertionError(
-            f"ANDON: {beyond*100:.2f}% of lookups source from beyond {args.beyond_edges:.0f} "
-            f"edges, over the {args.max_frac_beyond*100:.0f}% limit.")
+        # Report the operation's FAILURE mode, not its success mode: how far away, on the
+        # actual surface, the colour came from. The scale must come from THIS mesh - a
+        # hardcoded constant is the same family as the blade pixel-rectangle the loop was
+        # rewritten to remove, and it is load-bearing now that the gate is stated in edges.
+        import trimesh
+        _m = trimesh.load(os.path.join(args.prep, "prep_uv.glb"), force="mesh", process=False)
+        _v = np.asarray(_m.vertices, dtype=np.float64)
+        _f = np.asarray(_m.faces, dtype=np.int64)
+        _vz = np.stack([_v[:, 0], -_v[:, 2], _v[:, 1]], axis=1) / np.abs(_v).max() * 0.5
+        _t = _vz[_f]
+        edge = float(np.median(np.linalg.norm(
+            np.concatenate([_t[:, 1] - _t[:, 0], _t[:, 2] - _t[:, 1], _t[:, 0] - _t[:, 2]]),
+            axis=1)))
+        dot = np.einsum("ij,ij->i", Nf[tgt_i], Nf[pick])
+        over60 = float((dot < 0.5).mean())
+        back = float((dot < 0.0).mean())
+        med_e = float(np.median(dist)) / edge
+        beyond = float((dist > args.beyond_edges * edge).mean())
+        rep.update(
+            median_edge_len=round(edge, 6),
+            dist_median=round(float(np.median(dist)), 6),
+            dist_median_edges=round(med_e, 3),
+            dist_p95=round(float(np.percentile(dist, 95)), 6),
+            dist_max=round(float(dist.max()), 6),
+            dist_gt_5edge_pct=round(float((dist > 5 * edge).mean() * 100), 2),
+            dist_beyond_pct=round(beyond * 100, 3),
+            normal_disagree_gt60_pct=round(over60 * 100, 2),
+            normal_back_facing_pct=round(back * 100, 2))
+        print(f"[finalize]   median triangle edge {edge:.5f}  (measured on this mesh)")
+        print(f"[finalize]   source distance  median {np.median(dist):.5f} = "
+              f"{med_e:.2f} edges   p95 {np.percentile(dist,95):.5f}   max {dist.max():.5f}")
+        print(f"[finalize]   beyond 5 edges {(dist>5*edge).mean()*100:5.2f}%   "
+              f"beyond {args.beyond_edges:.0f} edges {beyond*100:5.3f}%")
+        print(f"[finalize]   normal disagrees >60deg {over60*100:5.2f}%   back-facing "
+              f"{back*100:5.2f}%   (REPORTED, not gated - E07 Gate 0.5)")
+        if not (med_e <= args.max_edge_median):
+            raise AssertionError(
+                f"ANDON: median source distance {med_e:.2f} edges, over the "
+                f"{args.max_edge_median} limit - colour is coming from elsewhere on the figure.")
+        if not (beyond <= args.max_frac_beyond):
+            raise AssertionError(
+                f"ANDON: {beyond*100:.2f}% of lookups source from beyond {args.beyond_edges:.0f} "
+                f"edges, over the {args.max_frac_beyond*100:.0f}% limit.")
     grown = valid.copy()                 # every valid texel now carries colour
     STEPS = 16                           # gutter only, for mips
 elif args.island_bounded:

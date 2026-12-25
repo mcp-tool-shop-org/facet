@@ -530,14 +530,16 @@ def mesh_stats(
                defaults are the character subject's and the payload echoes
                what actually ran
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     if profile:
+        profile = os.path.abspath(profile)
         _need_file(profile, "the subject profile",
                    "Pass a profiles/*.json path, or omit for the defaults.")
         args += ["--profile", profile]
-        params["profile"] = os.path.abspath(profile)
+        params["profile"] = profile
     for name, val in (("crop", crop), ("crop-res", crop_res),
                       ("bound", bound), ("grid", grid)):
         if val is not None:
@@ -618,9 +620,10 @@ def mesh_topology(
            optional overrides; the instrument derives its windows from THIS
            mesh's own extent and the payload echoes what actually ran
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     for name, val in (("slab", slab), ("face-deg", face_deg),
                       ("sections", sections),
                       ("section-window", section_window),
@@ -701,6 +704,7 @@ def reach_ceiling(
            reported as a nested 'restricted' block inside the 'custom' row.
            Requires cams to be set - the restriction only applies there.
     """
+    prep = os.path.abspath(prep)
     _need_file(prep, "the prep directory",
                "Pass the bake-prep directory the route produced.")
     for member in ("meta.json", "mask.npy", "pos.npy", "nor.npy",
@@ -720,11 +724,12 @@ def reach_ceiling(
             "The ceiling needs the head-band crop keys; a prep written "
             "before they existed cannot answer the head/body split."))
     if restrict_mask:
+        restrict_mask = os.path.abspath(restrict_mask)
         _need_file(restrict_mask, "the restrict-mask file",
                    "Pass a .npy boolean array over this prep's own "
                    "valid-texel population.")
 
-    params = {"prep": os.path.abspath(prep), "sets": sets}
+    params = {"prep": prep, "sets": sets}
     args = ["--prep", prep, "--sets", sets]
     for name, val in (("facing-min", facing_min),
                       ("head-facing-min", head_facing_min),
@@ -740,7 +745,7 @@ def reach_ceiling(
         params["cams"] = cams
     if restrict_mask:
         args += ["--restrict-mask", restrict_mask]
-        params["restrict_mask"] = os.path.abspath(restrict_mask)
+        params["restrict_mask"] = restrict_mask
     fd, out_json = tempfile.mkstemp(suffix=".json", prefix="ceiling_")
     os.close(fd)
     try:
@@ -798,6 +803,7 @@ def thin_extent_curve(
     artifacts for the eye, not payload numbers - run the tool directly for
     them.
     """
+    glb = os.path.abspath(glb)
     _need_file(glb, "the mesh", "Pass a path to a .glb this rig can read.")
     if (region_a is None) != (region_b is None):
         _raise(MeasureError(
@@ -805,7 +811,7 @@ def thin_extent_curve(
             "The region is read off TWO orthogonal views or not at all - "
             "one rect cannot place a box in three dimensions."))
     args = ["--glb", glb]
-    params = {"glb": os.path.abspath(glb)}
+    params = {"glb": glb}
     for name, val in (("aspect", aspect), ("margin", margin),
                       ("fit-axis", fit_axis), ("views", views), ("el", el),
                       ("values", values), ("region-a", region_a),
@@ -876,6 +882,7 @@ def offsurface_rate(
     seed, sample   the fixed-seed sample; defaults reproduce the recorded
              invocations
     """
+    prep = os.path.abspath(prep)
     _need_file(prep, "the prep directory",
                "Pass the bake-prep directory the route produced.")
     for member in ("meta.json", "mask.npy", "pos.npy", "prep_uv.glb"):
@@ -884,7 +891,7 @@ def offsurface_rate(
                    "offsurface_rate reads the bake-prep's position map "
                    "against its mesh; this file is part of that contract.")
     args = ["--prep", prep]
-    params = {"prep": os.path.abspath(prep)}
+    params = {"prep": prep}
     for name, val in (("aspect", aspect), ("margin", margin),
                       ("fit-axis", fit_axis), ("v-ext", v_ext),
                       ("sample", sample), ("seed", seed), ("label", label)):
@@ -937,6 +944,7 @@ def _resolve_regions_spec(regions):
             "BAD_ARGUMENT", "regions spec is empty",
             "Pass 'name:cx,cy,r;...' or a JSON region file path, or omit regions."))
     if raw.lower().endswith(".json") or os.path.isfile(raw):
+        raw = os.path.abspath(raw)
         _need_file(raw, "the regions JSON file",
                    "Pass an existing region JSON file or an inline 'name:cx,cy,r;...' string.")
         try:
@@ -1060,6 +1068,13 @@ def texel_provenance(
              claim.npy INTO state/ (the instrument's own contract), so it
              refuses when state is under the sealed recorded trees.
     """
+    prep = os.path.abspath(prep)
+    state = os.path.abspath(state)
+    stage1 = os.path.abspath(stage1)
+    if render:
+        render = os.path.abspath(render)
+    if out_json:
+        out_json = os.path.abspath(out_json)
     _need_file(prep, "the prep directory", "Pass the route's bake-prep.")
     _need_file(state, "the state directory", "Pass the brush state root.")
     base = os.path.splitext(stage1)[0]
@@ -1092,8 +1107,7 @@ def texel_provenance(
         _raise(MeasureError(
             "SEALED_TREE",
             "the --render path writes claim.npy into %s, which is under the "
-            "sealed recorded trees (%s)" % (os.path.abspath(state),
-                                            sealed_root()),
+            "sealed recorded trees (%s)" % (state, sealed_root()),
             "The recorded trees are citable-only with no revert; copy the "
             "state to scratch (the harness's copy_state pattern) and point "
             "this tool at the copy."))
@@ -1101,12 +1115,11 @@ def texel_provenance(
         _raise(MeasureError(
             "SEALED_TREE",
             "out_json targets %s, which is under the sealed recorded trees "
-            "(%s)" % (os.path.abspath(out_json), sealed_root()),
+            "(%s)" % (out_json, sealed_root()),
             "The recorded trees are citable-only; direct out_json to a "
             "scratch or output directory outside FACET_ASSETS."))
 
-    params = {"prep": os.path.abspath(prep),
-              "state": os.path.abspath(state), "order": order}
+    params = {"prep": prep, "state": state, "order": order}
     args = ["--prep", prep, "--state", state, "--stage1", stage1,
             "--order", order]
     for name, val in (("facing-min", facing_min), ("edge-dist", edge_dist)):
@@ -1116,14 +1129,14 @@ def texel_provenance(
     if render:
         _need_file(render, "the head render", "Pass the render to sample.")
         args += ["--render", render]
-        params["render"] = os.path.abspath(render)
+        params["render"] = render
     if regions:
         reg_cli, reg_param = _resolve_regions_spec(regions)
         args += ["--regions", reg_cli]
         params["regions"] = reg_param
     if out_json:
         args += ["--out-json", out_json]
-        params["out_json"] = os.path.abspath(out_json)
+        params["out_json"] = out_json
     out, _ = run_instrument("diagnostics/texel_provenance.py", args)
 
     # the census, parsed against pinned print sites (tests run a REAL replay
@@ -1251,13 +1264,15 @@ def anchor_check(
     dE diagnostics, and the shape CARRIED as a grid, never reduced to an
     invented uniformity score).
     """
+    a = os.path.abspath(a)
+    b = os.path.abspath(b)
     _need_file(a, "the recorded artifact",
                "Pass the recorded output this check re-verifies.")
     _need_file(b, "the candidate re-production",
                "Pass the artifact your own replay produced; this tool "
                "compares, it does not run recipes.")
     args = ["--a", a, "--b", b]
-    params = {"a": os.path.abspath(a), "b": os.path.abspath(b)}
+    params = {"a": a, "b": b}
     if grid is not None:
         args += ["--grid", str(grid)]
         params["grid"] = grid
@@ -1410,37 +1425,48 @@ def measure_report(
                 "The error column's denominator is the exact silhouette; "
                 "pass masks, or no_error=true to drop the column AND its "
                 "statistics."))
+        sheet_paths = {
+            k: os.path.abspath(sheet[k])
+            for k in ("twins", "asset", "prov", "out")
+        }
+        if not no_error:
+            sheet_paths["masks"] = os.path.abspath(sheet["masks"])
+        sheet_out_json = (
+            os.path.abspath(sheet["out_json"]) if sheet.get("out_json") else None
+        )
+        sheet_owner = (
+            os.path.abspath(sheet["owner"]) if sheet.get("owner") is not None else None
+        )
         for k in ("twins", "asset", "prov") + (() if no_error else ("masks",)):
-            _need_file(sheet[k], "sheet directory %r" % k,
+            _need_file(sheet_paths[k], "sheet directory %r" % k,
                        "Every panel directory must exist.")
-        if under_sealed_root(sheet["out"]):
+        if under_sealed_root(sheet_paths["out"]):
             _raise(MeasureError(
                 "SEALED_TREE",
                 "sheet['out'] targets %s, which is under the sealed recorded "
-                "trees (%s)" % (os.path.abspath(sheet["out"]), sealed_root()),
+                "trees (%s)" % (sheet_paths["out"], sealed_root()),
                 "The recorded trees are citable-only; write the sheet PNG "
                 "outside FACET_ASSETS."))
-        if sheet.get("out_json") and under_sealed_root(sheet["out_json"]):
+        if sheet_out_json and under_sealed_root(sheet_out_json):
             _raise(MeasureError(
                 "SEALED_TREE",
                 "sheet['out_json'] targets %s, which is under the sealed "
-                "recorded trees (%s)" % (os.path.abspath(sheet["out_json"]),
-                                         sealed_root()),
+                "recorded trees (%s)" % (sheet_out_json, sealed_root()),
                 "The recorded trees are citable-only; write out_json outside "
                 "FACET_ASSETS."))
-        args = ["--twins", sheet["twins"], "--asset", sheet["asset"],
-                "--prov", sheet["prov"], "--out", sheet["out"],
+        args = ["--twins", sheet_paths["twins"], "--asset", sheet_paths["asset"],
+                "--prov", sheet_paths["prov"], "--out", sheet_paths["out"],
                 "--views", str(sheet.get("views", "4,5,6"))]
-        params = {k: os.path.abspath(sheet[k])
+        params = {k: sheet_paths[k]
                   for k in ("twins", "asset", "prov", "out")}
         params["views"] = str(sheet.get("views", "4,5,6"))
         if not no_error:
-            args += ["--masks", sheet["masks"]]
-            params["masks"] = os.path.abspath(sheet["masks"])
+            args += ["--masks", sheet_paths["masks"]]
+            params["masks"] = sheet_paths["masks"]
         scratch_json = None
-        out_json = sheet.get("out_json")
+        out_json = sheet_out_json
         if out_json:
-            params["out_json"] = os.path.abspath(out_json)
+            params["out_json"] = out_json
         else:
             fd, scratch_json = tempfile.mkstemp(suffix=".json",
                                                 prefix="sheet_")
@@ -1450,9 +1476,9 @@ def measure_report(
         for name in ("owner", "mask_tag", "ref_pattern", "asset_pattern",
                      "prov_pattern", "owner_pattern", "crop"):
             if sheet.get(name) is not None:
-                args += ["--%s" % name.replace("_", "-"), str(sheet[name])]
-                params[name] = (os.path.abspath(sheet[name])
-                                if name == "owner" else sheet[name])
+                val = sheet_owner if name == "owner" else sheet[name]
+                args += ["--%s" % name.replace("_", "-"), str(val)]
+                params[name] = val
         if no_error:
             args += ["--no-error"]
             params["no_error"] = True
@@ -1475,7 +1501,7 @@ def measure_report(
             if scratch_json and os.path.exists(scratch_json):
                 os.remove(scratch_json)
         stats, nan_paths = _sanitize_nan(stats)
-        out["sheet"] = {"path": os.path.abspath(sheet["out"]),
+        out["sheet"] = {"path": sheet_paths["out"],
                         "stats": stats,
                         "transcript": [ln for ln in text.splitlines()
                                        if ln.startswith("[sheet]")]}

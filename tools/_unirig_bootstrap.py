@@ -58,7 +58,7 @@ def _has_traversal(path_str):
 def _normalize_posix(path_str):
     raw = str(path_str).strip().replace("\\", "/")
     try:
-        resolved = Path(raw).resolve(strict=False).as_posix()
+        resolved = os.path.realpath(raw).replace("\\", "/")
         if resolved:
             return resolved
     except (OSError, ValueError):
@@ -103,16 +103,16 @@ def _trusted_hf_hub_roots(extra_roots=None):
         if not isinstance(r, str) or not r.strip() or _has_traversal(r):
             continue
         raw = posixpath.normpath(r.strip().replace("\\", "/")).rstrip("/")
-        for cand in (raw, _normalize_posix(raw).rstrip("/")):
-            key = cand.lower()
-            if cand and key not in seen:
-                seen.add(key)
-                out.append(cand)
+        cand = _normalize_posix(raw).rstrip("/")
+        key = cand.lower()
+        if cand and key not in seen:
+            seen.add(key)
+            out.append(cand)
     return out
 
 
 def _is_under_trusted_hf_snapshot(candidate_norm, hub_roots):
-    """Require <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/<file>."""
+    """Require <hub_root>/models--VAST-AI--UniRig/(snapshots/<rev>/<file>|blobs/<blob>)."""
     cand_low = candidate_norm.rstrip("/").lower()
     marker_low = TRUSTED_HUB_MARKER.lower()
     for root in hub_roots:
@@ -122,13 +122,15 @@ def _is_under_trusted_hf_snapshot(candidate_norm, hub_roots):
             rel_parts = [p for p in rel.split("/") if p]
             if len(rel_parts) >= 3 and rel_parts[0] == "snapshots" and rel_parts[1]:
                 return True
+            if len(rel_parts) >= 2 and rel_parts[0] == "blobs" and rel_parts[1]:
+                return True
     return False
 
 
 def is_trusted_unirig_checkpoint(
     path_str, unirig_repo=None, model_dir=None, trusted_cache_roots=None
 ):
-    """Return True only for checkpoint files under allowed UniRig roots."""
+    """Return True only for checkpoint files whose real path sits under allowed UniRig roots."""
     if not isinstance(path_str, str) or not path_str.strip():
         return False
     if "\x00" in path_str:
@@ -147,18 +149,20 @@ def is_trusted_unirig_checkpoint(
     cleaned = posixpath.normpath(norm_raw)
     if _has_traversal(cleaned):
         return False
-    resolved = _normalize_posix(cleaned)
-    if _has_traversal(resolved):
+    try:
+        resolved = os.path.realpath(cleaned).replace("\\", "/")
+    except (OSError, ValueError):
+        return False
+    if not resolved or _has_traversal(resolved):
         return False
 
     hub_roots = _trusted_hf_hub_roots(trusted_cache_roots)
-    for check_str in (cleaned, resolved):
-        if _is_under_trusted_hf_snapshot(check_str, hub_roots):
-            return True
-        if _is_under_root(check_str, unirig_repo):
-            return True
-        if _is_under_root(check_str, model_dir):
-            return True
+    if _is_under_trusted_hf_snapshot(resolved, hub_roots):
+        return True
+    if _is_under_root(resolved, unirig_repo):
+        return True
+    if _is_under_root(resolved, model_dir):
+        return True
     return False
 
 

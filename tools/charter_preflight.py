@@ -1940,11 +1940,15 @@ def _check_lod_tier(doc0, bin0, lod_tier, lod1_path=None, lod2_path=None, archet
     diag0 = float(np.linalg.norm(hi0 - lo0))
     if diag0 <= 0.0:
         raise SystemExit("ANDON: LOD0 has degenerate bounding box")
+    if t1 <= 0:
+        raise SystemExit("ANDON: LOD1 has zero triangles")
+    if t2 <= 0:
+        raise SystemExit("ANDON: LOD2 has zero triangles")
     if t1 > 0.50 * t0:
         raise SystemExit(f"ANDON: LOD1 triangles {t1} > 0.50 * LOD0 ({t0})")
     if t2 > 0.25 * t0:
         raise SystemExit(f"ANDON: LOD2 triangles {t2} > 0.25 * LOD0 ({t0})")
-    if t1 > 0 and not (t2 < t1):
+    if not (t2 < t1):
         raise SystemExit(f"ANDON: LOD2 triangles {t2} must be strictly less than LOD1 ({t1})")
 
     drift1 = float(max(np.linalg.norm(lo1 - lo0), np.linalg.norm(hi1 - hi0)) / diag0)

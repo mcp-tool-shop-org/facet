@@ -123,21 +123,19 @@ def _trusted_hf_hub_roots(extra_roots=None):
         if not isinstance(r, str) or not r.strip() or _has_traversal_segment(r):
             continue
         raw = posixpath.normpath(_normalize_slash(r.strip())).rstrip("/")
-        res = (
-            os.path.realpath(raw).replace("\\", "/").rstrip("/")
-            if os.path.exists(raw)
-            else raw
-        )
-        for cand in (raw, res):
-            key = cand.lower()
-            if cand and key not in seen:
-                seen.add(key)
-                out.append(cand)
+        try:
+            cand = os.path.realpath(raw).replace("\\", "/").rstrip("/")
+        except (OSError, ValueError):
+            continue
+        key = cand.lower()
+        if cand and key not in seen:
+            seen.add(key)
+            out.append(cand)
     return out
 
 
 def _is_under_trusted_hf_snapshot(cand_norm, hub_roots):
-    """Require <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/<file>."""
+    """Require <hub_root>/models--VAST-AI--UniRig/(snapshots/<rev>/<file>|blobs/<blob>)."""
     cand_low = cand_norm.rstrip("/").lower()
     marker_low = TRUSTED_HUB_MARKER.lower()
     for root in hub_roots:
@@ -147,6 +145,8 @@ def _is_under_trusted_hf_snapshot(cand_norm, hub_roots):
             rel_parts = [p for p in rel.split("/") if p]
             if len(rel_parts) >= 3 and rel_parts[0] == "snapshots" and rel_parts[1]:
                 return True
+            if len(rel_parts) >= 2 and rel_parts[0] == "blobs" and rel_parts[1]:
+                return True
     return False
 
 
@@ -155,10 +155,11 @@ def is_trusted_unirig_checkpoint(
 ):
     """Return True only for .ckpt/.safetensors/.pt under allowed UniRig locations.
 
-    Accepts paths anchored under a trusted Hugging Face hub cache root at
-    <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/... or paths rooted
-    inside unirig_repo or model_dir. Rejects traversal segments (..), untrusted
-    roots, and disallowed file extensions.
+    Accepts paths whose resolved real path sits under a trusted Hugging Face hub
+    cache root at <hub_root>/models--VAST-AI--UniRig/snapshots/<rev>/... or
+    blobs/<blob>, or rooted inside unirig_repo or model_dir. Rejects traversal
+    segments (..), symlink/junction escapes, untrusted roots, and disallowed
+    file extensions.
     """
     if not isinstance(path_str, str) or not path_str.strip():
         return False
@@ -179,26 +180,26 @@ def is_trusted_unirig_checkpoint(
     cleaned = posixpath.normpath(norm)
     if _has_traversal_segment(cleaned):
         return False
-    resolved = os.path.realpath(cleaned).replace("\\", "/") if os.path.exists(cleaned) else cleaned
-    if _has_traversal_segment(resolved):
+    try:
+        resolved = os.path.realpath(cleaned).replace("\\", "/")
+    except (OSError, ValueError):
+        return False
+    if not resolved or _has_traversal_segment(resolved):
         return False
 
     hub_roots = _trusted_hf_hub_roots(trusted_cache_roots)
-    for cand in (cleaned, resolved):
-        if _is_under_trusted_hf_snapshot(cand, hub_roots):
-            return True
-        for root in (unirig_repo, model_dir):
-            if root and isinstance(root, str) and root.strip():
-                if not _has_traversal_segment(root):
-                    repo_norm = posixpath.normpath(_normalize_slash(root.strip()))
-                    repo_res = (
-                        os.path.realpath(repo_norm).replace("\\", "/")
-                        if os.path.exists(repo_norm)
-                        else repo_norm
-                    )
-                    for r in (repo_norm, repo_res):
-                        if _is_under_prefix(cand, r) and cand.lower() != r.lower():
-                            return True
+    if _is_under_trusted_hf_snapshot(resolved, hub_roots):
+        return True
+    for root in (unirig_repo, model_dir):
+        if root and isinstance(root, str) and root.strip():
+            if not _has_traversal_segment(root):
+                repo_norm = posixpath.normpath(_normalize_slash(root.strip()))
+                try:
+                    repo_res = os.path.realpath(repo_norm).replace("\\", "/")
+                except (OSError, ValueError):
+                    continue
+                if _is_under_prefix(resolved, repo_res) and resolved.lower() != repo_res.lower():
+                    return True
 
     return False
 
