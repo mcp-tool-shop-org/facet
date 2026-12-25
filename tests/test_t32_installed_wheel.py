@@ -263,7 +263,9 @@ def test_t32_the_env_var_selects_a_db_and_never_a_corpus(tmp_path):
     site = _transplant(tmp_path)
     db = str(REPO / "docs" / "index" / "facet.db")
     if not os.path.exists(db):
-        pytest.skip("the tracked index is not built: %s" % db)
+        pytest.skip(
+            "the tracked index is not built at %s - run `python tools/facet_index.py build` to generate it"
+            % db)
 
     q = _run([sys.executable, str(site / "facet_index.py"), "q", "erosion"],
              cwd=tmp_path, env={"FACET_INDEX_DB": db})

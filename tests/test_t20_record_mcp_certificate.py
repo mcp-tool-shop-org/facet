@@ -266,3 +266,35 @@ def test_t20_build_runs_verify_and_writes_the_certificate(tmp_path, monkeypatch)
     assert doc["verb"] == "record_build"
     assert doc["counts"] == res["counts"]
     assert doc["db"]["sha256"], "the certificate does not pin the DB it certifies"
+
+
+def test_t20_atomic_write_cleanup_and_checksum_oserror(tmp_path, monkeypatch, built_db):
+    """Atomic .cert.json writes leave the prior valid certificate intact and
+    clean up .cert_*.tmp on os.replace OSError; read_certificate refuses with
+    INDEX_NEVER_VERIFIED if _sha256_file raises OSError."""
+    db = certify(tmp_path, built_db)
+    cpath = record_mcp.cert_path(db)
+    with open(cpath, "rb") as fh:
+        prior_bytes = fh.read()
+
+    def _fail_replace(_src, _dst):
+        raise OSError("simulated cert replace failure")
+
+    monkeypatch.setattr(record_mcp.os, "replace", _fail_replace)
+    with pytest.raises(OSError, match="simulated cert replace failure"):
+        record_mcp.write_certificate(db, "test", FAILED_PARSE, SYNTHETIC_TRANSCRIPT)
+
+    with open(cpath, "rb") as fh:
+        assert fh.read() == prior_bytes, "failed atomic write corrupted prior certificate"
+    leftover = list(tmp_path.glob(".cert_*.tmp"))
+    assert leftover == [], "temp cert files left behind after os.replace error: %r" % leftover
+
+    def _fail_sha256(_path):
+        raise OSError("simulated db read error")
+
+    monkeypatch.setattr(record_mcp, "_sha256_file", _fail_sha256)
+    with pytest.raises(record_mcp.RecordError) as exc:
+        record_mcp.read_certificate(db)
+    assert exc.value.code == "INDEX_NEVER_VERIFIED"
+    assert exc.value.retryable is True
+    assert "checksum check" in exc.value.message

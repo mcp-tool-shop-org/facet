@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import io
 import json
 import os
 import sys
@@ -38,6 +39,7 @@ except ImportError:  # pragma: no cover - Windows / non-libFuzzer pytest fallbac
 with atheris.instrument_imports():
     import canon_gate
     import canon_worksheet
+    import pipeline_stack_audit
     import record_mcp
     import subject_profile
 
@@ -53,7 +55,7 @@ def TestOneInput(data: bytes) -> None:
     if not data:
         return
 
-    selector = data[0] % 5
+    selector = data[0] % 6
     text = data[1:].decode("utf-8", errors="replace")
 
     # Always exercise verification transcript and markdown table parsers.
@@ -83,6 +85,20 @@ def TestOneInput(data: bytes) -> None:
             new_m["README.md"] = "changed"
             diff = record_mcp._corpus_diff(old_m, new_m)
             assert diff["moved_total"] >= 0
+        return
+
+    if selector == 5:
+        try:
+            obj = json.loads(text)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            return
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                summary = pipeline_stack_audit.validate_manifest(obj)
+            assert summary["ok"] is True
+        except SystemExit as exc:
+            if exc.code != 4:
+                raise
         return
 
     with tempfile.TemporaryDirectory(prefix="facet_fuzz_") as tmpdir:

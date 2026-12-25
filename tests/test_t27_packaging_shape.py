@@ -19,8 +19,11 @@ they are release.yml's job. These read declarations and assert they agree.
 """
 
 import json
+import os
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
 
 import pytest
@@ -192,3 +195,100 @@ def test_t27_release_workflow_filename_is_the_one_both_publishers_are_bound_to()
     against the literal filename release.yml. Renaming it silently breaks BOTH
     OIDC handshakes, and npm masks that as a 404 rather than an auth error."""
     assert (REPO / ".github" / "workflows" / "release.yml").is_file()
+
+
+def test_t27_wrapper_executes_launcher_handoff_and_error_paths(tmp_path):
+    """Hermetic Node execution of bin/facet.js across MODULE_NOT_FOUND, generic
+    launch error, and successful argv + MCPTOOLSHOP_LAUNCH_CONFIG handoff."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed on PATH")
+
+    wrapper = REPO / "bin" / "facet.js"
+    if (REPO / "node_modules" / "@mcptoolshop" / "npm-launcher").exists():
+        # Isolate from a local node_modules install so NODE_PATH controls lookup.
+        isolated = tmp_path / "isolated_bin" / "facet.js"
+        isolated.parent.mkdir(parents=True)
+        shutil.copyfile(str(wrapper), str(isolated))
+        wrapper = isolated
+
+    base_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in ("NODE_PATH", "MCPTOOLSHOP_LAUNCH_CONFIG")
+    }
+
+    # 1. MODULE_NOT_FOUND branch: empty NODE_PATH -> exit 1 + remediation text.
+    env_missing = dict(base_env, NODE_PATH="")
+    r_miss = subprocess.run(
+        [node, str(wrapper), "--print-tools"],
+        cwd=str(tmp_path),
+        env=env_missing,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    assert r_miss.returncode == 1, r_miss.stdout + r_miss.stderr
+    assert "[facet] Failed to load @mcptoolshop/npm-launcher." in r_miss.stderr
+    assert "npm install" in r_miss.stderr
+    assert "pip install facet-mcp" in r_miss.stderr
+
+    # 2. Successful handoff via temp NODE_PATH stub: verifies JSON config + argv.
+    stub_ok_root = tmp_path / "stub_ok"
+    stub_ok = (
+        stub_ok_root / "@mcptoolshop" / "npm-launcher" / "bin" / "mcptoolshop-launch.js"
+    )
+    stub_ok.parent.mkdir(parents=True)
+    stub_ok.write_text(
+        '"use strict";\n'
+        "const cfg = JSON.parse(process.env.MCPTOOLSHOP_LAUNCH_CONFIG || 'null');\n"
+        "process.stdout.write(JSON.stringify({config: cfg, argv: process.argv.slice(2)}));\n",
+        encoding="ascii",
+    )
+    env_ok = dict(base_env, NODE_PATH=str(stub_ok_root))
+    r_ok = subprocess.run(
+        [node, str(wrapper), "--print-tools", "--extra", "value"],
+        cwd=str(tmp_path),
+        env=env_ok,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    assert r_ok.returncode == 0, r_ok.stdout + r_ok.stderr
+    handoff = json.loads(r_ok.stdout)
+    assert handoff["config"] == _launch_config()
+    assert handoff["argv"] == ["--print-tools", "--extra", "value"]
+
+    # 3. Generic launch-failure branch: throwing stub -> exit 1 + error message.
+    stub_err_root = tmp_path / "stub_err"
+    stub_err = (
+        stub_err_root / "@mcptoolshop" / "npm-launcher" / "bin" / "mcptoolshop-launch.js"
+    )
+    stub_err.parent.mkdir(parents=True)
+    stub_err.write_text(
+        '"use strict";\n'
+        'throw new Error("simulated launcher failure");\n',
+        encoding="ascii",
+    )
+    env_err = dict(base_env, NODE_PATH=str(stub_err_root))
+    r_err = subprocess.run(
+        [node, str(wrapper)],
+        cwd=str(tmp_path),
+        env=env_err,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    assert r_err.returncode == 1, r_err.stdout + r_err.stderr
+    assert "[facet] Failed to launch via @mcptoolshop/npm-launcher" in r_err.stderr
+    assert "simulated launcher failure" in r_err.stderr
+    assert "pip install facet-mcp" in r_err.stderr
