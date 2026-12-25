@@ -387,7 +387,7 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
             capture_output=True,
             text=True,
             stdin=subprocess.DEVNULL,
-            check=False,
+            check=False, timeout=120
         )
         assert proc.returncode != 0
         assert "ANDON:" in (proc.stderr + proc.stdout)
@@ -414,7 +414,7 @@ def test_t126_reconstruct_cli_refuses_unmatted_rgb_and_barred_birefnet(
         capture_output=True,
         text=True,
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert proc_barred.returncode != 0
     assert "ANDON:" in (proc_barred.stderr + proc_barred.stdout)
@@ -625,7 +625,7 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert res_refused.returncode != 0
     assert "ANDON:" in (res_refused.stderr + res_refused.stdout)
@@ -653,7 +653,7 @@ def test_t126_mesh_clean_keep_dominant_shell_only(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         stdin=subprocess.DEVNULL,
-        check=False,
+        check=False, timeout=120
     )
     assert res_ok.returncode == 0, res_ok.stderr + res_ok.stdout
     rec = json.loads(rec_json.read_text(encoding="ascii"))
@@ -1059,7 +1059,7 @@ def _run_audit_cli(manifest_path: Path, *extra: str, optimize: bool = False) -> 
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOLS / "pipeline_stack_audit.py"), "--manifest", str(manifest_path), *extra])
-    return subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=False, timeout=120)
 
 
 def test_t126_pipeline_stack_audit_pass_disk_hashes_and_staleness(

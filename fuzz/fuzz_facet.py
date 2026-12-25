@@ -68,6 +68,23 @@ def TestOneInput(data: bytes) -> None:
             canon_gate.parse_scope(text)
         return
 
+    if selector == 4:
+        try:
+            obj = json.loads(text)
+        except json.JSONDecodeError:
+            return
+        if isinstance(obj, dict):
+            old_m = {
+                str(k): str(v)
+                for k, v in list(obj.items())[:32]
+                if isinstance(v, (str, int, float, bool))
+            }
+            new_m = dict(old_m)
+            new_m["README.md"] = "changed"
+            diff = record_mcp._corpus_diff(old_m, new_m)
+            assert diff["moved_total"] >= 0
+        return
+
     with tempfile.TemporaryDirectory(prefix="facet_fuzz_") as tmpdir:
         if selector == 1:
             cpath = _write_temp_json(tmpdir, "fuzz.surfaces.json", text)
@@ -104,25 +121,13 @@ def TestOneInput(data: bytes) -> None:
                     subject_profile.bind(
                         ap, "fuzz_tool.py", ["--profile", ppath]
                     )
-            except (json.JSONDecodeError, AssertionError):
+            except json.JSONDecodeError:
                 pass
+            except AssertionError as exc:
+                if not str(exc).startswith("ANDON:"):
+                    raise
             finally:
                 subject_profile._LOADED.clear()
-        else:
-            try:
-                obj = json.loads(text)
-            except json.JSONDecodeError:
-                return
-            if isinstance(obj, dict):
-                old_m = {
-                    str(k): str(v)
-                    for k, v in list(obj.items())[:32]
-                    if isinstance(v, (str, int, float, bool))
-                }
-                new_m = dict(old_m)
-                new_m["README.md"] = "changed"
-                diff = record_mcp._corpus_diff(old_m, new_m)
-                assert diff["moved_total"] >= 0
 
 
 def main() -> None:

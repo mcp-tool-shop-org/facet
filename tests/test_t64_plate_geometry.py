@@ -394,7 +394,7 @@ def test_t64_the_cli_writes_the_json_it_prints(tmp_path):
     out = tmp_path / "sub" / "facts.json"      # a directory the tool must create
     r = subprocess.run([sys.executable, tool("diagnostics/e32_plate_geometry.py"),
                         "--image", img, "--tols", "0.06", "--out", str(out)],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     assert out.exists()
     with io.open(str(out), encoding="ascii") as fh:

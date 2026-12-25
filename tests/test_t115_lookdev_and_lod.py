@@ -118,7 +118,7 @@ def test_t115_missing_glb_refuses_in_every_mode(mode, flags, envx, tmp_path):
             env=env,
             capture_output=True,
             text=True,
-            check=False,
+            check=False, timeout=120
         )
         assert proc.returncode != 0
         assert "ANDON:" in (proc.stdout + proc.stderr), "%s failed without ANDON under %s" % (script.name, mode)

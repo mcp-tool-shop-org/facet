@@ -65,12 +65,13 @@ def test_t38_render_path_refuses_inside_the_sealed_trees(
     monkeypatch.setenv("FACET_ASSETS", os.path.dirname(scratch_state))
     args = _args(scratch_state)
     args["render"] = os.path.join(scratch_state, "stage1.png")
+    before = sorted(os.listdir(scratch_state))
     err = refusal(call("texel_provenance", args))
     assert err["code"] == "SEALED_TREE"
     assert err["exit_code"] == 4
     assert "claim.npy" in err["message"], (
         "the refusal must name WHAT would be written")
-    assert sorted(os.listdir(scratch_state)) == sorted(os.listdir(scratch_state))
+    assert sorted(os.listdir(scratch_state)) == before
 
 
 def test_t38_missing_job_member_refuses_naming_it(scratch_state):

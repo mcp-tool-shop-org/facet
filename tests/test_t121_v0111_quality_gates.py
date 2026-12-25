@@ -268,7 +268,7 @@ def test_gate2_stalactite_curtain_refused_and_pruned_by_mesh_clean(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     cert = cp.run_preflight(cleaned_glb, "environment_prop", require_stage="mesh_clean")

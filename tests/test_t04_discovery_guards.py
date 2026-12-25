@@ -10,7 +10,7 @@ The synthetic miss is injected by E16-9's own method - a TRUNCATED discovered
 list - never by writing a decoy .md into the shared working copy another
 session builds from.
 
-⚑ WHAT S02 MOVED, AND WHAT STAYED (2026-08-11). The index became a declaration
+[FLAG] WHAT S02 MOVED, AND WHAT STAYED (2026-08-11). The index became a declaration
 (`docs/index/conventions.json`) plus an adapter (`tools/facet_index.py`), and
 the discovery machinery now lives in `record_index.parse.Record`. The split
 this file was rewritten against is the one S02's closing Ruling 3 states: a
@@ -59,7 +59,7 @@ def test_t04_discovery_covers_the_current_corpus(facet_index_mod):
 def test_t04_handoff_guard_passes_on_the_real_set(facet_index_mod):
     """Facet's own corpus, through facet's own declaration.
 
-    ⚑ Called on the RECORD rather than on the module, and the two are not
+    [FLAG] Called on the RECORD rather than on the module, and the two are not
     interchangeable. The module-level `handoff_documents` export returns
     `(arc, rel)` PAIRS for the surface this suite has always bound; the guard
     takes the `(arc, experiment, rel)` TRIPLES the record produces, because

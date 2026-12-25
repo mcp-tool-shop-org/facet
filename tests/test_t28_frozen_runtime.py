@@ -67,13 +67,37 @@ def test_t28_frozen_hint_does_not_tell_a_binary_user_to_run_a_source_command():
     assert "FACET_INDEX_DB" in hint, "the env override is the other way out; name it"
 
 
-def test_t28_frozen_db_default_resolves_against_cwd_not_the_extraction_dir():
+def test_t28_frozen_db_default_resolves_against_cwd_not_the_extraction_dir(
+    monkeypatch, tmp_path
+):
     """In a onefile binary __file__ is a temp extraction dir, so a REPO-relative
     default names a path that can never exist. cwd-relative is the honest one."""
     import facet_index
 
-    frozen_default = os.path.join(os.getcwd(), facet_index.DB_REL)
-    assert "Temp" not in pathlib.Path(frozen_default).parts[:2] or True  # documentation
+    fake_mei = tmp_path / "_MEI12345"
+    work_dir = tmp_path / "workspace"
+    work_dir.mkdir()
+    monkeypatch.chdir(work_dir)
+
+    block = re.search(
+        r"^DB_DEFAULT\s*=\s*os\.path\.join\([^\n]*\n[^\n]*\)", SRC, re.M
+    )
+    assert block, "the DB_DEFAULT assignment is not where T28 expects it"
+    ns = {
+        "os": os,
+        "FROZEN": True,
+        "REPO": str(fake_mei),
+        "facet_index": facet_index,
+    }
+    exec(block.group(0), ns)  # noqa: S102
+
+    frozen_default = os.path.normpath(ns["DB_DEFAULT"])
+    expected = os.path.normpath(os.path.join(str(work_dir), facet_index.DB_REL))
+    assert frozen_default == expected, (
+        "frozen DB_DEFAULT %r did not resolve against cwd %r"
+        % (frozen_default, expected)
+    )
+    assert "_MEI12345" not in pathlib.Path(frozen_default).parts
     # The source must actually branch on FROZEN for this constant.
     assert "os.getcwd() if FROZEN else REPO" in SRC, (
         "DB_DEFAULT no longer branches on FROZEN - the frozen default would "

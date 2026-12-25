@@ -109,7 +109,7 @@ def _run_cli(*args: str) -> subprocess.CompletedProcess[str]:
         [sys.executable, str(TOOL_PATH), *args],
         check=False,
         capture_output=True,
-        text=True,
+        text=True, timeout=120
     )
 
 

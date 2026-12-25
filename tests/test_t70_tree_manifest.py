@@ -30,7 +30,7 @@ def _run(args, script=None, env_extra=None):
     env = dict(os.environ)
     env.update(env_extra or {})
     return subprocess.run([sys.executable, script or TOOL] + args,
-                          capture_output=True, text=True, env=env)
+                          capture_output=True, text=True, env=env, timeout=120)
 
 
 def test_t70_the_selftest_runs_and_passes():

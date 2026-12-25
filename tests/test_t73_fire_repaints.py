@@ -128,7 +128,7 @@ def test_locality_separates_a_confined_repaint_from_an_unconfined_one(tmp_path):
     def run(rep, out):
         subprocess.run([sys.executable, str(TOOL), "locality", "--orig", str(op),
                         "--repaint", str(rep), "--mask", str(mp), "--out", str(out)],
-                       check=True, capture_output=True)
+                       check=True, capture_output=True, timeout=120)
         return json.loads(Path(out).read_text())
 
     good = run(cp, tmp_path / "g.json")
@@ -153,7 +153,7 @@ def test_composite_andon_fires_when_pixels_outside_the_mask_move(tmp_path):
     out = tmp_path / "comp.png"
     subprocess.run([sys.executable, str(TOOL), "composite", "--orig", str(op),
                     "--repaint", str(rp), "--mask", str(mp), "--out", str(out)],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, timeout=120)
     comp = np.asarray(Image.open(out).convert("RGB"))
     outside = mask <= 0
     assert (comp[outside] == orig[outside]).all()
@@ -173,7 +173,7 @@ def test_composite_of_an_identical_repaint_reads_as_a_no_op(tmp_path):
     out = tmp_path / "comp.png"
     subprocess.run([sys.executable, str(TOOL), "composite", "--orig", str(op),
                     "--repaint", str(rp), "--mask", str(mp), "--out", str(out)],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, timeout=120)
     proof = json.loads(Path(str(out).replace(".png", "_proof.json")).read_text())
     assert proof["dE_core"]["mean"] == 0.0
     assert proof["dE_core"]["max"] == 0.0
@@ -189,7 +189,7 @@ def test_lift_hits_its_target_on_the_opaque_core(tmp_path):
     _rgb(op, orig); _write(mp, mask)
     out = tmp_path / "lift.png"
     subprocess.run([sys.executable, str(TOOL), "lift", "--src", str(op), "--mask", str(mp),
-                    "--dL", "12", "--out", str(out)], check=True, capture_output=True)
+                    "--dL", "12", "--out", str(out)], check=True, capture_output=True, timeout=120)
     rec = json.loads(Path(str(out).replace(".png", "_lift.json")).read_text())
     assert rec["measured_delta"] == pytest.approx(12.0, abs=0.25)
     lifted = np.asarray(Image.open(out).convert("RGB"))
@@ -215,7 +215,7 @@ def test_liftmask_drives_off_figure_support_to_zero(tmp_path):
 
     out = tmp_path / "cut.png"
     subprocess.run([sys.executable, str(TOOL), "liftmask", "--mask", str(mp),
-                    "--figure", str(fp), "--out", str(out)], check=True, capture_output=True)
+                    "--figure", str(fp), "--out", str(out)], check=True, capture_output=True, timeout=120)
     got = np.asarray(Image.open(out).convert("L")).astype(np.float64) / 255.0
     assert int(((got > 0) & (fig <= 127)).sum()) == 0
     assert (got <= m / 255.0 + 1e-9).all(), "intersection may only shrink"
@@ -229,7 +229,7 @@ def test_liftmask_andon_fires_when_the_intersection_empties_the_mask(tmp_path):
     _write(fp, fig); _write(mp, m)
     r = subprocess.run([sys.executable, str(TOOL), "liftmask", "--mask", str(mp),
                         "--figure", str(fp), "--out", str(tmp_path / "o.png")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=120)
     assert r.returncode != 0
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -247,7 +247,7 @@ def test_payload_andon_fires_if_the_init_is_left_as_the_clay(tmp_path):
     clay = base["9"]["inputs"]["image"]
     r = subprocess.run([sys.executable, str(TOOL), "payload", "--view", "6", "--tag", "probe",
                         "--mask-name", "m.png", "--init-name", clay, "--prefix", "p"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=120)
     assert r.returncode != 0
     assert "ANDON" in (r.stdout + r.stderr)
 
@@ -261,7 +261,7 @@ def test_colormatch_moves_nothing_outside_the_mask(tmp_path):
     _rgb(sp, img); _write(mp, m)
     out = tmp_path / "cm.png"
     subprocess.run([sys.executable, str(TOOL), "colormatch", "--src", str(sp), "--mask", str(mp),
-                    "--out", str(out), "--ring", "8"], check=True, capture_output=True)
+                    "--out", str(out), "--ring", "8"], check=True, capture_output=True, timeout=120)
     got = np.asarray(Image.open(out).convert("RGB"))
     assert (got[m <= 0] == img[m <= 0]).all()
 
@@ -284,7 +284,7 @@ def test_harmonize_is_identity_on_its_own_reference_and_spares_the_backdrop(tmp_
     out = tmp_path / "self.png"
     subprocess.run([sys.executable, str(TOOL), "harmonize", "--src", str(ip), "--figure", str(fp),
                     "--ref", str(ip), "--ref-figure", str(fp), "--out", str(out)],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, timeout=120)
     got = np.asarray(Image.open(out).convert("RGB"))
     rec = json.loads(Path(str(out).replace(".png", "_harmonize.json")).read_text())
     assert rec["dE_moved_on_figure_mean"] < 0.01, "matching a view to itself must be the identity"
@@ -297,7 +297,7 @@ def test_harmonize_is_identity_on_its_own_reference_and_spares_the_backdrop(tmp_
     out2 = tmp_path / "moved.png"
     subprocess.run([sys.executable, str(TOOL), "harmonize", "--src", str(ip), "--figure", str(fp),
                     "--ref", str(op), "--ref-figure", str(fp), "--out", str(out2)],
-                   check=True, capture_output=True)
+                   check=True, capture_output=True, timeout=120)
     rec2 = json.loads(Path(str(out2).replace(".png", "_harmonize.json")).read_text())
     assert rec2["dE_moved_on_figure_mean"] > 1.0, \
         "a different reference must move the figure, or the identity test proves nothing"
@@ -308,17 +308,20 @@ def test_harmonize_is_identity_on_its_own_reference_and_spares_the_backdrop(tmp_
 def test_every_gate_raises_and_survives_dash_O():
     """E21 Ruling 2: a gate deciding whether an irreversible step proceeds must raise.
     `assert` is deletable by -O, so no ANDON in this tool may be one."""
+    import ast
+
     src = TOOL.read_text(encoding="ascii")
-    for line in src.splitlines():
-        s = line.strip()
-        if s.startswith("assert ") and "ANDON" in s:
-            pytest.fail(f"ANDON written as a deletable assert: {s}")
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Assert):
+            rendered = ast.unparse(node)
+            if "ANDON" in rendered:
+                pytest.fail(f"ANDON written as a deletable assert: {rendered}")
     assert "raise SystemExit" in src
     # the module imports and its gates are present under -O
     r = subprocess.run([sys.executable, "-O", "-c",
                         "import sys; sys.path.insert(0, r'%s');"
                         "import e37_fire_repaints as f;"
                         "print(len(f.HELD_RECTS))" % (REPO / "tools")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     assert r.stdout.strip() == "2"

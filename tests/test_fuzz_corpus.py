@@ -17,7 +17,9 @@ for _p in (_FUZZ, _TOOLS):
         sys.path.insert(0, _p)
 
 import canon_gate  # noqa: E402
+import canon_worksheet  # noqa: E402
 import fuzz_facet  # noqa: E402
+import subject_profile  # noqa: E402
 
 
 def _payload(selector: int, obj) -> bytes:
@@ -158,7 +160,9 @@ def test_fuzz_malformed_canon_schemas_refuse_without_unhandled_crash(tmp_path):
         canon_gate.check_prompt(valid_doc, 12345)
 
 
-def test_fuzz_malformed_subject_profiles_refuse_without_type_error():
+def test_fuzz_malformed_subject_profiles_refuse_without_type_error(tmp_path):
+    import argparse
+
     malformed_profiles = [
         None,
         42,
@@ -167,8 +171,19 @@ def test_fuzz_malformed_subject_profiles_refuse_without_type_error():
         {"name": "x", "tools": ["not-a-dict"]},
         {"name": "x", "tools": {"fuzz_tool.py": ["not-a-dict"]}},
     ]
-    for bad in malformed_profiles:
+    for idx, bad in enumerate(malformed_profiles):
         fuzz_facet.TestOneInput(_payload(3, bad))
+        p = tmp_path / ("bad_profile_%d.json" % idx)
+        p.write_text(json.dumps(bad), encoding="utf-8")
+        subject_profile._LOADED.clear()
+        ap = argparse.ArgumentParser(prog="fuzz_tool", add_help=False)
+        ap.add_argument("--seed", type=int, default=1)
+        ap.add_argument("--tag", default="default")
+        try:
+            with pytest.raises(AssertionError, match=r"^ANDON:"):
+                subject_profile.bind(ap, "fuzz_tool.py", ["--profile", str(p)])
+        finally:
+            subject_profile._LOADED.clear()
 
     malformed_worksheets = [
         {"type": "worksheet", "kind": 123, "surfaces": []},
@@ -182,8 +197,13 @@ def test_fuzz_malformed_subject_profiles_refuse_without_type_error():
             "scopes": {"views": ["bad"], "strokes": {}},
         },
     ]
-    for bad_ws in malformed_worksheets:
+    for idx, bad_ws in enumerate(malformed_worksheets):
         fuzz_facet.TestOneInput(_payload(2, bad_ws))
+        wp = tmp_path / ("bad_ws_%d.json" % idx)
+        wp.write_text(json.dumps(bad_ws), encoding="utf-8")
+        with pytest.raises(canon_worksheet.Andon):
+            ws = canon_worksheet.load_worksheet(str(wp))
+            canon_worksheet.to_surfaces(ws)
 
 
 def test_fuzz_deterministic_pseudo_random_bytes():
