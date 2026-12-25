@@ -158,7 +158,7 @@ def test_t107_harmonize_and_surface3d_eliminate_cross_island_face_step(tmp_path)
         "--view", f"1={twins[1]}",
         "--view", f"7={twins[7]}",
     ]
-    r0 = subprocess.run(common + ["--out", str(base_png)], capture_output=True, text=True)
+    r0 = subprocess.run(common + ["--out", str(base_png)], capture_output=True, text=True, timeout=120)
     assert r0.returncode == 0, r0.stderr + "\n" + r0.stdout
 
     r1 = subprocess.run(common + [
@@ -168,7 +168,7 @@ def test_t107_harmonize_and_surface3d_eliminate_cross_island_face_step(tmp_path)
         "--head-front-bias", "2.5",
         "--head-blend",
         "--blend-power", "3.0",
-    ], capture_output=True, text=True)
+    ], capture_output=True, text=True, timeout=120)
     assert r1.returncode == 0, r1.stderr + "\n" + r1.stdout
 
     at_base = np.asarray(Image.open(str(base_png)).convert("RGB"), dtype=np.float32)
@@ -261,7 +261,7 @@ def test_t107_frontier_bfs_island_bounded_matches_dense_wavefront_exactly(tmp_pa
         sys.executable, tool("texpass_finalize.py"),
         "--state", str(state), "--prep", str(prep), "--out", str(out_png),
         "--island-bounded",
-    ], capture_output=True, text=True)
+    ], capture_output=True, text=True, timeout=120)
     assert res_cli.returncode == 0, res_cli.stderr + "\n" + res_cli.stdout
     u8_cli = np.asarray(Image.open(str(out_png)).convert("RGB"), dtype=np.uint8)
     assert np.array_equal(u8_cli, u8_ref), (

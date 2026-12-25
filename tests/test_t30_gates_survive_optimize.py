@@ -394,7 +394,7 @@ def test_t30_the_andon_exception_types_are_the_ones_e22_measured():
 
     Both populations are pinned, so a change to either is visible.
 
-    ⚑ `facet_index.py` WENT FROM 1 TO 0 ON 2026-08-11, AND THAT IS A MOVE
+    [FLAG] `facet_index.py` WENT FROM 1 TO 0 ON 2026-08-11, AND THAT IS A MOVE
     RATHER THAN A DELETION. S02 extracted the index to the `record-index`
     package, and the single ANDON here - the inverse discovery guard - went
     with it: it is `record_index/parse.py`'s
@@ -457,7 +457,7 @@ def test_t30_run_contract_still_keys_on_assertionerror():
     handler were ever narrowed or renamed, the type check would be guarding
     nothing.
 
-    ⚑ RE-POINTED 2026-08-11 (S02) at `record_index.cli`, which is where
+    [FLAG] RE-POINTED 2026-08-11 (S02) at `record_index.cli`, which is where
     `run_contract` lives now. It is kept here rather than left to the package's
     own copy of this test because the five files above are FACET'S tools: their
     ANDONs raise `AssertionError` and reach an operator through this handler, so

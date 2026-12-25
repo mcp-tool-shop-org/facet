@@ -76,7 +76,7 @@ def test_t59_the_pyproject_reader_can_miss():
 
 
 def test_t59_layer_0_is_closed_the_measurement_server_ships():
-    """⚑ REWRITTEN 2026-08-09 in the commit that shipped it, as this test's
+    """[FLAG] REWRITTEN 2026-08-09 in the commit that shipped it, as this test's
     previous body instructed.
 
     It read `assert "measure_mcp" not in py_modules()` and said: *this is a
@@ -125,7 +125,7 @@ def test_t59_the_light_extra_is_declared_and_open3d_is_not_in_it():
 
 
 def test_t59_the_full_extra_carries_open3d_behind_a_version_marker():
-    """⚑ REWRITTEN 2026-08-09, UPDATED 2026-12-19 for open3d 0.20.0.
+    """[FLAG] REWRITTEN 2026-08-09, UPDATED 2026-12-19 for open3d 0.20.0.
     This file previously asserted NO extra names open3d at all, on E31 Ruling
     3a's reading that a full tier "cannot be declared", and then pinned
     `python_version < "3.13"` when open3d 0.19.0 published only cp38-cp312.
@@ -222,7 +222,7 @@ def test_t59_transplanted_measure_mcp_resolves_outside_its_own_install(tmp_path)
     site = _transplant(tmp_path)
     got = _probe(site, tmp_path)
 
-    # ⚑ REWRITTEN 2026-08-09 in the commit that fixed the defect it pinned.
+    # [FLAG] REWRITTEN 2026-08-09 in the commit that fixed the defect it pinned.
     # It read `assert got["repo"] == str(tmp_path)` - dirname(HERE), E24's
     # defect verbatim, naming `<venv>\Lib\tools\verify\mesh_stats.py`, OUTSIDE
     # the install entirely. Both halves now behave, and they behave for two

@@ -124,7 +124,7 @@ def test_full_ship_assembly_and_validation_under_O(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(r_path.read_text(encoding="ascii"))
@@ -204,7 +204,7 @@ def test_furl_ratio_changes_sail_drop(tmp_path):
             ],
             capture_output=True,
             text=True,
-            check=False,
+            check=False, timeout=120
         )
         assert res.returncode == 0, res.stderr + res.stdout
 
@@ -228,7 +228,7 @@ def test_validate_ship_glb_refuses_unaligned_and_missing_sockets(tmp_path):
     subprocess.run(
         [sys.executable, str(TOOL), "--glb", str(raw_hull), "--out", str(aligned), "--align-waterline"],
         check=True,
-        capture_output=True,
+        capture_output=True, timeout=120
     )
     with pytest.raises(SystemExit) as exc2:
         sr.validate_ship_glb(aligned)
@@ -242,7 +242,7 @@ def test_rigging_meshes_emit_uv0_while_col_stays_position_only(tmp_path):
     subprocess.run(
         [sys.executable, str(TOOL), "--glb", str(hull), "--out", str(out), "--align-waterline", "--add-rigging", "--add-col"],
         check=True,
-        capture_output=True,
+        capture_output=True, timeout=120
     )
     doc, bin_b = sr.read_glb(out)
     for node in doc["nodes"]:

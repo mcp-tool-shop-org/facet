@@ -224,7 +224,7 @@ def _run(args, optimize=False):
     if optimize:
         cmd.append("-O")
     cmd.extend([str(TOOL)] + args)
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=120)
 
 
 def test_source_ascii_compile_and_ast_hygiene():

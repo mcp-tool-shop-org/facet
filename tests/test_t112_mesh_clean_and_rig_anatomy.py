@@ -272,7 +272,7 @@ def test_prunes_micro_debris_and_floating_sliver_with_attrs_and_padding(tmp_path
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     assert "MESH CLEAN OK" in res.stdout
@@ -323,7 +323,7 @@ def test_bridged_needle_severance_with_and_without_cap_scars(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res1.returncode == 0, res1.stderr + res1.stdout
     d1 = json.loads(r_nocap.read_text(encoding="ascii"))
@@ -346,7 +346,7 @@ def test_bridged_needle_severance_with_and_without_cap_scars(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res2.returncode == 0, res2.stderr + res2.stdout
     d2 = json.loads(r_cap.read_text(encoding="ascii"))
@@ -368,7 +368,7 @@ def test_protects_flat_blade_and_tapered_horn(tmp_path):
         [sys.executable, str(MESH_CLEAN), "--glb", str(in_glb), "--out", str(out_glb), "--json-out", str(r_path)],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(r_path.read_text(encoding="ascii"))
@@ -399,7 +399,7 @@ def test_andon_ceiling_refusal_under_python_O(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode != 0
     assert "ANDON:" in (res.stderr + res.stdout)
@@ -532,7 +532,7 @@ def test_dense_bridged_needles_pruned_and_multipart_bail_preserved(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res.returncode == 0, res.stderr + res.stdout
     receipt = json.loads(r_path.read_text(encoding="ascii"))
@@ -556,7 +556,7 @@ def test_dense_bridged_needles_pruned_and_multipart_bail_preserved(tmp_path):
         ],
         capture_output=True,
         text=True,
-        check=False,
+        check=False, timeout=120
     )
     assert res_strict.returncode != 0
     assert "ANDON:" in (res_strict.stderr + res_strict.stdout)

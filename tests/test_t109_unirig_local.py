@@ -166,7 +166,7 @@ def test_dry_run_exits_zero_and_writes_receipt(tmp_path):
             "--dry-run",
             "--json-out", str(receipt),
         ],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, check=False, timeout=120
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "UNIRIG DRY-RUN OK" in proc.stdout
@@ -187,7 +187,7 @@ def test_fail_closed_under_python_O(tmp_path):
     for target in (missing_glb, corrupt_glb):
         p = subprocess.run(
             [sys.executable, "-O", str(UNIRIG_PY), "--glb", str(target), "--out", str(out_glb), "--dry-run"],
-            capture_output=True, text=True, check=False,
+            capture_output=True, text=True, check=False, timeout=120
         )
         assert p.returncode != 0
         if "ANDON:" not in (p.stdout + p.stderr):
@@ -201,7 +201,7 @@ def test_fail_closed_under_python_O(tmp_path):
             "--unirig-python", str(tmp_path / "missing_python.exe"),
             "--unirig-repo", str(tmp_path),
         ],
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, check=False, timeout=120
     )
     assert p_live.returncode != 0
     if "ANDON:" not in (p_live.stdout + p_live.stderr):
@@ -278,7 +278,7 @@ def test_live_mode_with_fake_python_strips_ocio_and_passes_same_shape(tmp_path):
             "--json-out", str(receipt),
         ],
         env=env,
-        capture_output=True, text=True, check=False,
+        capture_output=True, text=True, check=False, timeout=120
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "UNIRIG OK:" in proc.stdout

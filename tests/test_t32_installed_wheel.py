@@ -24,7 +24,7 @@ Two tiers, for a reason measured rather than assumed (E24):
     reason when `build` is absent or cannot run, and pytest.ini's `-rA` prints
     it.
 
-⚑ THE INSTALL'S "NO NETWORK" CLAIM WAS RETIRED 2026-08-11, and the reason is
+[FLAG] THE INSTALL'S "NO NETWORK" CLAIM WAS RETIRED 2026-08-11, and the reason is
 the more useful half. It read: *the INSTALL is hermetic (`pip install
 --no-index --no-deps` needs no network, and `facet_index` is stdlib-only so it
 runs without `mcp`)*. The parenthesis carried TWO claims and only one of them
@@ -135,7 +135,7 @@ def test_t32_one_marker_is_not_enough_to_call_a_directory_the_record(tmp_path):
 def test_t32_the_default_db_refuses_when_there_is_no_record(monkeypatch):
     """THE DEFAULT --db IS A REFUSAL WHEN NOTHING IS BOUND, not a join with None.
 
-    ⚑ Measured 2026-08-11 on record-index 0.1.0, and it is a defect in the
+    [FLAG] Measured 2026-08-11 on record-index 0.1.0, and it is a defect in the
     package rather than in this repo: `Binding.db_default` is `os.path.join(
     self.root, ...)`, so with no root it raises `TypeError: expected str,
     bytes or os.PathLike object, not NoneType`. `run_contract` has no branch
@@ -145,7 +145,7 @@ def test_t32_the_default_db_refuses_when_there_is_no_record(monkeypatch):
     supplies its own, and this leg is the mechanism-level pin under the
     end-to-end one below.
 
-    ⚑ IT HAS TO BE THE BINDING'S. `record_index.cli.main` reads the default
+    [FLAG] IT HAS TO BE THE BINDING'S. `record_index.cli.main` reads the default
     through `binding.db_default()`, so a module-level function nobody attached
     would be a repair that runs in this test and nowhere else - which is the
     check-that-cannot-fail family with the arrow reversed.
@@ -353,7 +353,7 @@ def test_t32_the_built_wheel_carries_no_record_marker(installed):
     names = zipfile.ZipFile(str(installed["wheel"])).namelist()
     payload = [n for n in names if ".dist-info/" not in n]
 
-    # ⚑ 2026-08-09: this read `assert sorted(payload) == ["facet_index.py",
+    # [FLAG] 2026-08-09: this read `assert sorted(payload) == ["facet_index.py",
     # "record_mcp.py"]`. That equality was a PROXY for the invariant this test
     # is named after, and E31 Ruling 6 legitimately widened the payload -
     # measure_mcp, subject_profile and the two instrument directories ship now,

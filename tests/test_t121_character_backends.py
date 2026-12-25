@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -26,7 +27,7 @@ def _run_cli(args: list[str], *, optimize: bool = False) -> subprocess.Completed
     if optimize:
         cmd.append("-O")
     cmd.extend([str(SCRIPT), *args])
-    return subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return subprocess.run(cmd, capture_output=True, text=True, check=False, timeout=120)
 
 
 def test_source_ascii_hygiene_and_banned_words() -> None:
@@ -40,9 +41,10 @@ def test_source_ascii_hygiene_and_banned_words() -> None:
     assert "import torch" not in lowered
     assert "import trimesh" not in lowered
     assert "nvdiffrast\n" not in lowered
-    for line in text.splitlines():
-        stripped = line.strip()
-        assert not (stripped.startswith("assert ") and "ANDON" in stripped)
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Assert):
+            rendered = ast.unparse(node)
+            assert "ANDON" not in rendered, f"ANDON written as a deletable assert: {rendered}"
 
 
 def test_registry_counts_and_fields() -> None:

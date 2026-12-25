@@ -127,7 +127,7 @@ def test_t92_declared_view_does_not_require_out_of_scope(tmp_path):
     used to extend test_t91_census_does_not_invent_surfaces in place instead
     of adding a function. The can-fail assertions for the new behaviour also
     live in tools/canon_gate.py's own `_selftest_router`, exercised by
-    test_t92_selftest_still_holds below — this is the second, pytest-idiom
+    test_t92_selftest_still_holds below -- this is the second, pytest-idiom
     layer, not the only one.
     """
     p = tmp_path / "x.surfaces.json"

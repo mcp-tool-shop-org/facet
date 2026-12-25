@@ -72,7 +72,7 @@ def _run(prep_dir, out_dir, depth_dir=None, script=None, env_extra=None, expect_
         args += ["--depth", depth_dir]
     env = dict(os.environ)
     env.update(env_extra or {})
-    p = subprocess.run([sys.executable] + args, capture_output=True, text=True, env=env)
+    p = subprocess.run([sys.executable] + args, capture_output=True, text=True, env=env, timeout=120)
     if expect_ok and p.returncode != 0:
         raise AssertionError("tool exited %d\nSTDOUT:\n%s\nSTDERR:\n%s"
                              % (p.returncode, p.stdout, p.stderr))
@@ -95,7 +95,7 @@ def run(prep, tmp_path_factory):
     mask = np.asarray(Image.open(os.path.join(out, "%s_0.png" % TAG)).convert("L")) > 127
     near = _grey(os.path.join(dep, "%s_0_depth.png" % TAG))
     far = _grey(os.path.join(dep, "%s_0_depth_far.png" % TAG))
-    with open(os.path.join(out, "silhouettes.json")) as fh:
+    with open(os.path.join(out, "silhouettes.json"), encoding="utf-8") as fh:
         report = json.load(fh)
     return {"stdout": p.stdout, "mask": mask, "near": near, "far": far,
             "report": report, "out": out, "depth": dep, "prep": prep}

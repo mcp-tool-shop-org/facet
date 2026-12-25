@@ -37,7 +37,7 @@ def _write(mesh, path):
 
 def _run(*args):
     p = subprocess.run([sys.executable, str(TOOL), *[str(a) for a in args]],
-                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
     return p.returncode, p.stdout + p.stderr
 
 

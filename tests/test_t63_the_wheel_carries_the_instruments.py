@@ -212,7 +212,7 @@ def test_t63_a_light_module_hint_names_the_extra(measure_mcp):
 
 def test_t63_the_open3d_hint_is_true_on_the_interpreter_it_runs_on(
         measure_mcp):
-    """⚑ REWRITTEN 2026-08-09 with the ruling it enforces.
+    """[FLAG] REWRITTEN 2026-08-09 with the ruling it enforces.
 
     This asserted the hint must NEVER name `measure-full`, on the reading that
     such an extra "cannot exist". Corrected: it exists and carries open3d
