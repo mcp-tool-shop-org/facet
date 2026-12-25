@@ -9,6 +9,11 @@
    "why": "The eleven named elements. Identity belongs to the prompt; this file IS the dragon.",
    "from": "E12 Ruling 3; authored forward per the galleon precedent"
   },
+  "palette": {
+   "path": "canon/E12-beast-palette.json",
+   "why": "The off-palette gate's declared bands for E12's beast, transcribed from docs/experiments/E12-handoff7-report.md and RULED in E12 Rulings 15b/15c: min_chroma 12.0, warm-olive 85.4-147.3 deg ADOPTED (7 clusters, 55.23% of the accepted pair), blue-violet 273.4-293.4 deg SUSPENDED outside allowed_bands (recorded under _suspended_stratum_allowance_NOT_APPLIED_BY_THIS_FILE so palette_gate.py cannot silently arm it; applied only under the Ruling 15c allowance branch), and D8/D9 carry no numeric gate. REPORT-ONLY with both gate bounds null (max_offpalette_pct: null, max_offpalette_blob_px: null) until a clean twin baseline exists.",
+   "from": "E12 Rulings 15b/15c; docs/experiments/E12-handoff7-report.md; canon/E12-beast-palette.json"
+  },
   "brush_prompts": {
    "path": "docs/experiments/E13-brush-prompts.json",
    "why": "The four stroke stems (y+045/y+180/y+292/y+337), ratified from the handoff-14 draft by E12 Ruling 25f. brush_cloud_step's E10-Ruling-6 pre-flight maps lane 'base' to this key and corroborates the declared lane against the job's state identity - the pointer must exist here or that guard halts, which is the guard working.",
