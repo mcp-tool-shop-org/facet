@@ -1,6 +1,6 @@
 ---
 title: "The subjects"
-description: "Four subject classes through the route — character, galleon, dragon, longsword — with their numbers and, crucially, their denominators."
+description: "Five subjects across four classes through the route — character (W3 and A1), galleon, dragon, longsword — with their numbers and, crucially, their denominators."
 sidebar:
   order: 2
 ---

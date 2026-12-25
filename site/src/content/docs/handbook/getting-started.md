@@ -29,6 +29,8 @@ under the first. A tool that fails to import on one is usually being asked from 
 ```bash
 git clone https://github.com/mcp-tool-shop-org/facet
 cd facet
+# On Linux, install Open3D runtime libraries first: sudo apt-get install -y libgl1 libgomp1
+uv sync --frozen --all-extras
 python -m pytest -m "not artifacts"   # the 1506 hermetic tests CI reproduces.
 ```
 
@@ -45,7 +47,7 @@ pip install "facet-mcp[measure-full]"   # facet-mcp, facet-index, facet-measure
 npx @mcptoolshop/facet                  # zero-Python launcher
 ```
 
-For the local `$0.00` Charter Worlds pipeline (Blender `5.2.x LTS`, MIT `TRELLIS.2`,
+For the local `$0.00` Charter Worlds pipeline (Blender `5.2.x / 5.3.x`, MIT `TRELLIS.2`,
 and MIT `VAST-AI/UniRig` across `architecture_kit`, `environment_prop`/`foliage`,
 `vehicle_ship`, `multi_limb_exotic`, `hero_face_hands`,
 `wearable_modular`/`transparent_pbr`, and `pbr_lookdev`), see
@@ -111,7 +113,9 @@ python tools/facet_index.py q "blade band"
 python tools/facet_index.py claims     # staleness sweep over the current-state docs
 ```
 
-`q` answers in roughly forty lines what reading the record takes six hundred to answer.
+`q` answers in roughly forty lines what reading the record takes six hundred to answer
+(and the same indexed corpus is served over stdio MCP by `facet-mcp` — see
+[Tool reference](../reference/)).
 `verify` is the gate: byte-identical determinism across interpreters, counts against
 independent greps, zero dangling pointers, and a seeded question set that grows with the
 record.

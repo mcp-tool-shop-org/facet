@@ -15,7 +15,9 @@ non-commercial licence. **Four subject classes have entered the route and all fo
 accepted: a character (2026-08-04), a galleon (2026-08-05), a dragon (2026-08-07), and
 a longsword (2026-08-08) — zero credits across every one of those arcs** — each with
 every subject value in its own profile and identity fixture, so no subject can break
-another's path.
+another's path. A fifth subject, **A1** (a second character built reference-first), is
+mid-loop — see [The subjects](./subjects/) and [Subject profiles](./profiles/)
+(`profiles/a1.json`).
 
 *⚠ Corrected in place 2026-08-08 (E19). This paragraph read "a longsword (pair
 ACCEPTED, stage-1b atlas banked at 88.71% of its pre-registered ceiling, the gem ruled
@@ -26,17 +28,20 @@ same class: the arc outran its status line, and the claims sweep cannot see it, 
 the sweep's families are ruling and handoff **counts**, not prose status. Keeping a
 status current is a duty, not a gate.*
 
-*Status update 2026-12-20 (`v0.11.0`):* Between `v0.9.0` and `v0.11.0`, the pipeline
+*Status update 2026-12-20 (`v0.11.0`; subsequent updates through `v0.12.1` tracked in
+[docs/tools.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/tools.md)):* Between `v0.9.0` and `v0.11.0`, the pipeline
 expanded beyond the four original clay-route assets across seven local Charter Worlds
 asset lanes (`architecture_kit`, `environment_prop`/`foliage`, `vehicle_ship`,
 `multi_limb_exotic`, `hero_face_hands`, `wearable_modular`/`transparent_pbr`, and
 `pbr_lookdev`) using local MIT `TRELLIS.2`, local MIT `VAST-AI/UniRig`, and the 2-axis
-`tools/charter_preflight.py` gate — 8/8 Gate B7 RTX 5090 GLBs passed `--require-uv`
-and Gate C3 `armature` handoff at `$0.00` cloud spend. See
-[Props and rigs](./props-and-rigs/).
+`tools/charter_preflight.py` gate — 8/8 Charter Worlds build-gate (Gate B7) RTX 5090
+GLBs passed `--require-uv` and downstream `armature` handoff (Gate C3) at `$0.00`
+cloud spend. See [Props and rigs](./props-and-rigs/) (`v0.9.0`–`v0.11.1` rigging and
+lane notes) and [docs/tools.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/tools.md) (full tool inventory through `v0.12.1`).
 
-This handbook is the guide. [The README](https://github.com/mcp-tool-shop-org/facet/blob/main/README.md) is the measured state of every
-tool, and [docs/experiments](https://github.com/mcp-tool-shop-org/facet/tree/main/docs/experiments) is the evidence — every claim here traces to
+This handbook is the guide. [The tool inventory](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/tools.md) is the measured state of
+every tool (moved off [the README](https://github.com/mcp-tool-shop-org/facet/blob/main/README.md) at the E19 treatment), and
+[docs/experiments](https://github.com/mcp-tool-shop-org/facet/tree/main/docs/experiments) is the evidence — every claim here traces to
 a numbered experiment you can re-run. If this handbook and a ruling ever disagree, **the
 ruling is right and this page has a bug**; corrections land in place, with the
 measurement. Maintenance rule (Director, 2026-08-05): the README and this handbook are
