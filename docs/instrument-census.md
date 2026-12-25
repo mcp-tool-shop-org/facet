@@ -14,7 +14,7 @@
 | — files of any other extension there | 0 |
 | **total members** | **118** |
 | corpus files read for axis D | 439 |
-| test files read for axis E | 122 |
+| test files read for axis E | 128 |
 | probe interpreter | `E:\AI-Models\facet-env\Scripts\python.exe` (3.12.16) |
 
 ## Totals
@@ -161,7 +161,7 @@
 | 97 | `foreshorten_table.py` | diagnostics | no | 5 | no | 0 | no | n/a | none | Per-view foreshortening table for the HEAD region. |
 | 98 | `gained_bg_check.py` | diagnostics | no | 9 | no | 1 | yes | n/a | none | E08 Amendment 28 Ruling 2 — did the intersection's GAINED texels admit background? |
 | 99 | `gate0_sheet.py` | verify | no | 8 | no | 8 | yes | n/a | measure_report | E04 Gate 0 sheet — the source concept beside what it reconstructed into, per candidate. |
-| 100 | `gate1_sheet.py` | verify | no | 16 | no | 8 | yes | n/a | measure_report | The Gate 1 sheet — reference \| asset \| provenance \| error, at the Director's zoom. |
+| 100 | `gate1_sheet.py` | verify | no | 16 | no | 8 | yes | n/a | measure_report | The Gate 1 sheet - reference \| asset \| provenance \| error, at the Director's zoom. |
 | 101 | `gate_mesh.py` | verify | yes | 4 | no | 14 | yes | yes | none | HARD MESH GATE -- may the pipeline spend money downstream of this mesh? Exit 0 = yes. |
 | 102 | `hair_agree.py` | diagnostics | no | 7 | no | 0 | no | n/a | none | Measure whether a GENERATED view's hair boundary agrees with the MESH's hair geometry. |
 | 103 | `hair_edge.py` | diagnostics | no | 8 | no | 0 | no | n/a | none | Extract the mesh's OWN hair/face boundary as a control hint. |
@@ -169,7 +169,7 @@
 | 105 | `head_render.py` | verify | no | 11 | no | 19 | yes | n/a | none | Head-framed close-up renders of a GLB — the Director-zoom verification camera. |
 | 106 | `head_yaw.py` | diagnostics | no | 6 | no | 0 | no | n/a | none | Locate the direction a MESH's head actually faces, by mirror symmetry. |
 | 107 | `keyed_outside.py` | diagnostics | no | 9 | no | 3 | yes | n/a | ambiguous | How much of each twin's keyed paint sits on no surface at all? |
-| 108 | `lookdev_sheet.py` | verify | yes | 14 | no | 1 | yes | yes | measure_report | Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy). |
+| 108 | `lookdev_sheet.py` | verify | yes | 14 | no | 2 | yes | yes | measure_report | Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy). |
 | 109 | `mesh_stats.py` | verify | no | 9 | no | 27 | yes | n/a | mesh_stats | Identical measurement of any mesh — the numeric half of a comparison. |
 | 110 | `montage.py` | verify | no | 7 | no | 7 | no | n/a | ambiguous | Contact sheet + per-view figure brightness readout. |
 | 111 | `prep_front.py` | diagnostics | no | 0 | **yes** | 0 | no | n/a | none | Prepare the front render for the paint pass. |

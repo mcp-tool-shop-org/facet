@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 122
+    "test_files": 128
   },
   "rows": [
     {
@@ -2007,10 +2007,12 @@
       "anchored": true,
       "anchored_basename_only": true,
       "anchored_in": [
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t45_measure_offsurface.py",
         "tests/test_t60_instrument_dependency_surface.py"
       ],
       "anchored_in_basename_only": [
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t45_measure_offsurface.py",
         "tests/test_t60_instrument_dependency_surface.py"
       ],
@@ -2051,7 +2053,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 117,
+      "lines": 121,
       "parse_error": null
     },
     {
@@ -2264,7 +2266,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 245,
+      "lines": 248,
       "parse_error": null
     },
     {
@@ -3477,7 +3479,7 @@
         "docs/tools.md"
       ],
       "dir": "tools/verify",
-      "docstring_line1": "The Gate 1 sheet \u2014 reference | asset | provenance | error, at the Director's zoom.",
+      "docstring_line1": "The Gate 1 sheet - reference | asset | provenance | error, at the Director's zoom.",
       "file": "gate1_sheet.py",
       "flag_surface": true,
       "g_proposal": "measure_report",
@@ -3485,7 +3487,7 @@
       "import_safe_modes": {},
       "import_safe_reason": "has a flag surface but no `__main__` guard, so probing it would EXECUTE the module body - against whatever subject its constants name. Not probed, deliberately",
       "invocable": false,
-      "lines": 143,
+      "lines": 160,
       "parse_error": null
     },
     {
@@ -3496,10 +3498,12 @@
       "anchored": true,
       "anchored_basename_only": true,
       "anchored_in": [
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "anchored_in_basename_only": [
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
       "b1_literals": [],
@@ -3535,7 +3539,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 406,
+      "lines": 408,
       "parse_error": null
     },
     {
@@ -3754,10 +3758,11 @@
       ],
       "b1_literals": [],
       "b2_literals": [],
-      "cited_count": 1,
-      "cited_count_raw": 1,
+      "cited_count": 2,
+      "cited_count_raw": 2,
       "cited_in": [
-        "docs/handbook/props-and-rigs.md"
+        "docs/handbook/props-and-rigs.md",
+        "docs/tools.md"
       ],
       "dir": "tools/verify",
       "docstring_line1": "Reusable Blender 5.2+ 3x2 lookdev inspection sheet generator (zero top-level bpy).",
@@ -3964,6 +3969,7 @@
         "tests/test_t101_rig_report.py",
         "tests/test_t106_rig_anatomy_and_pose_flags.py",
         "tests/test_t110_wing_rig_append.py",
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
@@ -3971,6 +3977,7 @@
         "tests/test_t101_rig_report.py",
         "tests/test_t106_rig_anatomy_and_pose_flags.py",
         "tests/test_t110_wing_rig_append.py",
+        "tests/test_t33_diagnostics_gates.py",
         "tests/test_t41_instrument_census.py",
         "tests/test_t62_recorded_invocation_form.py"
       ],
@@ -3995,7 +4002,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 307,
+      "lines": 327,
       "parse_error": null
     },
     {
@@ -4161,7 +4168,7 @@
       },
       "import_safe_reason": "",
       "invocable": true,
-      "lines": 248,
+      "lines": 249,
       "parse_error": null
     },
     {

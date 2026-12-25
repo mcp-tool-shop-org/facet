@@ -2,7 +2,7 @@
  "andon": [],
  "corpus": {
   "files": 454,
-  "id": "2ada1bb1641acba6d9b50cb8ebd603059fdb12c4ea16cad64090ef95ab2bf27a",
+  "id": "4bf1e70206249ea730d756e4f95a900e0062284678030cc52d588d4ab0c1bd0b",
   "manifest": {
    "CLAUDE.md": "b9eb2e9ea94ec7f6f6519c25e4c69167eea4810061268d9a7d5094a0620b4217",
    "README.md": "0136c58746611d328043166da20ed35b6140f036f56ecffde026456952efc696",
@@ -432,7 +432,7 @@
    "docs/handbook/profiles.md": "411d6c7cbe44cda94d969e05e9d3d8882d898334208c949551857b90b336165b",
    "docs/handbook/props-and-rigs.md": "1cd9a71772526df5a84c03ca6752dd0b69905fb2a6e6e4c374315ea29e732d5c",
    "docs/handbook/subjects.md": "cdb758bfa2253c2d45b81f70cf765b38de21ed0c4b665f84eb9de0523e2554da",
-   "docs/instrument-census.md": "da54b7c5acceeb0298fc483a60cb8602cc5bacd4816eb15f649ea4f6cfbfb6ee",
+   "docs/instrument-census.md": "3f723186ba29ca5bbdae901135e90a36aae3ffaf26c54dac0c7c7e854d9fc7c4",
    "docs/known-defects.md": "26f906867e1e7107c64ef85a1f32c8c1e52b757301af84950f9dd2613beb7116",
    "docs/measurement-conventions.md": "a89e766ef7e35e7e2d2ffb9533eb5dcb68f3c6d74fd56a6ddfdaf270771b1c60",
    "docs/profiles-design.md": "926c5f767cbdd043ab2740abfbf40d3cc79a9cc765aea57b3ddc46d2202c4339",
@@ -709,7 +709,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-25T01:01:14Z",
+ "verified_utc": "2026-12-25T01:29:23Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

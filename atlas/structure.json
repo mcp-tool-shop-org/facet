@@ -2288,15 +2288,15 @@
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "ff5a622def369022b4aa127be372b6dbb9cba2300ac67cbcdb1c384c40f9f9c4",
+          "hash": "c6d4d56c6daa109e845ef50a3204c0ced0c24a614da227856ed4beb574057a62",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "0af0de1f19390b6ee942f0957945fac11ad130ddc6849e2aee8a0f8af7f07c04",
+          "hash": "a81067c0e43561bbf415706df49d4f996928956b30f53982c265d1c34385567e",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "da54b7c5acceeb0298fc483a60cb8602cc5bacd4816eb15f649ea4f6cfbfb6ee",
+          "hash": "3f723186ba29ca5bbdae901135e90a36aae3ffaf26c54dac0c7c7e854d9fc7c4",
           "path": "docs/instrument-census.md"
         },
         {
@@ -4483,7 +4483,7 @@
             "test_t32_transplanted_module_refuses_outside_a_checkout",
             "test_t32_transplanted_server_banner_names_a_real_path"
           ],
-          "hash": "7e8a35dab01ee29c456d6ccb4805f263d8ae4c88101692a9b4ad1c2b788d347c",
+          "hash": "cb84f61972e861b183a5d0ccdeaf7ea19828c2968cd47ce8ae3b658eddeb0616",
           "importsFiles": [
             "tests/conftest.py",
             "tools/facet_index.py",
@@ -17306,7 +17306,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "1619454bbd4a8736300f4c92d7020de680c8bd92",
+    "commit": "c11ec6aa8b0146054bef7ba090083021f724732c",
     "tracked": 976
   },
   "landings": [

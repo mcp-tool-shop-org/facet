@@ -72,6 +72,7 @@ WHEEL_TIMEOUT = 600
 def _run(argv, cwd, env=None, timeout=120):
     e = dict(os.environ)
     e.pop("FACET_INDEX_DB", None)
+    e.pop("PYTHONPATH", None)
     if env:
         e.update(env)
     return subprocess.run(argv, cwd=str(cwd), env=e, capture_output=True,
@@ -318,9 +319,11 @@ def installed(tmp_path_factory):
     # transcribed: a version transcribed here would be a second surface that can
     # drift from what the package declares, which is the defect `_declared_
     # payload` was written to close one layer up.
+    clean_pip_env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
     dep = _declared_requirement("record-index")
     got_dep = subprocess.run(
         [str(py), "-m", "pip", "install", "--quiet", dep],
+        env=clean_pip_env,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=WHEEL_TIMEOUT)
     if got_dep.returncode != 0:
@@ -335,6 +338,7 @@ def installed(tmp_path_factory):
     got = subprocess.run(
         [str(py), "-m", "pip", "install", "--no-index", "--no-deps",
          "--quiet", str(wheel)],
+        env=clean_pip_env,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=WHEEL_TIMEOUT)
     assert got.returncode == 0, "offline install of a local wheel failed:\n%s" % got.stderr

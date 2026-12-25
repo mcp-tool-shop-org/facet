@@ -1,18 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-25 from commit 1619454 by Atlas 1.29.0.
+Mapped at 2026-12-25 from commit c11ec6a by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (501 files); code in Python (342), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-24 (04c1ccb)
+## What changed since 2026-12-25 (1619454)
 
-- docs/findings.md is now also read by docs/index/conventions.json.
-- docs/handbook/props-and-rigs.md is now also read by docs/index/conventions.json.
-- docs/known-defects.md is now also read by docs/index/conventions.json.
-- And 4 more new writers and readers of places.
-- 105 files changed content, across 8 parts.
+Nothing structural changed since 2026-12-25; 4 files changed content.
 
 ## What comes in
 
