@@ -43,6 +43,134 @@ jobs:
           echo "::error::Manual Release workflow_dispatch on non-tag ref (${GITHUB_REF}) requires mcp_registry_only=true, or trigger from a vX.Y.Z tag."
           exit 1
 
+  # THE PREFLIGHT VERSION GATE. Runs on ubuntu-latest BEFORE the 2-OS
+  # PyInstaller matrix so a partial bump, malformed server.json, or missing
+  # release notes file fails in seconds instead of burning runner minutes.
+  preflight-tag:
+    name: Preflight tag, versions, and release notes
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Verify tag matches every declared version and release notes exist
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import re
+          import sys
+          import tomllib
+
+          ref_name = os.environ["GITHUB_REF_NAME"]
+          tag = ref_name[1:] if ref_name.startswith("v") else ref_name
+          fail = False
+
+          def err(msg):
+              global fail
+              print(f"::error::{msg}")
+              fail = True
+
+          def read_regex(path_str, pattern, field_desc):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found (expected {field_desc})")
+                  return None
+              match = re.search(pattern, path.read_text(encoding="utf-8"))
+              if match is None:
+                  err(f"{path_str} is missing expected {field_desc}")
+                  return None
+              return match.group(1)
+
+          def read_json(path_str):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found")
+                  return None
+              try:
+                  return json.loads(path.read_text(encoding="utf-8"))
+              except json.JSONDecodeError as exc:
+                  err(f"{path_str} is not valid JSON: {exc}")
+                  return None
+
+          def read_json_version(path_str, data=None):
+              if data is None:
+                  data = read_json(path_str)
+              if data is None:
+                  return None
+              val = data.get("version")
+              if not isinstance(val, str) or not val:
+                  err(f"{path_str} is missing expected top-level 'version' string")
+                  return None
+              return val
+
+          def read_pyproject_version(path_str):
+              path = pathlib.Path(path_str)
+              if not path.is_file():
+                  err(f"{path_str} not found (expected [project].version)")
+                  return None
+              try:
+                  data = tomllib.loads(path.read_text(encoding="utf-8"))
+              except tomllib.TOMLDecodeError as exc:
+                  err(f"{path_str} is not valid TOML: {exc}")
+                  return None
+              val = data.get("project", {}).get("version")
+              if not isinstance(val, str) or not val:
+                  err(f"{path_str} is missing expected [project].version string")
+                  return None
+              return val
+
+          pyproject = read_pyproject_version("pyproject.toml")
+          pkgjson = read_json_version("package.json")
+          binjs = read_regex("bin/facet.js", r'version:\s*"([^"]+)"', 'version: "..." field')
+          bintag = read_regex("bin/facet.js", r'tag:\s*"([^"]+)"', 'tag: "..." field')
+          server = read_regex("tools/record_mcp.py", r'SERVER_VERSION = "([^"]+)"', 'SERVER_VERSION = "..." constant')
+          srv_data = read_json("server.json")
+          srvjson = read_json_version("server.json", srv_data)
+
+          checks = [
+              ("pyproject.toml", pyproject),
+              ("package.json", pkgjson),
+              ("bin/facet.js", binjs),
+              ("tools/record_mcp.py", server),
+              ("server.json", srvjson),
+          ]
+          if isinstance(srv_data, dict):
+              for pkg in srv_data.get("packages", []):
+                  if isinstance(pkg, dict) and pkg.get("identifier"):
+                      checks.append((f"server.json::{pkg['identifier']}", pkg.get("version")))
+
+          if bintag is not None and bintag != ref_name:
+              err(f"bin/facet.js pins tag {bintag} but this release is {ref_name} - npm-launcher would fetch the wrong release")
+
+          notes_path = pathlib.Path(f".github/release-notes-{ref_name}.md")
+          if not notes_path.is_file():
+              err(f"Missing release notes file {notes_path.as_posix()} (required for gh release --notes-file)")
+          elif not notes_path.read_text(encoding="utf-8").strip():
+              err(f"Release notes file {notes_path.as_posix()} is empty")
+
+          print(
+              f"tag={tag} pyproject={pyproject} package.json={pkgjson} "
+              f"bin/facet.js={binjs} record_mcp={server} server.json={srvjson} "
+              f"notes={notes_path.as_posix()}"
+          )
+          for name, val in checks:
+              if val != tag:
+                  err(f"{name} declares {val} but the tag is {tag}")
+
+          sys.exit(1 if fail else 0)
+          PY
+
   # ---------------------------------------------------------------------------
   # The binaries npm-launcher downloads. Naming is LOCKED by its platform table
   # (src/platform.js): <tool>-<version>-<os>-<arch>[.exe], where win32 maps to
@@ -50,6 +178,7 @@ jobs:
   # ---------------------------------------------------------------------------
   binaries:
     name: Build ${{ matrix.label }}
+    needs: preflight-tag
     if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mcp_registry_only) && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
@@ -154,105 +283,8 @@ jobs:
 
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
-      # THE VERSION GATE. Five sites declare this version and all five must
-      # match the tag (because bin/facet.js pins an EXACT tag and asset name),
-      # and .github/release-notes-<tag>.md must exist and be non-empty before
-      # artifacts are downloaded, built, signed, or published.
-      - name: Verify tag matches every declared version
-        run: |
-          python - <<'PY'
-          import json
-          import os
-          import pathlib
-          import re
-          import sys
-          import tomllib
-
-          ref_name = os.environ["GITHUB_REF_NAME"]
-          tag = ref_name[1:] if ref_name.startswith("v") else ref_name
-          fail = False
-
-          def err(msg):
-              global fail
-              print(f"::error::{msg}")
-              fail = True
-
-          def read_regex(path_str, pattern, field_desc):
-              path = pathlib.Path(path_str)
-              if not path.is_file():
-                  err(f"{path_str} not found (expected {field_desc})")
-                  return None
-              match = re.search(pattern, path.read_text(encoding="utf-8"))
-              if match is None:
-                  err(f"{path_str} is missing expected {field_desc}")
-                  return None
-              return match.group(1)
-
-          def read_json_version(path_str):
-              path = pathlib.Path(path_str)
-              if not path.is_file():
-                  err(f"{path_str} not found (expected top-level 'version' string)")
-                  return None
-              try:
-                  data = json.loads(path.read_text(encoding="utf-8"))
-              except json.JSONDecodeError as exc:
-                  err(f"{path_str} is not valid JSON: {exc}")
-                  return None
-              val = data.get("version")
-              if not isinstance(val, str) or not val:
-                  err(f"{path_str} is missing expected top-level 'version' string")
-                  return None
-              return val
-
-          def read_pyproject_version(path_str):
-              path = pathlib.Path(path_str)
-              if not path.is_file():
-                  err(f"{path_str} not found (expected [project].version)")
-                  return None
-              try:
-                  data = tomllib.loads(path.read_text(encoding="utf-8"))
-              except tomllib.TOMLDecodeError as exc:
-                  err(f"{path_str} is not valid TOML: {exc}")
-                  return None
-              val = data.get("project", {}).get("version")
-              if not isinstance(val, str) or not val:
-                  err(f"{path_str} is missing expected [project].version string")
-                  return None
-              return val
-
-          pyproject = read_pyproject_version("pyproject.toml")
-          pkgjson = read_json_version("package.json")
-          binjs = read_regex("bin/facet.js", r'version:\s*"([^"]+)"', 'version: "..." field')
-          bintag = read_regex("bin/facet.js", r'tag:\s*"([^"]+)"', 'tag: "..." field')
-          server = read_regex("tools/record_mcp.py", r'SERVER_VERSION = "([^"]+)"', 'SERVER_VERSION = "..." constant')
-          srvjson = read_json_version("server.json")
-
-          if bintag is not None and bintag != ref_name:
-              err(f"bin/facet.js pins tag {bintag} but this release is {ref_name} - npm-launcher would fetch the wrong release")
-
-          notes_path = pathlib.Path(f".github/release-notes-{ref_name}.md")
-          if not notes_path.is_file():
-              err(f"Missing release notes file {notes_path.as_posix()} (required for gh release --notes-file)")
-          elif not notes_path.read_text(encoding="utf-8").strip():
-              err(f"Release notes file {notes_path.as_posix()} is empty")
-
-          print(
-              f"tag={tag} pyproject={pyproject} package.json={pkgjson} "
-              f"bin/facet.js={binjs} record_mcp={server} server.json={srvjson} "
-              f"notes={notes_path.as_posix()}"
-          )
-          for name, val in (
-              ("pyproject.toml", pyproject),
-              ("package.json", pkgjson),
-              ("bin/facet.js", binjs),
-              ("tools/record_mcp.py", server),
-              ("server.json", srvjson),
-          ):
-              if val is not None and val != tag:
-                  err(f"{name} declares {val} but the tag is {tag}")
-
-          sys.exit(1 if fail else 0)
-          PY
+      # Version parity across all five sites and non-empty release notes are
+      # enforced upstream by preflight-tag before the binaries matrix runs.
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
