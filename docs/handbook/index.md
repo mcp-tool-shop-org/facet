@@ -64,7 +64,7 @@ assumes you have a style you want carried faithfully rather than invented.
 clay entered by hand, staged and byte-counted on arrival. Now the stage exists, with a
 **local-first default and a cloud option**:
 
-| | default | option |
+| Parameter | default | option |
 |---|---|---|
 | model | **Qwen-Image-Edit-2511**, Apache-2.0 | Nano Banana 2, licence unverified |
 | venue | this rig **or** cloud — Apache-2.0 travels with the weights, so the venue is an operational choice, not a licence one | cloud only |
