@@ -369,7 +369,7 @@ La disciplina es tan importante como el producto y el flujo de trabajo, y existe
 - **Las correcciones se aplican en su lugar, junto a la medición que las refutó**, nunca como eliminaciones discretas. Seis afirmaciones heredadas se falsificaron en la sesión fundacional, y las seis aún son legibles junto a lo que las reemplazó.
 - **Los fallos permanecen en el repositorio con su razón.** [`tools/superseded/`](docs/tools.md) no es un archivo; cualquiera puede ejecutar esas herramientas y observar que fallan de la misma manera.
 - **Un resultado negativo es un éxito total**, que se informa y se cierra en lugar de ajustarse a un número.
-- **Las pruebas se ejecutan en el commit que modifica el código**, con 1624 pruebas recopiladas en dos niveles, con CI con restricciones de ruta en las 1567 pruebas herméticas.
+- **Las pruebas se ejecutan en el commit que modifica el código**, con 1629 pruebas recopiladas en dos niveles, con CI con restricciones de ruta en las 1572 pruebas herméticas.
 - **El registro se puede consultar.** Un índice SQLite + FTS5 sobre todo el historial, verificado en cuatro etapas. Encontró un recuento de decisiones que el texto tenía incorrecto en tres sitios, contando el propio registro.
 
 ## Dónde está todo
@@ -460,8 +460,8 @@ ruta explícita `-Python` / `--trellis-repo`).
 
 CI ejecuta el subconjunto hermético de la suite en **ubuntu-latest / Python 3.12** con
 instalaciones fijas (`.github/workflows/ci.yml`); la capa de artefactos necesita los árboles registrados en `E:\AI\training`, que no están en git, por lo que CI los excluye por diseño.
-Localmente, `python -m pytest` ejecuta las **1624** pruebas y `python -m pytest -m "not artifacts"`
-ejecuta las **1567** que reproduce CI.
+Localmente, `python -m pytest` ejecuta las **1629** pruebas y `python -m pytest -m "not artifacts"`
+ejecuta las **1572** que reproduce CI.
 
 ---
 

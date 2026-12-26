@@ -216,6 +216,9 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `room_compiler.py` | deterministic bridged-loop parametric `architecture_kit` builder (`build-kit`) and two-room `facet.room_spec.v1` + 36-view translational `~22 mm` `RUB` `capture.json` / `RDF` COLMAP sparse compiler (`compile-slice`, optional `.wfproject.json` import) |
 | `assemble_room.py` | pure-Python pre-render `0.55 m` spawn/entry disc & `0.22 m` capsule portal-sweep verifier (`Y = floor_elevation_m - 0.50` floor offset check) + headless Blender `5.2`/`5.3` (`--python-exit-code 1`) room assembler and frame capture driver |
 | `verify_dual_collision.py` | single-room and two-room co-registration gate comparing placed Facet `*_COL*` geometry against `charter-worlds` `room.collision.glb` (`CW_Floor_Nav`, `CW_Wall_Collider`, `CW_Spawn`, `CW_Entry_*`, `CW_Portal_*` within `<= 0.10 m`) |
+| `intrinsic_svbrdf_fuse.py` | conductor-aware log-RGB guided delighting, `O-Voxel` pseudo-metallic de-biasing, `<45%` selective cuff guard, and `--facial-follicle-guard` 478-landmark beard/stubble protection (`E76`/`E77`) |
+| `segment_3d_materials.py` | 13-class 3D material domain segmenter with 12-view Z-buffer / `SigLIP 2` consensus, double-wall Potts isolation, and unlit Okabe-Ito/Tol false-color visualization (`E76`/`E76.1`) |
+| `biophysical_skin_eyes.py` | closed-manifold-gated multi-extension glTF 2.0 translucent skin (`KHR_materials_ior`, `KHR_materials_specular`, `KHR_materials_clearcoat`, `KHR_materials_diffuse_transmission`), UV-Jacobian Nyquist 478-landmark RNM pores, and closed two-layer refractive cornea (`IOR = 1.376`) + concave iris bowl (`E77`) |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
@@ -239,5 +242,5 @@ same way.
 
 ```bash
 uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
-uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1567 hermetic tests CI runs
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1572 hermetic tests CI runs
 ```

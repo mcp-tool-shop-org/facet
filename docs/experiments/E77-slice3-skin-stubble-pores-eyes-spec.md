@@ -305,3 +305,69 @@ with fixed region denominators across arms:
      import; all public proof sheets will enforce `24-46 px` non-overlapping TrueType headers and
      strict PBR-vs-diagnostic separation, with visual acceptance reserved exclusively for the
      Director's eye.
+
+---
+
+## 5. Amendment 1 (2026-12-26) -- Mid-Benchmark Visual-Audit Physical Corrections
+
+*(Appended after visual inspection of the initial Slice 3 Cycles render pass; Sections 1-4 above
+stand unchanged as pre-registered at `ce69c2e`.)*
+
+1. **Observed defects on the initial pre-amendment render pass:**
+   - **Defect A (corneal milky cataract veil on stock glTF 2.0 import):** On the initial
+     `warden_hero` Slice 3 render (`KHR_materials_transmission.transmissionFactor = 0.96`,
+     `roughnessFactor = 0.015`, `KHR_materials_volume.attenuationDistance = 0.12`,
+     `attenuationColor = [0.96, 0.99, 1.0]`), the dark brown irises appeared cloudy gray-olive
+     across `5500K` Studio and `65 deg` Grazing Sun panels.
+   - **Defect B (open-boundary lip-seam light-leak fringe in the optional Cycles SSS hook):**
+     In the optional Cycles post-import SSS hook arm (`portrait_s3_sss_hook`), driving volumetric
+     `Principled BSDF` `RANDOM_WALK` subsurface scattering (`Subsurface Scale = 0.0015`,
+     `Subsurface Weight = 0.22 + 0.62 * thin_alpha`, up to `0.84` on thin lip margins) on
+     `M_Face` (`closed_2_manifold == False`, `362` open boundary edges around the mouth, eye
+     sockets, and scalp/neck seam) produced a pale waxy light-leak fringe along the upper-lip /
+     mustache boundary.
+2. **Mechanism hypotheses (tested via isolated `320x320` Cycles single-variable ablations):**
+   - **Hypothesis A:** In `Principled BSDF` and glTF 2.0 `KHR_materials_transmission`,
+     `(1.0 - transmissionFactor)` blends `4%` opaque white (`baseColorFactor = [1, 1, 1]`)
+     Lambertian diffuse reflection directly over the dark iris (`linear luma ~ 0.026`), doubling
+     dark-iris luminance with achromatic haze, compounded by `1 / 0.12 = 8.33 m^-1` volume
+     absorption density. Real human cornea transmits `~100%` of non-Fresnel light across its
+     `0.55 mm` thickness (`2.7-3.2 mm` aqueous chamber), deriving surface reflection purely from
+     dielectric Fresnel (`IOR = 1.376`, $F_0 = 0.025$).
+   - **Hypothesis B:** Volumetric `RANDOM_WALK` SSS traces internal 3D paths assuming a closed
+     bounding volume; on open-boundary facial patches (`M_Face`), random-walk rays exit through
+     open lip-border edges without re-entering tissue, leaking unattenuated scatter across the
+     upper-lip boundary (the same open-manifold failure class that motivates `Gate S3` for
+     `KHR_materials_volume`).
+3. **Changed parameters and code paths:**
+   - `tools/biophysical_skin_eyes.py` (outer `M_CorneaLeft` / `M_CorneaRight` material): changed
+     `transmissionFactor` from `0.96` -> `1.0`, `roughnessFactor` from `0.015` -> `0.006`,
+     `attenuationDistance` from `0.12` -> `1.0`, and `attenuationColor` from `[0.96, 0.99, 1.0]`
+     -> `[1.0, 1.0, 1.0]`. (Remains inside pre-registered `transmissionFactor >= 0.94`.)
+   - `tools/biophysical_skin_eyes.py` (`measure_closed_mesh_winding_containment`): added exact
+     Van Oosterom-Strackee solid-angle generalized winding-number containment (`w >= 0.5`)
+     alongside the legacy `5%`-inset AABB proxy so `P4.1` ocular enclosure is measured by actual
+     closed-mesh containment rather than a bounding-box inset.
+   - `blender_render_e77.py` (optional post-import Cycles SSS test hook): gated subsurface method
+     on `extras.facet_sss.closed_2_manifold` (`BURLEY` normalized surface diffusion at
+     `Scale = 0.0008, Weight = 0.16` when `closed_2_manifold == False`; `RANDOM_WALK_SKIN` only
+     when `closed_2_manifold == True`) paired with a `ShaderNodeBsdfTranslucent` forward lobe
+     (`Fac = 0.24 * diffuseTransmissionAlpha`) implementing `KHR_materials_diffuse_transmission`,
+     and switched `eye_world_samples` / `ear_world_samples` projection to armature-evaluated
+     `depsgraph` meshes.
+4. **Rerun scope & preserved rejected artifacts:**
+   - Rebuilt `warden_hero_2027_slice3.glb` and `warden_hero_slice3_standalone.glb` and reran the
+     `Slice 3 (Stock glTF 2.0 Import)` and `Slice 3 (+ Documented Cycles SSS Hook)` Cycles OpenEXR
+     arms, plus `3` varied Cycles Monte Carlo seeds (`seed = 0, 1, 2`) and `1` repeated `seed = 0`
+     pass on `180 deg` Backlit Rim to establish a render-noise floor for `P5.3`.
+   - Both rejected pre-amendment defects (`cycles_800_rejected_pre_amend1_cornea_trans096_cataract__hdri1_studio_5500k.png`
+     and `cycles_800_rejected_pre_amend1_open_lip_randomwalk_fringe__hdri1_studio_5500k.png`)
+     are preserved in the benchmark evidence directory with `SHA-256` digests in the `E77` report.
+5. **Predictions and measurements affected:**
+   - `P1`, `P2`, `P3`, and `P4` topological / blink / `SHA-256` attribute-survival gates are
+     unaffected in threshold; `P4.1` gains exact closed-mesh winding containment (`799/799` per
+     eye) separated from the `5%`-inset AABB count (`620` L / `618` R).
+   - `P5.2` (stock glTF corneal catchlight ratio) and `P5.3` (backlit ear-pinna linear $R/B$ under
+     the Cycles SSS hook) reflect the post-Amendment-1 renders and armature-evaluated ROI masks,
+     with `P5.3` interpreted strictly against its measured Monte Carlo seed-noise floor as a
+     directional multi-component hook observation.

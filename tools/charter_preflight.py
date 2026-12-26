@@ -3441,8 +3441,16 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
             continue
         cm = meshes[int(nd_c["mesh"])]
         cm_name = str(cm.get("name") or nd_c.get("name") or "").lower()
-        is_compiler_eye = cm_name in ("eye_l_mesh", "eye_r_mesh") or str(nd_c.get("name") or "").lower() in ("eye_l", "eye_r")
-        is_artist_eye = (not is_compiler_eye) and any(tok in cm_name for tok in ("sclera", "eyeball"))
+        nd_low = str(nd_c.get("name") or "").lower()
+        is_compiler_eye = cm_name in (
+            "eye_l_mesh",
+            "eye_r_mesh",
+            "eye_cornea_l_mesh",
+            "eye_cornea_r_mesh",
+        ) or nd_low in ("eye_l", "eye_r", "eye_cornea_l", "eye_cornea_r")
+        is_artist_eye = (not is_compiler_eye) and any(
+            tok in cm_name for tok in ("sclera", "eyeball", "cornea")
+        )
         is_split_eye = is_compiler_eye or is_artist_eye
         is_carved_teeth = "dental_arches" in cm_name
         if not (is_split_eye or is_carved_teeth):

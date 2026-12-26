@@ -17,10 +17,10 @@
     "py_files_total": 118
   },
   "provenance": {
-    "corpus_files": 441,
-    "corpus_files_before_self_exclusion": 451,
-    "probe_interpreter": "E:\\AI\\_worktrees\\facet-2027-slice1-hardening\\.venv\\Scripts\\python.exe",
-    "probe_interpreter_version": "3.14.10",
+    "corpus_files": 445,
+    "corpus_files_before_self_exclusion": 455,
+    "probe_interpreter": "E:\\AI-Models\\facet-env\\Scripts\\python.exe",
+    "probe_interpreter_version": "3.12.16",
     "probe_skipped": false,
     "probe_timeout_s": 90,
     "self_documents_excluded": [
@@ -35,7 +35,7 @@
       "docs/experiments/E28-task3-report.md",
       "docs/instrument-census.md"
     ],
-    "test_files": 136
+    "test_files": 138
   },
   "rows": [
     {
