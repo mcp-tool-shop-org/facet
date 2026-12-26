@@ -3567,8 +3567,8 @@ def compute_pbr_diagnostics(doc, bin_bytes):
         if not tri_chunks:
             return np.ones((h, w), dtype=bool)
         t_uv = np.vstack(tri_chunks)
-        gh = min(h, 256)
-        gw = min(w, 256)
+        gh = min(h, 1024)
+        gw = min(w, 1024)
         grid = np.zeros((gh, gw), dtype=bool)
         tile_shift = np.floor(np.min(t_uv, axis=1, keepdims=True))
         t_uv = np.clip(t_uv - tile_shift, 0.0, 1.0)
@@ -3593,10 +3593,9 @@ def compute_pbr_diagnostics(doc, bin_bytes):
             w0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
             w1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
             w2 = 1.0 - w0 - w1
-            grid[min_y : max_y + 1, min_x : max_x + 1] |= (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+            grid[min_y : max_y + 1, min_x : max_x + 1] |= (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
         if int(np.count_nonzero(grid)) < 4:
             return np.ones((h, w), dtype=bool)
-        grid = binary_dilation(grid, iterations=2)
         if (gh, gw) == (h, w):
             return grid
         from PIL import Image as _PilMaskIm
@@ -3655,6 +3654,10 @@ def compute_pbr_diagnostics(doc, bin_bytes):
                     mr_u8 = np.clip(np.round(mr_arr[..., :3] * 255.0), 0, 255).astype(np.uint8)
                     mr_arr = np.asarray(_PilIm.fromarray(mr_u8).resize((w, h), _PilIm.Resampling.BILINEAR), dtype=np.float64) / 255.0
                 metal_map = np.clip(mr_arr[..., 2].astype(np.float64) * float(pbr.get("metallicFactor", 1.0)), 0.0, 1.0)
+                # Exclude uninitialized zero-buffer UV gutter texels where both albedo and ORM are exact (0, 0, 0)
+                non_gutter = (np.max(bc_arr[..., :3], axis=-1) > 0.0) | (np.max(mr_arr[..., :3], axis=-1) > 0.0)
+                if np.any(non_gutter):
+                    v_mask = v_mask & non_gutter
                 occ_ref = mat.get("occlusionTexture")
                 if isinstance(occ_ref, dict) and occ_ref.get("index") == mr_ref.get("index"):
                     ao_map = np.clip(mr_arr[..., 0].astype(np.float64), 0.0, 1.0)

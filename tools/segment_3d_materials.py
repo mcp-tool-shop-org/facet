@@ -483,13 +483,24 @@ def _compute_deterministic_12class_log_odds(
     is_exo_subject = ("arachnid" in archetype.lower()) or any(
         tok in mn for tok in ("spider", "arachnid", "chitin", "carapace", "beetle", "insect")
     )
+    has_metal_tok = any(
+        tok in mn for tok in ("metal", "steel", "iron", "armor", "knight", "pauldron", "bracer", "buckle", "blade", "gold", "bronze", "brass", "copper")
+    )
 
-    # 10: metal (governed primarily by physical metallic channel)
-    scores[:, DOMAIN_TO_ID["metal"]] = -2.8 + 8.5 * (metal - 0.42) - 1.2 * np.maximum(rough - 0.72, 0.0)
-    if any(tok in mn for tok in ("metal", "steel", "iron", "armor", "pauldron", "bracer", "buckle", "blade", "gold", "bronze")):
-        scores[:, DOMAIN_TO_ID["metal"]] += 2.2 * (metal >= 0.25)
+    # Physical O-Voxel pseudo-metal de-biasing: suppress metallic when roughness > 0.74 and Y_lin < 0.10 without explicit metal tokens
+    y_lin = 0.2126 * rgb_lin[:, 0] + 0.7152 * rgb_lin[:, 1] + 0.0722 * rgb_lin[:, 2]
+    if has_metal_tok:
+        eff_metal = metal
+    else:
+        pseudo = np.clip((rough - 0.74) / 0.12, 0.0, 1.0) * np.clip((0.10 - y_lin) / 0.05, 0.0, 1.0)
+        eff_metal = metal * (1.0 - 0.92 * pseudo)
 
-    diel_gate = 1.0 - np.clip((metal - 0.40) / 0.25, 0.0, 1.0)
+    # 10: metal (governed by physical conductor metallic + specular F0 plausibility)
+    scores[:, DOMAIN_TO_ID["metal"]] = -2.8 + 8.5 * (eff_metal - 0.42) - 1.2 * np.maximum(rough - 0.72, 0.0)
+    if has_metal_tok:
+        scores[:, DOMAIN_TO_ID["metal"]] += 2.2 * (eff_metal >= 0.25)
+
+    diel_gate = 1.0 - np.clip((eff_metal - 0.40) / 0.25, 0.0, 1.0)
 
     # 0: skin (warm hue 15..58 deg, moderate L* 32..82, moderate chroma 10..42, dielectric)
     hue_skin = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 36.0), 360.0 - np.abs(hue_deg - 36.0)) / 20.0) ** 2))
@@ -582,11 +593,11 @@ def _apply_anatomical_prebinding(
     exts = mat.get("extensions") or {}
     mn = (mat_name + " " + mesh_name).lower()
 
-    # 1. Refractive cornea
+    # 1. Refractive cornea / tear meniscus
     has_trans = "KHR_materials_transmission" in exts and float(
         (exts["KHR_materials_transmission"] or {}).get("transmissionFactor", 0.0)
     ) > 0.25
-    if has_trans or "cornea" in mn:
+    if has_trans or any(tok in mn for tok in ("cornea", "lacrimal")):
         locked[:] = True
         locked_id[:] = DOMAIN_TO_ID["eye_cornea"]
         return locked, locked_id, add_lo

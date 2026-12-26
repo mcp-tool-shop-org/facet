@@ -41,6 +41,49 @@ import glb_compact as gc  # noqa: E402
 
 CONDUCTOR_LO = 0.30
 CONDUCTOR_HI = 0.55
+CONDUCTOR_NAME_TOKENS: tuple[str, ...] = (
+    "metal",
+    "steel",
+    "iron",
+    "armor",
+    "knight",
+    "gold",
+    "bronze",
+    "brass",
+    "copper",
+    "silver",
+    "blade",
+    "pauldron",
+    "bracer",
+    "buckle",
+)
+
+
+def debias_ovoxel_pseudo_metallic(
+    metallic_01: np.ndarray,
+    roughness_01: np.ndarray | None,
+    y_lin: np.ndarray | None,
+    *,
+    explicit_conductor_hint: bool = False,
+) -> np.ndarray:
+    """Suppress generator diffuse-absorption metallic degeneracy on ultra-rough dark dielectrics.
+
+    Neural 3D appearance heads (e.g. O-Voxel) frequently drive `metallic -> 0.7..1.0` alongside
+    `roughness -> 0.8..1.0` on dark cloth, fur, stone, or chitin (`Y_lin < 0.09`), killing
+    `c_diff = baseColor * (1 - metallic)` under glTF 2.0 relighting. Genuine conductors either
+    carry specular reflectance `F0 >= 0.12`, lower roughness (`<= 0.74`), or explicit metallic
+    domain/material semantics.
+    """
+    m = np.clip(np.asarray(metallic_01, dtype=np.float64), 0.0, 1.0)
+    if explicit_conductor_hint or roughness_01 is None or y_lin is None:
+        return m
+    r = np.clip(np.asarray(roughness_01, dtype=np.float64), 0.0, 1.0)
+    y = np.clip(np.asarray(y_lin, dtype=np.float64), 0.0, 1.0)
+    # Smoothly damp pseudo-metallic where BOTH roughness > 0.74 AND linear F0 luma < 0.10
+    r_gate = np.clip((r - 0.74) / 0.12, 0.0, 1.0)
+    y_gate = np.clip((0.10 - y) / 0.05, 0.0, 1.0)
+    pseudo = r_gate * y_gate
+    return m * (1.0 - 0.92 * pseudo)
 
 PRESETS: dict[str, dict[str, float]] = {
     "auto_2027": {
@@ -485,6 +528,9 @@ def refine_svbrdf_orm(
     orm_u8: np.ndarray,
     *,
     valid_mask: np.ndarray | None = None,
+    albedo_y_lin: np.ndarray | None = None,
+    metallic_factor: float = 1.0,
+    explicit_conductor_hint: bool = False,
     min_dielectric_roughness: float = 0.42,
     metallic_sharpen_gain: float = 24.0,
 ) -> tuple[np.ndarray, dict[str, Any]]:
@@ -496,7 +542,16 @@ def refine_svbrdf_orm(
 
     out = orm_u8.copy()
     rough = orm_u8[..., 1].astype(np.float64) / 255.0
-    metal = orm_u8[..., 2].astype(np.float64) / 255.0
+    raw_metal = (orm_u8[..., 2].astype(np.float64) / 255.0) * float(metallic_factor)
+    y_aligned = None
+    if albedo_y_lin is not None:
+        y_aligned = albedo_y_lin if albedo_y_lin.shape == (h, w) else _downsample_grid(albedo_y_lin, h, w)
+    metal = debias_ovoxel_pseudo_metallic(
+        raw_metal,
+        rough,
+        y_aligned,
+        explicit_conductor_hint=explicit_conductor_hint,
+    )
 
     # Identify 2px boundary transition rim around conductor boundary (midpoint 0.425 of [0.30, 0.55])
     conductor_mid = 0.5 * (CONDUCTOR_LO + CONDUCTOR_HI)
@@ -513,11 +568,12 @@ def refine_svbrdf_orm(
     sharp_m = np.clip((sharp_m - s0) / max(s1 - s0, 1e-8), 0.0, 1.0)
     metal_out = np.where(v_mask & (~transition_rim), sharp_m, metal)
 
-    # Anchor dielectric roughness above overly plastic floors while preserving micro-variance and metal polish
+    # Anchor dielectric roughness above overly plastic floors while tempering 0.99 O-Voxel roughness saturation on conductors
     m_cond = provisional_conductor_weight(metal_out)
     r_lifted = min_dielectric_roughness + (1.0 - min_dielectric_roughness) * np.power(rough, 0.88)
-    r_target = np.maximum(rough, r_lifted)
-    rough_out = rough + (1.0 - m_cond) * (r_target - rough)
+    r_diel_target = np.maximum(rough, r_lifted)
+    r_cond_target = np.where(rough > 0.82, 0.38 + 0.35 * (rough - 0.82) / 0.18, rough)
+    rough_out = (1.0 - m_cond) * r_diel_target + m_cond * r_cond_target
     # Guarantee non-zero micro-variation if input was flat constant
     if float(np.std(rough_out[v_mask])) < 0.012:
         yy, xx = np.indices((h, w))
@@ -541,8 +597,8 @@ def _rasterize_uv_valid_mask(doc: dict[str, Any], bin_bytes: bytes, mat_indices:
     """Build a dilated valid-chart UV mask via exact 2D triangle rasterization on a compact grid."""
     import charter_preflight as cp
 
-    gh = min(h, 256)
-    gw = min(w, 256)
+    gh = min(h, 1024)
+    gw = min(w, 1024)
     grid = np.zeros((gh, gw), dtype=bool)
     has_uv_prims = False
 
@@ -589,11 +645,10 @@ def _rasterize_uv_valid_mask(doc: dict[str, Any], bin_bytes: bytes, mat_indices:
                 w0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
                 w1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
                 w2 = 1.0 - w0 - w1
-                grid[min_y : max_y + 1, min_x : max_x + 1] |= (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+                grid[min_y : max_y + 1, min_x : max_x + 1] |= (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
 
     if not has_uv_prims or np.count_nonzero(grid) < 4:
         return np.ones((h, w), dtype=bool)
-    grid = binary_dilation(grid, iterations=2)
     if (gh, gw) == (h, w):
         return grid
     up = Image.fromarray(grid.astype(np.uint8) * 255, mode="L").resize((w, h), resample=Image.Resampling.NEAREST)
@@ -738,6 +793,15 @@ def fuse_glb_intrinsic_svbrdf(
         mr_im = _resolve_tex_image(doc, mr_ref)
         occ_ref = mat.get("occlusionTexture")
         occ_im = _resolve_tex_image(doc, occ_ref)
+        m_fac = float(pbr.get("metallicFactor", 1.0))
+        hint_text = (
+            in_p.stem
+            + " "
+            + str(mat.get("name") or "")
+            + " "
+            + str(doc["images"][b_im].get("name") or "")
+        ).lower()
+        is_explicit_cond = any(tok in hint_text for tok in CONDUCTOR_NAME_TOKENS)
 
         if b_im not in new_bc_img_map:
             pil_bc, _ = _decode_glb_image(doc, orig_bin, b_im)
@@ -757,17 +821,26 @@ def fuse_glb_intrinsic_svbrdf(
                 if np.any(a_valid):
                     v_mask = v_mask & a_valid
 
+            bc_y_lin = compute_linear_luma(srgb_to_linear(rgb_u8.astype(np.float64) / 255.0))
             metal_01: np.ndarray | None = None
             ao_01: np.ndarray | None = None
             if mr_im is not None:
                 pil_mr, _ = _decode_glb_image(doc, orig_bin, mr_im)
                 mr_rgb = np.asarray(pil_mr.resize((w, h), Image.Resampling.BILINEAR).convert("RGB"), dtype=np.float64) / 255.0
-                m_fac = float(pbr.get("metallicFactor", 1.0))
-                metal_01 = np.clip(mr_rgb[..., 2] * m_fac, 0.0, 1.0)
+                non_gutter = (np.max(rgb_u8, axis=-1) > 0) | (np.max(mr_rgb, axis=-1) > 0.0)
+                if np.any(non_gutter):
+                    v_mask = v_mask & non_gutter
+                raw_m01 = np.clip(mr_rgb[..., 2] * m_fac, 0.0, 1.0)
+                metal_01 = debias_ovoxel_pseudo_metallic(
+                    raw_m01,
+                    mr_rgb[..., 1] * float(pbr.get("roughnessFactor", 1.0)),
+                    bc_y_lin,
+                    explicit_conductor_hint=is_explicit_cond,
+                )
                 if occ_im == mr_im:
                     ao_01 = mr_rgb[..., 0]
             elif "metallicFactor" in pbr:
-                metal_01 = np.full((h, w), np.clip(float(pbr["metallicFactor"]), 0.0, 1.0), dtype=np.float64)
+                metal_01 = np.full((h, w), np.clip(m_fac, 0.0, 1.0), dtype=np.float64)
 
             if ao_01 is None and occ_im is not None:
                 pil_occ, _ = _decode_glb_image(doc, orig_bin, occ_im)
@@ -788,9 +861,9 @@ def fuse_glb_intrinsic_svbrdf(
                 out_pil = Image.fromarray(delit_rgb, mode="RGB")
             im_name = str((doc["images"][b_im].get("name") or f"img_{b_im}")) + "_delit2027"
             new_im_idx = _append_png_image(doc, bin_buf, out_pil, im_name)
-            new_bc_img_map[b_im] = (new_im_idx, d_stats)
+            new_bc_img_map[b_im] = (new_im_idx, d_stats, bc_y_lin)
 
-        new_bc_im, d_stats = new_bc_img_map[b_im]
+        new_bc_im, d_stats, bc_y_lin_cached = new_bc_img_map[b_im]
         orig_bc_tex = textures[int(bc_ref["index"])]
         new_bc_tex_idx = len(textures)
         new_tex_obj: dict[str, Any] = {"source": new_bc_im}
@@ -800,15 +873,21 @@ def fuse_glb_intrinsic_svbrdf(
         pbr["baseColorTexture"]["index"] = new_bc_tex_idx
 
         orm_stats: dict[str, Any] | None = None
-        if refine_orm and mr_im is not None:
+        if refine_orm and mr_im is not None and m_fac > 0.0:
             if mr_im not in new_mr_img_map:
                 pil_mr_orig, _ = _decode_glb_image(doc, orig_bin, mr_im)
                 mr_arr = np.asarray(pil_mr_orig.convert("RGB"), dtype=np.uint8)
                 mh, mw = mr_arr.shape[:2]
                 mr_vmask = _rasterize_uv_valid_mask(doc, orig_bin, {mi}, mh, mw)
+                non_gut_mr = np.max(mr_arr, axis=-1) > 0
+                if np.any(non_gut_mr):
+                    mr_vmask = mr_vmask & non_gut_mr
                 mr_refined, o_st = refine_svbrdf_orm(
                     mr_arr,
                     valid_mask=mr_vmask,
+                    albedo_y_lin=bc_y_lin_cached,
+                    metallic_factor=m_fac,
+                    explicit_conductor_hint=is_explicit_cond,
                     min_dielectric_roughness=cfg["dielectric_min_roughness"],
                     metallic_sharpen_gain=cfg["metallic_sharpen_gain"],
                 )
