@@ -1243,7 +1243,7 @@ def downsample_glb_textures_role_aware(
         if multi_material_dense:
             if im_i in focal_face_beauty_imgs:
                 cap = int(max_primary_res)
-            elif im_i in aniso_imgs:
+            elif (im_i in aniso_imgs) or (roles.get(im_i) == "linear_normal" and ref_t >= 10000):
                 cap = min(int(max_extension_res), 1024)
             elif (im_i in primary_imgs) and (not is_aux_domain):
                 cap = min(int(max_primary_res), 1024)
