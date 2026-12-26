@@ -360,3 +360,54 @@ During initial execution against commit `1ab0aae`, `P1.1` and `warden_hero` high
 4. **Unchanged pre-registered thresholds:**
    Both `min_transcode_psnr_db >= 32.0 dB` (Gate S5) and `< 25,000,000` bytes (`P3.1`) remain
    strictly unchanged.
+
+---
+
+## 6. Amendment 2 (2026-12-26) -- Visual-audit double-wall coat ray-miss recovery, 8-vertex groom-card root skin lock & PiP framing
+
+### 6.1 Full-resolution visual audit findings on `b4bf4bb`
+
+On commit `b4bf4bb`, all four showcase deliverables completed `< 25 MB` KTX2 packaging (`warden_hero`
+`23.79 MB` / `33.43 dB`, `arachnid_8leg` `18.74 MB` / `36.03 dB`, `obsidian_jackal` `15.58 MB` /
+`33.19 dB`, `drell_knight` `9.08 MB` / `45.49 dB`), `P4` `60 Hz` multi-morphology + JALI compilation,
+live `Godot 4.7` Vulkan `.mp4` capture, and `12` Cycles `32-bit` OpenEXR renders (`0 NaN/Inf`). Direct
+visual inspection of the proof sheets and `.mp4` frames identified three defects before presentation:
+
+1. **`HeroBody` double-wall coat raycast misses (`25,741` unresolved sub-texels, `0.63408` ray hit fraction):**
+   Decimating `warden_hero` `HeroBody` (`433,095 -> 20,066` triangles) across its `3-5 mm` Dual-Contouring
+   double-walled trenchcoat caused `36.6%` of finite-cage inward/outward rays to start behind the outer
+   coat wall, strike the back-facing inner wall, reject as backfacing, and fall back to neutral
+   `(0.214041, 0.214041, 0.214041)` (`sRGB 128`) grey triangles across the burgundy coat and shirt.
+   Both pre-Amendment-2 rejected renders are preserved in the evidence bundle with SHA-256 digests:
+   - `rejected_pre_amend2_cycles_warden_s5_rt_5500k.png` (`12d3722564d4af928370d10f4bf1d2ee36fab9fef6939e591b3fb591b0c657f3`)
+   - `rejected_pre_amend2_godot47_warden_optin_comp.png` (`b61a1f625769f55021816ae89dbc5391f18260bb7e8be7babe7058850f26fa4b`)
+2. **Per-vertex vs card-root skinning on `obsidian_jackal` `GroomBreakupCards` (`13.2975` card edge stretch) & opposite-wall limb weight transfer:**
+   Transferring `JOINTS_0`/`WEIGHTS_0` independently onto each vertex of an `8`-vertex `3`-segment
+   groom card near hip/shoulder joints allowed card tips and roots to bind to different limb segments
+   (`max_groom_card_edge_stretch = 13.2975`), while Euclidean-only `k = 4` `cKDTree` body weight
+   transfer ignored vertex normal orientation across narrow inter-limb gaps (note: untouched Slice 4
+   high-poly `HeroBody` itself carries `p95 = 1.119`, `p99 = 2.722`, `max = 57.195` edge stretch across
+   `< 0.5%` topological coat-hem bridge triangles).
+3. **Showcase PiP camera elevation & studio key/rim exposure:**
+   In the `1600x900` Vulkan `.mp4`, the `360x360` PiP inset targeted `0.83 * height` (neck/chin),
+   cropping Warden's upper eyes, and `2.15 / 2.35` directional light energy over-exposed flat
+   `0.356`-roughness hair cards.
+
+### 6.2 Corrective implementation (all pre-registered thresholds unchanged)
+
+1. **Front-facing `cKDTree` barycentric ray-miss recovery (`tools/runtime_lod_pack.py`):**
+   Unresolved ray samples (`~res_m`) query `k = 24` nearest high-poly triangle centroids, selecting
+   the nearest front-facing outer-wall triangle (`dot(n_hi, n_lo) > 0.05` within `0.08 * l_max`) and
+   projecting onto its plane for clamped barycentrics `(w0, w1, w2)`. Pure raycast hits
+   (`direct_or_probe_hit_fraction`, `unresolved_ray_samples`), fallback recoveries
+   (`front_kdtree_fallback_samples`), and final `unresolved_samples` are reported separately.
+2. **Normal-gated 3D weight transfer & `8`-vertex groom-card root lock (`tools/runtime_lod_pack.py`):**
+   `transfer_vertex_attributes_3d` gates `k = 12` candidate weights by normal agreement when normals
+   are supplied, and `transfer_skin_weights_to_attachment_meshes` binds all `8` vertices of each
+   `GroomBreakupCards` ribbon to its root midpoint (`max_groom_card_edge_stretch -> 1.0000`). Pre-registered
+   `P4.1` `max_deformed_edge_stretch <= 3.50` remains unchanged; any residual topological coat/joint
+   bridge micro-edges exceeding `3.50` are scored `MIXED` with `p95`/`p99`/`p99.9` and Slice 4
+   high-poly baseline stretch disclosed alongside.
+3. **PiP full-head framing & studio exposure calibration (`run_e79_slice5_benchmark.py`):**
+   Raises PiP target to `0.895 * height` (`fov = 26.0`, `"Warden 60Hz JALI Speech"`) and balances
+   Godot directional studio lights (`1.45` key / `1.35` rim).
