@@ -350,11 +350,13 @@ During initial execution against commit `1ab0aae`, `P1.1` and `warden_hero` high
 3. **Open-strand hair decimation & `20+`-image multi-material runtime tiering (`tools/runtime_lod_pack.py`):**
    Multi-primitive hair submeshes cap share at `22%` of `target_total_decimated_tris` with
    `boundary_weight = 0.25`. On dense multi-material assets (`len(images) >= 20`), focal `M_Face`
-   `baseColorTexture` and `normalTexture` retain full `max_primary_res` (`2048x2048`), primary body
-   `baseColor`/`normal`/`ORM`, face `ORM`, `anisotropyTexture`, and `>= 10,000`-triangle tangent
-   normal maps (`M_HeroHair_lod_nrm`, which scored `30.29 dB` when downsampled to `512x512` on
-   `06f3a84` vs `35.38 dB` at `1024x1024`) cap at `1024x1024`, and auxiliary oral, ocular, backhead,
-   solid-hair `baseColor`/`ORM`, and secondary scalar extension maps cap at `512x512`.
+   `baseColorTexture` retains full `max_primary_res` (`2048x2048` -- keeping `M_Face` `normalTexture`
+   at `2048x2048` left `warden_hero` at `27.35 MB` on `bd5607a` due to `3.70 MB` of 2K normal blocks),
+   while `M_Face` `normalTexture`/`ORM`, primary body `baseColor`/`normal`/`ORM`, `anisotropyTexture`,
+   and `>= 10,000`-triangle tangent normal maps (`M_HeroHair_lod_nrm`, `35.38 dB` at `1024x1024` vs
+   `30.29 dB` at `512x512`) cap at `1024x1024`, and auxiliary oral, ocular, backhead, solid-hair
+   `baseColor`/`ORM`, and secondary scalar extension maps cap at `512x512`. Also ensures
+   `_resize_u8_role` returns writable `uint8` arrays before post-resize direction renormalization.
 4. **Unchanged pre-registered thresholds:**
    Both `min_transcode_psnr_db >= 32.0 dB` (Gate S5) and `< 25,000,000` bytes (`P3.1`) remain
    strictly unchanged.

@@ -626,7 +626,7 @@ def reproject_multi_extension_material_high_to_low(
 
     def _resize_u8_role(arr_u8: np.ndarray, target_r: int, role: str) -> np.ndarray:
         if arr_u8.shape[0] == target_r and arr_u8.shape[1] == target_r:
-            return arr_u8
+            return arr_u8.copy()
         if role == "srgb_color":
             f = arr_u8.astype(np.float32) / 255.0
             f[..., :3] = gc.srgb_to_linear(f[..., :3]).astype(np.float32)
@@ -647,12 +647,12 @@ def reproject_multi_extension_material_high_to_low(
         ds = np.asarray(
             Image.fromarray(arr_u8, mode=mode).resize((target_r, target_r), Image.Resampling.BILINEAR),
             dtype=np.uint8,
-        )
+        ).copy()
         if role == "linear_normal":
             nf = ds.astype(np.float32) / 255.0 * 2.0 - 1.0
             nf /= np.maximum(np.linalg.norm(nf, axis=-1, keepdims=True), 1.0e-12)
             ds = np.round(np.clip(nf * 0.5 + 0.5, 0.0, 1.0) * 255.0).astype(np.uint8)
-        return ds
+        return ds.copy()
 
     def _transfer_srgb_tex(tex_info: Any, out_suffix: str, keep_alpha: bool, target_r: int) -> int | None:
         src = _decode_gltf_image_f32(doc_hi, bin_hi, tex_info, "RGBA" if keep_alpha else "RGB")
@@ -1183,12 +1183,13 @@ def downsample_glb_textures_role_aware(
             ii_an = _img_idx(an_ext.get("anisotropyTexture"))
             if ii_an is not None:
                 aniso_imgs.add(ii_an)
+        ii_face_bc = _img_idx(pbr.get("baseColorTexture"))
+        if is_focal_face and ii_face_bc is not None:
+            focal_face_beauty_imgs.add(ii_face_bc)
         for p_ti in (pbr.get("baseColorTexture"), mat.get("normalTexture")):
             ii_b = _img_idx(p_ti)
             if ii_b is not None:
                 beauty_bc_nrm_imgs.add(ii_b)
-                if is_focal_face:
-                    focal_face_beauty_imgs.add(ii_b)
         for p_ti in (pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"), mat.get("normalTexture"), mat.get("occlusionTexture")):
             ii = _img_idx(p_ti)
             if ii is not None:
@@ -1246,6 +1247,8 @@ def downsample_glb_textures_role_aware(
             elif (im_i in aniso_imgs) or (roles.get(im_i) == "linear_normal" and ref_t >= 10000):
                 cap = min(int(max_extension_res), 1024)
             elif (im_i in primary_imgs) and (not is_aux_domain):
+                cap = min(int(max_primary_res), 1024)
+            elif "face" in mat_toks and "backhead" not in mat_toks and (im_i in primary_imgs):
                 cap = min(int(max_primary_res), 1024)
             else:
                 cap = min(int(max_extension_res), 512)
