@@ -361,7 +361,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "f1017566c0413a3fcffe39a4135e8538e5aba67e75b56dda6806522e8bdbf530",
+          "hash": "6749ad09d53a84375b72b8f54bdd95030b406409f227a7d10205adb9e97723f8",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2251,6 +2251,22 @@
           "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md"
         },
         {
+          "hash": "8d47336caf8e520a1889c079ca7cc2b460eeceb09531dac52ef9ff3d0383c420",
+          "path": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md"
+        },
+        {
+          "hash": "9b481ce25bc47bf1efbf620550746f4b758a0dbc75eb58f392f74ceccf9b864e",
+          "path": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-spec.md"
+        },
+        {
+          "hash": "890353561b685e69d564866382e1f0f4eb5f4aae1a584d012f404f29f20ee2bc",
+          "path": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md"
+        },
+        {
+          "hash": "0b72d88dab9f4f45d5de4cc0df695752a6b127f4719afad4e36b8a3ce1025c02",
+          "path": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md"
+        },
+        {
           "hash": "ebac32cda7b41c6ec7d08429f49749290cd0f1789ce7b8206b19330319e3810c",
           "path": "docs/experiments/G7_FULL_sheet.png"
         },
@@ -2259,7 +2275,7 @@
           "path": "docs/experiments/G7_ZOOM_sheet.png"
         },
         {
-          "hash": "d8a9361e594de0c8285b0ba381234a298175f6feae0adc0c10ccd7e8531c5e8a",
+          "hash": "92481ab8594169c7dac695394cbae74d3dd6ef00315dda6d6318a0dc4ad38856",
           "path": "docs/experiments/README.md"
         },
         {
@@ -2418,23 +2434,23 @@
           "sequences": []
         },
         {
-          "hash": "4b4b28577bbf1aa15e9c0e50e27c2da6d55ba31d79ef7a1c9a181aec21b4b20b",
+          "hash": "e09a305eb11fe07489415103cef6484917ea900d4110f27f573f2b9b01e0678a",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "114392aa83e2ba2edbe0373d566fbea7065f1de271d3e6853cf86d0a4380f682",
+          "hash": "27946efbe26fda9a8a9db9c70d982410e17ef98acbe805098204a6584de4fce8",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "aa1896d9a7e1a38d736fcdc56f656450f1e24d05f78cc11d0486863b7ad5628a",
+          "hash": "c3c625dcdf0d47e0d4f5c1d5a0aa13c24ce10d6aefcb70a0c2c2ea56fb226e3a",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "84ff3d7f8482e8977c5a9bb64b758fca9a310134bf24f8c8ba0a7f03ea2962c8",
+          "hash": "1b436919b6e0952f144fa5cf5683aa41f5a474a2d9887e8c54f213f1ad058fb6",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "bf39bbd2280ca669600c03c0e448200e16be2acb4ddeda0becdb0f9b32048684",
+          "hash": "158283acfbc548316df9bd29b81642753a35e41801f39d9dfc65c23939a0fb42",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2514,7 +2530,7 @@
           "path": "docs/style-registers.md"
         },
         {
-          "hash": "a366aa4b8af7c6df4f4d3e3a7dc09d759adbb3ef4dcb0360751abffa0d08db63",
+          "hash": "14be361eace1752eb830d96f89d67b997013b4010c1bf9da051f8e729bd7ed4c",
           "path": "docs/tools.md"
         }
       ],
@@ -2739,35 +2755,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "ef2e270495de5874cbd0cc395d5f2ddff2bc0f21e78f158e5322ad1460576ac0",
+          "hash": "00aca3df7bad5cd95a2ea53fb0b834b9f04c453961544d3a239fb8301c3f7d68",
           "path": "README.es.md"
         },
         {
-          "hash": "619ec3897c07557bdda879edad7bc7fc7599ef7d0e368ae4caa2f2937da032dc",
+          "hash": "ea2838ef1ede5af0baf00b02d29a1a86ae4807985f96e5dd7b915d6b8564a1a0",
           "path": "README.fr.md"
         },
         {
-          "hash": "d83ee3c5ae78a9b5e79f8ff9cd779063bf1f7d2f177842836060c32414ef9313",
+          "hash": "d17056028cfb8e92c7a8dcb557534dddc73114c2fa17b5664ddcd3e2b7fdf80a",
           "path": "README.hi.md"
         },
         {
-          "hash": "6dd1c530cc6d922f6c863d7606251f75763a21d60dfef185e962ffa98a5b08fa",
+          "hash": "e5e533f361f4f005523fcc66f9aa88e23dc01db102d8a6e3b9a93dc8190283fb",
           "path": "README.it.md"
         },
         {
-          "hash": "708d09d144cb38892e10a198a5c0925e5f40506ea156d873b174bfdec7a30a82",
+          "hash": "bb42b3f17d4ad76bd8a09a8c126a4ee15bfb9232d6280e4ab6863146f92a269e",
           "path": "README.ja.md"
         },
         {
-          "hash": "3712eed7f6d0844483c7bed9b685e6c1f78e4059dde2e0369e3b9795e5126e00",
+          "hash": "106c3aa78163784264e64ec811c5e479999a688da116657b96417b73f79f50a9",
           "path": "README.md"
         },
         {
-          "hash": "7381f2ebacc9feabeb3fc05af185b2e6b5933ba37aead98ae4fb43bc6a4a0ac4",
+          "hash": "30a6aa1a8cc61f09acdab724681fbdada254e681a8da3ff54b13cf9decd4f280",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "a46336f206cde52ddca60b0da6f73a5b7ccace99b77b96c27315d1c98b54d672",
+          "hash": "a92e8e7243171c1373e1bc51d921581ed166a91c5620dc206fe84aec08c94d1a",
           "path": "README.zh.md"
         },
         {
@@ -2779,7 +2795,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "7c0aad2ed735c39bbc44908a7331435cc664107e352b480b0e0cfcba9bf15af5",
+          "hash": "1cf3752f4c795d715858125dfe32f51b7ec8dc1b8e6597734debb2b0e33d29db",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2791,7 +2807,7 @@
           "path": "package.json"
         },
         {
-          "hash": "0ecc9b9d135aa30c2aebb5df633f8499fb1c4eaac573d7fc4e06f1f760e9d950",
+          "hash": "26e5dbe96eeba1de6240eb9c7072c09fdb1697959715ff07c6943e862d3cd90f",
           "path": "pyproject.toml"
         },
         {
@@ -2939,7 +2955,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "330c79cace69d7cc8696a57cc45797dce46d51e212c89cd327af23b3cd6342a7",
+          "hash": "87868d47ba5ba1b9c6dd4232dbf88d556595026bc7634e200df10eef8961f47a",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2959,7 +2975,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "b20191b3a489fd4b71360ec4deb6014d00d3cf8222d5a38692599873f33741cb",
+          "hash": "b50ab34d62fb753ebc3c5bb240699f21025ef444d05d109833069a77f2e8ca38",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3071,7 +3087,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "f128f6f4195d25a2ee4080de9000bcbf5e2f2a6d923acf6cf24672c8b62c815c",
+          "hash": "e11208e1b916474308e00b6c6d233c369cf5d8d8d02053ecfb25efb971d4cf90",
           "importNames": [
             {
               "form": "import",
@@ -4284,6 +4300,51 @@
         },
         {
           "exports": [
+            "test_t136_hygiene_ascii_no_bare_asserts_no_banned_words",
+            "test_t136_p1_four_way_follicular_stubble_vs_cast_shadow_ablation",
+            "test_t136_p2_closed_manifold_volume_gate_and_thin_tissue_transmittance",
+            "test_t136_p3_uv_jacobian_nyquist_clamping_4x_fft_and_opengl_rnm_normals",
+            "test_t136_p4_closed_two_layer_refractive_eyes_blink_f6_and_sha256_survival"
+          ],
+          "hash": "51bdc328bb4988796ca178197ec9bee4e23733696c4716c351e8320c189ab5a8",
+          "importsFiles": [
+            "tools/biophysical_skin_eyes.py",
+            "tools/charter_preflight.py",
+            "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
+            "tools/intrinsic_svbrdf_fuse.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tests/test_t136_slice3_skin_stubble_pores_and_refractive_eyes.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
+            "test_t137_hygiene_ascii_no_bare_asserts_no_banned_words",
+            "test_t137_p1_connection_laplacian_parallel_transport_vs_naive_and_90deg_encoding",
+            "test_t137_p1_groom_cards_400_to_1300_skinning_morph_lock_and_refusals",
+            "test_t137_p2_nyquist_4x_fft_and_shared_atlas_sheen_alpha_iridescence_gates",
+            "test_t137_p4_unreal_interchange_manifest_and_godot_extension_contract"
+          ],
+          "hash": "51fe87ce6129884075293a9c94f6ae20fec4509cf4fa8f7ddf658109f39a3990",
+          "importsFiles": [
+            "tools/charter_preflight.py",
+            "tools/compile_fur_groom.py",
+            "tools/glb_compact.py",
+            "tools/microsurface_presets.py",
+            "tools/mikktspace_tangents.py",
+            "tools/segment_3d_materials.py"
+          ],
+          "names": [
+            "tools/godot/facet_gltf_pbr_2027_extension.gd",
+            "tools/unreal/facet_interchange_2027_pipeline.py"
+          ],
+          "path": "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_t13_concurrent_verifies_do_not_collide"
           ],
           "hash": "16b31e0a9454fe06501df3eb9a88b7f86a597bc0311c66a4c381e54853a275e7",
@@ -4384,6 +4445,8 @@
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
             "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+            "tests/test_t136_slice3_skin_stubble_pores_and_refractive_eyes.py",
+            "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -5220,6 +5283,8 @@
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
             "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+            "tests/test_t136_slice3_skin_stubble_pores_and_refractive_eyes.py",
+            "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -6827,13 +6892,13 @@
           "why": "dynamic"
         }
       ],
-      "unresolvedSites": 8
+      "unresolvedSites": 9
     },
     {
       "dynamicReads": 54,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 105,
+      "dynamicWrites": 106,
       "entryPoints": [
         "tools/facet_index.py",
         "tools/measure_mcp.py",
@@ -7657,6 +7722,48 @@
         },
         {
           "exports": [
+            "build_478_skin_zone_maps_uv",
+            "build_arg_parser",
+            "build_two_layer_ocular_geometry",
+            "compose_rnm_normals",
+            "compute_3d_thin_tissue_thickness_m",
+            "compute_triangle_px_per_mm",
+            "decode_normal_u8",
+            "encode_normal_u8",
+            "evaluate_skin_micro_height_mm",
+            "height_mm_to_opengl_normal",
+            "main",
+            "measure_closed_mesh_winding_containment",
+            "nyquist_band_gain",
+            "rasterize_uv_jacobian_px_per_mm",
+            "scrub_ocular_painted_catchlights",
+            "thickness_m_to_transmittance_01",
+            "upgrade_glb_biophysical_skin_and_eyes"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 95
+            },
+            {
+              "kind": "raise",
+              "line": 1887
+            }
+          ],
+          "hash": "57c20f35cbfba0c5f79dca89eceea1cb25585c926ab452a51759b2af0179269c",
+          "importsFiles": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
+            "tools/intrinsic_svbrdf_fuse.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tools/biophysical_skin_eyes.py"
+        },
+        {
+          "exports": [
             "build_argparser",
             "main",
             "parse_box_size",
@@ -8259,6 +8366,7 @@
         {
           "exports": [
             "build_arg_parser",
+            "check_slice4_material_extensions",
             "compute_pbr_diagnostics",
             "main",
             "read_accessor",
@@ -9042,186 +9150,256 @@
               "line": 2300
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
-              "line": 2338
+              "line": 2330
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_decode_png_mode_and_shape",
+              "kind": "raise",
+              "line": 2345
+            },
+            {
+              "in": "_decode_png_mode_and_shape",
+              "kind": "raise",
+              "line": 2348
+            },
+            {
+              "in": "_decode_png_mode_and_shape",
               "kind": "raise",
               "line": 2354
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_decode_png_mode_and_shape",
               "kind": "raise",
-              "line": 2359
+              "line": 2360
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
-              "line": 2367
+              "line": 2372
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
-              "line": 2383
+              "line": 2378
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
-              "line": 2390
+              "line": 2381
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
+              "kind": "raise",
+              "line": 2385
+            },
+            {
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
               "line": 2395
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "check_slice4_material_extensions",
               "kind": "raise",
-              "line": 2404
+              "line": 2400
+            },
+            {
+              "in": "check_slice4_material_extensions",
+              "kind": "raise",
+              "line": 2409
+            },
+            {
+              "in": "check_slice4_material_extensions",
+              "kind": "raise",
+              "line": 2411
+            },
+            {
+              "in": "check_slice4_material_extensions",
+              "kind": "raise",
+              "line": 2413
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2427
+              "line": 2449
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2443
+              "line": 2465
             },
             {
-              "in": "_glb_tri_count_and_aabb",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2471
+              "line": 2470
             },
             {
-              "in": "_check_lod_tier",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2482
+              "line": 2478
             },
             {
-              "in": "_check_lod_tier",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2484
+              "line": 2494
             },
             {
-              "in": "_check_lod_tier",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2493
+              "line": 2501
             },
             {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2496
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2498
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2500
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2502
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2504
-            },
-            {
-              "in": "_check_lod_tier",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
               "line": 2506
             },
             {
-              "in": "_check_lod_tier",
+              "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2511
+              "line": 2515
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2538
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2554
+            },
+            {
+              "in": "_glb_tri_count_and_aabb",
+              "kind": "raise",
+              "line": 2582
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2513
+              "line": 2593
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2595
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2604
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2607
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2609
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2611
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2613
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2615
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2617
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2622
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2624
             },
             {
               "in": "_rig_def_andon",
               "kind": "raise",
-              "line": 2532
+              "line": 2643
             },
             {
               "in": "_check_rig_deformation",
               "kind": "except",
-              "line": 2751
+              "line": 2862
             },
             {
               "in": "_check_rig_deformation",
               "kind": "raise",
-              "line": 2755
+              "line": 2866
             },
             {
               "in": "_face_rig_andon",
               "kind": "raise",
-              "line": 3018
+              "line": 3129
             },
             {
               "in": "compute_pbr_diagnostics",
               "kind": "except",
-              "line": 3645
+              "line": 3764
             },
             {
               "in": "compute_pbr_diagnostics",
               "kind": "except",
-              "line": 3678
+              "line": 3797
             },
             {
               "in": "compute_pbr_diagnostics",
               "kind": "except",
-              "line": 3692
+              "line": 3811
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3904
+              "line": 4023
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3906
+              "line": 4025
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3918
+              "line": 4037
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 4308
+              "line": 4427
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 4312
+              "line": 4431
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 4314
+              "line": 4433
             },
             {
               "kind": "raise",
-              "line": 4328
+              "line": 4447
             }
           ],
-          "hash": "911d200424e23fd208e097c128f65901fd59690e235affde63f1bac88a336382",
+          "hash": "5fcbe48c4581c784c60c80b58872cf3a4e66304329fcc4b683aaeaf232b52f72",
           "importOrder": [
             "tools/glb_compact.py",
             "tools/bake_high_to_low_warp.py",
@@ -9237,6 +9415,42 @@
             "tools/rigid_armor_weights.py"
           ],
           "path": "tools/charter_preflight.py"
+        },
+        {
+          "exports": [
+            "audit_card_45deg_joint_bend_stretch",
+            "audit_card_morph_deformation",
+            "build_arg_parser",
+            "compile_glb_fur_groom",
+            "compute_welded_normals_and_graph",
+            "encode_90deg_anisotropy_and_fiber_normal_uv",
+            "main",
+            "parallel_transport_vectors",
+            "rotate_vectors_minimal_geodesic",
+            "solve_connection_laplacian_comb_field",
+            "synthesize_strand_card_atlas"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 69
+            },
+            {
+              "kind": "raise",
+              "line": 1653
+            }
+          ],
+          "hash": "a51d35b815129fe0a74f1ea34e0927393b9efae36f42efa2e05a16093048f412",
+          "importsFiles": [
+            "tools/biophysical_skin_eyes.py",
+            "tools/charter_preflight.py",
+            "tools/glb_compact.py",
+            "tools/intrinsic_svbrdf_fuse.py",
+            "tools/mikktspace_tangents.py",
+            "tools/segment_3d_materials.py"
+          ],
+          "path": "tools/compile_fur_groom.py"
         },
         {
           "exports": [
@@ -12290,6 +12504,15 @@
         },
         {
           "exports": [
+            "apply_facet_2027_from_state",
+            "apply_facet_2027_materials",
+            "build_sheen_iridescence_shader_material"
+          ],
+          "hash": "2e87911bf49b5e07700e680dcdb2da0d880794a326dd03eb95558525a9731c6f",
+          "path": "tools/godot/facet_gltf_pbr_2027_extension.gd"
+        },
+        {
+          "exports": [
             "apply_ktx2_srgb_compensation"
           ],
           "hash": "2a807d963d8a1cda9a1f407d84260b375695258d28ebd8e3431280c657284b03",
@@ -12808,6 +13031,8 @@
         {
           "exports": [
             "build_arg_parser",
+            "build_facial_follicle_zone_mask_uv",
+            "compute_3d_horizon_ao_uv",
             "compute_hsv_saturation",
             "compute_linear_luma",
             "debias_ovoxel_pseudo_metallic",
@@ -12828,10 +13053,10 @@
             },
             {
               "kind": "raise",
-              "line": 1024
+              "line": 1382
             }
           ],
-          "hash": "e47dfdd4cf7a93eddf888dab378362499c7bb5b015c27536ade70c5c4281478a",
+          "hash": "77de429507172d1fb8fe81637b665269b92abcf00bcc23143524d059674a88f0",
           "importOrder": [
             "tools/glb_compact.py",
             "tools/charter_preflight.py"
@@ -13611,6 +13836,38 @@
         },
         {
           "exports": [
+            "apply_glb_microsurface_presets",
+            "build_arg_parser",
+            "compute_welded_signed_curvature_and_height",
+            "evaluate_microsurface_height_mm",
+            "main",
+            "rasterize_domain_and_weathering_uv"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 75
+            },
+            {
+              "kind": "raise",
+              "line": 937
+            }
+          ],
+          "hash": "46b9ad90917be72257c8924a67341cbeb5c71161551d305f60a723e5c5672efe",
+          "importsFiles": [
+            "tools/biophysical_skin_eyes.py",
+            "tools/charter_preflight.py",
+            "tools/compile_fur_groom.py",
+            "tools/glb_compact.py",
+            "tools/intrinsic_svbrdf_fuse.py",
+            "tools/mikktspace_tangents.py",
+            "tools/segment_3d_materials.py"
+          ],
+          "path": "tools/microsurface_presets.py"
+        },
+        {
+          "exports": [
             "append_accessor_array",
             "build_arg_parser",
             "compute_mikktspace_tangents",
@@ -14149,60 +14406,60 @@
             {
               "in": "main",
               "kind": "raise",
-              "line": 279
+              "line": 287
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 286
+              "line": 294
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 303
+              "line": 311
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 306
+              "line": 314
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 315
+              "line": 323
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 336
+              "line": 344
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 357
+              "line": 365
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 364
+              "line": 372
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 367
+              "line": 375
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 476
+              "line": 484
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 479
+              "line": 487
             }
           ],
-          "hash": "ff5f51d7a1dbf67b1d2a2841a08445056c3b3a1c90024eecfe952785c93f8f5d",
+          "hash": "bdf788fa0c0e357d5f8bff07fabeb7c1e12d4db3ad56dd74632f794635517225",
           "importsFiles": [
             "tools/_glb_pose_check.py"
           ],
@@ -17482,6 +17739,35 @@
         },
         {
           "exports": [
+            "apply_interchange_manifest_in_unreal_editor",
+            "build_arg_parser",
+            "compile_unreal_interchange_manifest",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 48
+            },
+            {
+              "in": "apply_interchange_manifest_in_unreal_editor",
+              "kind": "except",
+              "line": 221
+            },
+            {
+              "kind": "raise",
+              "line": 267
+            }
+          ],
+          "hash": "c5b8abcaa4ead0f3f43e622a0656a9219efa756d7572724ca6c870e230faa3a3",
+          "importsFiles": [
+            "tools/glb_compact.py"
+          ],
+          "path": "tools/unreal/facet_interchange_2027_pipeline.py"
+        },
+        {
+          "exports": [
             "main",
             "sha256_file"
           ],
@@ -18176,11 +18462,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 188,
+          "reads": 192,
           "where": [
             "caller"
           ],
-          "writes": 533
+          "writes": 537
         },
         {
           "reads": 2,
@@ -18276,26 +18562,31 @@
           "writes": 0
         }
       ],
-      "outsideReads": 210,
-      "outsideWrites": 538,
+      "outsideReads": 214,
+      "outsideWrites": 542,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 82,
+      "testedBy": 84,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
           "specifier": null,
           "why": "dynamic"
+        },
+        {
+          "path": "tools/unreal/facet_interchange_2027_pipeline.py",
+          "specifier": "unreal",
+          "why": "unplaced"
         }
       ],
-      "unresolvedSites": 1
+      "unresolvedSites": 2
     }
   ],
   "doors": [
     {
-      "checksCount": 101,
+      "checksCount": 105,
       "commands": [
         {
           "dir": "",
@@ -18451,12 +18742,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 137
+          "files": 139
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 225
+          "files": 229
         }
       ],
       "readers": [
@@ -18589,6 +18880,13 @@
         {
           "job": "hermetic",
           "matched": true,
+          "path": "tools/biophysical_skin_eyes.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
           "path": "tools/blender_norm_decimate.py",
           "runKind": "checks",
           "via": "ruff"
@@ -18653,6 +18951,13 @@
           "job": "hermetic",
           "matched": true,
           "path": "tools/charter_preflight.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/compile_fur_groom.py",
           "runKind": "checks",
           "via": "ruff"
         },
@@ -18906,6 +19211,13 @@
           "job": "hermetic",
           "matched": true,
           "path": "tools/mesh_clean.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/microsurface_presets.py",
           "runKind": "checks",
           "via": "ruff"
         },
@@ -19192,6 +19504,14 @@
           "directory": true,
           "job": "hermetic",
           "matched": true,
+          "path": "tools/unreal/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "hermetic",
+          "matched": true,
           "path": "tools/verify/",
           "runKind": "checks",
           "via": "ruff"
@@ -19211,7 +19531,7 @@
           "via": "ruff"
         }
       ],
-      "runsCount": 105,
+      "runsCount": 109,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -19234,7 +19554,7 @@
         },
         {
           "config": "pytest.ini",
-          "files": 137,
+          "files": 139,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -20206,8 +20526,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195",
-    "tracked": 1017
+    "commit": "c440138a4b0ecd17db4ce58459f57f2d087375b1",
+    "tracked": 1028
   },
   "landings": [
     {
@@ -20378,6 +20698,16 @@
         },
         {
           "by": "docs/experiments/E74-semantic-face-478-report.md",
+          "call": "--manifest",
+          "confidence": "text"
+        },
+        {
+          "by": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md",
+          "call": "--manifest",
+          "confidence": "text"
+        },
+        {
+          "by": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md",
           "call": "--manifest",
           "confidence": "text"
         }
@@ -26637,6 +26967,50 @@
     {
       "readers": [
         {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-spec.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "docs/index/conventions.json",
           "call": "literal",
           "confidence": "text"
@@ -29387,6 +29761,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 168,
+  "testFiles": 170,
   "unassigned": []
 }
