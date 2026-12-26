@@ -182,7 +182,7 @@ exists to find inside a withhold count. Full convention, the worked example (E61
 sleeve-occlusion readout), and a minimal row schema:
 [docs/measurement-conventions.md](https://github.com/mcp-tool-shop-org/facet/blob/main/docs/measurement-conventions.md).
 
-## Charter Worlds 7-lane, character & two-room slice toolkit (v0.10.0–v0.13.0)
+## Charter Worlds 7-lane, character, two-room & 2027 PBR toolkit (v0.10.0–v0.14.0)
 
 Local `$0.00` cloud-spend instruments for seam-welded mesh decimation, geometry cleanup,
 MIT auto-rigging, modular kits, dipping-lug rigged ships, 1024px hero faces/hands,

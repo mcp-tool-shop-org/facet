@@ -517,7 +517,7 @@ next session read as established fact. Nothing in that loop was checkable.
 Every stage runs local and commercially clean: Pixal3D (MIT), TRELLIS.2 (MIT),
 VAST-AI/UniRig (MIT), SDXL (OpenRAIL++), MV-Adapter (open), open3d (Apache-2.0),
 ai-edge-litert / MediaPipe FaceLandmarker V2 (Apache-2.0), spandrel (MIT),
-RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0–v0.13.0,
+RealESRGAN anime6B (BSD-3), Blender, numpy, scipy, trimesh. In v0.12.0–v0.14.0,
 `tools/character_backends.py` enforces this commercial-license matrix mechanically,
 paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
 `tools/albedo_delight.py` (frequency-separated delighting),
@@ -529,6 +529,17 @@ paired with `tools/pbr_calibrate.py` (dielectric roughness calibration),
 (aperture-preserving `architecture_kit` compound colliders, integer-cell `WalkGrid` portal
 parity, sub-millimeter `--border-lock-tol-m` LOD seams, `~22 mm` translational capture rings,
 and `charter-worlds` `room.collision.glb` co-registration),
+`tools/mikktspace_tangents.py` + `tools/bake_high_to_low_warp.py` + `tools/dual_glb_pack.py` +
+`tools/intrinsic_svbrdf_fuse.py` + `tools/segment_3d_materials.py` +
+`tools/biophysical_skin_eyes.py` + `tools/compile_fur_groom.py` +
+`tools/microsurface_presets.py` + `tools/runtime_lod_pack.py` +
+`tools/godot/facet_gltf_pbr_2027_extension.gd` +
+`tools/unreal/facet_interchange_2027_pipeline.py` (Facet 2027 PBR Slices 1–5: C-parity
+`MikkTSpace` tangents, conductor-aware SVBRDF delighting, 13-class 3D material segmentation,
+follicle-guarded translucent skin + Nyquist RNM pores + closed two-layer `IOR = 1.376`
+refractive eyes, parallel-transport `90 deg` `KHR_materials_anisotropy` fur/cards +
+sheen/iridescence micro-surfaces, `Godot 4.7` / `UE 5.5` runtime hooks, and `< 25 MB`
+3D-reprojected multi-extension `accessor.sparse` + UASTC+Zstd KTX2 packaging),
 and `tools/cumesh_preflight.py` (Blackwell `sm_120` `CuMesh` spike/VRAM static preflight).
 
 Deliberately excluded, with the reason: **nvdiffrast** (non-commercial — enforced here

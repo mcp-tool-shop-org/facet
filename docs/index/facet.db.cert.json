@@ -2,10 +2,10 @@
  "andon": [],
  "corpus": {
   "files": 464,
-  "id": "a9ef92b1476a48c58ea4f0e3d5be3e5ec5f1fd31dc60bcabe5027938f17f6ad9",
+  "id": "3cbf89f82b2b754f203a8a53b658070669a465ab3007e1604a7e7b8cd814dcfe",
   "manifest": {
    "CLAUDE.md": "2562a97a5dd8ecc584f38cfc0131d56bfad2fd236efe858a181bc6a5d72411bb",
-   "README.md": "c40534339dd84228ea320f39410c75fb9f01c1cccf8f9687d84c616caacc640b",
+   "README.md": "2ea59e1f12e122d449aa8abb5f49aa46c5d63bbbfbcffafc08c35756aea9ed07",
    "docs/advisor-kickoff.md": "624546c1175a2261f59d33c82e35bd83b98a78ed94fbea844d6f5400fd7db04d",
    "docs/arc-history.md": "5b2876b3fed7be95a6efc984f5e5a00b7c1675b10a169ee43803b50e091b48a8",
    "docs/brand/README.md": "23301a2cbacd16655cfef7df9c76632c7c92731a5deeb31bb75892f7221136a9",
@@ -410,7 +410,7 @@
    "docs/experiments/E77-slice3-skin-stubble-pores-eyes-spec.md": "9b481ce25bc47bf1efbf620550746f4b758a0dbc75eb58f392f74ceccf9b864e",
    "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md": "890353561b685e69d564866382e1f0f4eb5f4aae1a584d012f404f29f20ee2bc",
    "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md": "0b72d88dab9f4f45d5de4cc0df695752a6b127f4719afad4e36b8a3ce1025c02",
-   "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md": "a8d9516b4ec8a02d293506007e8f372d0cbd377d0b4b2473b1f9872de26eb03d",
+   "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md": "a15de74978ed59e4214490ce3219d75fffcbf91b30225c748d7b7cdcf4dca165",
    "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md": "ed5a1e488b48b849c09e6091cf8017f899b50ff91ae74ae02553a6c056c7e3be",
    "docs/experiments/README.md": "5b7d931da067da1069807f76d0eadd695bd9ce97495ee1dc18ac11e9d311d0ed",
    "docs/findings.md": "a67189c22c064bafaa9272b0a93bfcf81fcf5ab6b0529c67dfc88a5606e69b55",
@@ -484,7 +484,7 @@
  "db": {
   "bytes": 18194432,
   "path": "docs/index/facet.db",
-  "sha256": "42a297a8a1e3994caf2fa2192387397c2f0526c6f7d864310845c118d2f038d3"
+  "sha256": "6a0dbba711f02bde66c0876d4db6c2dbbbb9147c0a090e36e7bc5e5fbdca56db"
  },
  "determinism_leg": "byte-identity",
  "failures": [],
@@ -496,7 +496,7 @@
   "4_seeded": "PASSED"
  },
  "schema": "record-index-certificate/1",
- "server_version": "0.13.0",
+ "server_version": "0.14.0",
  "state": "PASSED",
  "transcript": [
   "==============================================================================",
@@ -719,7 +719,7 @@
  ],
  "unattributed_failures": [],
  "verb": "record_build",
- "verified_utc": "2026-12-26T14:43:10Z",
+ "verified_utc": "2026-12-26T16:01:00Z",
  "verify_exit_code": 0,
  "written_by": "tools/record_mcp.py"
 }

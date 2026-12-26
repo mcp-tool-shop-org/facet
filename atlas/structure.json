@@ -100,6 +100,10 @@
           "path": ".github/release-notes-v0.13.0.md"
         },
         {
+          "hash": "de32ccb44b613e64a38717d3e36e5796468b3470e94210f21da23cb81cbb9aa8",
+          "path": ".github/release-notes-v0.14.0.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -191,7 +195,7 @@
               "line": 29
             }
           ],
-          "hash": "75550f8d114129db38050e9a1b5cfe90314b0baa133fa9583a287e679688a73a",
+          "hash": "7bb1958a7a7c60d70b6e74a81a402327351b4942d3d0fdd26eeeed8e7286e035",
           "importNames": [
             {
               "form": "require",
@@ -2267,7 +2271,7 @@
           "path": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md"
         },
         {
-          "hash": "a8d9516b4ec8a02d293506007e8f372d0cbd377d0b4b2473b1f9872de26eb03d",
+          "hash": "a15de74978ed59e4214490ce3219d75fffcbf91b30225c748d7b7cdcf4dca165",
           "path": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md"
         },
         {
@@ -2450,7 +2454,7 @@
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "44bf774611ad1a359d62f53fd04bde28788b03c56be41f05134bcb1e5089775c",
+          "hash": "e6978f82d8d0d33667907d56943577bda98e613c836fa6d7d7ebd567366d36cc",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2731,7 +2735,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "cf73b471db1b7ab69d9b06b2b0deb89d1d17b0dadc3e9d0fc7c1677306a00888",
+          "hash": "41186cfc513be47cc2a651dfc010c9fb2b526edfb1aa6d0fc215c4b9d22225a8",
           "path": "CHANGELOG.md"
         },
         {
@@ -2763,35 +2767,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "031e822874385621b195b92319235191a6988867068a76483183c3439bfbd48a",
+          "hash": "b9ae6508316306d1864240d4ed01f1471cc31854f0b9e6966e1dfd3eafc6089f",
           "path": "README.es.md"
         },
         {
-          "hash": "a16011cea8fdfbe1e9af61b80171be063aae41a898c4eb6d6f7ac9b9c50aa549",
+          "hash": "e5e2f141ead3b01b33d041b5fc9491df65548eaab9daf9c8f5f5a9194123efb9",
           "path": "README.fr.md"
         },
         {
-          "hash": "bb5e056a571462029c913f5cb8bed1f1a039b1958b121f93b2196a93002a2375",
+          "hash": "39fe9a767a28becaa335260458a72eb492d74a02f5796ea0ef8b69053029e7ed",
           "path": "README.hi.md"
         },
         {
-          "hash": "222c2d59380316e9deff19c89a2dd8cc375b5b5461963df93a5a332dff572d52",
+          "hash": "28c92fca92004137c8ede12623014bd778ae4d37d4e0c5b656d00b5511e881db",
           "path": "README.it.md"
         },
         {
-          "hash": "eabafaac7da2f7da8aa63df310fc171db6d073c677dadd66476917e59c99acb4",
+          "hash": "9dc7d8e058f43b323791ae131c8b6048c33b03a526cee5ca4d11680eb9e7d8e6",
           "path": "README.ja.md"
         },
         {
-          "hash": "c40534339dd84228ea320f39410c75fb9f01c1cccf8f9687d84c616caacc640b",
+          "hash": "2ea59e1f12e122d449aa8abb5f49aa46c5d63bbbfbcffafc08c35756aea9ed07",
           "path": "README.md"
         },
         {
-          "hash": "3d7cab04034573f8bb283fe17f8789582952135fe1166dfa1a4fc4f90379ad3d",
+          "hash": "873a25ba97e5c7611d251fee56058ecc63a2317bf10d10360b47f7e51a0d4c06",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "d70cbdc5c6080de48c56c41a4d8b6c41eee6691b48d819c2bea98968946df5f4",
+          "hash": "02710392819532619c91438a7c901c7ef5fbd3350c9fdf34f5109d058b8416b9",
           "path": "README.zh.md"
         },
         {
@@ -2803,19 +2807,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "d9f4b8ae02a7fb69ba64b1ff7858e00b16f62a2d890e136a10c86cdb1c56fdb5",
+          "hash": "46e205f40b39fe4c29d771d3cd8d2687ab724b1ded0b83b224dffc31ef13bcb4",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "bae5c46dcf74c89cf5a50d86e5ad05ddea2b7b30abe3f1e8de10d1c20c27c46d",
+          "hash": "ca32287123cec2015ae3220b183e95d638d4f7dc65e363a5b7ba5cf79d788aaa",
           "path": "package-lock.json"
         },
         {
-          "hash": "08e8480ea4be3485fbb2bf53737925983b8d2dcb3fde204ab5b97b8b94815ae8",
+          "hash": "167d97a8c65394f226af656cc824aaaf651917259d3d50d2f46b5097b5e2b332",
           "path": "package.json"
         },
         {
-          "hash": "4fe944214ff7ed073515643dce11b9ff4fc3ed42b1380dbd633784b0a7b43bc6",
+          "hash": "52e4df3d1b402bf2f778183663970a94526f702a1be0b462e2ae945b45f484eb",
           "path": "pyproject.toml"
         },
         {
@@ -2823,11 +2827,11 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "b2569575a6dd2b5a5025e33443e013d8f5398be5b7751b80e0cdd021524ccfdc",
+          "hash": "8169fa220bc0209d88c262c6ac8f8fc54a368574a45f94ed62ff5e347cbb40e2",
           "path": "server.json"
         },
         {
-          "hash": "17f213ae047eee19c450d57d1b45baa9b02aa2ffb69d932afbafeeadf522e03c",
+          "hash": "4ee0f7081b12397040b59b18d4197c438c60ea4176d6216e59caefd233731eb9",
           "path": "uv.lock"
         }
       ],
@@ -2963,7 +2967,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "00d7bf68401770830d26940ca3b536d679be313af01a1846187962882730fe17",
+          "hash": "8b01c565abb20e45e1cca3f9501cb5afbe82df0ad7a13ccc658fe632009d42be",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2983,7 +2987,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "b093097bca39d411e31ee5f01a8b8ae4cf4073896535a35d0087884a36fac1a2",
+          "hash": "aca26c64c748483c51b6ddcb964cece520a3b7169bba1cd1ea517899f4bb822d",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3095,7 +3099,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "bdfb98edf4491db3339eba44bbd624b77e8cd07ef1e4daac61ce52fa83fbffa9",
+          "hash": "bbf995ebff235c17a4dcb9d91f474bf4ef1b91ddbf61c96cd67e66ab43280598",
           "importNames": [
             {
               "form": "import",
@@ -15209,7 +15213,7 @@
               "line": 1276
             }
           ],
-          "hash": "0e9f5a27db88494edac5e98045fd18f2246fbcfe1e627dc97d64ec743d41a1eb",
+          "hash": "251b8055bf43667c0a9ab00f229074800ac3f112eb0b03c750fe7608279d8ad9",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -20614,8 +20618,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504",
-    "tracked": 1032
+    "commit": "51fe791bcf1b11a99dc4638715c2092c16ab5ccb",
+    "tracked": 1033
   },
   "landings": [
     {
@@ -29781,7 +29785,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.13.0"
+      "version": "0.14.0"
     },
     {
       "name": "site",
@@ -29866,7 +29870,7 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.13.0"
+      "version": "0.14.0"
     }
   ],
   "submodules": [],
