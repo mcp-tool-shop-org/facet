@@ -24,6 +24,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import glb_compact as _gc
+
 GLB_MAGIC = 0x46546C67
 GLB_VERSION = 2
 CHUNK_JSON = 0x4E4F534A
@@ -203,19 +205,17 @@ def _material_matches_profile(mat, profile):
         return mat.get("alphaMode") == "MASK" and bool(mat.get("doubleSided", False))
     if profile == "glass_transmissive":
         ext = (mat.get("extensions") or {}).get(EXT_TRANSMISSION) or {}
+        has_ior = "KHR_materials_ior" in (mat.get("extensions") or {})
         tf = float(ext.get("transmissionFactor", 0.0))
         pbr = mat.get("pbrMetallicRoughness") or {}
         rough = float(pbr.get("roughnessFactor", 1.0))
         metal = float(pbr.get("metallicFactor", 1.0))
         bcf = pbr.get("baseColorFactor") or [1.0, 1.0, 1.0, 1.0]
         alpha = float(bcf[3]) if len(bcf) == 4 else 1.0
-        return (
-            tf >= 0.70
-            and rough <= 0.25
-            and metal <= 0.10
-            and mat.get("alphaMode") == "BLEND"
-            and 0.12 <= alpha <= 0.38
-        )
+        alpha_mode = mat.get("alphaMode", "OPAQUE")
+        blend_ok = alpha_mode == "BLEND" and (0.12 <= alpha <= 0.38)
+        refractive_opaque_ok = alpha_mode == "OPAQUE" and has_ior
+        return tf >= 0.70 and rough <= 0.25 and metal <= 0.10 and (blend_ok or refractive_opaque_ok)
     if profile == "emissive":
         ef = mat.get("emissiveFactor") or [0.0, 0.0, 0.0]
         has_factor = len(ef) == 3 and max(float(v) for v in ef) > 0.0
@@ -287,50 +287,72 @@ def _derive_glass_bounds(doc, bin_bytes):
 
 
 def _build_quad_panes(lo, hi):
-    """Build 4 double-sided side panes forming a hollow glass box with [0, 1] UVs."""
+    """Build 4 double-sided side panes forming a hollow glass box with [0, 1] UVs, NORMAL, and TANGENT."""
     x0, y0, z0 = float(lo[0]), float(lo[1]), float(lo[2])
     x1, y1, z1 = float(hi[0]), float(hi[1]), float(hi[2])
     quads = [
-        ([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]),
-        ([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]),
-        ([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]),
-        ([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]),
+        ([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0, 1.0]),
+        ([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0.0, 0.0, -1.0], [-1.0, 0.0, 0.0, 1.0]),
+        ([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1.0, 0.0, 0.0], [0.0, 0.0, -1.0, 1.0]),
+        ([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 1.0]),
     ]
     verts = []
+    normals = []
+    tangents = []
     uvs = []
     faces = []
-    for a, b, c, d in quads:
+    for a, b, c, d, n_vec, t_vec in quads:
         base = len(verts)
         verts.extend([a, b, c, d])
-        uvs.extend([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
+        normals.extend([n_vec, n_vec, n_vec, n_vec])
+        tangents.extend([t_vec, t_vec, t_vec, t_vec])
+        uvs.extend([[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]])
         faces.append([base, base + 1, base + 2])
         faces.append([base, base + 2, base + 3])
     return (
         np.asarray(verts, dtype=np.float32),
+        np.asarray(normals, dtype=np.float32),
+        np.asarray(tangents, dtype=np.float32),
         np.asarray(uvs, dtype=np.float32),
         np.asarray(faces, dtype=np.uint16),
     )
 
 
 def _build_cylinder_chimney(lo, hi, segments=24):
-    """Build a thin-walled hollow cylinder chimney centered in XZ with [0, 1] UVs."""
+    """Build a thin-walled hollow cylinder chimney centered in XZ with [0, 1] UVs, NORMAL, and TANGENT."""
     cx = 0.5 * float(lo[0] + hi[0])
     cz = 0.5 * float(lo[2] + hi[2])
-    rx = 0.5 * float(hi[0] - lo[0])
-    rz = 0.5 * float(hi[2] - lo[2])
+    rx = max(0.5 * float(hi[0] - lo[0]), 1e-6)
+    rz = max(0.5 * float(hi[2] - lo[2]), 1e-6)
     y0, y1 = float(lo[1]), float(hi[1])
     verts = []
+    normals = []
+    tangents = []
     uvs = []
     faces = []
     for i in range(segments):
         u = float(i) / float(segments)
         theta = 2.0 * math.pi * u
-        x = cx + rx * math.cos(theta)
-        z = cz + rz * math.sin(theta)
+        ct = math.cos(theta)
+        st = math.sin(theta)
+        x = cx + rx * ct
+        z = cz + rz * st
+        nx_r = ct / rx
+        nz_r = st / rz
+        nl = math.hypot(nx_r, nz_r) + 1e-12
+        n_vec = [nx_r / nl, 0.0, nz_r / nl]
+        tx_r = -rx * st
+        tz_r = rz * ct
+        tl = math.hypot(tx_r, tz_r) + 1e-12
+        t_vec = [tx_r / tl, 0.0, tz_r / tl, 1.0]
         verts.append([x, y0, z])
         verts.append([x, y1, z])
-        uvs.append([u, 0.0])
+        normals.append(n_vec)
+        normals.append(n_vec)
+        tangents.append(t_vec)
+        tangents.append(t_vec)
         uvs.append([u, 1.0])
+        uvs.append([u, 0.0])
     for i in range(segments):
         nxt = (i + 1) % segments
         b0, t0 = 2 * i, 2 * i + 1
@@ -339,6 +361,8 @@ def _build_cylinder_chimney(lo, hi, segments=24):
         faces.append([b0, t1, t0])
     return (
         np.asarray(verts, dtype=np.float32),
+        np.asarray(normals, dtype=np.float32),
+        np.asarray(tangents, dtype=np.float32),
         np.asarray(uvs, dtype=np.float32),
         np.asarray(faces, dtype=np.uint16),
     )
@@ -350,13 +374,19 @@ def insert_glass_primitive(doc, bin_bytes, shape="quad", bounds_spec=None):
         raise SystemExit(f"ANDON: unsupported --insert-glass shape {shape!r}")
     lo, hi = _parse_bounds_spec(bounds_spec) if bounds_spec else _derive_glass_bounds(doc, bin_bytes)
     if shape == "quad":
-        verts, uvs, faces = _build_quad_panes(lo, hi)
+        verts, normals, tangents, uvs, faces = _build_quad_panes(lo, hi)
     else:
-        verts, uvs, faces = _build_cylinder_chimney(lo, hi, segments=24)
+        verts, normals, tangents, uvs, faces = _build_cylinder_chimney(lo, hi, segments=24)
 
     mat_idx = _ensure_glass_material(doc, name=f"glass_{shape}")
     pos_acc = _append_accessor(
         doc, bin_bytes, verts, "VEC3", COMP_FLOAT, target=34962, include_minmax=True
+    )
+    nrm_acc = _append_accessor(
+        doc, bin_bytes, normals, "VEC3", COMP_FLOAT, target=34962, include_minmax=False
+    )
+    tan_acc = _append_accessor(
+        doc, bin_bytes, tangents, "VEC4", COMP_FLOAT, target=34962, include_minmax=False
     )
     uv_acc = _append_accessor(
         doc, bin_bytes, uvs, "VEC2", COMP_FLOAT, target=34962, include_minmax=True
@@ -371,7 +401,12 @@ def insert_glass_primitive(doc, bin_bytes, shape="quad", bounds_spec=None):
         include_minmax=False,
     )
     prim = {
-        "attributes": {"POSITION": pos_acc, "TEXCOORD_0": uv_acc},
+        "attributes": {
+            "POSITION": pos_acc,
+            "NORMAL": nrm_acc,
+            "TANGENT": tan_acc,
+            "TEXCOORD_0": uv_acc,
+        },
         "indices": idx_acc,
         "material": mat_idx,
         "mode": 4,
@@ -499,7 +534,9 @@ def _height_to_sobel_normal(height_f32, strength=2.2):
         - (hp[:-2, :-2] + 2.0 * hp[:-2, 1:-1] + hp[:-2, 2:])
     ) / 8.0
     nx = -gx * float(strength)
-    ny = -gy * float(strength)
+    # glTF 2.0 normalTexture requires OpenGL +Y (green up). On top-origin PNG arrays,
+    # gy = bottom - top > 0 on the upper slope of a raised bump, so ny = +gy yields G > 128.
+    ny = +gy * float(strength)
     nz = np.ones_like(height_f32, dtype=np.float32)
     nlen = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
     rgb = np.stack([nx / nlen, ny / nlen, nz / nlen], axis=-1)
@@ -549,17 +586,22 @@ def sanitize_embedded_pbr(
 
         eff_min_luma = max(float(min_albedo_luma), 0.30 if surface_class == "metal" else 0.0)
         if bc_arr is not None and eff_min_luma > 0.0:
-            luma = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+            bc_lin = _gc.srgb_to_linear(bc_arr)
+            luma_lin = 0.2126 * bc_lin[:, :, 0] + 0.7152 * bc_lin[:, :, 1] + 0.0722 * bc_lin[:, :, 2]
+            luma = _gc.linear_to_srgb(luma_lin)
             active = luma > (0.002 if surface_class == "metal" else 0.02)
-            cur_med = float(np.median(luma[active])) if np.any(active) else float(np.median(luma))
+            cur_med_lin = float(np.median(luma_lin[active])) if np.any(active) else float(np.median(luma_lin))
+            cur_med = float(_gc.linear_to_srgb(cur_med_lin))
             tgt = float(eff_min_luma)
+            tgt_lin = float(_gc.srgb_to_linear(tgt))
             if cur_med < tgt:
-                # Gamma curve lift keeps highlights in [0, 1] and preserves mortar/grain contrast;
+                # Gamma curve lift in linear light keeps highlights in [0, 1] and preserves mortar/grain contrast;
                 # metal surfaces also apply a physical F0 reflectance floor so hollow cavities never crush to black
                 # while keeping outer forged steel grounded in gritty oiled-steel reflectance.
-                safe_med = max(cur_med, 1e-3)
-                gamma = max(0.38, min(0.95, math.log(tgt) / math.log(safe_med)))
-                curved = np.power(np.clip(bc_arr, 0.0, 1.0), gamma)
+                safe_med_lin = max(cur_med_lin, 1e-4)
+                gamma_lin = max(0.32, min(0.95, math.log(max(tgt_lin, 1e-4)) / math.log(safe_med_lin)))
+                curved_lin = np.power(np.clip(bc_lin, 0.0, 1.0), gamma_lin)
+                curved = _gc.linear_to_srgb(curved_lin).astype(np.float32)
                 if surface_class == "metal":
                     curved = 0.22 + 0.64 * curved
                 lifted_rgb = np.clip(curved * 255.0, 0.0, 255.0).astype(
@@ -611,7 +653,7 @@ def sanitize_embedded_pbr(
                         if bc_arr is not None and bc_arr.shape[:2] == rough_ch.shape:
                             # Greener foliage texels are waxier (lower roughness) than grey/brown bark
                             green_excess = bc_arr[:, :, 1] - 0.5 * (bc_arr[:, :, 0] + bc_arr[:, :, 2])
-                            luma_v = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+                            luma_v = _gc.perceptual_srgb_luma_from_srgb(bc_arr).astype(np.float32)
                             mod_field = luma_v - 1.5 * green_excess
                         else:
                             mod_field = ao_ch
@@ -641,7 +683,7 @@ def sanitize_embedded_pbr(
                             ) / 255.0
                         else:
                             bc_rs = bc_arr
-                        luma_rs = 0.2126 * bc_rs[:, :, 0] + 0.7152 * bc_rs[:, :, 1] + 0.0722 * bc_rs[:, :, 2]
+                        luma_rs = _gc.perceptual_srgb_luma_from_srgb(bc_rs).astype(np.float32)
                         dark_mask = luma_rs < 0.18
                         metal_ch = np.where(dark_mask, 0.0, metal_ch)
                         # Also suppress mid-dark cloth/leather false-chrome unless distinctly bright specular metal
@@ -684,7 +726,7 @@ def sanitize_embedded_pbr(
 
         if auto_normal and "normalTexture" not in mat:
             if bc_arr is not None:
-                luma_h = 0.2126 * bc_arr[:, :, 0] + 0.7152 * bc_arr[:, :, 1] + 0.0722 * bc_arr[:, :, 2]
+                luma_h = _gc.linear_rec709_luminance(bc_arr).astype(np.float32)
                 if orm_u8 is not None and orm_u8.shape[:2] == luma_h.shape:
                     h_field = 0.65 * luma_h + 0.35 * (orm_u8[:, :, 0].astype(np.float32) / 255.0)
                 else:
@@ -893,6 +935,8 @@ def main(argv=None):
 
     target_path = args.out or args.glb
     if args.out:
+        doc, bin_bytes, gc_stats = _gc.compact_glb_bin(doc, bin_bytes)
+        receipt["bin_compaction"] = gc_stats
         write_glb(args.out, doc, bin_bytes)
         receipt["output_glb"] = str(args.out)
 

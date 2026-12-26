@@ -32,10 +32,10 @@ cd facet
 # On Linux, install Open3D 0.20.0 headless runtime libraries first:
 # sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
 uv sync --frozen --all-extras --dev
-uv run --frozen --all-extras pytest -m "not artifacts"   # the 1544 hermetic tests CI reproduces.
+uv run --frozen --all-extras pytest -m "not artifacts"   # the 1553 hermetic tests CI reproduces.
 ```
 
-The full suite is 1601 tests. The 57 it deselects are the *artifacts* tier — they replay
+The full suite is 1610 tests. The 57 it deselects are the *artifacts* tier — they replay
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 

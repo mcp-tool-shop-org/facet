@@ -232,7 +232,12 @@ os.makedirs(os.path.dirname(out), exist_ok=True)
 bpy.ops.object.select_all(action="DESELECT")
 obj.select_set(True)
 bpy.context.view_layer.objects.active = obj
-bpy.ops.export_scene.gltf(filepath=out, use_selection=True, export_format="GLB")
+_smart_kw = {"filepath": out, "use_selection": True, "export_format": "GLB"}
+if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and len(obj.data.uv_layers) > 0 and all(
+    len(p.vertices) <= 4 for p in obj.data.polygons
+):
+    _smart_kw["export_tangents"] = True
+bpy.ops.export_scene.gltf(**_smart_kw)
 kb = os.path.getsize(out) // 1024
 print(f"[smart] wrote {out} ({kb} KB)", flush=True)
 if args.report:

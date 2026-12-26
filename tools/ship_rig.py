@@ -444,7 +444,7 @@ def _sobel_normal(height_f32, strength=2.0):
         - (hp[:-2, :-2] + 2.0 * hp[:-2, 1:-1] + hp[:-2, 2:])
     ) / 8.0
     nx = -gx * float(strength)
-    ny = -gy * float(strength)
+    ny = +gy * float(strength)
     nz = np.ones_like(height_f32, dtype=np.float32)
     nl = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
     rgb = np.stack([nx / nl, ny / nl, nz / nl], axis=-1)

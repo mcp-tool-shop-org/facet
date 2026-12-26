@@ -1555,13 +1555,18 @@ def compile_face_muscle_rig(
     src_mesh = doc["meshes"][m_idx]
     materials = doc.get("materials") or []
     p_idx = 0
+    selected_mat_name = ""
     for cand_pi, cand_pr in enumerate(src_mesh.get("primitives") or []):
         if "POSITION" not in (cand_pr.get("attributes") or {}):
             continue
         if "material" in cand_pr and 0 <= int(cand_pr["material"]) < len(materials):
             mat_n = str(materials[int(cand_pr["material"])].get("name") or "").lower()
-            if "m_face" in mat_n or mat_n == "face":
+            if (
+                any(tok in mat_n for tok in ("m_face", "hero_head_detail", "head_detail", "face_detail"))
+                or mat_n == "face"
+            ):
                 p_idx = cand_pi
+                selected_mat_name = mat_n
                 break
     already_dedicated_head = (
         len(doc.get("meshes") or []) > 1
@@ -1599,8 +1604,16 @@ def compile_face_muscle_rig(
         and np.any(tri_in_head)
         and not np.all(tri_in_head)
     )
+    extract_presplit_face_prim = bool(
+        split_head_mesh
+        and not already_dedicated_head
+        and len(src_mesh.get("primitives") or []) > 1
+        and any(tok in selected_mat_name for tok in ("hero_head_detail", "head_detail", "face_detail"))
+    )
 
     seam_pairs_body_head: list[tuple[int, int]] = []
+    seam_head_prim_index = 0
+    presplit_cran_bundle: dict[str, Any] | None = None
     if can_split:
         body_tris_orig = tris_all[~tri_in_head]
         head_tris_orig = tris_all[tri_in_head]
@@ -1620,6 +1633,56 @@ def compile_face_muscle_rig(
         head_u = np.arange(len(pos_all), dtype=np.int64)
         head_tris = tris_all.astype(np.uint32)
         locked_head_mask = ~head_v_mask
+        if extract_presplit_face_prim:
+            from scipy.spatial import cKDTree as _PreSplitKDTree
+
+            sib0_idx = 0 if p_idx != 0 else 1
+            sib0_pr = src_mesh["primitives"][sib0_idx]
+            sib0_at = sib0_pr.get("attributes") or {}
+            if "POSITION" in sib0_at and "JOINTS_0" in sib0_at and "WEIGHTS_0" in sib0_at:
+                sib0_pos = hfr.read_accessor(doc, bin_b, int(sib0_at["POSITION"])).astype(np.float64)
+                sib0_tris = (
+                    hfr.read_accessor(doc, bin_b, int(sib0_pr["indices"])).reshape(-1, 3).astype(np.int64)
+                    if "indices" in sib0_pr
+                    else np.arange(len(sib0_pos), dtype=np.int64).reshape(-1, 3)
+                )
+                sib0_j = hfr.read_accessor(doc, bin_b, int(sib0_at["JOINTS_0"])).astype(np.uint16)
+                sib0_w = hfr._decode_weights_float(doc, bin_b, int(sib0_at["WEIGHTS_0"])).astype(np.float64)
+                sib0_head_v = np.sum(np.where(np.isin(sib0_j, head_sub_slot_arr), sib0_w, 0.0), axis=1) > 0.25
+                sib0_tri_in_head = np.all(sib0_head_v[sib0_tris], axis=1)
+                if np.any(sib0_tri_in_head) and not np.all(sib0_tri_in_head):
+                    sb_tris_orig = sib0_tris[~sib0_tri_in_head]
+                    sc_tris_orig = sib0_tris[sib0_tri_in_head]
+                    sb_u, sb_inv = np.unique(sb_tris_orig.reshape(-1), return_inverse=True)
+                    sc_u, sc_inv = np.unique(sc_tris_orig.reshape(-1), return_inverse=True)
+                    sb_lookup = {int(ov): li for li, ov in enumerate(sb_u)}
+                    cran_locked = np.zeros(len(sc_u), dtype=bool)
+                    for c_loc, ov in enumerate(sc_u):
+                        if int(ov) in sb_lookup:
+                            cran_locked[c_loc] = True
+                            seam_pairs_body_head.append((sb_lookup[int(ov)], c_loc))
+                    seam_head_prim_index = 1
+                    presplit_cran_bundle = {
+                        "sib_idx": sib0_idx,
+                        "sib_prim": sib0_pr,
+                        "sib_pos": sib0_pos,
+                        "sib_j": sib0_j,
+                        "sib_w": sib0_w,
+                        "body_u": sb_u,
+                        "body_tris": sb_inv.reshape(-1, 3).astype(np.uint32),
+                        "cran_u": sc_u,
+                        "cran_tris": sc_inv.reshape(-1, 3).astype(np.uint32),
+                        "cran_locked": cran_locked,
+                    }
+                    rem_body_tree = _PreSplitKDTree(sib0_pos[sb_u])
+                    d_rb, _ = rem_body_tree.query(pos_all, k=1)
+                    locked_head_mask |= d_rb <= 0.00045
+                else:
+                    sib0_tree = _PreSplitKDTree(sib0_pos)
+                    d_s0, idx_s0 = sib0_tree.query(pos_all, k=1)
+                    for h_loc in np.flatnonzero(d_s0 <= 0.00045):
+                        locked_head_mask[int(h_loc)] = True
+                        seam_pairs_body_head.append((int(idx_s0[h_loc]), int(h_loc)))
 
     # Lock only vertices carrying >= 0.50 total weight on NON-head-subtree joints (neck/spine/chest/shoulders)
     head_pos = pos_all[head_u].copy()
@@ -1640,7 +1703,7 @@ def compile_face_muscle_rig(
         if any(tok in sm_name for tok in ("sclera", "eyeball", "eye", "lash", "lacrimal", "teeth", "gum", "tongue")):
             continue
         for sp_i, sp_pr in enumerate(sm_obj.get("primitives") or []):
-            if sm_i == m_idx and sp_i == p_idx:
+            if sm_i == m_idx and (sp_i == p_idx or presplit_cran_bundle is not None):
                 continue
             sp_attrs = sp_pr.get("attributes") or {}
             if "POSITION" not in sp_attrs:
@@ -1763,9 +1826,17 @@ def compile_face_muscle_rig(
     )
 
     # Helper to subset all primitive vertex attributes cleanly
-    def _build_sub_primitive(sub_indices: Any, tris_u32: Any, override_j: Any | None = None, override_w: Any | None = None) -> dict[str, Any]:
+    def _build_sub_primitive(
+        sub_indices: Any,
+        tris_u32: Any,
+        override_j: Any | None = None,
+        override_w: Any | None = None,
+        base_prim: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        b_prim = src_prim if base_prim is None else base_prim
+        b_attrs = b_prim["attributes"]
         new_attrs: dict[str, int] = {}
-        for aname, aidx in src_attrs.items():
+        for aname, aidx in b_attrs.items():
             orig_acc = doc["accessors"][int(aidx)]
             arr = hfr.read_accessor(doc, bin_b, int(aidx))[sub_indices]
             if aname == "JOINTS_0" and override_j is not None:
@@ -1794,9 +1865,9 @@ def compile_face_muscle_rig(
         idx_acc = hfr._append_accessor(
             doc, bin_b, np.asarray(tris_u32, dtype=np.uint32).reshape(-1), "SCALAR", hfr.COMP_UINT, target=34963
         )
-        out_p: dict[str, Any] = {"attributes": new_attrs, "indices": idx_acc, "mode": int(src_prim.get("mode", 4))}
-        if "material" in src_prim:
-            out_p["material"] = int(src_prim["material"])
+        out_p: dict[str, Any] = {"attributes": new_attrs, "indices": idx_acc, "mode": int(b_prim.get("mode", 4))}
+        if "material" in b_prim:
+            out_p["material"] = int(b_prim["material"])
         return out_p
 
     # Serialize morph target accessors onto head primitive (including deformed NORMAL deltas when base has NORMAL)
@@ -1825,11 +1896,112 @@ def compile_face_muscle_rig(
             tobj["NORMAL"] = n_acc
         head_targets.append(tobj)
 
-    if can_split:
-        body_prim_new = _build_sub_primitive(body_u, body_tris)
+    if can_split or extract_presplit_face_prim:
         head_prim_new = _build_sub_primitive(head_u, head_tris, override_j=head_j, override_w=head_w)
         head_prim_new["targets"] = head_targets
-        src_mesh["primitives"][p_idx] = body_prim_new
+        head_mesh_prims = [head_prim_new]
+        if can_split:
+            body_prim_new = _build_sub_primitive(body_u, body_tris)
+            src_mesh["primitives"][p_idx] = body_prim_new
+        elif presplit_cran_bundle is not None:
+            cb = presplit_cran_bundle
+            sib_pr_b = cb["sib_prim"]
+            body_sib_new = _build_sub_primitive(cb["body_u"], cb["body_tris"], base_prim=sib_pr_b)
+            other_prims = [
+                pr for pi, pr in enumerate(src_mesh["primitives"]) if pi not in (p_idx, int(cb["sib_idx"]))
+            ]
+            src_mesh["primitives"] = [body_sib_new, *other_prims]
+
+            cran_u = cb["cran_u"]
+            cran_tris = cb["cran_tris"]
+            cran_pos = cb["sib_pos"][cran_u].copy()
+            cran_j = cb["sib_j"][cran_u].copy()
+            cran_w = cb["sib_w"][cran_u].copy()
+            cran_non_head = np.sum(np.where(~np.isin(cran_j, head_sub_slot_arr), cran_w, 0.0), axis=1)
+            cran_locked = cb["cran_locked"] | (cran_non_head >= 0.50)
+
+            face_weld_tree = _SeamKDTree(head_pos)
+            d_fc, idx_fc = face_weld_tree.query(cran_pos, k=1)
+            for ci in range(len(cran_pos)):
+                if cran_locked[ci]:
+                    continue
+                if float(d_fc[ci]) <= 0.00045:
+                    cran_j[ci] = head_j[int(idx_fc[ci])]
+                    cran_w[ci] = head_w[int(idx_fc[ci])]
+                elif not has_preauthored_jaw_skin:
+                    uj = float(np.clip((y_stom + 0.04 * iod_m - cran_pos[ci, 1]) / jaw_span_y, 0.0, 1.0))
+                    ut = float(
+                        np.clip((cran_pos[ci, 1] - (y_ment - 0.34 * jaw_span_y)) / max(0.38 * jaw_span_y, 1e-4), 0.0, 1.0)
+                    )
+                    zr = float((cran_pos[ci, 2] - float(jaw_world_pos[2])) * front_z_sign)
+                    zg = float(np.clip((zr + 0.15 * iod_m) / max(0.35 * iod_m, 1e-4), 0.0, 1.0))
+                    jf_c = (uj ** 2) * (3.0 - 2.0 * uj) * (ut ** 2) * (3.0 - 2.0 * ut) * zg * float(
+                        np.clip(1.0 - 2.0 * cran_non_head[ci], 0.0, 1.0)
+                    )
+                    if jf_c > 1e-4:
+                        rj = cran_j[ci].tolist()
+                        rw = cran_w[ci].tolist()
+                        hm = [k for k in range(4) if int(rj[k]) in head_subtree_slots and int(rj[k]) != jaw_slot and rw[k] > 1e-5]
+                        if hm:
+                            hk = hm[0]
+                            tr = rw[hk] * min(jf_c, 0.92)
+                            if tr > 1e-4:
+                                if jaw_slot in rj:
+                                    jk = rj.index(jaw_slot)
+                                    rw[hk] -= tr
+                                    rw[jk] += tr
+                                else:
+                                    mk = int(np.argmin(rw))
+                                    if mk != hk:
+                                        dr = rw[mk]
+                                        rw[hk] = max(0.0, rw[hk] - tr + dr)
+                                        rj[mk] = jaw_slot
+                                        rw[mk] = tr
+                                w32c = np.asarray(rw, dtype=np.float32)
+                                s32c = float(np.sum(w32c))
+                                if s32c > 0:
+                                    w32c /= np.float32(s32c)
+                                    dmc = int(np.argmax(w32c))
+                                    w32c[dmc] = np.float32(1.0 - float(np.sum(np.delete(w32c, dmc))))
+                                cran_j[ci] = np.asarray(rj, dtype=np.uint16)
+                                cran_w[ci] = w32c.astype(np.float64)
+
+            w_cran_blend = np.where(
+                d_fc <= 0.00045,
+                1.0,
+                wendland_c2(np.clip(d_fc / max(0.32 * iod_m, 0.010), 0.0, 2.0)),
+            ).astype(np.float32)[:, None]
+            has_cran_n = "NORMAL" in (sib_pr_b.get("attributes") or {})
+            rest_cran_n = _compute_vertex_normals(cran_pos, cran_tris) if has_cran_n else None
+            cran_targets = []
+            for tname in tier_names:
+                c_arr = (deltas_map[tname][idx_fc] * w_cran_blend).astype(np.float32)
+                c_arr[cran_locked] = 0.0
+                ct_acc = (
+                    hfr._append_sparse_or_dense_vec3_accessor(doc, bin_b, c_arr)
+                    if sparse_morphs
+                    else hfr._append_accessor(doc, bin_b, c_arr, "VEC3", hfr.COMP_FLOAT, target=34962, include_minmax=True)
+                )
+                ct_obj: dict[str, int] = {"POSITION": ct_acc}
+                if rest_cran_n is not None:
+                    def_cn = _compute_vertex_normals(cran_pos + c_arr.astype(np.float64), cran_tris)
+                    dcn = (def_cn - rest_cran_n).astype(np.float32)
+                    dcn[cran_locked] = 0.0
+                    cn_acc = (
+                        hfr._append_sparse_or_dense_vec3_accessor(doc, bin_b, dcn)
+                        if sparse_morphs
+                        else hfr._append_accessor(doc, bin_b, dcn, "VEC3", hfr.COMP_FLOAT, target=34962, include_minmax=True)
+                    )
+                    ct_obj["NORMAL"] = cn_acc
+                cran_targets.append(ct_obj)
+
+            cran_prim_new = _build_sub_primitive(
+                cran_u, cran_tris, override_j=cran_j, override_w=cran_w, base_prim=sib_pr_b
+            )
+            cran_prim_new["targets"] = cran_targets
+            head_mesh_prims.append(cran_prim_new)
+        else:
+            src_mesh["primitives"] = [pr for pi, pr in enumerate(src_mesh["primitives"]) if pi != p_idx]
         src_mesh.pop("weights", None)
         if "extras" in src_mesh and isinstance(src_mesh["extras"], dict):
             src_mesh["extras"].pop("targetNames", None)
@@ -1838,11 +2010,12 @@ def compile_face_muscle_rig(
         doc["meshes"].append(
             {
                 "name": "hero_head_mesh",
-                "primitives": [head_prim_new],
+                "primitives": head_mesh_prims,
                 "weights": [0.0 for _ in tier_names],
                 "extras": {
                     "targetNames": list(tier_names),
                     "face_tier": face_tier,
+                    "seam_head_prim_index": int(seam_head_prim_index),
                     "seam_vertex_pairs": [[int(b), int(h)] for b, h in seam_pairs_body_head[:512]],
                 },
             }
@@ -2196,6 +2369,9 @@ def compile_face_muscle_rig(
         stages.append("face_muscle_rig")
     asset_extras["facet_stages"] = stages
 
+    import glb_compact as _gc
+
+    doc, bin_b, gc_stats = _gc.compact_glb_bin(doc, bin_b)
     hfr.write_glb(out_glb_path, doc, bin_b)
 
     clean_admission = {k: val for k, val in admission.items() if not k.startswith("_")}
@@ -2205,8 +2381,9 @@ def compile_face_muscle_rig(
         "face_tier": face_tier,
         "morph_target_count": len(tier_names),
         "head_mesh_index": int(head_mesh_idx),
-        "split_head_mesh": can_split,
+        "split_head_mesh": bool(can_split or extract_presplit_face_prim),
         "seam_pair_count": len(seam_pairs_body_head),
+        "bin_compaction": gc_stats,
         "jaw_weighted_vertices": jaw_weighted_verts,
         "max_ibm_inversion_residual": round(max_ibm_residual, 9),
         "eye_spheres": eye_spheres_meta,

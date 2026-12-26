@@ -391,7 +391,7 @@ def dilate_uv_gutter(img_u8, valid_mask, max_dist=4):
     return arr
 
 
-def _rasterize_uv_open3d(vertices_np, faces_np, uvs_np, texture_size, flip_v=False, row_chunk=256):
+def _rasterize_uv_open3d(vertices_np, faces_np, uvs_np, texture_size, flip_v=False, row_chunk=256, normals_np=None):
     """Rasterize 2D UV triangles on CPU via Apache-2.0 Open3D Embree."""
     import numpy as np
     import open3d as o3d
@@ -447,8 +447,15 @@ def _rasterize_uv_open3d(vertices_np, faces_np, uvs_np, texture_size, flip_v=Fal
             + bu[:, None] * vertices_np[tris[:, 1]]
             + bv[:, None] * vertices_np[tris[:, 2]]
         ).astype(np.float32)
-        v0 = vertices_np[tris[:, 0]]
-        fn = np.cross(vertices_np[tris[:, 1]] - v0, vertices_np[tris[:, 2]] - v0).astype(np.float32)
+        if normals_np is not None and len(normals_np) == len(vertices_np):
+            fn = (
+                bw[:, None] * normals_np[tris[:, 0]]
+                + bu[:, None] * normals_np[tris[:, 1]]
+                + bv[:, None] * normals_np[tris[:, 2]]
+            ).astype(np.float32)
+        else:
+            v0 = vertices_np[tris[:, 0]]
+            fn = np.cross(vertices_np[tris[:, 1]] - v0, vertices_np[tris[:, 2]] - v0).astype(np.float32)
         fn_len = np.linalg.norm(fn, axis=1, keepdims=True)
         fn = np.where(fn_len > 1e-12, fn / np.maximum(fn_len, 1e-12), np.array([0.0, 0.0, 1.0], dtype=np.float32))
         mask[y0 + hr, hc] = True
@@ -566,6 +573,7 @@ def to_glb_licensefree(
     flip_v=False,
     bake_ao=True,
     bvh_chunk=500000,
+    save_highpoly=None,
     verbose=True,
 ):
     """Export textured PBR GLB using Open3D Embree without any barred dependency."""
@@ -620,6 +628,24 @@ def to_glb_licensefree(
                 bvh=bvh,
             )
         )
+        if save_highpoly:
+            mesh.unify_face_orientations()
+            mesh.compute_vertex_normals()
+            hp_v_t, hp_f_t = mesh.read()
+            hp_n_t = mesh.read_vertex_normals()
+            hp_v = hp_v_t.detach().cpu().numpy().astype(np.float32)
+            hp_f = hp_f_t.detach().cpu().numpy().astype(np.int64)
+            hp_n = hp_n_t.detach().cpu().numpy().astype(np.float32)
+            del hp_v_t, hp_f_t, hp_n_t
+            hp_v_out = hp_v.copy()
+            hp_n_out = hp_n.copy()
+            hp_v_out[:, 1], hp_v_out[:, 2] = hp_v[:, 2], -hp_v[:, 1]
+            hp_n_out[:, 1], hp_n_out[:, 2] = hp_n[:, 2], -hp_n[:, 1]
+            hp_abs = os.path.abspath(save_highpoly)
+            os.makedirs(os.path.dirname(hp_abs) or ".", exist_ok=True)
+            hp_tm = trimesh.Trimesh(vertices=hp_v_out, faces=hp_f, vertex_normals=hp_n_out, process=False)
+            hp_tm.export(hp_abs)
+            print("[highpoly] %s (%d verts, %d faces)" % (hp_abs, len(hp_v_out), len(hp_f)), flush=True)
         mesh.simplify(decimation_target, verbose=verbose)
         mesh.unify_face_orientations()
 
@@ -648,7 +674,7 @@ def to_glb_licensefree(
     torch.cuda.empty_cache()
 
     mask, valid_rows, valid_cols, valid_pos_cpu, valid_nrm_cpu = _rasterize_uv_open3d(
-        vertices_np, faces_np, uvs_np, texture_size, flip_v=flip_v
+        vertices_np, faces_np, uvs_np, texture_size, flip_v=flip_v, normals_np=normals_np
     )
 
     n_valid = len(valid_pos_cpu)
@@ -766,6 +792,9 @@ def build_argparser():
                     help="flip V during Embree UV rasterization (default off; trimesh flips on export)")
     ap.add_argument("--no-ao", action="store_true",
                     help="skip 16-ray Embree hemisphere AO bake into ORM R channel")
+    ap.add_argument("--save-highpoly", default=None,
+                    help="optional path to save pre-decimation high-poly mesh_high .glb "
+                         "before game-poly simplification")
     ap.add_argument("--rembg-policy", choices=REMBG_POLICIES,
                     default="pre_matted_only",
                     help="background-removal policy: pre_matted_only (default, requires "
@@ -972,6 +1001,7 @@ def main(argv=None):
         decimation_target=args.decimation, texture_size=args.texture,
         remesh=bool(args.remesh), remesh_band=1, remesh_project=args.remesh_project,
         flip_v=bool(args.flip_v), bake_ao=not bool(args.no_ao),
+        save_highpoly=args.save_highpoly,
         verbose=True)
     glb_peak = torch.cuda.max_memory_allocated() / 1e9
     out_abs = os.path.abspath(args.out)

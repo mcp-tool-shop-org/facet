@@ -96,6 +96,10 @@
           "path": ".github/release-notes-v0.12.4.md"
         },
         {
+          "hash": "1549d8fd66db7e6a7b8976ebedba3f8c6c4a211f78581880bd135d15cebc9160",
+          "path": ".github/release-notes-v0.13.0.md"
+        },
+        {
           "hash": "12162a998aa044c4472276947e2dd8af3c70a557d521e17817288099714e147b",
           "path": ".github/release-notes-v0.2.0.md"
         },
@@ -187,7 +191,7 @@
               "line": 29
             }
           ],
-          "hash": "eda61f53e9077e75b1c6c4b2594dde45bf34254abfc01cd936aaf31f5894913b",
+          "hash": "75550f8d114129db38050e9a1b5cfe90314b0baa133fa9583a287e679688a73a",
           "importNames": [
             {
               "form": "require",
@@ -357,7 +361,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "4fb4980d6c1a699081eaefbcedb26f0b4832641257ea5f606bdfab452ba443fb",
+          "hash": "01acca895ed21ebd1c1bcfe7d15455e8c91e25a4639b2be0f8985dafb716fb81",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2406,11 +2410,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "7ba1409af9ee5f72b9cd0652128dedbe83b74dd35f2b3e2132590c834d7ebadf",
+          "hash": "dc7d04ceb62dc6a790548dcbe70f7244b7c083dbde956c1b691832480ec8cae2",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "216357e682588b472e264f751337ea28aff3cab9c184e1b6af7138bfb1ee6f58",
+          "hash": "412e4edc017284ed6dee944030d6cddc2d5835bde15f51764029a77d11c0f58a",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2498,7 +2502,7 @@
           "path": "docs/style-registers.md"
         },
         {
-          "hash": "e1c0146b2e19bdb1379c8394139a04873b763b6993490ca176632976208031f2",
+          "hash": "a366aa4b8af7c6df4f4d3e3a7dc09d759adbb3ef4dcb0360751abffa0d08db63",
           "path": "docs/tools.md"
         }
       ],
@@ -2691,7 +2695,7 @@
           "path": ".mcp.json"
         },
         {
-          "hash": "8ed6cb34f7bed611c374abc89c799caa2b4e954c5203639235eac0bbe87ee2cb",
+          "hash": "cf73b471db1b7ab69d9b06b2b0deb89d1d17b0dadc3e9d0fc7c1677306a00888",
           "path": "CHANGELOG.md"
         },
         {
@@ -2719,39 +2723,39 @@
           "path": "NOTICE"
         },
         {
-          "hash": "ff61f5f5e09c2ef7436b1bddec4d7dcf499d774fe411f3aa02aa893896dea8c8",
+          "hash": "b9a311ad4d975e5cf9df8f4988515e03894b3a420fa6b9ebd0fc513891acd5ec",
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "a2d2824898676700a23c69c4dd74790ce220eea57a5a18fcc609675e2715fa03",
+          "hash": "96d7c61fef0488d344475ca0f97cf1f1fa53809e278da44460409fdcfaaa16a9",
           "path": "README.es.md"
         },
         {
-          "hash": "b8c292dceea0010a3e1084ec11a497bdb013da1afe05b50ddae7f1acaa01eaed",
+          "hash": "e7423db5fa2f4e4f7e3aa548bf29fb8c524b00e59b9b4d33db1e8e36cdcebc60",
           "path": "README.fr.md"
         },
         {
-          "hash": "fa6113aae88a49a542c4e2662abded33b01e0d46f1e041829870ba7cc8822f00",
+          "hash": "4715ce11880b68be7d2b59d8e89a39e2076e988f3a041f808b5be2c4096142b6",
           "path": "README.hi.md"
         },
         {
-          "hash": "4b25d80a70fab80d1f5679181e6f7c29f3a505fab393bde3f6eb04218741b105",
+          "hash": "327c2ccf0177eacd544ba3ec838b65c63e01d3e3522bf3e06914f363b0e4b472",
           "path": "README.it.md"
         },
         {
-          "hash": "4f91695f71dc0a4f932dc8166d390da8351767bca30a7651536abda6e95fb918",
+          "hash": "ef47339414bc42c4637733cb7d26e688b94ac856242e3ff86b0617427288905a",
           "path": "README.ja.md"
         },
         {
-          "hash": "2a2aab7c04d98f39ca2d282026e9b9ef81caebdc170969e4c5a555f94817bdad",
+          "hash": "3ed2568423c2ca0ef7c99f34b561250b99744dfa6ce24a913c2986b1e5c3c865",
           "path": "README.md"
         },
         {
-          "hash": "05f864abcba49c6b306afa0b084623d443cc8e6af595ea1d1f88485fe079422e",
+          "hash": "d1b36c756823d8da248188ed9c5bd8be220c94923856b81bace327342deeba1f",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "c3a63d443113c929a8a52b4d37caad45b47d647dbeddb096dabf4353032887c2",
+          "hash": "953d290ac1310fff2404e9a324bb48b9c71d0808a32fc7ebab09ad63e4cc830d",
           "path": "README.zh.md"
         },
         {
@@ -2763,19 +2767,19 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "535d382fbc247cc13076ec7215953c6d04f8f21825ed17daca6dfb55a35e0971",
+          "hash": "e7aaecb5d5f5610f3173ff3361d279a42efd7c53f28a37b61abd3aa054504d51",
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "605369723760658258d85b91dc2b1cde9df3b485634f7f1c18dbf4fef1fa2e66",
+          "hash": "bae5c46dcf74c89cf5a50d86e5ad05ddea2b7b30abe3f1e8de10d1c20c27c46d",
           "path": "package-lock.json"
         },
         {
-          "hash": "44c7ef8393c8566ae881343f185717eeb831e7dff000f190e37f1b3590eeb1a8",
+          "hash": "08e8480ea4be3485fbb2bf53737925983b8d2dcb3fde204ab5b97b8b94815ae8",
           "path": "package.json"
         },
         {
-          "hash": "7c9766186179fdf2718f18afb7fc762f4a8e3e924a5622d32b78bfdb91e6905f",
+          "hash": "833ce9b2be9defcb8f4d59e25a456022ec09a1843dd84dcfde6c6ae2e97d72ce",
           "path": "pyproject.toml"
         },
         {
@@ -2783,7 +2787,7 @@
           "path": "pytest.ini"
         },
         {
-          "hash": "ff9cc93cac34c9a0281c9d38a219493043666612856f549447bed88c1e6eb17e",
+          "hash": "b2569575a6dd2b5a5025e33443e013d8f5398be5b7751b80e0cdd021524ccfdc",
           "path": "server.json"
         },
         {
@@ -2923,7 +2927,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "7d7ae6320b9043bce512e1d78a88ccd167c1c3698d5716cbbca80d0105f040d8",
+          "hash": "29035831c75e8adfcb44a4448d008ae753debffb650275a2c66df63c02780566",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2943,7 +2947,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "4f18143417aaee39969785f045e70ecd512502ddb962b083047a41c7a80a9487",
+          "hash": "69d5b3e34dbc0934205e61705f6327e7d058fc3069c59862e5f110640a90f9da",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3055,7 +3059,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "195ceba8cba47e6d2f3f03f5b43a5aa36fa4001f621b89db736f7a7090fd2dca",
+          "hash": "9c6f4f92c4afd84b0c566d3d420231929c81fbe3a983ab18bac06d89e62f96f9",
           "importNames": [
             {
               "form": "import",
@@ -4148,6 +4152,74 @@
         },
         {
           "exports": [
+            "test_t132_ascii_no_top_level_bpy_and_no_bare_asserts",
+            "test_t132_blender53_border_lock_lod_and_capture_smoke",
+            "test_t132_cli_refusals_survive_python_optimize",
+            "test_t132_dual_collision_coregistration_and_falsification",
+            "test_t132_live_charter_worlds_pose_health_walkgrid_and_collision_bridge",
+            "test_t132_parametric_kit_preflight_and_portal_aperture_falsification",
+            "test_t132_two_room_assembly_floor_offset_and_world_forge_compile"
+          ],
+          "hash": "d3f65bd85a95ba504a55e96450e2ebc88739f171901dbaafa0dd6ce579f7712d",
+          "importsFiles": [
+            "tools/assemble_room.py",
+            "tools/charter_preflight.py",
+            "tools/kit_prepare.py",
+            "tools/room_compiler.py",
+            "tools/verify_dual_collision.py"
+          ],
+          "names": [
+            "tools/_blender_lod.py"
+          ],
+          "path": "tests/test_t132_two_room_vertical_slice.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
+            "test_t133_ascii_no_bare_asserts_and_no_banned_words",
+            "test_t133_double_wall_high_to_low_bake_and_dual_glb_pack",
+            "test_t133_gate_s1_opengl_plus_y_sobel_normal_sign_across_all_four_emitters",
+            "test_t133_gate_s2_mikktspace_single_v_flip_and_mirrored_seam_splitting",
+            "test_t133_gate_s5_iec61966_srgb_linearization_accuracy",
+            "test_t133_gates_s2_s3_s4_preflight_refusals_survive_python_optimize",
+            "test_t133_post_split_hero_face_detail_to_face_muscle_rig_seam_zero"
+          ],
+          "hash": "ebf9dd52f0e8f67488665cc72828bc2d6988ca662eae63eeb4a6c8e63f4763e5",
+          "importOrder": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/dual_glb_pack.py",
+            "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
+            "tools/hero_face_detail.py",
+            "tools/mikktspace_tangents.py",
+            "tools/pbr_material_pack.py",
+            "tools/room_compiler.py",
+            "tools/semantic_binding.py",
+            "tools/ship_rig.py",
+            "tests/test_t129_face_muscle_rig_and_oral_pocket.py"
+          ],
+          "importsFiles": [
+            "tests/test_t129_face_muscle_rig_and_oral_pocket.py",
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/dual_glb_pack.py",
+            "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
+            "tools/hero_face_detail.py",
+            "tools/mikktspace_tangents.py",
+            "tools/pbr_material_pack.py",
+            "tools/room_compiler.py",
+            "tools/semantic_binding.py",
+            "tools/ship_rig.py"
+          ],
+          "path": "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_t13_concurrent_verifies_do_not_collide"
           ],
           "hash": "16b31e0a9454fe06501df3eb9a88b7f86a597bc0311c66a4c381e54853a275e7",
@@ -4244,6 +4316,8 @@
             "tests/test_t12_mesh_stats.py",
             "tests/test_t130_multi_asset_semantic_meshing.py",
             "tests/test_t131_face_mocap_jali_and_pmbank.py",
+            "tests/test_t132_two_room_vertical_slice.py",
+            "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -5076,6 +5150,8 @@
             "tests/test_t12_mesh_stats.py",
             "tests/test_t130_multi_asset_semantic_meshing.py",
             "tests/test_t131_face_mocap_jali_and_pmbank.py",
+            "tests/test_t132_two_room_vertical_slice.py",
+            "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -6689,7 +6765,7 @@
       "dynamicReads": 54,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 102,
+      "dynamicWrites": 104,
       "entryPoints": [
         "tools/facet_index.py",
         "tools/measure_mcp.py",
@@ -6707,60 +6783,70 @@
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 28
+              "line": 36
             },
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 33
+              "line": 41
             },
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 37
+              "line": 45
             },
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 43
+              "line": 51
             },
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 48
+              "line": 56
             },
             {
               "in": "check_lod_contract",
               "kind": "raise",
-              "line": 59
+              "line": 67
+            },
+            {
+              "in": "check_lod_contract",
+              "kind": "raise",
+              "line": 72
             },
             {
               "in": "decimate_and_export",
               "kind": "raise",
-              "line": 154
+              "line": 173
             },
             {
               "in": "_generate_lods_blender",
               "kind": "raise",
-              "line": 397
+              "line": 481
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 452
+              "line": 569
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 454
+              "line": 571
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 456
+              "line": 573
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 578
             }
           ],
-          "hash": "f5f62a439b7877ffae275e048783d2430a46980e5462d9c1c12045ca611e95fb",
+          "hash": "af04cecfd0fe178683898c795a7bc2fab847cf6856537f52b6d72e7412319b10",
           "path": "tools/_blender_lod.py"
         },
         {
@@ -7120,20 +7206,111 @@
             {
               "in": "process_glb",
               "kind": "raise",
-              "line": 452
+              "line": 453
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 515
+              "line": 520
             },
             {
               "kind": "raise",
-              "line": 537
+              "line": 542
             }
           ],
-          "hash": "69f45ebb064f6e856060c36a47f1ed8fb0f3a18de9df128389d69b951cc47433",
+          "hash": "08a352755ae7848a6fb0bc9bbf46d1ad6d6ceae4262beff495a6788476fee043",
+          "importsFiles": [
+            "tools/glb_compact.py"
+          ],
           "path": "tools/albedo_delight.py"
+        },
+        {
+          "exports": [
+            "assemble_and_check_room",
+            "build_arg_parser",
+            "main"
+          ],
+          "failurePaths": [
+            {
+              "in": "_extract_module_render_and_col",
+              "kind": "raise",
+              "line": 108
+            },
+            {
+              "in": "_extract_module_render_and_col",
+              "kind": "raise",
+              "line": 110
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 138
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 143
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 165
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 168
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 260
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 263
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 280
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 290
+            },
+            {
+              "in": "assemble_and_check_room",
+              "kind": "raise",
+              "line": 310
+            },
+            {
+              "in": "main",
+              "kind": "except",
+              "line": 496
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 544
+            },
+            {
+              "kind": "raise",
+              "line": 556
+            }
+          ],
+          "hash": "353f8c41cb8cc15f434b3d0e5b642ba81807bd15eecf7e8b2ce9543b3854eaa9",
+          "importsFiles": [
+            "tools/kit_prepare.py"
+          ],
+          "path": "tools/assemble_room.py"
         },
         {
           "exports": [
@@ -7239,10 +7416,10 @@
             },
             {
               "kind": "raise",
-              "line": 61
+              "line": 66
             }
           ],
-          "hash": "3b948714129cd605324a41035837a912a02a6b895600f5fe3cbd00d4a2eff72e",
+          "hash": "ed9250bdf092d59ed523263d319e24d805d451f7434e7a07112f13578b119fe0",
           "path": "tools/bake_hero_pack.py"
         },
         {
@@ -7315,14 +7492,54 @@
             },
             {
               "kind": "raise",
-              "line": 554
+              "line": 559
             }
           ],
-          "hash": "1e33baf91bb4c47d441d34f347a717e7a682ee35e47aec7dd9ab9c1b5b2ac57f",
+          "hash": "1811e57e7e969a8893656273fb28b29d319a989ef5245f7559e5140c0b114cec",
           "importsFiles": [
             "tools/subject_profile.py"
           ],
           "path": "tools/bake_hero_prep.py"
+        },
+        {
+          "exports": [
+            "bake_high_to_low",
+            "build_arg_parser",
+            "compute_cotangent_signed_curvature",
+            "compute_welded_smooth_normals",
+            "dilate_uv_gutter_edt",
+            "is_watertight_closed_manifold",
+            "main",
+            "rasterize_lowpoly_uv_samples",
+            "unwrap_glb_primitives_xatlas"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 54
+            },
+            {
+              "in": "_try_init_warp",
+              "kind": "except",
+              "line": 76
+            },
+            {
+              "in": "unwrap_glb_primitives_xatlas",
+              "kind": "except",
+              "line": 1266
+            },
+            {
+              "kind": "raise",
+              "line": 1852
+            }
+          ],
+          "hash": "0e285cb3c3c43580ae6168f604f275ebc25c2db15715ee2896e2b86c16ca3f13",
+          "importsFiles": [
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tools/bake_high_to_low_warp.py"
         },
         {
           "exports": [
@@ -7435,15 +7652,15 @@
             {
               "in": "main",
               "kind": "raise",
-              "line": 596
+              "line": 600
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 600
+              "line": 604
             }
           ],
-          "hash": "048fb2117f8761f380dd81ea0263e3f7d5dd40650015b9afcc99cd234c9a97ce",
+          "hash": "c74c0f485a5ff343d6dba78d67983708b10341646c94d234a64677d25cead254",
           "path": "tools/blender_norm_decimate.py"
         },
         {
@@ -8360,487 +8577,574 @@
               "line": 908
             },
             {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 979
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1023
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1041
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1068
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1072
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1081
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1088
+            },
+            {
+              "in": "_check_portal_aperture",
+              "kind": "raise",
+              "line": 1100
+            },
+            {
               "in": "_read_color0_normalized",
               "kind": "raise",
-              "line": 952
+              "line": 1138
             },
             {
               "in": "_read_scalar_or_channel0",
               "kind": "raise",
-              "line": 968
+              "line": 1154
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 980
+              "line": 1166
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 986
+              "line": 1172
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 990
+              "line": 1176
             },
             {
               "in": "_check_vertex_color_gate",
               "kind": "raise",
-              "line": 999
+              "line": 1185
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1101
+              "line": 1287
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1110
+              "line": 1296
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1133
+              "line": 1319
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1205
+              "line": 1391
             },
             {
               "in": "_check_mesh_integrity_gates",
               "kind": "raise",
-              "line": 1252
+              "line": 1438
             },
             {
               "in": "_check_foliage",
               "kind": "raise",
-              "line": 1271
+              "line": 1457
             },
             {
               "in": "_check_foliage",
               "kind": "raise",
-              "line": 1281
+              "line": 1467
             },
             {
               "in": "_check_vehicle_ship",
               "kind": "raise",
-              "line": 1298
+              "line": 1484
             },
             {
               "in": "_check_vehicle_ship",
               "kind": "raise",
-              "line": 1304
+              "line": 1490
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1325
+              "line": 1511
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1330
+              "line": 1516
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1334
+              "line": 1520
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1364
+              "line": 1550
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1368
+              "line": 1554
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1373
+              "line": 1559
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1378
+              "line": 1564
             },
             {
               "in": "_check_multi_limb_exotic",
               "kind": "raise",
-              "line": 1383
+              "line": 1569
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1410
+              "line": 1596
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1433
+              "line": 1619
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1441
+              "line": 1627
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1464
+              "line": 1650
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1469
+              "line": 1655
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1479
+              "line": 1665
             },
             {
               "in": "_check_hero_face_hands",
               "kind": "raise",
-              "line": 1487
+              "line": 1673
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1521
+              "line": 1707
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1529
+              "line": 1715
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1538
+              "line": 1724
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1546
+              "line": 1732
             },
             {
               "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1573
+              "line": 1759
             },
             {
               "in": "_check_wearable_modular",
-              "kind": "raise",
-              "line": 1586
-            },
-            {
-              "in": "_check_wearable_modular",
-              "kind": "raise",
-              "line": 1591
-            },
-            {
-              "in": "_check_wearable_modular",
-              "kind": "raise",
-              "line": 1597
-            },
-            {
-              "in": "_check_anatomy",
-              "kind": "raise",
-              "line": 1635
-            },
-            {
-              "in": "_check_anatomy",
-              "kind": "raise",
-              "line": 1649
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "except",
-              "line": 1685
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1686
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1692
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1695
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1699
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "except",
-              "line": 1704
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1705
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1710
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "except",
-              "line": 1718
-            },
-            {
-              "in": "_decode_embedded_image",
-              "kind": "raise",
-              "line": 1719
-            },
-            {
-              "in": "_check_area_weighted_surface_pbr",
-              "kind": "raise",
-              "line": 1740
-            },
-            {
-              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
               "line": 1772
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1779
+              "line": 1777
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_check_wearable_modular",
               "kind": "raise",
-              "line": 1844
+              "line": 1783
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_check_anatomy",
               "kind": "raise",
-              "line": 1861
+              "line": 1821
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_check_anatomy",
               "kind": "raise",
-              "line": 1869
+              "line": 1835
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
-              "kind": "raise",
-              "line": 1875
+              "in": "_decode_embedded_image",
+              "kind": "except",
+              "line": 1873
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1874
+            },
+            {
+              "in": "_decode_embedded_image",
               "kind": "raise",
               "line": 1880
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_decode_embedded_image",
+              "kind": "raise",
+              "line": 1883
+            },
+            {
+              "in": "_decode_embedded_image",
               "kind": "raise",
               "line": 1887
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
-              "kind": "raise",
+              "in": "_decode_embedded_image",
+              "kind": "except",
               "line": 1892
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 1897
+              "line": 1893
             },
             {
-              "in": "_check_area_weighted_surface_pbr",
+              "in": "_decode_embedded_image",
               "kind": "raise",
+              "line": 1898
+            },
+            {
+              "in": "_decode_embedded_image",
+              "kind": "except",
               "line": 1906
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 1952
+              "line": 1907
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1968
+              "line": 1928
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1973
+              "line": 1963
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1981
+              "line": 1970
             },
             {
-              "in": "_check_pbr_and_materials",
+              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
-              "line": 1997
+              "line": 2037
             },
             {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2004
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2009
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2018
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2041
-            },
-            {
-              "in": "_check_pbr_and_materials",
+              "in": "_check_area_weighted_surface_pbr",
               "kind": "raise",
               "line": 2057
             },
             {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2065
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2071
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2076
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2083
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2088
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2093
+            },
+            {
+              "in": "_check_area_weighted_surface_pbr",
+              "kind": "raise",
+              "line": 2102
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2186
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2204
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2215
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2240
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2246
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2252
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2257
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2263
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2269
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2307
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2323
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2328
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2336
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2352
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2359
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2364
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2373
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2396
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2412
+            },
+            {
               "in": "_glb_tri_count_and_aabb",
               "kind": "raise",
-              "line": 2085
+              "line": 2440
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2096
+              "line": 2451
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2098
+              "line": 2453
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2107
+              "line": 2462
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2110
+              "line": 2465
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2112
+              "line": 2467
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2114
+              "line": 2469
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2116
+              "line": 2471
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2118
+              "line": 2473
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2120
+              "line": 2475
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2125
+              "line": 2480
             },
             {
               "in": "_check_lod_tier",
               "kind": "raise",
-              "line": 2127
+              "line": 2482
             },
             {
               "in": "_rig_def_andon",
               "kind": "raise",
-              "line": 2146
+              "line": 2501
             },
             {
               "in": "_check_rig_deformation",
               "kind": "except",
-              "line": 2357
+              "line": 2720
             },
             {
               "in": "_check_rig_deformation",
               "kind": "raise",
-              "line": 2361
+              "line": 2724
             },
             {
               "in": "_face_rig_andon",
               "kind": "raise",
-              "line": 2624
+              "line": 2987
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3081
+              "line": 3536
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3083
+              "line": 3538
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3095
+              "line": 3550
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3396
+              "line": 3927
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3400
+              "line": 3931
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3402
+              "line": 3933
             },
             {
               "kind": "raise",
-              "line": 3416
+              "line": 3947
             }
           ],
-          "hash": "7e33bcc7da0eea9cadfa192eeea13fc83956fe84320244993de7992d9ec92e89",
+          "hash": "f8ecce604df4fef58d0ffb86c511a9fc66cf1f69cb24946b62d249d76ce69f0b",
           "importOrder": [
+            "tools/glb_compact.py",
             "tools/rigid_armor_weights.py",
             "tools/face_muscle_rig.py"
           ],
           "importsFiles": [
             "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
             "tools/rigid_armor_weights.py"
           ],
           "path": "tools/charter_preflight.py"
@@ -10714,6 +11018,39 @@
         },
         {
           "exports": [
+            "build_arg_parser",
+            "classify_image_roles",
+            "compute_psnr_db",
+            "encode_png_to_ktx2_uastc",
+            "find_ktx_binary",
+            "main",
+            "pack_dual_deliverable_glbs"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 75
+            },
+            {
+              "in": "find_ktx_binary",
+              "kind": "raise",
+              "line": 104
+            },
+            {
+              "kind": "raise",
+              "line": 608
+            }
+          ],
+          "hash": "0a24b5524d5d2bdc2702ee5b097e35415e87cd980a30d6b461f09ac04b0cb4e9",
+          "importsFiles": [
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tools/dual_glb_pack.py"
+        },
+        {
+          "exports": [
             "canonical_vertices",
             "main",
             "sha256",
@@ -11650,19 +11987,21 @@
             },
             {
               "kind": "raise",
-              "line": 2641
+              "line": 2818
             }
           ],
-          "hash": "98ed7582907bc5f7702672d71f254bb1a834eeae88d9ccbf8eff54a37c0ff362",
+          "hash": "ec32a098c6bc369f4e43ab3449431b303f19fd477ec741069e9206a0b8d58a71",
           "importOrder": [
             "tools/face_landmarks_478.py",
             "tools/hand_face_rig.py",
             "tools/semantic_binding.py",
+            "tools/glb_compact.py",
             "tools/charter_preflight.py"
           ],
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/face_landmarks_478.py",
+            "tools/glb_compact.py",
             "tools/hand_face_rig.py",
             "tools/semantic_binding.py"
           ],
@@ -11826,6 +12165,34 @@
           ],
           "hash": "3c6d4fdf66f5633a65b5a83c0bc3f49c5c4381f20dbbe72233551335300587d1",
           "path": "tools/gen_record.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
+            "collect_live_buffer_views",
+            "compact_glb_bin",
+            "linear_rec709_luminance",
+            "linear_to_srgb",
+            "main",
+            "perceptual_srgb_luma_from_srgb",
+            "prune_unreachable_gltf_objects",
+            "read_glb_raw",
+            "srgb_to_linear",
+            "write_glb_raw"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 31
+            },
+            {
+              "kind": "raise",
+              "line": 463
+            }
+          ],
+          "hash": "81c5b58d7c97443a4a4a2a639742eedfeca522c9d5e9842c9baa5960719e3406",
+          "path": "tools/glb_compact.py"
         },
         {
           "exports": [
@@ -12216,44 +12583,47 @@
             {
               "in": "upgrade_hero_face_detail",
               "kind": "raise",
-              "line": 1050
+              "line": 1052
             },
             {
               "in": "upgrade_hero_face_detail",
               "kind": "raise",
-              "line": 1056
+              "line": 1058
             },
             {
               "in": "upgrade_hero_face_detail",
               "kind": "raise",
-              "line": 1060
+              "line": 1062
             },
             {
               "in": "upgrade_hero_face_detail",
               "kind": "raise",
-              "line": 1072
+              "line": 1074
             },
             {
               "in": "upgrade_hero_face_detail",
               "kind": "raise",
-              "line": 1168
+              "line": 1170
             },
             {
               "in": "_parse_rgb",
               "kind": "raise",
-              "line": 1340
+              "line": 1342
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 1363
+              "line": 1365
             },
             {
               "kind": "raise",
-              "line": 1386
+              "line": 1392
             }
           ],
-          "hash": "663068de7f5f0fa85a2974ecf5785ea543428ba8f69e52b8a15a00556f6d29ae",
+          "hash": "f279af414124eccae98e4ed4b1d79328971ea02b959d96dddfd713678b81c186",
+          "importsFiles": [
+            "tools/glb_compact.py"
+          ],
           "path": "tools/hero_face_detail.py"
         },
         {
@@ -12357,37 +12727,32 @@
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 74
+              "line": 76
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 77
+              "line": 79
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 80
+              "line": 82
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 89
+              "line": 91
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 97
+              "line": 99
             },
             {
               "in": "read_glb",
               "kind": "except",
-              "line": 100
-            },
-            {
-              "in": "read_glb",
-              "kind": "raise",
-              "line": 101
+              "line": 102
             },
             {
               "in": "read_glb",
@@ -12395,166 +12760,186 @@
               "line": 103
             },
             {
-              "in": "_accessor_layout",
+              "in": "read_glb",
               "kind": "raise",
-              "line": 131
+              "line": 105
             },
             {
               "in": "_accessor_layout",
               "kind": "raise",
-              "line": 135
+              "line": 133
             },
             {
               "in": "_accessor_layout",
               "kind": "raise",
-              "line": 140
+              "line": 137
             },
             {
               "in": "_accessor_layout",
               "kind": "raise",
-              "line": 147
+              "line": 142
+            },
+            {
+              "in": "_accessor_layout",
+              "kind": "raise",
+              "line": 149
             },
             {
               "in": "read_accessor",
               "kind": "raise",
-              "line": 159
+              "line": 161
             },
             {
               "in": "_prim_faces",
               "kind": "raise",
-              "line": 240
+              "line": 242
             },
             {
               "in": "_prim_faces",
               "kind": "raise",
-              "line": 243
+              "line": 245
             },
             {
               "in": "_collect_geometry",
               "kind": "raise",
-              "line": 264
+              "line": 266
             },
             {
               "in": "check_grid_snap",
               "kind": "raise",
-              "line": 272
+              "line": 274
             },
             {
               "in": "watertight_telemetry",
               "kind": "raise",
-              "line": 322
+              "line": 324
             },
             {
               "in": "watertight_telemetry",
               "kind": "raise",
-              "line": 327
+              "line": 329
             },
             {
               "in": "check_texel_density",
               "kind": "raise",
-              "line": 394
+              "line": 396
             },
             {
               "in": "check_texel_density",
               "kind": "raise",
-              "line": 399
+              "line": 401
             },
             {
               "in": "_build_convex_hull_mesh",
               "kind": "raise",
-              "line": 424
+              "line": 426
             },
             {
               "in": "_build_convex_hull_mesh",
               "kind": "raise",
-              "line": 439
+              "line": 441
+            },
+            {
+              "in": "_decompose_compound_collider_boxes",
+              "kind": "raise",
+              "line": 501
+            },
+            {
+              "in": "add_col_hull",
+              "kind": "raise",
+              "line": 615
+            },
+            {
+              "in": "add_col_hull",
+              "kind": "raise",
+              "line": 672
             },
             {
               "in": "check_col_nodes",
               "kind": "raise",
-              "line": 492
+              "line": 729
             },
             {
               "in": "check_col_nodes",
               "kind": "raise",
-              "line": 504
+              "line": 741
             },
             {
               "in": "copy_uv0_to_uv1",
               "kind": "raise",
-              "line": 516
+              "line": 753
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 530
+              "line": 767
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 541
+              "line": 778
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 544
+              "line": 781
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 546
+              "line": 783
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 582
+              "line": 819
             },
             {
               "in": "check_uv2_overlap",
               "kind": "raise",
-              "line": 588
+              "line": 825
             },
             {
               "in": "check_lods",
               "kind": "raise",
-              "line": 647
+              "line": 884
             },
             {
               "in": "check_lods",
               "kind": "raise",
-              "line": 649
+              "line": 886
             },
             {
               "in": "check_lods",
               "kind": "raise",
-              "line": 651
+              "line": 888
             },
             {
               "in": "check_lods",
               "kind": "raise",
-              "line": 653
+              "line": 890
             },
             {
               "in": "check_lods",
               "kind": "raise",
-              "line": 662
+              "line": 899
             },
             {
               "in": "invoke_blender_lod",
               "kind": "raise",
-              "line": 678
+              "line": 915
             },
             {
               "in": "invoke_blender_lod",
               "kind": "raise",
-              "line": 694
+              "line": 931
             },
             {
               "kind": "raise",
-              "line": 782
+              "line": 1025
             }
           ],
-          "hash": "25e123e495a0f1d839dc6b96bad5b97da572a856822c0e42c58a37f09fb5bfcb",
+          "hash": "49234ee987547276e9431fc84a62a9abf8354ba52874f594c3bc0a2f7165cb72",
           "path": "tools/kit_prepare.py"
         },
         {
@@ -13088,6 +13473,33 @@
         },
         {
           "exports": [
+            "append_accessor_array",
+            "build_arg_parser",
+            "compute_mikktspace_tangents",
+            "compute_smooth_area_weighted_normals",
+            "ensure_glb_tangents",
+            "main",
+            "read_accessor_array"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 64
+            },
+            {
+              "kind": "raise",
+              "line": 579
+            }
+          ],
+          "hash": "c6f05f3e9bef16b39d99313bcecee628aa0404fbd9eae900461d7d871ef675a0",
+          "importsFiles": [
+            "tools/glb_compact.py"
+          ],
+          "path": "tools/mikktspace_tangents.py"
+        },
+        {
+          "exports": [
             "normal_spread"
           ],
           "failurePaths": [
@@ -13100,7 +13512,11 @@
               "line": 93
             }
           ],
-          "hash": "9530d533a3260e1dc3161467978e6a0d207c97b928cb3ddfdc30f9f87620d2c0",
+          "hash": "1a75619e0f924450a7e360f6b01a28790e36a931f64828798c60f1788c0d4284",
+          "importsFiles": [
+            "tools/charter_preflight.py",
+            "tools/glb_compact.py"
+          ],
           "path": "tools/normalize_mesh.py"
         },
         {
@@ -13282,37 +13698,32 @@
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 74
+              "line": 76
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 77
+              "line": 79
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 80
+              "line": 82
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 89
+              "line": 91
             },
             {
               "in": "read_glb",
               "kind": "raise",
-              "line": 97
+              "line": 99
             },
             {
               "in": "read_glb",
               "kind": "except",
-              "line": 100
-            },
-            {
-              "in": "read_glb",
-              "kind": "raise",
-              "line": 101
+              "line": 102
             },
             {
               "in": "read_glb",
@@ -13320,29 +13731,34 @@
               "line": 103
             },
             {
-              "in": "_read_accessor",
+              "in": "read_glb",
               "kind": "raise",
-              "line": 131
+              "line": 105
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 135
+              "line": 133
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 140
+              "line": 137
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 147
+              "line": 142
             },
             {
               "in": "_read_accessor",
               "kind": "raise",
-              "line": 153
+              "line": 149
+            },
+            {
+              "in": "_read_accessor",
+              "kind": "raise",
+              "line": 155
             },
             {
               "in": "_parse_bounds_spec",
@@ -13372,84 +13788,87 @@
             {
               "in": "insert_glass_primitive",
               "kind": "raise",
-              "line": 350
+              "line": 374
             },
             {
               "in": "pack_orm_image",
               "kind": "raise",
-              "line": 412
+              "line": 447
             },
             {
               "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 466
+              "line": 501
             },
             {
               "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 469
+              "line": 504
             },
             {
               "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 472
+              "line": 507
             },
             {
               "in": "_decode_embedded_image",
               "kind": "except",
-              "line": 481
+              "line": 516
             },
             {
               "in": "_decode_embedded_image",
               "kind": "raise",
-              "line": 482
+              "line": 517
             },
             {
               "in": "sanitize_embedded_pbr",
               "kind": "raise",
-              "line": 519
+              "line": 556
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 737
+              "line": 779
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 739
+              "line": 781
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 746
+              "line": 788
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 753
+              "line": 795
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 755
+              "line": 797
             },
             {
               "in": "check_pbr_channels",
               "kind": "raise",
-              "line": 798
+              "line": 840
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 874
+              "line": 916
             },
             {
               "kind": "raise",
-              "line": 915
+              "line": 959
             }
           ],
-          "hash": "7c1cc9c65226b9f7fc38869301a2123fc6a7fe18db61a6cb0bf971ad319c1b96",
+          "hash": "c146b15406e5c9ad4487bcd9333cee28807c837e56cb4ea6a22e648d62270b58",
+          "importsFiles": [
+            "tools/glb_compact.py"
+          ],
           "path": "tools/pbr_material_pack.py"
         },
         {
@@ -13464,80 +13883,80 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 101
+              "line": 102
             },
             {
               "in": "_write_text_atomic",
               "kind": "except",
-              "line": 129
+              "line": 130
             },
             {
               "in": "_write_text_atomic",
               "kind": "except",
-              "line": 133
+              "line": 134
             },
             {
               "in": "_probe_git_head",
               "kind": "except",
-              "line": 196
+              "line": 197
             },
             {
               "in": "_check_reaudit",
               "kind": "except",
-              "line": 311
+              "line": 312
             },
             {
               "in": "validate_manifest",
               "kind": "except",
-              "line": 404
+              "line": 405
             },
             {
               "in": "validate_manifest",
               "kind": "except",
-              "line": 460
+              "line": 461
             },
             {
               "in": "validate_manifest",
               "kind": "except",
-              "line": 641
+              "line": 642
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 747
+              "line": 748
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 754
+              "line": 755
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 765
+              "line": 766
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 778
+              "line": 779
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 782
+              "line": 783
             },
             {
               "kind": "raise",
-              "line": 809
+              "line": 810
             }
           ],
-          "hash": "f914bf2557770dec87a4bfcc1717c836f490c9f72effde26b0de577a2427d25a",
+          "hash": "a7ccb3b7df7a918d99a0121e176cfb1c67b30e78586f4b239aecc3c8efa23d38",
           "path": "tools/pipeline_stack_audit.py",
           "sequences": [
             {
               "calls": [
                 {
-                  "line": 106,
+                  "line": 107,
                   "name": "open",
                   "target": null
                 }
@@ -13550,7 +13969,7 @@
             {
               "calls": [
                 {
-                  "line": 106,
+                  "line": 107,
                   "name": "open",
                   "target": null,
                   "via": "_sha256_file"
@@ -13564,7 +13983,7 @@
             {
               "calls": [
                 {
-                  "line": 106,
+                  "line": 107,
                   "name": "open",
                   "target": null,
                   "via": "_sha256_file"
@@ -13637,15 +14056,15 @@
             {
               "in": "main",
               "kind": "raise",
-              "line": 472
+              "line": 476
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 475
+              "line": 479
             }
           ],
-          "hash": "89d3722e5df4f6e4ca4e739069c7be6fce76ba59218a85673033669b65c86014",
+          "hash": "ff5f51d7a1dbf67b1d2a2841a08445056c3b3a1c90024eecfe952785c93f8f5d",
           "importsFiles": [
             "tools/_glb_pose_check.py"
           ],
@@ -14010,90 +14429,90 @@
             {
               "in": "resolve_input",
               "kind": "raise",
-              "line": 799
+              "line": 828
             },
             {
               "in": "resolve_input",
               "kind": "raise",
-              "line": 807
+              "line": 836
             },
             {
               "in": "check_anchor_input",
               "kind": "raise",
-              "line": 818
+              "line": 847
             },
             {
               "in": "check_anchor_input",
-              "kind": "raise",
-              "line": 826
-            },
-            {
-              "in": "check_model_env",
-              "kind": "raise",
-              "line": 839
-            },
-            {
-              "in": "check_model_env",
-              "kind": "raise",
-              "line": 846
-            },
-            {
-              "in": "main",
               "kind": "raise",
               "line": 855
             },
             {
-              "in": "main",
+              "in": "check_model_env",
               "kind": "raise",
-              "line": 857
+              "line": 868
+            },
+            {
+              "in": "check_model_env",
+              "kind": "raise",
+              "line": 875
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 872
+              "line": 884
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 910
+              "line": 886
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 951
+              "line": 901
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 939
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 980
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 984
+              "line": 1014
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 988
+              "line": 1018
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 990
+              "line": 1020
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 1015
+              "line": 1045
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 1019
+              "line": 1049
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 1021
+              "line": 1051
             }
           ],
-          "hash": "5b2c394c9c48c26f8b3acbd381598ce9d106b047be134e6e971a31863bf93183",
+          "hash": "f7240fa10b15c8bca4e68fe0df12e22304a3a6284fb602cefaa8237bace54879",
           "path": "tools/reconstruct_mesh.py"
         },
         {
@@ -14362,7 +14781,7 @@
               "line": 1276
             }
           ],
-          "hash": "cdfddb5cab33890d32a3fbc5d44815eb7341049f95333610e75df4115d8dd893",
+          "hash": "0e9f5a27db88494edac5e98045fd18f2246fbcfe1e627dc97d64ec743d41a1eb",
           "importsFiles": [
             "tools/facet_index.py"
           ],
@@ -15593,6 +16012,240 @@
         },
         {
           "exports": [
+            "build_arg_parser",
+            "build_parametric_kit",
+            "build_translational_36view_trajectory",
+            "compile_two_room_slice",
+            "main",
+            "parse_world_forge_project_doc",
+            "synthesize_matte_limestone_pbr_pngs",
+            "write_capture_and_colmap_sparse",
+            "write_parametric_module_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "_is_link_or_junction",
+              "kind": "except",
+              "line": 71
+            },
+            {
+              "in": "_safe_filesystem_slug",
+              "kind": "raise",
+              "line": 78
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 94
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 99
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 107
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 110
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "except",
+              "line": 114
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 115
+            },
+            {
+              "in": "_resolve_contained_path",
+              "kind": "raise",
+              "line": 119
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 126
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 128
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 135
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 140
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 145
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 157
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 162
+            },
+            {
+              "in": "parse_world_forge_project_doc",
+              "kind": "raise",
+              "line": 166
+            },
+            {
+              "in": "synthesize_matte_limestone_pbr_pngs",
+              "kind": "raise",
+              "line": 224
+            },
+            {
+              "in": "add_subdivided_quad",
+              "kind": "raise",
+              "line": 305
+            },
+            {
+              "in": "_build_portal_wall_module",
+              "kind": "raise",
+              "line": 414
+            },
+            {
+              "in": "build_parametric_kit",
+              "kind": "raise",
+              "line": 589
+            },
+            {
+              "in": "build_parametric_kit",
+              "kind": "raise",
+              "line": 595
+            },
+            {
+              "in": "_rub_look_at_c2w",
+              "kind": "raise",
+              "line": 685
+            },
+            {
+              "in": "_make_single_room_spec",
+              "kind": "raise",
+              "line": 941
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1078
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1084
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1097
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1103
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1109
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1112
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1114
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1119
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1122
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1124
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1126
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1131
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1159
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1166
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1183
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1245
+            },
+            {
+              "in": "compile_two_room_slice",
+              "kind": "raise",
+              "line": 1254
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 1382
+            },
+            {
+              "kind": "raise",
+              "line": 1386
+            }
+          ],
+          "hash": "26bfa735bd6569bb8e3d1afa68005d2354134563c068521114a3c08616bcfc0f",
+          "importsFiles": [
+            "tools/kit_prepare.py"
+          ],
+          "path": "tools/room_compiler.py"
+        },
+        {
+          "exports": [
             "assign_owners",
             "composite_dependent",
             "composite_independent",
@@ -15991,7 +16644,7 @@
               "line": 1569
             }
           ],
-          "hash": "d6091551f6487bab2c1fcd8fcbef7f5820d1ffb73824bf2e65fc529bf21dfc75",
+          "hash": "7408277c93b02db2c7a891d57ce48bafc73738890deeb760a4f3ebecaca9cbde",
           "path": "tools/ship_rig.py"
         },
         {
@@ -16030,7 +16683,7 @@
             "loop_uvs",
             "shell_count"
           ],
-          "hash": "047fbb08e3dcbefc24ef3a561a289fd77889f63fad8cb6e337e38b1d3f2cc60f",
+          "hash": "486bad13ba5e9374f4dafe90d311b495b437037602d289878d1f76c7ca168489",
           "importsFiles": [
             "tools/subject_profile.py"
           ],
@@ -16952,6 +17605,167 @@
         {
           "exports": [
             "build_arg_parser",
+            "check_single_room_coregistration",
+            "check_two_room_coregistration",
+            "main",
+            "parse_cw_room_collision_glb"
+          ],
+          "failurePaths": [
+            {
+              "in": "parse_cw_room_collision_glb",
+              "kind": "raise",
+              "line": 149
+            },
+            {
+              "in": "parse_cw_room_collision_glb",
+              "kind": "raise",
+              "line": 154
+            },
+            {
+              "in": "parse_cw_room_collision_glb",
+              "kind": "raise",
+              "line": 160
+            },
+            {
+              "in": "parse_cw_room_collision_glb",
+              "kind": "raise",
+              "line": 162
+            },
+            {
+              "in": "_collect_facet_world_wall_col_points",
+              "kind": "raise",
+              "line": 185
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 202
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 210
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 219
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 239
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 244
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 264
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 270
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 276
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 286
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 291
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 297
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 311
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 317
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 325
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 334
+            },
+            {
+              "in": "check_single_room_coregistration",
+              "kind": "raise",
+              "line": 344
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 404
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 411
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 415
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 419
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 424
+            },
+            {
+              "in": "check_two_room_coregistration",
+              "kind": "raise",
+              "line": 428
+            },
+            {
+              "in": "main",
+              "kind": "raise",
+              "line": 463
+            },
+            {
+              "kind": "raise",
+              "line": 500
+            }
+          ],
+          "hash": "602f090faa35e1fae702e9224a52d6997fd9888c328dd42731a8181ec4e9bc5a",
+          "importsFiles": [
+            "tools/assemble_room.py",
+            "tools/kit_prepare.py"
+          ],
+          "path": "tools/verify_dual_collision.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
             "compute_world_matrices",
             "locate_chest_joint",
             "main",
@@ -17192,11 +18006,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 172,
+          "reads": 184,
           "where": [
             "caller"
           ],
-          "writes": 509
+          "writes": 530
         },
         {
           "reads": 2,
@@ -17292,13 +18106,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 194,
-      "outsideWrites": 514,
+      "outsideReads": 206,
+      "outsideWrites": 535,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 78,
+      "testedBy": 80,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -17467,12 +18281,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 133
+          "files": 135
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 216
+          "files": 223
         }
       ],
       "readers": [
@@ -17562,7 +18376,7 @@
         },
         {
           "config": "pytest.ini",
-          "files": 133,
+          "files": 135,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -18534,8 +19348,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "5090f9f0b9fb03825368cae8f370a5ee1c96ef17",
-    "tracked": 999
+    "commit": "d5e21dc9afaecb3e463a3fd8e9e36eb95d865a8c",
+    "tracked": 1009
   },
   "landings": [
     {
@@ -27562,7 +28376,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "0.12.4"
+      "version": "0.13.0"
     },
     {
       "name": "site",
@@ -27647,11 +28461,11 @@
       "name": "@mcptoolshop/facet",
       "purl": "pkg:npm/%40mcptoolshop/facet",
       "repository": "https://github.com/mcp-tool-shop-org/facet",
-      "version": "0.12.4"
+      "version": "0.13.0"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 164,
+  "testFiles": 166,
   "unassigned": []
 }

@@ -546,7 +546,12 @@ out_glb = os.path.join(args.outdir, "prep_uv.glb")
 bpy.ops.object.select_all(action="DESELECT")
 obj.select_set(True)
 bpy.context.view_layer.objects.active = obj
-bpy.ops.export_scene.gltf(filepath=out_glb, use_selection=True, export_format="GLB")
+_prep_kw = {"filepath": out_glb, "use_selection": True, "export_format": "GLB"}
+if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and len(obj.data.uv_layers) > 0 and all(
+    len(p.vertices) <= 4 for p in obj.data.polygons
+):
+    _prep_kw["export_tangents"] = True
+bpy.ops.export_scene.gltf(**_prep_kw)
 # floor sized to catch an EMPTY export, not a small mesh (char2 is 4.9k faces and
 # its legitimate GLB is ~300KB; the warrior's is 30MB — mesh-relative is meaningless
 # here, the bake-variance asserts above are the real defect gates)

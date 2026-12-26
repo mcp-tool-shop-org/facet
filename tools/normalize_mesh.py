@@ -93,6 +93,53 @@ if args.verify and after_spread < before_spread * 0.9:
     raise SystemExit(f"ABORT: vertex normals degraded {before_spread:.4f} -> {after_spread:.4f}. "
                      "The mesh would render faceted. Nothing written.")
 
+import sys as _sys
+_tools_dir = str(Path(__file__).resolve().parent)
+if _tools_dir not in _sys.path:
+    _sys.path.insert(0, _tools_dir)
+import charter_preflight as _cp
+import glb_compact as _gc
+
+_in_doc, _in_bin = _gc.read_glb_raw(args.glb)
+_src_tangents = None
+_in_meshes = _in_doc.get("meshes") or []
+if len(_in_meshes) == 1 and len(_in_meshes[0].get("primitives") or []) == 1:
+    _in_attrs = _in_meshes[0]["primitives"][0].get("attributes") or {}
+    if "TANGENT" in _in_attrs:
+        _t0 = _cp.read_accessor(_in_doc, bytes(_in_bin), int(_in_attrs["TANGENT"])).astype(np.float64)
+        if len(_t0) == len(mesh.vertices):
+            if not np.allclose(R, np.eye(4)):
+                _t_xyz = _t0[:, :3] @ R[:3, :3].T
+                _t_xyz /= np.linalg.norm(_t_xyz, axis=1, keepdims=True).clip(1e-8)
+                _det_sign = -1.0 if float(np.linalg.det(R[:3, :3])) < 0.0 else 1.0
+                _t_w = (_t0[:, 3:4] * _det_sign)
+                _src_tangents = np.concatenate([_t_xyz, _t_w], axis=1).astype(np.float32)
+            else:
+                _src_tangents = _t0.astype(np.float32)
+
 Path(args.out).parent.mkdir(parents=True, exist_ok=True)
 mesh.export(args.out)
+
+if _src_tangents is not None:
+    _out_doc, _out_bin = _gc.read_glb_raw(args.out)
+    _out_prims = (_out_doc.get("meshes") or [{}])[0].get("primitives") or []
+    if len(_out_prims) == 1:
+        _out_pos_acc = _out_doc["accessors"][int(_out_prims[0]["attributes"]["POSITION"])]
+        if int(_out_pos_acc["count"]) == len(_src_tangents):
+            _pad = (4 - (len(_out_bin) % 4)) % 4
+            if _pad:
+                _out_bin.extend(b"\x00" * _pad)
+            _t_bytes = np.ascontiguousarray(_src_tangents, dtype="<f4").tobytes()
+            _bv_idx = len(_out_doc.setdefault("bufferViews", []))
+            _out_doc["bufferViews"].append(
+                {"buffer": 0, "byteOffset": len(_out_bin), "byteLength": len(_t_bytes), "target": 34962}
+            )
+            _out_bin.extend(_t_bytes)
+            _acc_idx = len(_out_doc.setdefault("accessors", []))
+            _out_doc["accessors"].append(
+                {"bufferView": _bv_idx, "byteOffset": 0, "componentType": 5126, "count": len(_src_tangents), "type": "VEC4"}
+            )
+            _out_prims[0]["attributes"]["TANGENT"] = _acc_idx
+            _gc.write_glb_raw(args.out, _out_doc, _out_bin)
+
 print(f"[out ] {args.out} ({Path(args.out).stat().st_size/1e6:.1f} MB)")

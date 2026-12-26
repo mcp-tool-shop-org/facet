@@ -378,11 +378,19 @@ def _run_blender_room_capture(args):
     if args.blender_out_glb:
         out_g = Path(args.blender_out_glb).resolve()
         out_g.parent.mkdir(parents=True, exist_ok=True)
-        bpy.ops.export_scene.gltf(
-            filepath=str(out_g),
-            export_format="GLB",
-            export_animations=False,
-        )
+        _room_kw = {
+            "filepath": str(out_g),
+            "export_format": "GLB",
+            "export_animations": False,
+        }
+        _scene_meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+        if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and any(
+            len(o.data.uv_layers) > 0 for o in _scene_meshes
+        ) and all(
+            all(len(p.vertices) <= 4 for p in o.data.polygons) for o in _scene_meshes if len(o.data.uv_layers) > 0
+        ):
+            _room_kw["export_tangents"] = True
+        bpy.ops.export_scene.gltf(**_room_kw)
 
     if args.render_dir:
         rdir = Path(args.render_dir).resolve()
