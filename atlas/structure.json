@@ -2243,7 +2243,7 @@
           "path": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md"
         },
         {
-          "hash": "aee7aed46d6d9f1440e2efafdd3c9cdda9cfe63f5b40204d6856bf1f533b2c72",
+          "hash": "7e1f7af0cc182ee3f0f0bf78e1dd9500f32467d7f6cc128e3a02117237e21495",
           "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md"
         },
         {
@@ -2422,11 +2422,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "8b70f2528e176c504264c480bb836b455500a78b2a068b84768a60b6e331c417",
+          "hash": "b542e48f533ae202c821f7dced201c955261eed5abfe7c362a4640bfabb2985d",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "fffd72349ac220480335432cc27958b2ae21fd4044af6b1feb9eb53d65b21f5b",
+          "hash": "ed795693714659c63b97d370d5982cfb093d7d7d80918fe64b74762b25f4e1b8",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -12824,14 +12824,14 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 121
+              "line": 129
             },
             {
               "kind": "raise",
-              "line": 1013
+              "line": 1024
             }
           ],
-          "hash": "329ef47a329d59c3f9e2a98a59fd632aa4f88cfeb6b44a398688460ce9b04f5a",
+          "hash": "e47dfdd4cf7a93eddf888dab378362499c7bb5b015c27536ade70c5c4281478a",
           "importOrder": [
             "tools/glb_compact.py",
             "tools/charter_preflight.py"
@@ -16555,19 +16555,19 @@
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 116
+              "line": 119
             },
             {
               "in": "_decode_embedded_rgba",
               "kind": "except",
-              "line": 173
+              "line": 176
             },
             {
               "kind": "raise",
-              "line": 1217
+              "line": 1225
             }
           ],
-          "hash": "2cd3001febba11ec6c26b76304a9085b08d3618af1440ac7227403318c5d7c02",
+          "hash": "1e35200d0e411f7e9f0a7bbcf9c4f08efde3f6ab7e32fbeffccc7a1d2df3a5b3",
           "importsFiles": [
             "tools/charter_preflight.py",
             "tools/glb_compact.py",
@@ -20206,7 +20206,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "1f8a922f2eae8f027a6273ab23dffc270da93aa4",
+    "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011",
     "tracked": 1017
   },
   "landings": [
@@ -26610,6 +26610,28 @@
         }
       ],
       "target": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md",
       "writers": []
     },
     {

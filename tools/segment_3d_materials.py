@@ -78,21 +78,24 @@ MATERIAL_DOMAINS_13: tuple[str, ...] = (
 DOMAIN_TO_ID: dict[str, int] = {name: idx for idx, name in enumerate(MATERIAL_DOMAINS_13)}
 PHYSICAL_DOMAINS_12: tuple[str, ...] = MATERIAL_DOMAINS_13[:12]
 
-# Distinct high-contrast sRGB palette for diagnostic UV / render domain visualizations
+# Colorblind-aware qualitative false-color sRGB palette (Okabe-Ito + Paul Tol vibrant/muted set).
+# Deliberately non-naturalistic (e.g. cobalt-blue skin, amber hair, wine-purple wool, teal cloth,
+# vermilion-orange leather, indigo-navy metal) so unlit domain ID overlays can never be mistaken
+# for a washed-out PBR render.
 DOMAIN_PALETTE_U8: dict[str, tuple[int, int, int]] = {
-    "skin": (235, 172, 138),
-    "eye_cornea": (125, 238, 255),
-    "eye_iris_sclera": (64, 156, 255),
-    "mucosa": (224, 92, 126),
-    "enamel": (248, 246, 224),
-    "hair_fur": (98, 66, 44),
-    "cloth_matte": (118, 168, 112),
-    "velvet_wool": (182, 54, 72),
-    "silk_anisotropic": (152, 102, 214),
-    "leather": (158, 104, 52),
-    "metal": (196, 206, 220),
-    "chitin_iridescent": (38, 174, 146),
-    "unknown": (96, 96, 96),
+    "skin": (0, 114, 178),
+    "eye_cornea": (86, 180, 233),
+    "eye_iris_sclera": (240, 228, 66),
+    "mucosa": (204, 121, 167),
+    "enamel": (255, 255, 255),
+    "hair_fur": (230, 159, 0),
+    "cloth_matte": (0, 158, 115),
+    "velvet_wool": (136, 34, 85),
+    "silk_anisotropic": (170, 68, 255),
+    "leather": (213, 94, 0),
+    "metal": (51, 34, 136),
+    "chitin_iridescent": (68, 170, 153),
+    "unknown": (110, 110, 110),
 }
 
 SIGLIP2_PROMPTS_12: dict[str, str] = {
@@ -530,9 +533,9 @@ def _compute_deterministic_12class_log_odds(
         tok in mn for tok in ("metal", "steel", "iron", "armor", "knight", "pauldron", "bracer", "buckle", "blade", "gold", "bronze", "brass", "copper")
     )
 
-    # Physical O-Voxel pseudo-metal de-biasing: suppress metallic when roughness > 0.74 and Y_lin < 0.10 without explicit metal tokens
+    # Physical O-Voxel pseudo-metal de-biasing: suppress metallic only when global atlas is O-Voxel-saturated (>=45% high-M & med R >= 0.68)
     y_lin = 0.2126 * rgb_lin[:, 0] + 0.7152 * rgb_lin[:, 1] + 0.0722 * rgb_lin[:, 2]
-    if has_metal_tok:
+    if has_metal_tok or (n > 0 and (float(np.mean(metal >= 0.45)) < 0.45 or float(np.median(rough)) < 0.68)):
         eff_metal = metal
     else:
         pseudo = np.clip((rough - 0.74) / 0.12, 0.0, 1.0) * np.clip((0.10 - y_lin) / 0.05, 0.0, 1.0)
@@ -574,11 +577,13 @@ def _compute_deterministic_12class_log_odds(
         scores[:, DOMAIN_TO_ID["cloth_matte"]] += 0.55 * diel_gate
         scores[:, DOMAIN_TO_ID["velvet_wool"]] += 0.55 * diel_gate
 
-    # 7: velvet_wool (rich saturated coat/cloak fabric: absolute chroma >= 12 OR dark rich C*/L* >= 0.65, high roughness > 0.42)
+    # 7: velvet_wool (dyed crimson/burgundy/plum/royal coat fabric: exclude warm tan/brown leather hue 31..66 deg)
     sat_lab = chroma / np.maximum(l_s, 10.0)
-    velvet_signal = np.maximum(
-        np.clip((chroma - 11.0) / 22.0, 0.0, 1.25),
-        np.clip((sat_lab - 0.55) / 0.55, 0.0, 1.20) * (l_s >= 4.5),
+    brown_hide_hue = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 46.0), 360.0 - np.abs(hue_deg - 46.0)) / 13.0) ** 2))
+    non_brown_dye = 1.0 - 0.75 * brown_hide_hue * (chroma < 26.0)
+    velvet_signal = non_brown_dye * np.maximum(
+        np.clip((chroma - 13.0) / 22.0, 0.0, 1.25),
+        np.clip((sat_lab - 0.62) / 0.55, 0.0, 1.20) * (l_s >= 4.5),
     )
     scores[:, DOMAIN_TO_ID["velvet_wool"]] = (
         -1.45
@@ -591,14 +596,17 @@ def _compute_deterministic_12class_log_odds(
     scores[:, DOMAIN_TO_ID["silk_anisotropic"]] = (
         -1.8 + 2.9 * diel_gate * np.clip((0.50 - rough) / 0.30, 0.0, 1.2) * (l_s >= 8.0)
     )
-    if any(tok in mn for tok in ("silk", "satin", "lining", "ribbon", "sash")):
-        scores[:, DOMAIN_TO_ID["silk_anisotropic"]] += 3.0 * diel_gate
+    if any(tok in mn for tok in ("silk", "satin", "lining", "collarlining", "ribbon", "sash")):
+        scores[:, DOMAIN_TO_ID["silk_anisotropic"]] += 3.6 * diel_gate
 
-    # 9: leather (warm brown/tan/charcoal hide, mid roughness 0.36..0.76, lower-body boots/belts/straps)
-    hue_lth = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 45.0), 360.0 - np.abs(hue_deg - 45.0)) / 28.0) ** 2))
-    r_lth = np.exp(-0.5 * (((rough - 0.54) / 0.20) ** 2))
+    # 9: leather (warm brown/tan/saddle/boot hide, hue 30..68 deg, oiled-to-worn roughness 0.28..0.93, boots/holsters/belts/bracers)
+    hue_lth = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 45.0), 360.0 - np.abs(hue_deg - 45.0)) / 15.0) ** 2))
+    r_lth = np.clip((rough - 0.24) / 0.16, 0.0, 1.0) * np.clip((0.96 - rough) / 0.12, 0.35, 1.0)
+    c_lth = np.clip((chroma - 6.0) / 8.0, 0.0, 1.0) * np.clip((30.0 - chroma) / 10.0, 0.25, 1.0)
     scores[:, DOMAIN_TO_ID["leather"]] = (
-        -1.5 + 2.6 * diel_gate * hue_lth * r_lth * (l_s < 52.0) * (chroma >= 5.0) + 0.65 * diel_gate * (height_norm < 0.28) * (l_s >= 3.5)
+        -1.55
+        + 3.15 * diel_gate * hue_lth * r_lth * c_lth * (l_s >= 4.0) * (l_s < 52.0)
+        + 0.95 * diel_gate * (height_norm < 0.22) * (chroma >= 6.5) * (l_s >= 4.0) * (l_s < 42.0)
     )
     if any(tok in mn for tok in ("leather", "boot", "belt", "strap", "pouch", "scabbard", "glove", "holster")):
         scores[:, DOMAIN_TO_ID["leather"]] += 3.2 * diel_gate
@@ -612,7 +620,7 @@ def _compute_deterministic_12class_log_odds(
     for anat_cls, toks in (
         ("eye_cornea", ("cornea", "eye_glass", "lens")),
         ("eye_iris_sclera", ("sclera", "iris", "eyeball", "eye_l", "eye_r")),
-        ("mucosa", ("mucosa", "oral", "mouth_cavity", "tongue", "gum")),
+        ("mucosa", ("mucosa", "oral", "mouth_cavity", "mouthcavity", "tongue", "gum")),
         ("enamel", ("teeth", "dental", "enamel", "fang")),
     ):
         scores[:, DOMAIN_TO_ID[anat_cls]] = -4.5
@@ -668,7 +676,7 @@ def _apply_anatomical_prebinding(
         return locked, locked_id, add_lo
 
     # 4. Oral cavity / mucosa
-    if any(tok in mn for tok in ("oral", "mouth_cavity", "mucosa", "tongue", "gum")):
+    if any(tok in mn for tok in ("oral", "mouth_cavity", "mouthcavity", "mucosa", "tongue", "gum")):
         locked[:] = True
         locked_id[:] = DOMAIN_TO_ID["mucosa"]
         return locked, locked_id, add_lo
