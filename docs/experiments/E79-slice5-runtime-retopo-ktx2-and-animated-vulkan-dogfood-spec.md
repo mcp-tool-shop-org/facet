@@ -335,14 +335,18 @@ During initial execution against commit `1ab0aae`, `P1.1` and `warden_hero` high
 
 1. **High-poly `anisotropyTexture` UV gutter de-contamination & `B == 0` neutral clamp (`tools/runtime_lod_pack.py`):**
    Active `B > 0` `(R, G)` tangent directions in `src_an` dilate `8 px` into `B == 0` neighbors prior
-   to bilinear sampling; when `>= 85%` of valid surface ray hits land on active `B > 0` texels
-   (homogeneous hair/fur/setae primitive), `src_an` channel `B` also dilates across empty high-poly
-   UV gutters; on multi-domain outfits, inactive `B <= 1.5 / 255.0` texels clamp cleanly to neutral
-   `+T` `(255, 128, 0)`.
+   to bilinear sampling; on dedicated solid-hair materials (`M_HeroHair`, whose inner Dual-Contouring
+   skull wall and high-poly UV gutters carried `B == 0` across `41.5%` of vertex UVs, causing a
+   `26.44 dB` `512x512` `B`-oscillation halt on `dd8cdfc`), `src_an` channel `B` normalizes to its
+   active exterior-strand median plateau and bakes/caps `anisotropyTexture` at `1024x1024`; when
+   `>= 85%` of valid surface ray hits land on active `B > 0` texels, `src_an` channel `B` dilates
+   across empty high-poly UV gutters; on multi-domain outfits, inactive `B <= 1.5 / 255.0` texels
+   clamp cleanly to neutral `+T` `(255, 128, 0)`.
 2. **Deterministic UASTC RDO step-down (`tools/dual_glb_pack.py`):**
    If a dense multi-chart directional or microsurface atlas scores `< 32.5 dB` under default RDO
-   smoothing, `encode_png_to_ktx2_uastc` re-encodes that image once with un-smoothed
-   `--uastc-quality 3 --zstd 18` (`uastc_rdo_stepdown = true`).
+   smoothing, `encode_png_to_ktx2_uastc` re-encodes that image without RDO at `--uastc-quality 3`
+   (and `--uastc-quality 4` exhaustive search if still `< 32.5 dB`) under `--zstd 18`
+   (`uastc_rdo_stepdown = true`).
 3. **Open-strand hair decimation & `20+`-image multi-material runtime tiering (`tools/runtime_lod_pack.py`):**
    Multi-primitive hair submeshes cap share at `22%` of `target_total_decimated_tris` with
    `boundary_weight = 0.25`. On dense multi-material assets (`len(images) >= 20`), focal `M_Face`
