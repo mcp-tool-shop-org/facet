@@ -447,9 +447,13 @@ def process_glb(
             entry_report.update(ao_info)
         mat_reports.append(entry_report)
 
+    compaction_stats: dict[str, int] | None = None
     if not dry_run:
         if out_path is None:
             raise SystemExit("ANDON: --out is required when --dry-run is not set")
+        import glb_compact as _gc
+
+        js_doc, bin_buf, compaction_stats = _gc.compact_glb_bin(js_doc, bin_buf)
         write_glb(out_path, js_doc, bytes(bin_buf))
 
     return {
@@ -469,6 +473,7 @@ def process_glb(
         "unique_images_delit": len(processed_images),
         "original_bin_bytes": len(orig_bin),
         "output_bin_bytes": len(bin_buf),
+        "bin_compaction": compaction_stats,
         "materials": mat_reports,
     }
 

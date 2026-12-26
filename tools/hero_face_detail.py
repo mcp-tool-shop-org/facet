@@ -301,7 +301,9 @@ def _sobel_normal(height_f32, strength=1.8):
         - (hp[:-2, :-2] + 2.0 * hp[:-2, 1:-1] + hp[:-2, 2:])
     ) / 8.0
     nx = -gx * float(strength)
-    ny = -gy * float(strength)
+    # glTF 2.0 normalTexture mandates OpenGL +Y (green up). On top-origin PNG arrays,
+    # gy = bottom - top > 0 on the upper slope of a raised bump, so ny = +gy yields G > 128.
+    ny = +gy * float(strength)
     nz = np.ones_like(height_f32, dtype=np.float32)
     nl = np.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8
     rgb = np.stack([nx / nl, ny / nl, nz / nl], axis=-1)
@@ -671,12 +673,10 @@ def _enhance_beard_strands_and_face_height(face_alb_f32, face_orm_f32, valid_px)
     face_orm_f32[:, :, 0] = np.clip(face_orm_f32[:, :, 0] - 28.0 * np.maximum(0.0, -strands) * hw, 58.0, 252.0)
     face_orm_f32[:, :, 1] = np.clip(face_orm_f32[:, :, 1] + 22.0 * hw, 32.0, 238.0)
 
+    import glb_compact as _gc
+
     pores = 0.6 * _value_noise_2d(res, res, 240, 240, seed=5105) + 0.4 * _value_noise_2d(res, res, 440, 440, seed=5106)
-    base_luma = (
-        0.2126 * face_alb_f32[:, :, 0]
-        + 0.7152 * face_alb_f32[:, :, 1]
-        + 0.0722 * face_alb_f32[:, :, 2]
-    ) / 255.0
+    base_luma = _gc.linear_rec709_luminance(np.clip(face_alb_f32, 0.0, 255.0) / 255.0).astype(np.float32)
     height_map = base_luma + 0.095 * strands * hw + 0.018 * pores * (1.0 - hw)
     return _sobel_normal(height_map, strength=2.6)
 
@@ -917,8 +917,10 @@ def _upgrade_body_vneck_and_hardware(
         im_a = int(textures[int(src_pbr["baseColorTexture"]["index"])]["source"])
         images[im_a]["bufferView"] = bv_a
         images[im_a]["mimeType"] = "image/png"
-        # Synthesize sharper leather-pore + hardware relief normal map on body material
-        luma_b = (0.2126 * alb[:, :, 0] + 0.7152 * alb[:, :, 1] + 0.0722 * alb[:, :, 2]) / 255.0
+        import glb_compact as _gc
+
+        # Synthesize sharper leather-pore + hardware relief normal map on body material from linear luminance
+        luma_b = _gc.linear_rec709_luminance(np.clip(alb, 0.0, 255.0) / 255.0).astype(np.float32)
         tile_g = _value_noise_2d(256, 256, 64, 64, 5301)
         reps_y = (bh + 255) // 256
         reps_x = (bw + 255) // 256
@@ -1373,6 +1375,10 @@ def main(argv=None):
         eye_x_frac=args.eye_x_frac,
         eye_scale=args.eye_scale,
     )
+    import glb_compact as _gc
+
+    doc, bin_bytes, gc_stats = _gc.compact_glb_bin(doc, bin_bytes)
+    receipt["bin_compaction"] = gc_stats
     write_glb(args.out, doc, bin_bytes)
     if args.json_out:
         jp = Path(args.json_out)

@@ -941,6 +941,8 @@ def _check_portal_aperture(
     player_capsule_radius_m=0.22,
     walkgrid_cell_m=0.10,
     require_walkgrid_parity=False,
+    require_tangents=False,
+    forbid_orphaned_bufferviews=False,
 ):
     """Positive portal-aperture collider pass-through and WalkGrid cell-parity gate."""
     nodes = doc.get("nodes") or []
@@ -1848,17 +1850,19 @@ def _material_matches_profile(mat, profile):
         tr = exts.get(EXT_TRANSMISSION)
         if not isinstance(tr, dict):
             return False
+        has_ior = "KHR_materials_ior" in exts
         t_factor = float(tr.get("transmissionFactor", 0.0))
         r_factor = float(pbr.get("roughnessFactor", 1.0))
         m_factor = float(pbr.get("metallicFactor", 1.0))
         bc = pbr.get("baseColorFactor") or [1.0, 1.0, 1.0, 1.0]
         alpha_val = float(bc[3]) if len(bc) >= 4 else 1.0
+        blend_ok = alpha_mode == "BLEND" and (0.12 <= alpha_val <= 0.38)
+        refractive_opaque_ok = alpha_mode == "OPAQUE" and has_ior
         return (
             t_factor >= 0.70
             and r_factor <= 0.25
             and m_factor <= 0.10
-            and alpha_mode == "BLEND"
-            and 0.12 <= alpha_val <= 0.38
+            and (blend_ok or refractive_opaque_ok)
         )
     return False
 
@@ -1943,6 +1947,9 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
     all_rough = []
     all_ao = []
     all_luma = []
+    all_luma_lin = []
+
+    import glb_compact as _gc
 
     for m_idx, mesh in enumerate(meshes):
         if m_idx in col_meshes:
@@ -1992,7 +1999,8 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
                 bc_s = bc_img[by, bx, :3] * np.asarray(bcf[:3], dtype=np.float64)[np.newaxis, :]
             else:
                 bc_s = np.tile(np.asarray(bcf[:3], dtype=np.float64), (len(areas_v), 1))
-            luma_s = 0.2126 * bc_s[:, 0] + 0.7152 * bc_s[:, 1] + 0.0722 * bc_s[:, 2]
+            luma_lin_s = _gc.linear_rec709_luminance(bc_s)
+            luma_s = _gc.linear_to_srgb(luma_lin_s)
 
             if "metallicRoughnessTexture" in pbr:
                 mr_img = get_tex(pbr["metallicRoughnessTexture"], "metallicRoughness")
@@ -2023,6 +2031,7 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
             all_rough.append(rough_s)
             all_ao.append(ao_s)
             all_luma.append(luma_s)
+            all_luma_lin.append(luma_lin_s)
 
     if not all_areas:
         raise SystemExit("ANDON: --surface-class found zero opaque/cutout surface triangles")
@@ -2032,6 +2041,7 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
     r_eff = np.concatenate(all_rough)
     ao_eff = np.concatenate(all_ao)
     luma = np.concatenate(all_luma)
+    luma_lin = np.concatenate(all_luma_lin)
 
     ao_p10 = _weighted_quantile(ao_eff, w, 0.10)
     ao_med = _weighted_quantile(ao_eff, w, 0.50)
@@ -2040,6 +2050,8 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
     r_med = _weighted_quantile(r_eff, w, 0.50)
     l_med = _weighted_quantile(luma, w, 0.50)
     l_p90 = _weighted_quantile(luma, w, 0.90)
+    l_lin_med = _weighted_quantile(luma_lin, w, 0.50)
+    l_lin_p90 = _weighted_quantile(luma_lin, w, 0.90)
 
     if ao_p10 < 0.20 or ao_med < 0.45:
         raise SystemExit(
@@ -2102,7 +2114,166 @@ def _check_area_weighted_surface_pbr(doc, bin_bytes, surface_class):
         "roughness_median": round(r_med, 6),
         "albedo_luma_median": round(l_med, 6),
         "albedo_luma_p90": round(l_p90, 6),
+        "albedo_linear_luma_median": round(l_lin_med, 6),
+        "albedo_linear_luma_p90": round(l_lin_p90, 6),
     }
+
+
+def _check_slice1_2027_structural_gates(
+    doc,
+    bin_bytes,
+    *,
+    require_tangents=False,
+    forbid_orphaned_bufferviews=False,
+):
+    """Enforce Slice 1 2027 Structural ANDONs: S2 (TANGENT VEC4), S3 (closed KHR_materials_volume), S4 (KTX2/BV GC)."""
+    import glb_compact as _gc
+    from scipy.spatial import cKDTree as _GateKDTree
+
+    mats = doc.get("materials") or []
+    meshes = doc.get("meshes") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+    report = {}
+
+    # Gate S3: Always enforce closed-manifold guard on KHR_materials_volume (thicknessFactor > 0)
+    vol_open_violations = []
+    for m_idx, mesh in enumerate(meshes):
+        if m_idx in col_meshes:
+            continue
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
+            mat_i = prim.get("material")
+            if mat_i is None or int(mat_i) < 0 or int(mat_i) >= len(mats):
+                continue
+            mat = mats[int(mat_i)]
+            vol_ext = (mat.get("extensions") or {}).get("KHR_materials_volume")
+            if not isinstance(vol_ext, dict):
+                continue
+            tf = float(vol_ext.get("thicknessFactor", 0.0))
+            if tf <= 0.0:
+                continue
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                continue
+            pos = read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            faces = _prim_faces(doc, bin_bytes, prim, len(pos))
+            if len(faces) == 0:
+                continue
+            tree = _GateKDTree(pos)
+            wmap = np.arange(len(pos), dtype=np.int64)
+            for ia, ib in sorted(tree.query_pairs(r=1e-5)):
+                ra, rb = int(wmap[ia]), int(wmap[ib])
+                if ra != rb:
+                    lo_r, hi_r = min(ra, rb), max(ra, rb)
+                    wmap[wmap == hi_r] = lo_r
+            ecnt = {}
+            for a, b, c in faces:
+                wa, wb, wc = int(wmap[a]), int(wmap[b]), int(wmap[c])
+                if len({wa, wb, wc}) < 3:
+                    continue
+                for ue, ve in ((wa, wb), (wb, wc), (wc, wa)):
+                    ek = (min(ue, ve), max(ue, ve))
+                    ecnt[ek] = ecnt.get(ek, 0) + 1
+            open_e = sum(1 for cnt in ecnt.values() if cnt == 1)
+            if open_e > 0:
+                vol_open_violations.append(
+                    f"mesh {m_idx} prim {p_idx} (mat={mat.get('name', mat_i)!r}, open_edges={open_e})"
+                )
+    if vol_open_violations:
+        raise SystemExit(
+            "ANDON: Gate S3 refused KHR_materials_volume (thicknessFactor > 0) on non-watertight open "
+            f"surface primitive(s): {', '.join(vol_open_violations[:4])}; use KHR_materials_diffuse_transmission "
+            "or close the manifold volume"
+        )
+
+    # Gate S4 (KTX2 contract): When KHR_texture_basisu is used without fallback texture.source,
+    # KHR_texture_basisu must appear in BOTH extensionsUsed and extensionsRequired.
+    textures = doc.get("textures") or []
+    basisu_only_tex = [
+        ti
+        for ti, tx in enumerate(textures)
+        if "KHR_texture_basisu" in (tx.get("extensions") or {}) and "source" not in tx
+    ]
+    if basisu_only_tex:
+        exts_used = set(doc.get("extensionsUsed") or [])
+        exts_req = set(doc.get("extensionsRequired") or [])
+        if "KHR_texture_basisu" not in exts_used or "KHR_texture_basisu" not in exts_req:
+            raise SystemExit(
+                "ANDON: Gate S4 refused KTX2-only texture(s) without KHR_texture_basisu declared in both "
+                f"extensionsUsed and extensionsRequired (textures={basisu_only_tex[:5]})"
+            )
+        report["ktx2_basisu_textures"] = len(basisu_only_tex)
+
+    if forbid_orphaned_bufferviews:
+        total_bvs = len(doc.get("bufferViews") or [])
+        live_bvs = len(_gc.collect_live_buffer_views(doc))
+        orphaned = total_bvs - live_bvs
+        if orphaned > 0:
+            raise SystemExit(
+                f"ANDON: Gate S4 refused GLB carrying {orphaned} orphaned bufferView(s) "
+                f"({live_bvs} live / {total_bvs} total); run tools/glb_compact.py"
+            )
+        report["orphaned_buffer_views"] = 0
+
+    if require_tangents:
+        checked_prims = 0
+        for m_idx, mesh in enumerate(meshes):
+            if m_idx in col_meshes:
+                continue
+            for p_idx, prim in enumerate(mesh.get("primitives") or []):
+                attrs = prim.get("attributes") or {}
+                if "POSITION" not in attrs:
+                    continue
+                mat_i = prim.get("material")
+                mat = mats[int(mat_i)] if (mat_i is not None and 0 <= int(mat_i) < len(mats)) else {}
+                needs_t = (
+                    "normalTexture" in mat
+                    or "KHR_materials_anisotropy" in (mat.get("extensions") or {})
+                    or "TEXCOORD_0" in attrs
+                )
+                if not needs_t:
+                    continue
+                if "TANGENT" not in attrs or "NORMAL" not in attrs:
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} missing TANGENT or NORMAL accessor "
+                        "under --require-tangents; run tools/mikktspace_tangents.py"
+                    )
+                t_acc = doc["accessors"][int(attrs["TANGENT"])]
+                if t_acc.get("type") != "VEC4" or int(t_acc.get("componentType", 0)) != COMP_FLOAT:
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} non-FLOAT32 VEC4 TANGENT accessor"
+                    )
+                nrm = read_accessor(doc, bin_bytes, int(attrs["NORMAL"])).astype(np.float64)
+                tan = read_accessor(doc, bin_bytes, int(attrs["TANGENT"])).astype(np.float64)
+                if not (np.isfinite(tan).all() and np.isfinite(nrm).all()):
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} with NaN/Inf TANGENT or NORMAL"
+                    )
+                t_len = np.linalg.norm(tan[:, :3], axis=1)
+                if np.any(np.abs(t_len - 1.0) > 5e-3):
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} non-unit TANGENT.xyz "
+                        f"(max_err={float(np.max(np.abs(t_len - 1.0))):.5f})"
+                    )
+                w_err = np.max(np.abs(np.abs(tan[:, 3]) - 1.0))
+                if w_err > 1e-3:
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} invalid TANGENT.w handedness "
+                        f"(max_| |w|-1 |={float(w_err):.5f}; expected -1.0 or +1.0)"
+                    )
+                ortho = np.max(np.abs(np.sum(nrm * tan[:, :3], axis=1)))
+                if ortho > 5e-3:
+                    raise SystemExit(
+                        f"ANDON: Gate S2 refused mesh {m_idx} prim {p_idx} non-orthogonal NORMAL.TANGENT "
+                        f"(max_|n.t|={float(ortho):.5f} > 0.005)"
+                    )
+                checked_prims += 1
+        report["tangent_primitives_checked"] = checked_prims
+
+    return report
 
 
 def _check_pbr_and_materials(
@@ -2440,6 +2611,8 @@ def _check_rig_deformation(
     player_capsule_radius_m=0.22,
     walkgrid_cell_m=0.10,
     require_walkgrid_parity=False,
+    require_tangents=False,
+    forbid_orphaned_bufferviews=False,
 ):
     """Axis 2 rig deformation audit: pivot containment, DC walls, rigid plates, LBS bend."""
     skins = doc.get("skins") or []
@@ -2863,22 +3036,61 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
 
     head_mesh = meshes[head_m_idx]
     target_names = list((head_mesh.get("extras") or {}).get("targetNames") or [])
-    h_prim = head_mesh["primitives"][0]
-    h_attrs = h_prim["attributes"]
-    h_pos = read_accessor(doc, bin_bytes, int(h_attrs["POSITION"])).astype(np.float64)
-    if "indices" in h_prim:
-        h_tris = read_accessor(doc, bin_bytes, int(h_prim["indices"])).reshape(-1, 3).astype(np.int64)
-    else:
-        h_tris = np.arange(len(h_pos), dtype=np.int64).reshape(-1, 3)
-    h_joints = read_accessor(doc, bin_bytes, int(h_attrs["JOINTS_0"])).astype(np.int64)
-    h_weights = read_accessor(doc, bin_bytes, int(h_attrs["WEIGHTS_0"])).astype(np.float64)
-    if doc["accessors"][int(h_attrs["WEIGHTS_0"])].get("normalized"):
-        max_w = np.max(h_weights)
-        if max_w > 1.5:
-            h_weights = h_weights / (255.0 if max_w <= 255.5 else 65535.0)
+    mats_all = doc.get("materials") or []
+    skin_prims = []
+    for cand_pr in head_mesh.get("primitives") or []:
+        cat = cand_pr.get("attributes") or {}
+        if "POSITION" not in cat or "JOINTS_0" not in cat or "WEIGHTS_0" not in cat:
+            continue
+        mi_c = cand_pr.get("material")
+        mn_c = (
+            str(mats_all[int(mi_c)].get("name") or "").lower()
+            if (mi_c is not None and 0 <= int(mi_c) < len(mats_all))
+            else ""
+        )
+        if any(tok in mn_c for tok in ("mouth", "cavity", "oral")):
+            continue
+        skin_prims.append(cand_pr)
+    if not skin_prims:
+        skin_prims = [head_mesh["primitives"][0]]
+
+    pos_parts, tri_parts, j_parts, w_parts = [], [], [], []
+    delta_parts = {tn: [] for tn in target_names}
+    v_off_h = 0
+    for spr_h in skin_prims:
+        sat_h = spr_h["attributes"]
+        p_chunk = read_accessor(doc, bin_bytes, int(sat_h["POSITION"])).astype(np.float64)
+        if "indices" in spr_h:
+            t_chunk = read_accessor(doc, bin_bytes, int(spr_h["indices"])).reshape(-1, 3).astype(np.int64) + v_off_h
+        else:
+            t_chunk = np.arange(len(p_chunk), dtype=np.int64).reshape(-1, 3) + v_off_h
+        j_chunk = read_accessor(doc, bin_bytes, int(sat_h["JOINTS_0"])).astype(np.int64)
+        w_chunk = read_accessor(doc, bin_bytes, int(sat_h["WEIGHTS_0"])).astype(np.float64)
+        if doc["accessors"][int(sat_h["WEIGHTS_0"])].get("normalized"):
+            mw_c = np.max(w_chunk)
+            if mw_c > 1.5:
+                w_chunk = w_chunk / (255.0 if mw_c <= 255.5 else 65535.0)
+        pos_parts.append(p_chunk)
+        tri_parts.append(t_chunk)
+        j_parts.append(j_chunk)
+        w_parts.append(w_chunk)
+        spr_tgts = spr_h.get("targets") or []
+        for ti_h, tn in enumerate(target_names):
+            if ti_h < len(spr_tgts) and "POSITION" in spr_tgts[ti_h]:
+                delta_parts[tn].append(read_accessor(doc, bin_bytes, int(spr_tgts[ti_h]["POSITION"])).astype(np.float64))
+            else:
+                delta_parts[tn].append(np.zeros_like(p_chunk))
+        v_off_h += len(p_chunk)
+
+    h_pos = np.vstack(pos_parts)
+    h_tris = np.vstack(tri_parts)
+    h_joints = np.vstack(j_parts)
+    h_weights = np.vstack(w_parts)
 
     # Clause F1: Orbital & TMJ head-hull proximity + distinct bilateral eye sockets
-    # Measure head envelope over head/jaw/eye-weighted vertices so unsplit full-body meshes use head span, not full body height
+    # Measure head envelope over all head/jaw/eye-weighted vertices across skinned character primitives
+    # so both unsplit full-body meshes and front-mask split meshes (e.g. hero_head_detail_mat + cranial body)
+    # evaluate orbital/TMJ pivots against the full 3D cranial envelope rather than torso or front-only slice.
     head_family_slots = [
         si
         for si, jn in enumerate(joint_nodes)
@@ -2886,9 +3098,33 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         or any(tok in str(nodes[jn].get("name", "")).lower() for tok in ("head", "jaw", "eye", "tongue"))
     ]
     if head_family_slots:
-        head_w_sum = np.sum(np.where(np.isin(h_joints, head_family_slots), h_weights, 0.0), axis=1)
-        head_v_mask = head_w_sum > 0.25
-        h_pos_env = h_pos[head_v_mask] if int(np.sum(head_v_mask)) >= 8 else h_pos
+        env_chunks = []
+        skinned_mesh_ids = {int(n["mesh"]) for n in nodes if "mesh" in n and "skin" in n}
+        if not skinned_mesh_ids:
+            skinned_mesh_ids = {head_m_idx}
+        for sm_i in sorted(skinned_mesh_ids):
+            if sm_i < 0 or sm_i >= len(meshes):
+                continue
+            for spr in meshes[sm_i].get("primitives") or []:
+                sat = spr.get("attributes") or {}
+                if "POSITION" not in sat or "JOINTS_0" not in sat or "WEIGHTS_0" not in sat:
+                    continue
+                sp = read_accessor(doc, bin_bytes, int(sat["POSITION"])).astype(np.float64)
+                sj = read_accessor(doc, bin_bytes, int(sat["JOINTS_0"])).astype(np.int64)
+                sw = read_accessor(doc, bin_bytes, int(sat["WEIGHTS_0"])).astype(np.float64)
+                if doc["accessors"][int(sat["WEIGHTS_0"])].get("normalized"):
+                    mw = np.max(sw)
+                    if mw > 1.5:
+                        sw = sw / (255.0 if mw <= 255.5 else 65535.0)
+                sw_sum = np.sum(np.where(np.isin(sj, head_family_slots), sw, 0.0), axis=1)
+                smask = sw_sum > 0.25
+                if np.any(smask):
+                    env_chunks.append(sp[smask])
+        if env_chunks:
+            h_pos_env_cand = np.vstack(env_chunks)
+            h_pos_env = h_pos_env_cand if len(h_pos_env_cand) >= 8 else h_pos
+        else:
+            h_pos_env = h_pos
     else:
         h_pos_env = h_pos
     h_tree = cKDTree(h_pos_env)
@@ -2934,14 +3170,8 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         if float(np.linalg.norm(c_el - c_er)) < min_eye_sep:
             _face_rig_andon("F1", "split eyeball meshes eye_l and eye_r share a collapsed centroid")
 
-    # Load morph target deltas on head primitive
-    p_targets = h_prim.get("targets") or []
-    deltas_by_name = {}
-    for tn, tobj in zip(target_names, p_targets):
-        if "POSITION" in tobj:
-            deltas_by_name[tn] = read_accessor(doc, bin_bytes, int(tobj["POSITION"])).astype(np.float64)
-        else:
-            deltas_by_name[tn] = np.zeros_like(h_pos)
+    # Load morph target deltas across all outer skin primitives of head_mesh
+    deltas_by_name = {tn: np.vstack(delta_parts[tn]) for tn in target_names}
 
     # Clause F2: Three-Arm Stomion Parting Independence (morph-only, jaw-only, combined)
     jaw_delta = deltas_by_name["jaw_open"]
@@ -2952,11 +3182,12 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
     # Identify upper-lip philtrum vs lower-lip stomion sample sets
     bdoc = ((doc.get("asset") or {}).get("extras") or {}).get("semantic_binding_v1")
     front_sign = -1.0 if str(((bdoc or {}).get("coordinates") or {}).get("front_axis", "+Z")).startswith("-") else 1.0
+    h_prim_tree = cKDTree(h_pos)
     if isinstance(bdoc, dict) and "mp478_013" in (bdoc.get("points") or {}) and "mp478_014" in (bdoc.get("points") or {}):
         p_up = np.asarray(bdoc["points"]["mp478_013"]["position_m"], dtype=np.float64)
         p_lo = np.asarray(bdoc["points"]["mp478_014"]["position_m"], dtype=np.float64)
-        _, i_up = h_tree.query(p_up, k=min(4, len(h_pos)))
-        _, i_lo = h_tree.query(p_lo, k=min(4, len(h_pos)))
+        _, i_up = h_prim_tree.query(p_up, k=min(4, len(h_pos)))
+        _, i_lo = h_prim_tree.query(p_lo, k=min(4, len(h_pos)))
         up_ids = np.atleast_1d(i_up)
         lo_ids = np.atleast_1d(i_lo)
         # Ensure lo_ids sit strictly on the downward-moving mandibular/lower-lip side
@@ -3052,20 +3283,46 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         sorted({si for si, jn in enumerate(joint_nodes) if int(jn) in head_sub_nodes}),
         dtype=np.int64,
     )
+    seam_prim_idx = int((head_mesh.get("extras") or {}).get("seam_head_prim_index", 0))
+    if 0 <= seam_prim_idx < len(head_mesh["primitives"]) and seam_prim_idx != 0:
+        s_prim = head_mesh["primitives"][seam_prim_idx]
+        s_at = s_prim["attributes"]
+        s_pos = read_accessor(doc, bin_bytes, int(s_at["POSITION"])).astype(np.float64)
+        s_joints = read_accessor(doc, bin_bytes, int(s_at["JOINTS_0"])).astype(np.int64)
+        s_weights = read_accessor(doc, bin_bytes, int(s_at["WEIGHTS_0"])).astype(np.float64)
+        if doc["accessors"][int(s_at["WEIGHTS_0"])].get("normalized"):
+            m_sw = np.max(s_weights)
+            if m_sw > 1.5:
+                s_weights = s_weights / (255.0 if m_sw <= 255.5 else 65535.0)
+        s_deltas = {}
+        for tn, tobj in zip(target_names, s_prim.get("targets") or []):
+            s_deltas[tn] = (
+                read_accessor(doc, bin_bytes, int(tobj["POSITION"])).astype(np.float64)
+                if "POSITION" in tobj
+                else np.zeros_like(s_pos)
+            )
+        s_v_comb = _apply_lbs(s_pos + s_deltas.get("jaw_open", np.zeros_like(s_pos)), s_joints, s_weights)
+    else:
+        s_pos = h_pos
+        s_joints = h_joints
+        s_weights = h_weights
+        s_deltas = deltas_by_name
+        s_v_comb = v_comb
+
     non_head_jaw_w = np.sum(
-        np.where(~np.isin(h_joints, head_sub_slots), h_weights, 0.0),
+        np.where(~np.isin(s_joints, head_sub_slots), s_weights, 0.0),
         axis=1,
     )
     neck_mask = non_head_jaw_w >= 0.50
     seam_pairs = list((head_mesh.get("extras") or {}).get("seam_vertex_pairs") or [])
-    seam_head_ids = [int(pair[1]) for pair in seam_pairs if len(pair) == 2 and 0 <= int(pair[1]) < len(h_pos)]
+    seam_head_ids = [int(pair[1]) for pair in seam_pairs if len(pair) == 2 and 0 <= int(pair[1]) < len(s_pos)]
     locked_check = neck_mask.copy()
     if seam_head_ids:
         locked_check[seam_head_ids] = True
 
     max_seam_morph_delta = 0.0
     if np.any(locked_check):
-        for tn, d_arr in deltas_by_name.items():
+        for tn, d_arr in s_deltas.items():
             md = float(np.max(np.linalg.norm(d_arr[locked_check], axis=1)))
             if md > max_seam_morph_delta:
                 max_seam_morph_delta = md
@@ -3084,10 +3341,10 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
         b_world_def = _apply_lbs(b_pos, b_joints, b_weights)
         b_idx_arr = np.array([int(p[0]) for p in seam_pairs], dtype=np.int64)
         h_idx_arr = np.array([int(p[1]) for p in seam_pairs], dtype=np.int64)
-        valid_sp = (b_idx_arr < len(b_world_def)) & (h_idx_arr < len(v_comb))
+        valid_sp = (b_idx_arr < len(b_world_def)) & (h_idx_arr < len(s_v_comb))
         if np.any(valid_sp):
             seam_world_gap_status = "MEASURED"
-            gaps = np.linalg.norm(b_world_def[b_idx_arr[valid_sp]] - v_comb[h_idx_arr[valid_sp]], axis=1)
+            gaps = np.linalg.norm(b_world_def[b_idx_arr[valid_sp]] - s_v_comb[h_idx_arr[valid_sp]], axis=1)
             max_seam_world_gap = float(np.max(gaps))
             if max_seam_world_gap > 1e-5:
                 _face_rig_andon(
@@ -3271,6 +3528,8 @@ def run_preflight(
     player_capsule_radius_m=0.22,
     walkgrid_cell_m=0.10,
     require_walkgrid_parity=False,
+    require_tangents=False,
+    forbid_orphaned_bufferviews=False,
 ):
     """Run all Charter preflight gates and return the certificate dict."""
     if archetype not in ARCHETYPES:
@@ -3346,6 +3605,14 @@ def run_preflight(
         require_uv=require_uv,
     )
     modifiers["vertex_color_gate"] = color_gate_info
+    s1_gates = _check_slice1_2027_structural_gates(
+        doc,
+        bin_bytes,
+        require_tangents=bool(require_tangents),
+        forbid_orphaned_bufferviews=bool(forbid_orphaned_bufferviews),
+    )
+    if s1_gates:
+        modifiers["slice1_structural_gates"] = s1_gates
 
     meshes = doc.get("meshes") or []
     col_meshes = {
@@ -3587,6 +3854,16 @@ def build_arg_parser():
         help="Refuse portals whose jamb or opening widths are non-integer multiples of --walkgrid-cell-m.",
     )
     parser.add_argument(
+        "--require-tangents",
+        action="store_true",
+        help="Gate S2: require finite unit orthonormal VEC4 MikkTSpace TANGENT on every UV/normal primitive.",
+    )
+    parser.add_argument(
+        "--forbid-orphaned-bufferviews",
+        action="store_true",
+        help="Gate S4: refuse GLBs containing unreachable orphaned bufferViews.",
+    )
+    parser.add_argument(
         "--json-out",
         default=None,
         help="Optional output path for JSON preflight certificate.",
@@ -3626,6 +3903,8 @@ def main(argv=None):
         player_capsule_radius_m=args.player_capsule_radius_m,
         walkgrid_cell_m=args.walkgrid_cell_m,
         require_walkgrid_parity=args.require_walkgrid_parity,
+        require_tangents=args.require_tangents,
+        forbid_orphaned_bufferviews=args.forbid_orphaned_bufferviews,
     )
     if args.json_out:
         out_path = Path(args.json_out)

@@ -200,6 +200,18 @@ def _encode_png_rgb(rgb_uint8):
     return buf.getvalue()
 
 
+def _height_to_normal_rgb(height, strength=2.4):
+    """Convert a top-origin heightfield to an OpenGL +Y tangent-space normal RGB uint8 image."""
+    gx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
+    gy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
+    nx = -gx * float(strength)
+    ny = +gy * float(strength)
+    nz = np.ones_like(nx)
+    nlen = np.maximum(np.sqrt(nx * nx + ny * ny + nz * nz), 1e-8)
+    n_rgb = np.stack([0.5 + 0.5 * (nx / nlen), 0.5 + 0.5 * (ny / nlen), 0.5 + 0.5 * (nz / nlen)], axis=-1)
+    return np.round(np.clip(n_rgb, 0.0, 1.0) * 255.0).astype(np.uint8)
+
+
 def synthesize_matte_limestone_pbr_pngs(res=256, seed=17):
     """Synthesize deterministic matte dielectric ashlar stone albedo, ORM, and normal PNGs.
 
@@ -258,16 +270,8 @@ def synthesize_matte_limestone_pbr_pngs(res=256, seed=17):
     metal = np.zeros_like(rough)
     orm_u8 = np.round(np.stack([ao, rough, metal], axis=-1) * 255.0).astype(np.uint8)
 
-    # Sobel tangent-space normal map from heightfield
-    gx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
-    gy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
-    strength = 2.4
-    nx = -gx * strength
-    ny = -gy * strength
-    nz = np.ones_like(nx)
-    nlen = np.maximum(np.sqrt(nx * nx + ny * ny + nz * nz), 1e-8)
-    n_rgb = np.stack([0.5 + 0.5 * (nx / nlen), 0.5 + 0.5 * (ny / nlen), 0.5 + 0.5 * (nz / nlen)], axis=-1)
-    normal_u8 = np.round(np.clip(n_rgb, 0.0, 1.0) * 255.0).astype(np.uint8)
+    # Sobel tangent-space normal map from heightfield (OpenGL +Y green-up)
+    normal_u8 = _height_to_normal_rgb(height, strength=2.4)
 
     return _encode_png_rgb(albedo_u8), _encode_png_rgb(orm_u8), _encode_png_rgb(normal_u8)
 

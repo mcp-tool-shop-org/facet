@@ -55,7 +55,12 @@ outp = os.path.abspath(args.out)
 bpy.ops.object.select_all(action="DESELECT")
 obj.select_set(True)
 bpy.context.view_layer.objects.active = obj
-bpy.ops.export_scene.gltf(filepath=outp, use_selection=True, export_format="GLB")
+_pack_kw = {"filepath": outp, "use_selection": True, "export_format": "GLB"}
+if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and len(obj.data.uv_layers) > 0 and all(
+    len(p.vertices) <= 4 for p in obj.data.polygons
+):
+    _pack_kw["export_tangents"] = True
+bpy.ops.export_scene.gltf(**_pack_kw)
 sz = os.path.getsize(outp)
 if not (sz > os.path.getsize(args.atlas) * 0.5):
     raise AssertionError("ANDON: GLB too small — texture dropped")

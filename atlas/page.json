@@ -22,24 +22,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 10,
       "assigned": 0,
-      "changed": 6,
+      "changed": 40,
       "moved": 0,
-      "parts": 2,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-25; 6 files changed content.",
+        "sentence": "Nothing structural changed since 2026-12-25; 10 files added and 40 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "a8ff5055f771e1b5f6d94f90e2eead5f8b115ec8",
-      "generatedAt": "2026-12-25T18:18:06.587Z"
+      "commit": "5090f9f0b9fb03825368cae8f370a5ee1c96ef17",
+      "generatedAt": "2026-12-25T18:24:52.924Z"
     },
     "unchanged": true
   },
@@ -62,7 +62,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 30,
+      "either": 31,
       "partLabels": [
         "bin",
         "tools"
@@ -72,7 +72,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 22
+      "shared": 23
     },
     {
       "a": "tests/test_t41_instrument_census.py",
@@ -125,9 +125,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "5090f9f0b9fb03825368cae8f370a5ee1c96ef17",
+  "commit": "d5e21dc9afaecb3e463a3fd8e9e36eb95d865a8c",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (506 files); code in Python (352), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (507 files); code in Python (361), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -158,12 +158,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 133
+          "files": 135
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 216
+          "files": 223
         }
       ],
       "runs": [
@@ -173,7 +173,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 133,
+      "runsMore": 135,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -426,12 +426,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-25T18:24:52.924Z",
+  "generatedAt": "2026-12-26T02:05:57.456Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "103 writes and 54 reads use paths built at run time and are not named here.",
+    "105 writes and 54 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "513 writes and 173 reads go to a path their caller passes, not to this repository.",
+    "534 writes and 185 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -470,13 +470,13 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 164,
+  "testFiles": 166,
   "testedBy": {
     "bin": 0,
-    "tools": 78
+    "tools": 80
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 103,
+  "unnamedWrites": 105,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",

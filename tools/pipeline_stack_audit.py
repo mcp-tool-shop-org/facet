@@ -43,6 +43,7 @@ COMMERCIAL_CLEAN_SPDX = frozenset(
         "CC-BY-4.0",
         "OpenRAIL++",
         "MIT-CMU",
+        "Zlib",
     }
 )
 

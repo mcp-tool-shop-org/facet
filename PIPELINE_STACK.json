@@ -11,7 +11,8 @@
       "ISC",
       "CC-BY-4.0",
       "OpenRAIL++",
-      "MIT-CMU"
+      "MIT-CMU",
+      "Zlib"
     ],
     "conditional_tracked_spdx": [
       "Meta-DINOv3-License",
@@ -265,6 +266,16 @@
       "re_audit_due": "2027-03-25"
     },
     {
+      "id": "cubvh_mit_pr34",
+      "url": "https://github.com/ashawkey/cubvh",
+      "track_via": "git-pin-audit",
+      "head_sha": "da26f94bd27720a44951e66b75ae0ce93ebd4cc2",
+      "spdx": "MIT",
+      "isolation": "os_subprocess_only",
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
       "id": "skintokens_candidate",
       "url": "https://github.com/VAST-AI-Research/SkinTokens",
       "track_via": "manual-license-review",
@@ -325,6 +336,46 @@
       "version_pin": ">=22.0.0",
       "upstream_repo": "https://github.com/nodejs/node",
       "track_via": "dependabot"
+    },
+    {
+      "name": "nvidia-warp",
+      "version_pin": "1.20.1",
+      "upstream_repo": "https://github.com/NVIDIA/warp",
+      "spdx": "Apache-2.0",
+      "isolation": "os_subprocess_only",
+      "commercial_ok": true,
+      "track_via": "release-pin-audit",
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "name": "ktx-software",
+      "version_pin": "4.4.2",
+      "upstream_repo": "https://github.com/KhronosGroup/KTX-Software",
+      "spdx": "Apache-2.0",
+      "isolation": "os_subprocess_only",
+      "commercial_ok": true,
+      "track_via": "release-pin-audit",
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "name": "xatlas",
+      "version_pin": "0.0.11",
+      "upstream_repo": "https://github.com/jpcy/xatlas",
+      "spdx": "MIT",
+      "isolation": "in_process",
+      "commercial_ok": true,
+      "track_via": "dependabot",
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "name": "gltf-transform",
+      "version_pin": "4.5.1",
+      "upstream_repo": "https://github.com/donmccurdy/glTF-Transform",
+      "spdx": "MIT",
+      "isolation": "os_subprocess_only",
+      "commercial_ok": true,
+      "track_via": "dependabot",
+      "re_audit_due": "2027-03-25"
     }
   ],
   "dependabot_sync": {

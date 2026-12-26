@@ -520,6 +520,10 @@ def _run_blender_pipeline(args):
     gltf_props = bpy.ops.export_scene.gltf.get_rna_type().properties
     if "export_attributes" in gltf_props:
         export_kwargs["export_attributes"] = True
+    if "export_tangents" in gltf_props and any(
+        len(o.data.uv_layers) > 0 and all(len(p.vertices) <= 4 for p in o.data.polygons) for o in meshes
+    ):
+        export_kwargs["export_tangents"] = True
     bpy.ops.export_scene.gltf(**export_kwargs)
     stages = stamp_facet_stage(out_p, "blender_norm_decimate")
 

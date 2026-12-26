@@ -421,8 +421,12 @@ def main():
         for o in src:
             o.select_set(True)
         bpy.context.view_layer.objects.active = arm
-        bpy.ops.export_scene.gltf(filepath=args.out, export_format="GLB", use_selection=True,
-                                  export_animations=False)
+        _rig_kw = {"filepath": args.out, "export_format": "GLB", "use_selection": True, "export_animations": False}
+        if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and any(
+            len(o.data.uv_layers) > 0 and all(len(p.vertices) <= 4 for p in o.data.polygons) for o in src
+        ):
+            _rig_kw["export_tangents"] = True
+        bpy.ops.export_scene.gltf(**_rig_kw)
         import os
         tools_dir = os.path.dirname(os.path.abspath(__file__))
         if tools_dir not in sys.path:
@@ -480,8 +484,12 @@ def main():
     for o in baked:
         o.select_set(True)
     bpy.context.view_layer.objects.active = baked[0]
-    bpy.ops.export_scene.gltf(filepath=args.out, export_format="GLB", use_selection=True,
-                              export_animations=False)
+    _bake_kw = {"filepath": args.out, "export_format": "GLB", "use_selection": True, "export_animations": False}
+    if "export_tangents" in bpy.ops.export_scene.gltf.get_rna_type().properties and any(
+        len(o.data.uv_layers) > 0 and all(len(p.vertices) <= 4 for p in o.data.polygons) for o in baked
+    ):
+        _bake_kw["export_tangents"] = True
+    bpy.ops.export_scene.gltf(**_bake_kw)
     print("WROTE %s" % args.out)
 
 

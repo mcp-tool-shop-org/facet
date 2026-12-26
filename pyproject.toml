@@ -172,6 +172,10 @@ py-modules = [
     "room_compiler",
     "assemble_room",
     "verify_dual_collision",
+    "glb_compact",
+    "mikktspace_tangents",
+    "bake_high_to_low_warp",
+    "dual_glb_pack",
 ]
 packages = ["diagnostics", "verify"]
 
