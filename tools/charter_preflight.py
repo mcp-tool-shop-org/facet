@@ -3529,6 +3529,325 @@ def _check_face_rig(doc, bin_bytes, *, allow_asymmetric_eyes=False):
     }
 
 
+def compute_pbr_diagnostics(doc, bin_bytes):
+    """Slice 2 (E76) calibrated PBR diagnostics D1-D4 (strictly non-halting; separate numerators & denominators)."""
+    import glb_compact as gc_mod
+    from scipy.ndimage import binary_dilation, binary_erosion, label as cc_label
+
+    materials = doc.get("materials") or []
+    meshes = doc.get("meshes") or []
+    col_meshes = {
+        int(n["mesh"])
+        for n in (doc.get("nodes") or [])
+        if _is_col_node(n) and "mesh" in n
+    }
+
+    # Build per-material UV chart masks via exact 2D triangle fill so unmapped gutter pixels never dilute denominators
+    mat_uv_tris: dict[int, list[np.ndarray]] = {}
+    for mi, mesh in enumerate(meshes):
+        if mi in col_meshes:
+            continue
+        for prim in mesh.get("primitives") or []:
+            m_idx = prim.get("material")
+            attrs = prim.get("attributes") or {}
+            if m_idx is None or "TEXCOORD_0" not in attrs:
+                continue
+            uv = read_accessor(doc, bin_bytes, int(attrs["TEXCOORD_0"])).astype(np.float64)
+            if len(uv) == 0:
+                continue
+            if "indices" in prim:
+                tris = read_accessor(doc, bin_bytes, int(prim["indices"])).reshape(-1, 3).astype(np.int64)
+            else:
+                tris = np.arange(len(uv), dtype=np.int64).reshape(-1, 3)
+            if len(tris) > 0:
+                mat_uv_tris.setdefault(int(m_idx), []).append(uv[tris])
+
+    def _build_valid_mask(m_idx: int, h: int, w: int) -> np.ndarray:
+        tri_chunks = mat_uv_tris.get(m_idx)
+        if not tri_chunks:
+            return np.ones((h, w), dtype=bool)
+        t_uv = np.vstack(tri_chunks)
+        gh = min(h, 256)
+        gw = min(w, 256)
+        grid = np.zeros((gh, gw), dtype=bool)
+        tile_shift = np.floor(np.min(t_uv, axis=1, keepdims=True))
+        t_uv = np.clip(t_uv - tile_shift, 0.0, 1.0)
+        tx = t_uv[:, :, 0] * float(gw - 1)
+        ty = t_uv[:, :, 1] * float(gh - 1)
+        for ti in range(len(t_uv)):
+            x0, x1, x2 = float(tx[ti, 0]), float(tx[ti, 1]), float(tx[ti, 2])
+            y0, y1, y2 = float(ty[ti, 0]), float(ty[ti, 1]), float(ty[ti, 2])
+            min_x = max(0, int(np.floor(min(x0, x1, x2))))
+            max_x = min(gw - 1, int(np.ceil(max(x0, x1, x2))))
+            min_y = max(0, int(np.floor(min(y0, y1, y2))))
+            max_y = min(gh - 1, int(np.ceil(max(y0, y1, y2))))
+            if max_x - min_x <= 1 and max_y - min_y <= 1:
+                grid[min_y : max_y + 1, min_x : max_x + 1] = True
+                continue
+            denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(denom) < 1e-8:
+                grid[min_y : max_y + 1, min_x : max_x + 1] = True
+                continue
+            xs = np.arange(min_x, max_x + 1, dtype=np.float64)[None, :]
+            ys = np.arange(min_y, max_y + 1, dtype=np.float64)[:, None]
+            w0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
+            w1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
+            w2 = 1.0 - w0 - w1
+            grid[min_y : max_y + 1, min_x : max_x + 1] |= (w0 >= -0.02) & (w1 >= -0.02) & (w2 >= -0.02)
+        if int(np.count_nonzero(grid)) < 4:
+            return np.ones((h, w), dtype=bool)
+        grid = binary_dilation(grid, iterations=2)
+        if (gh, gw) == (h, w):
+            return grid
+        from PIL import Image as _PilMaskIm
+
+        up = _PilMaskIm.fromarray(grid.astype(np.uint8) * 255, mode="L").resize((w, h), resample=_PilMaskIm.Resampling.NEAREST)
+        return np.asarray(up, dtype=np.uint8) > 0
+
+    eight_conn = np.ones((3, 3), dtype=np.int32)
+    per_mat_reports = []
+    global_diel_lumas = []
+    total_hotspot_num = 0
+    total_diel_den = 0
+    max_hotspot_blob = 0
+    total_midmetal_num = 0
+    total_eroded_den = 0
+    max_midmetal_blob = 0
+
+    for m_idx, mat in enumerate(materials):
+        if not isinstance(mat, dict):
+            continue
+        exts = mat.get("extensions") or {}
+        if "KHR_materials_transmission" in exts and float(
+            (exts["KHR_materials_transmission"] or {}).get("transmissionFactor", 0.0)
+        ) >= 0.75:
+            continue
+
+        pbr = mat.get("pbrMetallicRoughness") or {}
+        bc_ref = pbr.get("baseColorTexture")
+        if not isinstance(bc_ref, dict) or "index" not in bc_ref:
+            continue
+        try:
+            bc_arr = _decode_embedded_image(doc, bin_bytes, bc_ref, "baseColor")
+        except SystemExit:
+            continue
+
+        h, w = bc_arr.shape[:2]
+        v_mask = _build_valid_mask(m_idx, h, w)
+        if bc_arr.shape[2] >= 4:
+            a_ok = bc_arr[..., 3] > (16.0 / 255.0)
+            if np.any(a_ok):
+                v_mask = v_mask & a_ok
+
+        bc_fac = np.asarray((pbr.get("baseColorFactor") or [1.0, 1.0, 1.0, 1.0])[:3], dtype=np.float64)
+        rgb_lin = gc_mod.srgb_to_linear(np.clip(bc_arr[..., :3].astype(np.float64), 0.0, 1.0)) * bc_fac[None, None, :]
+        y_lin = 0.2126 * rgb_lin[..., 0] + 0.7152 * rgb_lin[..., 1] + 0.0722 * rgb_lin[..., 2]
+
+        metal_map = np.zeros((h, w), dtype=np.float64)
+        ao_map = None
+        mr_ref = pbr.get("metallicRoughnessTexture")
+        if isinstance(mr_ref, dict) and "index" in mr_ref:
+            try:
+                mr_arr = _decode_embedded_image(doc, bin_bytes, mr_ref, "metallicRoughness")
+                if mr_arr.shape[:2] != (h, w):
+                    from PIL import Image as _PilIm
+
+                    mr_u8 = np.clip(np.round(mr_arr[..., :3] * 255.0), 0, 255).astype(np.uint8)
+                    mr_arr = np.asarray(_PilIm.fromarray(mr_u8).resize((w, h), _PilIm.Resampling.BILINEAR), dtype=np.float64) / 255.0
+                metal_map = np.clip(mr_arr[..., 2].astype(np.float64) * float(pbr.get("metallicFactor", 1.0)), 0.0, 1.0)
+                occ_ref = mat.get("occlusionTexture")
+                if isinstance(occ_ref, dict) and occ_ref.get("index") == mr_ref.get("index"):
+                    ao_map = np.clip(mr_arr[..., 0].astype(np.float64), 0.0, 1.0)
+            except SystemExit:
+                pass
+        elif "metallicFactor" in pbr:
+            metal_map = np.full((h, w), np.clip(float(pbr["metallicFactor"]), 0.0, 1.0), dtype=np.float64)
+
+        if ao_map is None and isinstance(mat.get("occlusionTexture"), dict):
+            try:
+                occ_arr = _decode_embedded_image(doc, bin_bytes, mat["occlusionTexture"], "occlusion")
+                if occ_arr.shape[:2] != (h, w):
+                    from PIL import Image as _PilIm
+
+                    oc_u8 = np.clip(np.round(occ_arr[..., :3] * 255.0), 0, 255).astype(np.uint8)
+                    occ_arr = np.asarray(_PilIm.fromarray(oc_u8).resize((w, h), _PilIm.Resampling.BILINEAR), dtype=np.float64) / 255.0
+                ao_map = np.clip(occ_arr[..., 0].astype(np.float64), 0.0, 1.0)
+            except SystemExit:
+                pass
+
+        diel_mask = v_mask & (metal_map < 0.15)
+        diel_cnt = int(np.count_nonzero(diel_mask))
+        med_y = float(np.median(y_lin[diel_mask])) if diel_cnt > 0 else 0.0
+
+        # D1 (P1-A): AO-albedo linear-luma Pearson correlation on non-black dielectric domains (median Y_lin >= 0.08)
+        if ao_map is None or diel_cnt < 16:
+            d1_info = {
+                "status": "SKIPPED_NO_AO_OR_DIELECTRIC",
+                "pearson_r": None,
+                "covariance_numerator": None,
+                "ao_std_denominator": None,
+                "luma_std_denominator": None,
+                "median_linear_luma": round(med_y, 6),
+                "valid_texel_count": diel_cnt,
+            }
+        elif med_y < 0.08:
+            d1_info = {
+                "status": "SKIPPED_DARK_DOMAIN_LT_0P08",
+                "pearson_r": None,
+                "covariance_numerator": None,
+                "ao_std_denominator": round(float(np.std(ao_map[diel_mask])), 6),
+                "luma_std_denominator": round(float(np.std(y_lin[diel_mask])), 6),
+                "median_linear_luma": round(med_y, 6),
+                "valid_texel_count": diel_cnt,
+            }
+        else:
+            ao_v = ao_map[diel_mask]
+            yl_v = y_lin[diel_mask]
+            ao_std = float(np.std(ao_v))
+            yl_std = float(np.std(yl_v))
+            cov = float(np.mean((ao_v - float(np.mean(ao_v))) * (yl_v - float(np.mean(yl_v)))))
+            if ao_std <= 1e-4 or yl_std <= 1e-4:
+                d1_info = {
+                    "status": "SKIPPED_CONSTANT_SIGNAL",
+                    "pearson_r": 0.0,
+                    "covariance_numerator": round(cov, 8),
+                    "ao_std_denominator": round(ao_std, 6),
+                    "luma_std_denominator": round(yl_std, 6),
+                    "median_linear_luma": round(med_y, 6),
+                    "valid_texel_count": diel_cnt,
+                }
+            else:
+                r_val = float(np.clip(cov / (ao_std * yl_std), -1.0, 1.0))
+                d1_info = {
+                    "status": "MEASURED",
+                    "pearson_r": round(r_val, 6),
+                    "covariance_numerator": round(cov, 8),
+                    "ao_std_denominator": round(ao_std, 6),
+                    "luma_std_denominator": round(yl_std, 6),
+                    "median_linear_luma": round(med_y, 6),
+                    "valid_texel_count": diel_cnt,
+                }
+
+        # D2 (P1-B): Non-emissive dielectric specular hotspot blob inventory (Y_lin > 0.85 and S_hsv < 0.12)
+        emissive_fac = mat.get("emissiveFactor") or [0.0, 0.0, 0.0]
+        is_emissive = ("emissiveTexture" in mat) or any(float(x) > 0.05 for x in emissive_fac[:3])
+        if is_emissive or diel_cnt == 0:
+            hs_cnt = 0
+            hs_max_blob = 0
+        else:
+            c_max = np.max(rgb_lin, axis=-1)
+            c_min = np.min(rgb_lin, axis=-1)
+            s_hsv = np.where(c_max > 1e-6, (c_max - c_min) / np.maximum(c_max, 1e-6), 0.0)
+            hs_mask = diel_mask & (y_lin > 0.85) & (s_hsv < 0.12)
+            hs_cnt = int(np.count_nonzero(hs_mask))
+            if hs_cnt > 0:
+                lbl_hs, n_hs = cc_label(hs_mask, structure=eight_conn)
+                hs_max_blob = int(np.max(np.bincount(lbl_hs.ravel())[1:])) if n_hs > 0 else hs_cnt
+            else:
+                hs_max_blob = 0
+            total_hotspot_num += hs_cnt
+            total_diel_den += diel_cnt
+            max_hotspot_blob = max(max_hotspot_blob, hs_max_blob)
+
+        d2_info = {
+            "is_emissive_excluded": bool(is_emissive),
+            "hotspot_texel_count": hs_cnt,
+            "dielectric_texel_count": diel_cnt,
+            "hotspot_area_fraction": round(hs_cnt / float(max(diel_cnt, 1)), 6) if not is_emissive else 0.0,
+            "largest_blob_texels": hs_max_blob,
+        }
+
+        # D3 (P2-A): Dielectric linear Rec.709 luminance quantiles
+        if diel_cnt > 0:
+            yl_d = y_lin[diel_mask]
+            global_diel_lumas.append(yl_d)
+            d3_info = {
+                "dielectric_texel_count": diel_cnt,
+                "p01": round(float(np.percentile(yl_d, 1.0)), 6),
+                "p50": round(float(np.percentile(yl_d, 50.0)), 6),
+                "p99": round(float(np.percentile(yl_d, 99.0)), 6),
+                "mean": round(float(np.mean(yl_d)), 6),
+            }
+        else:
+            d3_info = {"dielectric_texel_count": 0, "p01": None, "p50": None, "p99": None, "mean": None}
+
+        # D4 (P2-B): 2px-eroded metallic bimodality mid-band [0.15, 0.85] inventory
+        hi_m = metal_map >= 0.50
+        eroded_hi = binary_erosion(hi_m, iterations=2)
+        dilated_hi = binary_dilation(hi_m, iterations=2)
+        trans_rim = dilated_hi & (~eroded_hi)
+        eroded_v = binary_erosion(v_mask, iterations=2)
+        interior_mask = eroded_v & (~trans_rim)
+        int_cnt = int(np.count_nonzero(interior_mask))
+        mid_mask = interior_mask & (metal_map >= 0.15) & (metal_map <= 0.85)
+        mid_cnt = int(np.count_nonzero(mid_mask))
+        if mid_cnt > 0:
+            lbl_mm, n_mm = cc_label(mid_mask, structure=eight_conn)
+            mid_max_blob = int(np.max(np.bincount(lbl_mm.ravel())[1:])) if n_mm > 0 else mid_cnt
+        else:
+            mid_max_blob = 0
+        total_midmetal_num += mid_cnt
+        total_eroded_den += int_cnt
+        max_midmetal_blob = max(max_midmetal_blob, mid_max_blob)
+
+        d4_info = {
+            "midband_texel_count": mid_cnt,
+            "eroded_interior_texel_count": int_cnt,
+            "midband_area_fraction": round(mid_cnt / float(max(int_cnt, 1)), 6),
+            "largest_midband_blob_texels": mid_max_blob,
+        }
+
+        per_mat_reports.append(
+            {
+                "material_index": m_idx,
+                "material_name": str(mat.get("name") or f"mat_{m_idx}"),
+                "d1_ao_albedo_correlation": d1_info,
+                "d2_dielectric_specular_hotspots": d2_info,
+                "d3_dielectric_linear_luma": d3_info,
+                "d4_eroded_metallic_bimodality": d4_info,
+            }
+        )
+
+    if global_diel_lumas:
+        all_yl = np.concatenate(global_diel_lumas)
+        g_d3 = {
+            "dielectric_texel_count": int(all_yl.size),
+            "p01": round(float(np.percentile(all_yl, 1.0)), 6),
+            "p50": round(float(np.percentile(all_yl, 50.0)), 6),
+            "p99": round(float(np.percentile(all_yl, 99.0)), 6),
+            "mean": round(float(np.mean(all_yl)), 6),
+        }
+    else:
+        g_d3 = {"dielectric_texel_count": 0, "p01": None, "p50": None, "p99": None, "mean": None}
+
+    measured_d1 = [
+        m["d1_ao_albedo_correlation"]["pearson_r"]
+        for m in per_mat_reports
+        if m["d1_ao_albedo_correlation"]["status"] == "MEASURED"
+        and m["d1_ao_albedo_correlation"]["pearson_r"] is not None
+    ]
+
+    return {
+        "diagnostic_only": True,
+        "materials_evaluated": len(per_mat_reports),
+        "global_summary": {
+            "d1_measured_material_count": len(measured_d1),
+            "d1_mean_abs_pearson_r": round(float(np.mean(np.abs(measured_d1))), 6) if measured_d1 else None,
+            "d1_max_abs_pearson_r": round(float(np.max(np.abs(measured_d1))), 6) if measured_d1 else None,
+            "d2_hotspot_texel_count": total_hotspot_num,
+            "d2_dielectric_texel_count": total_diel_den,
+            "d2_hotspot_area_fraction": round(total_hotspot_num / float(max(total_diel_den, 1)), 6),
+            "d2_largest_blob_texels": max_hotspot_blob,
+            "d3_dielectric_linear_luma": g_d3,
+            "d4_midband_texel_count": total_midmetal_num,
+            "d4_eroded_interior_texel_count": total_eroded_den,
+            "d4_midband_area_fraction": round(total_midmetal_num / float(max(total_eroded_den, 1)), 6),
+            "d4_largest_midband_blob_texels": max_midmetal_blob,
+        },
+        "materials": per_mat_reports,
+    }
+
+
 def run_preflight(
     glb_path,
     archetype,
@@ -3561,6 +3880,7 @@ def run_preflight(
     require_walkgrid_parity=False,
     require_tangents=False,
     forbid_orphaned_bufferviews=False,
+    report_pbr_diagnostics=False,
 ):
     """Run all Charter preflight gates and return the certificate dict."""
     if archetype not in ARCHETYPES:
@@ -3702,6 +4022,11 @@ def run_preflight(
         )
         modifiers["portal_aperture"] = portal_info
 
+    pbr_diag_info = None
+    if report_pbr_diagnostics:
+        pbr_diag_info = compute_pbr_diagnostics(doc, bin_bytes)
+        modifiers["pbr_diagnostics"] = pbr_diag_info
+
     cert = {
         "glb": str(glb_path),
         "archetype": archetype,
@@ -3717,6 +4042,8 @@ def run_preflight(
         cert["face_rig"] = face_rig_info
     if portal_info is not None:
         cert["portal_aperture"] = portal_info
+    if pbr_diag_info is not None:
+        cert["pbr_diagnostics"] = pbr_diag_info
     return cert
 
 
@@ -3895,6 +4222,11 @@ def build_arg_parser():
         help="Gate S4: refuse GLBs containing unreachable orphaned bufferViews.",
     )
     parser.add_argument(
+        "--report-pbr-diagnostics",
+        action="store_true",
+        help="Slice 2 (E76): compute non-halting calibrated PBR diagnostics D1-D4 (AO-albedo corr, hotspots, linear luma, eroded mid-metal).",
+    )
+    parser.add_argument(
         "--json-out",
         default=None,
         help="Optional output path for JSON preflight certificate.",
@@ -3936,6 +4268,7 @@ def main(argv=None):
         require_walkgrid_parity=args.require_walkgrid_parity,
         require_tangents=args.require_tangents,
         forbid_orphaned_bufferviews=args.forbid_orphaned_bufferviews,
+        report_pbr_diagnostics=args.report_pbr_diagnostics,
     )
     if args.json_out:
         out_path = Path(args.json_out)
