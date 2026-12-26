@@ -167,6 +167,146 @@
       "re_audit_due": "2027-03-25"
     },
     {
+      "id": "marigold_iid_lighting_v1_1",
+      "stage": "delighting",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "prs-eth/marigold-iid-lighting-v1-1",
+      "upstream_repo": "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1",
+      "track_via": "huggingface-commit-pin",
+      "revision": "08c3930bb641abf786ba44ce92547507ebefbc16",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.fp16.bin",
+          "sha256": "a42c8be9162156dda165e1573a9b5ecaf5b65080ee5f3e834ae53871ea0a1ce4"
+        }
+      ],
+      "license_code": "Apache-2.0",
+      "license_weights": "OpenRAIL++",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "marigold_iid_appearance_v1_1",
+      "stage": "svbrdf",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "prs-eth/marigold-iid-appearance-v1-1",
+      "upstream_repo": "https://huggingface.co/prs-eth/marigold-iid-appearance-v1-1",
+      "track_via": "huggingface-commit-pin",
+      "revision": "e7280a0a0fc5a0df0b36050882b3d8b77da22fd9",
+      "files": [
+        {
+          "path": "unet/diffusion_pytorch_model.fp16.bin",
+          "sha256": "dcc12337003d89bfb838dea857b4234de80fd8d33e21b8270bfdd6d92b424a34"
+        }
+      ],
+      "license_code": "Apache-2.0",
+      "license_weights": "OpenRAIL++",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "supermat_weights",
+      "stage": "svbrdf",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "oyiya/SuperMat",
+      "upstream_repo": "https://huggingface.co/oyiya/SuperMat",
+      "track_via": "huggingface-commit-pin",
+      "revision": "91ffb8edaf259a1e5bbcbcd53b702ad44d70b709",
+      "files": [
+        {
+          "path": "supermat_mv.pth",
+          "sha256": "fa700419d159dd50cb8e7dd67549f5a141a70451f41133f5524af93535ce1d82"
+        },
+        {
+          "path": "uv_refine_bc.pth",
+          "sha256": "9f633f68d7a398b11fcb6953688d3b135bd06b7b16481454c2fa29e1667c123e"
+        },
+        {
+          "path": "uv_refine_rm.pth",
+          "sha256": "485b14e30031275b2247e0923252dd3acf6beb2590cc43b23e76e86494c554cc"
+        }
+      ],
+      "license_code": "MIT",
+      "license_weights": "MIT",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "siglip2_so400m_384",
+      "stage": "segmentation",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "google/siglip2-so400m-patch14-384",
+      "upstream_repo": "https://huggingface.co/google/siglip2-so400m-patch14-384",
+      "track_via": "huggingface-commit-pin",
+      "revision": "e8e487298228002f3d8a82e0cd5c8ea9c567f57f",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "sha256": "9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2"
+        }
+      ],
+      "license_code": "Apache-2.0",
+      "license_weights": "Apache-2.0",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "florence2_large",
+      "stage": "segmentation",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "florence-community/Florence-2-large",
+      "upstream_repo": "https://huggingface.co/florence-community/Florence-2-large",
+      "track_via": "huggingface-commit-pin",
+      "revision": "4271c66b88cdbc05735372ec13b2360108de5317",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "sha256": "7715423d6549bf1e71188bdd84f4ac960cc0597886af24a5ef7b66f128660685"
+        }
+      ],
+      "license_code": "MIT",
+      "license_weights": "MIT",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "sam2_1_hiera_large",
+      "stage": "segmentation",
+      "status": "active",
+      "isolation": "os_subprocess_only",
+      "repo_id": "facebook/sam2.1-hiera-large",
+      "upstream_repo": "https://huggingface.co/facebook/sam2.1-hiera-large",
+      "track_via": "huggingface-commit-pin",
+      "revision": "665f8e2ad61cf5f53d65644ff27c8ee525124610",
+      "files": [
+        {
+          "path": "model.safetensors",
+          "sha256": "dc407dce21301fd94abb395c5099b4f2c455fdc8a8f261ac3d0ea6d4cd197230"
+        }
+      ],
+      "license_code": "Apache-2.0",
+      "license_weights": "Apache-2.0",
+      "commercial_ok": true,
+      "territorial_flags": [],
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
       "id": "briaai_rmbg_2_0_blocked",
       "stage": "facet",
       "status": "blocked",
@@ -271,6 +411,46 @@
       "track_via": "git-pin-audit",
       "head_sha": "da26f94bd27720a44951e66b75ae0ce93ebd4cc2",
       "spdx": "MIT",
+      "isolation": "os_subprocess_only",
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "marigold_repo",
+      "url": "https://github.com/prs-eth/Marigold",
+      "track_via": "git-pin-audit",
+      "head_sha": "2bfbdeae5d10a50b71f1ba20c865d46e480f6010",
+      "spdx": "Apache-2.0",
+      "isolation": "os_subprocess_only",
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "supermat_repo",
+      "url": "https://github.com/hyj542682306/SuperMat",
+      "track_via": "git-pin-audit",
+      "head_sha": "4fe25bc6cb8cb7a3ed81ce74512f760dd33f80f4",
+      "spdx": "MIT",
+      "isolation": "os_subprocess_only",
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "sam2_repo",
+      "url": "https://github.com/facebookresearch/sam2",
+      "track_via": "git-pin-audit",
+      "head_sha": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+      "spdx": "Apache-2.0",
+      "isolation": "os_subprocess_only",
+      "dependency_flags": [],
+      "re_audit_due": "2027-03-25"
+    },
+    {
+      "id": "geosam2_repo",
+      "url": "https://github.com/VAST-AI-Research/GeoSAM2",
+      "track_via": "git-pin-audit",
+      "head_sha": "b5de23c60ab487d407b623d394a1614f9714761c",
+      "spdx": "Apache-2.0",
       "isolation": "os_subprocess_only",
       "dependency_flags": [],
       "re_audit_due": "2027-03-25"
