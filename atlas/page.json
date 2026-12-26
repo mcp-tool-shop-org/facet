@@ -22,9 +22,9 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 3,
+      "added": 5,
       "assigned": 0,
-      "changed": 24,
+      "changed": 20,
       "moved": 0,
       "parts": 5,
       "removed": 0,
@@ -33,133 +33,46 @@
     "items": [
       {
         "kind": "door",
-        "sentence": "ci now also checks tools/_blender_lod.py, tools/_glb_pose_check.py, tools/_unirig_bootstrap.py and 94 more.",
+        "sentence": "ci now also checks tools/intrinsic_svbrdf_fuse.py and tools/segment_3d_materials.py.",
         "subjects": [
           ".github/workflows/ci.yml",
-          "tools/_blender_lod.py",
-          "tools/_glb_pose_check.py",
-          "tools/_unirig_bootstrap.py",
-          "tools/albedo_delight.py",
-          "tools/assemble_room.py",
-          "tools/atlas_from_aovs.py",
-          "tools/bake_hero_fuse.py",
-          "tools/bake_hero_pack.py",
-          "tools/bake_hero_prep.py",
-          "tools/bake_high_to_low_warp.py",
-          "tools/base_pose_check.py",
-          "tools/blender_norm_decimate.py",
-          "tools/boundary_repair.py",
-          "tools/brush_cloud_step.py",
-          "tools/callieri_border.py",
-          "tools/canon_bind.py",
-          "tools/canon_compose.py",
-          "tools/canon_gate.py",
-          "tools/canon_worksheet.py",
-          "tools/character_backends.py",
-          "tools/charter_preflight.py",
-          "tools/cull_unseen.py",
-          "tools/cumesh_preflight.py",
-          "tools/diagnostics/",
-          "tools/dual_glb_pack.py",
-          "tools/e10_contact_mask.py",
-          "tools/e10_layer_export.py",
-          "tools/e10_layer_paste.py",
-          "tools/e10_layer_seed.py",
-          "tools/e10_sea_composite.py",
-          "tools/e10_toggle_sheet.py",
-          "tools/e10_w1_coverage.py",
-          "tools/e10_waterline_candidates.py",
-          "tools/e11_export_turnaround.py",
-          "tools/e11_manifest.py",
-          "tools/e13_harmonize.py",
-          "tools/e37_fire_repaints.py",
-          "tools/emit_view_aovs.py",
-          "tools/evidence.py",
-          "tools/export_asset_source.py",
-          "tools/face_landmarks_478.py",
-          "tools/face_mocap_bake.py",
-          "tools/face_muscle_rig.py",
-          "tools/facet_index.py",
-          "tools/flat_trace.py",
-          "tools/flow_estimate.py",
-          "tools/gen_record.py",
-          "tools/glb_compact.py",
-          "tools/hand_face_rig.py",
-          "tools/hero_face_detail.py",
-          "tools/ig2mv_licensefree.py",
-          "tools/instrument_census.py",
-          "tools/kit_prepare.py",
-          "tools/mask_geometry.py",
-          "tools/measure_mcp.py",
-          "tools/mesh_clean.py",
-          "tools/mikktspace_tangents.py",
-          "tools/normalize_mesh.py",
-          "tools/palette_gate.py",
-          "tools/pbr_calibrate.py",
-          "tools/pbr_material_pack.py",
-          "tools/pose_rig.py",
-          "tools/project_twins.py",
-          "tools/prop_mount.py",
-          "tools/prop_scale.py",
-          "tools/reconstruct_mesh.py",
-          "tools/record_mcp.py",
-          "tools/region_disagreement.py",
-          "tools/render_geomaps.py",
-          "tools/resample_atlas.py",
-          "tools/restylize_views.py",
-          "tools/rgba_turnaround.py",
-          "tools/rig_anatomy.py",
-          "tools/rigid_armor_weights.py",
-          "tools/room_compiler.py",
-          "tools/s3_composite.py",
-          "tools/s3_run.py",
-          "tools/s3_sheet.py",
-          "tools/semantic_asset_adapters.py",
-          "tools/semantic_binding.py",
-          "tools/ship_rig.py",
-          "tools/silhouette_masks.py",
-          "tools/smart_decimate.py",
-          "tools/sr_views.py",
-          "tools/subject_profile.py",
-          "tools/superseded/",
-          "tools/texpass_brush.py",
-          "tools/texpass_finalize.py",
-          "tools/texpass_iter.py",
-          "tools/twin_despeckle.py",
-          "tools/twin_fuse.py",
-          "tools/twin_mesh_warp.py",
-          "tools/unirig_local.py",
-          "tools/unmapped_readout.py",
-          "tools/verify/",
-          "tools/verify_dual_collision.py",
-          "tools/wing_rig_append.py"
-        ]
-      },
-      {
-        "kind": "door",
-        "sentence": "ci no longer checks tools/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tools/"
+          "tools/intrinsic_svbrdf_fuse.py",
+          "tools/segment_3d_materials.py"
         ]
       },
       {
         "kind": "landing",
-        "sentence": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md is now read by docs/index/facet.db.cert.json.",
+        "sentence": "tools/charter_preflight.py is now also read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.",
         "subjects": [
-          "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md",
-          "docs/index/facet.db.cert.json"
+          "tools/charter_preflight.py",
+          "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/intrinsic_svbrdf_fuse.py is now read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.",
+        "subjects": [
+          "tools/intrinsic_svbrdf_fuse.py",
+          "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "tools/segment_3d_materials.py is now read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.",
+        "subjects": [
+          "tools/segment_3d_materials.py",
+          "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py"
         ]
       },
       {
         "kind": "counts",
-        "sentence": "3 files added and 24 changed content, across 5 parts.",
+        "sentence": "5 files added and 20 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "d5e21dc9afaecb3e463a3fd8e9e36eb95d865a8c",
-      "generatedAt": "2026-12-26T02:05:57.456Z"
+      "commit": "b546e87d5b5904264239a27f3ccbacede4d34967",
+      "generatedAt": "2026-12-26T04:08:55.041Z"
     },
     "unchanged": false
   },
@@ -245,9 +158,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "b546e87d5b5904264239a27f3ccbacede4d34967",
+  "commit": "1f8a922f2eae8f027a6273ab23dffc270da93aa4",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (508 files); code in Python (362), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (510 files); code in Python (365), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -305,6 +218,7 @@
         "tools/hero_face_detail.py",
         "tools/ig2mv_licensefree.py",
         "tools/instrument_census.py",
+        "tools/intrinsic_svbrdf_fuse.py",
         "tools/kit_prepare.py",
         "tools/mask_geometry.py",
         "tools/measure_mcp.py",
@@ -331,6 +245,7 @@
         "tools/s3_composite.py",
         "tools/s3_run.py",
         "tools/s3_sheet.py",
+        "tools/segment_3d_materials.py",
         "tools/semantic_asset_adapters.py",
         "tools/semantic_binding.py",
         "tools/ship_rig.py",
@@ -351,8 +266,8 @@
         "tools/verify_dual_collision.py",
         "tools/wing_rig_append.py"
       ],
-      "checksCount": 99,
-      "checksMore": 221,
+      "checksCount": 101,
+      "checksMore": 223,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
       "landings": [
@@ -374,12 +289,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 136
+          "files": 137
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 223
+          "files": 225
         }
       ],
       "runs": [
@@ -389,7 +304,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 136,
+      "runsMore": 137,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -642,12 +557,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T04:08:55.041Z",
+  "generatedAt": "2026-12-26T05:39:23.704Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "105 writes and 54 reads use paths built at run time and are not named here.",
+    "106 writes and 54 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "534 writes and 187 reads go to a path their caller passes, not to this repository.",
+    "537 writes and 189 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -686,13 +601,13 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 167,
+  "testFiles": 168,
   "testedBy": {
     "bin": 0,
-    "tools": 81
+    "tools": 82
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 105,
+  "unnamedWrites": 106,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",

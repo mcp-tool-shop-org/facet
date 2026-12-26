@@ -239,5 +239,5 @@ same way.
 
 ```bash
 uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
-uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1562 hermetic tests CI runs
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1567 hermetic tests CI runs
 ```

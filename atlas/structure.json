@@ -361,7 +361,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "af5c5f3a90714def536996effe85f88d1881d25b489926588b3f7688d8293c7a",
+          "hash": "f1017566c0413a3fcffe39a4135e8538e5aba67e75b56dda6806522e8bdbf530",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2243,6 +2243,14 @@
           "path": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md"
         },
         {
+          "hash": "aee7aed46d6d9f1440e2efafdd3c9cdda9cfe63f5b40204d6856bf1f533b2c72",
+          "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md"
+        },
+        {
+          "hash": "23c2a16d809d5fc5c374b3bb45950f672e4df297cb7e73a1fa07706cfcec111a",
+          "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md"
+        },
+        {
           "hash": "ebac32cda7b41c6ec7d08429f49749290cd0f1789ce7b8206b19330319e3810c",
           "path": "docs/experiments/G7_FULL_sheet.png"
         },
@@ -2251,7 +2259,7 @@
           "path": "docs/experiments/G7_ZOOM_sheet.png"
         },
         {
-          "hash": "6ca097ba78b358625f3cb1e221fd96af14567c9b6a3d994044fb3502c6a4e6a9",
+          "hash": "d8a9361e594de0c8285b0ba381234a298175f6feae0adc0c10ccd7e8531c5e8a",
           "path": "docs/experiments/README.md"
         },
         {
@@ -2410,15 +2418,15 @@
           "sequences": []
         },
         {
-          "hash": "09b3478192e59ff9c04b7c9fac81b06f449d0a78b6690150f50ad42c6640e1b9",
+          "hash": "4b4b28577bbf1aa15e9c0e50e27c2da6d55ba31d79ef7a1c9a181aec21b4b20b",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "4ccbadffdf67c679c4c670c263a3272a15b0efbdd337fc795b957fb2d6bf3422",
+          "hash": "8b70f2528e176c504264c480bb836b455500a78b2a068b84768a60b6e331c417",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "a8ce8e196876b26d4c3957c5b13182646da1740d3a3f3f7ef77ff7095094d0b3",
+          "hash": "fffd72349ac220480335432cc27958b2ae21fd4044af6b1feb9eb53d65b21f5b",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2727,39 +2735,39 @@
           "path": "NOTICE"
         },
         {
-          "hash": "b9a311ad4d975e5cf9df8f4988515e03894b3a420fa6b9ebd0fc513891acd5ec",
+          "hash": "2f4289555a9277ac69fbda291b0270a216e7c7b2af3ac436ae7cc25f112f63ad",
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "e7c29b02c8ac1da2d3abe937cfcd8c9e609cb695cbff5e9dd6b11e4e7d12c616",
+          "hash": "ef2e270495de5874cbd0cc395d5f2ddff2bc0f21e78f158e5322ad1460576ac0",
           "path": "README.es.md"
         },
         {
-          "hash": "e926c6854b5f9b88c19904738c5f3df06b5e4c092a1ec8fee09f5e9c51d7f980",
+          "hash": "619ec3897c07557bdda879edad7bc7fc7599ef7d0e368ae4caa2f2937da032dc",
           "path": "README.fr.md"
         },
         {
-          "hash": "b16c5adfc7b7742afcf34c488179ade6bf371100fe7242424c6abf3c0c187a92",
+          "hash": "d83ee3c5ae78a9b5e79f8ff9cd779063bf1f7d2f177842836060c32414ef9313",
           "path": "README.hi.md"
         },
         {
-          "hash": "c8fa87baa281539f658ca268610a9e51da9e7efbc24733f5f6ed51c931639721",
+          "hash": "6dd1c530cc6d922f6c863d7606251f75763a21d60dfef185e962ffa98a5b08fa",
           "path": "README.it.md"
         },
         {
-          "hash": "d1ab5e787562b1d0b5ece409b2d65c85f7571b1fe042a64f1565a0fc20b092c0",
+          "hash": "708d09d144cb38892e10a198a5c0925e5f40506ea156d873b174bfdec7a30a82",
           "path": "README.ja.md"
         },
         {
-          "hash": "13891cbff4afab6a0543b1df986929454b1d9b14d951000f0e640e6d15c5b555",
+          "hash": "3712eed7f6d0844483c7bed9b685e6c1f78e4059dde2e0369e3b9795e5126e00",
           "path": "README.md"
         },
         {
-          "hash": "dc8e6cf6f1a24cfeb8cee93ee8771a6b7c50a599c4ef23ab902a51fccc9f6f92",
+          "hash": "7381f2ebacc9feabeb3fc05af185b2e6b5933ba37aead98ae4fb43bc6a4a0ac4",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "6906594435174213d3ce95736ef98b52e1065141957ffc0b3d25a374a898d107",
+          "hash": "a46336f206cde52ddca60b0da6f73a5b7ccace99b77b96c27315d1c98b54d672",
           "path": "README.zh.md"
         },
         {
@@ -2771,7 +2779,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "762aaa506c3b4bf97de04dada4579bb31c36cea64a1ab30f18d3bf9b8b6109c0",
+          "hash": "7c0aad2ed735c39bbc44908a7331435cc664107e352b480b0e0cfcba9bf15af5",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2783,7 +2791,7 @@
           "path": "package.json"
         },
         {
-          "hash": "833ce9b2be9defcb8f4d59e25a456022ec09a1843dd84dcfde6c6ae2e97d72ce",
+          "hash": "0ecc9b9d135aa30c2aebb5df633f8499fb1c4eaac573d7fc4e06f1f760e9d950",
           "path": "pyproject.toml"
         },
         {
@@ -2931,7 +2939,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "92ff817fd4c052757e426e8ca99f6b24aa3a7625d9cef7bb5a662949621723bc",
+          "hash": "330c79cace69d7cc8696a57cc45797dce46d51e212c89cd327af23b3cd6342a7",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2951,7 +2959,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "6db920ebdfe0949e38ffe519dc1113d01c472a1546f5cebb30ea2b87a0643ac6",
+          "hash": "b20191b3a489fd4b71360ec4deb6014d00d3cf8222d5a38692599873f33741cb",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3063,7 +3071,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "a4eb8606bfce1a5332813fb48d33f8f4f78ccdacb6a1969e8b2d64976bf631ff",
+          "hash": "f128f6f4195d25a2ee4080de9000bcbf5e2f2a6d923acf6cf24672c8b62c815c",
           "importNames": [
             {
               "form": "import",
@@ -4256,6 +4264,26 @@
         },
         {
           "exports": [
+            "test_t135_d1_to_d4_diagnostics_clean_vs_seeded_bad_and_dash_o_refusals",
+            "test_t135_hygiene_ascii_no_bare_asserts_no_banned_words",
+            "test_t135_p1_conductor_f0_preservation_vs_dielectric_shadow_and_glare_removal",
+            "test_t135_p3_guided_filter_step_boundary_zero_halo_vs_gaussian",
+            "test_t135_p4_13class_segmentation_anatomical_prebinding_double_wall_and_overrides"
+          ],
+          "hash": "969528baa53cdf4d8c37a40f0ba42a7318eb535b78ea7b6bebc525151cbe73e9",
+          "importsFiles": [
+            "tools/albedo_delight.py",
+            "tools/charter_preflight.py",
+            "tools/glb_compact.py",
+            "tools/intrinsic_svbrdf_fuse.py",
+            "tools/mikktspace_tangents.py",
+            "tools/segment_3d_materials.py"
+          ],
+          "path": "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_t13_concurrent_verifies_do_not_collide"
           ],
           "hash": "16b31e0a9454fe06501df3eb9a88b7f86a597bc0311c66a4c381e54853a275e7",
@@ -4355,6 +4383,7 @@
             "tests/test_t132_two_room_vertical_slice.py",
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
+            "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -5190,6 +5219,7 @@
             "tests/test_t132_two_room_vertical_slice.py",
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
             "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
+            "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -6803,7 +6833,7 @@
       "dynamicReads": 54,
       "dynamicSpawns": 0,
       "dynamicSpawnsInTests": 0,
-      "dynamicWrites": 104,
+      "dynamicWrites": 105,
       "entryPoints": [
         "tools/facet_index.py",
         "tools/measure_mcp.py",
@@ -8229,6 +8259,7 @@
         {
           "exports": [
             "build_arg_parser",
+            "compute_pbr_diagnostics",
             "main",
             "read_accessor",
             "read_glb",
@@ -9141,41 +9172,56 @@
               "line": 3018
             },
             {
-              "in": "run_preflight",
-              "kind": "raise",
-              "line": 3567
+              "in": "compute_pbr_diagnostics",
+              "kind": "except",
+              "line": 3645
+            },
+            {
+              "in": "compute_pbr_diagnostics",
+              "kind": "except",
+              "line": 3678
+            },
+            {
+              "in": "compute_pbr_diagnostics",
+              "kind": "except",
+              "line": 3692
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3569
+              "line": 3904
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3581
+              "line": 3906
+            },
+            {
+              "in": "run_preflight",
+              "kind": "raise",
+              "line": 3918
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3958
+              "line": 4308
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3962
+              "line": 4312
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3964
+              "line": 4314
             },
             {
               "kind": "raise",
-              "line": 3978
+              "line": 4328
             }
           ],
-          "hash": "46d92fc204f17a14d9b657a38af71088829e11e58c2d402de7c69e0255e72ec1",
+          "hash": "911d200424e23fd208e097c128f65901fd59690e235affde63f1bac88a336382",
           "importOrder": [
             "tools/glb_compact.py",
             "tools/bake_high_to_low_warp.py",
@@ -12758,6 +12804,43 @@
             "tools/facet_index.py"
           ],
           "path": "tools/instrument_census.py"
+        },
+        {
+          "exports": [
+            "build_arg_parser",
+            "compute_hsv_saturation",
+            "compute_linear_luma",
+            "debias_ovoxel_pseudo_metallic",
+            "delight_conductor_aware",
+            "fuse_glb_intrinsic_svbrdf",
+            "guided_filter_rgb",
+            "linear_to_srgb",
+            "main",
+            "provisional_conductor_weight",
+            "refine_svbrdf_orm",
+            "srgb_to_linear"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 121
+            },
+            {
+              "kind": "raise",
+              "line": 1013
+            }
+          ],
+          "hash": "329ef47a329d59c3f9e2a98a59fd632aa4f88cfeb6b44a398688460ce9b04f5a",
+          "importOrder": [
+            "tools/glb_compact.py",
+            "tools/charter_preflight.py"
+          ],
+          "importsFiles": [
+            "tools/charter_preflight.py",
+            "tools/glb_compact.py"
+          ],
+          "path": "tools/intrinsic_svbrdf_fuse.py"
         },
         {
           "exports": [
@@ -16462,6 +16545,38 @@
         },
         {
           "exports": [
+            "build_arg_parser",
+            "build_same_side_triangle_graph",
+            "main",
+            "rasterize_12view_azimuthal_ring",
+            "segment_glb_materials"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 116
+            },
+            {
+              "in": "_decode_embedded_rgba",
+              "kind": "except",
+              "line": 173
+            },
+            {
+              "kind": "raise",
+              "line": 1217
+            }
+          ],
+          "hash": "2cd3001febba11ec6c26b76304a9085b08d3618af1440ac7227403318c5d7c02",
+          "importsFiles": [
+            "tools/charter_preflight.py",
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tools/segment_3d_materials.py"
+        },
+        {
+          "exports": [
             "bind_monster_arachnid",
             "bind_prop_weapon",
             "bind_robot_mechanism",
@@ -18061,11 +18176,11 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 186,
+          "reads": 188,
           "where": [
             "caller"
           ],
-          "writes": 530
+          "writes": 533
         },
         {
           "reads": 2,
@@ -18161,13 +18276,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 208,
-      "outsideWrites": 535,
+      "outsideReads": 210,
+      "outsideWrites": 538,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 81,
+      "testedBy": 82,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -18180,7 +18295,7 @@
   ],
   "doors": [
     {
-      "checksCount": 99,
+      "checksCount": 101,
       "commands": [
         {
           "dir": "",
@@ -18336,12 +18451,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 136
+          "files": 137
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 223
+          "files": 225
         }
       ],
       "readers": [
@@ -18762,6 +18877,13 @@
         {
           "job": "hermetic",
           "matched": true,
+          "path": "tools/intrinsic_svbrdf_fuse.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
           "path": "tools/kit_prepare.py",
           "runKind": "checks",
           "via": "ruff"
@@ -18949,6 +19071,13 @@
         {
           "job": "hermetic",
           "matched": true,
+          "path": "tools/segment_3d_materials.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
           "path": "tools/semantic_asset_adapters.py",
           "runKind": "checks",
           "via": "ruff"
@@ -19082,7 +19211,7 @@
           "via": "ruff"
         }
       ],
-      "runsCount": 103,
+      "runsCount": 105,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -19105,7 +19234,7 @@
         },
         {
           "config": "pytest.ini",
-          "files": 136,
+          "files": 137,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -20077,8 +20206,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "b546e87d5b5904264239a27f3ccbacede4d34967",
-    "tracked": 1012
+    "commit": "1f8a922f2eae8f027a6273ab23dffc270da93aa4",
+    "tracked": 1017
   },
   "landings": [
     {
@@ -28513,6 +28642,12 @@
           "call": "literal",
           "confidence": "ast",
           "fromTests": true
+        },
+        {
+          "by": "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         }
       ],
       "target": "tools/charter_preflight.py",
@@ -28786,6 +28921,18 @@
     {
       "readers": [
         {
+          "by": "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "tools/intrinsic_svbrdf_fuse.py",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": ".mcp.json",
           "call": "literal",
           "confidence": "text"
@@ -28965,6 +29112,18 @@
         }
       ],
       "target": "tools/s3_sheet_regions.json",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
+        }
+      ],
+      "target": "tools/segment_3d_materials.py",
       "writers": []
     },
     {
@@ -29206,6 +29365,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 167,
+  "testFiles": 168,
   "unassigned": []
 }
