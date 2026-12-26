@@ -98,6 +98,7 @@ def _register_warp_kernels(wp: Any) -> None:
         cos_shade_min: float,
         hop_eps: float,
         out_face: wp.array(dtype=int),
+        out_src: wp.array(dtype=int),
         out_w0: wp.array(dtype=float),
         out_w1: wp.array(dtype=float),
         out_w2: wp.array(dtype=float),
@@ -112,6 +113,7 @@ def _register_warp_kernels(wp: Any) -> None:
         rd = wp.vec3(-n_c[0], -n_c[1], -n_c[2])
         rem = 2.0 * d_c
         best_f = int(-1)
+        best_src = int(0)
         bw0 = float(0.0)
         bw1 = float(0.0)
         bw2 = float(0.0)
@@ -134,6 +136,7 @@ def _register_warp_kernels(wp: Any) -> None:
             )
             if wp.dot(ng, n_c) >= cos_geo_min and wp.dot(ns, n_c) >= cos_shade_min:
                 best_f = f_i
+                best_src = int(1)
                 bw0 = w0
                 bw1 = w1
                 bw2 = w2
@@ -164,6 +167,7 @@ def _register_warp_kernels(wp: Any) -> None:
                 )
                 if wp.dot(ng2, n_c) >= cos_geo_min and wp.dot(ns2, n_c) >= cos_shade_min:
                     best_f = f2
+                    best_src = int(2)
                     bw0 = w0_2
                     bw1 = w1_2
                     bw2 = w2_2
@@ -173,6 +177,7 @@ def _register_warp_kernels(wp: Any) -> None:
                 rem2 = rem2 - step2
 
         out_face[tid] = best_f
+        out_src[tid] = best_src
         out_w0[tid] = bw0
         out_w1[tid] = bw1
         out_w2[tid] = bw2
@@ -411,21 +416,124 @@ def compute_cotangent_signed_curvature(
     return np.clip(curv_01, 0.0, 1.0).astype(np.float32)
 
 
-def is_watertight_closed_manifold(positions: np.ndarray, faces: np.ndarray, weld_tol: float) -> tuple[bool, int]:
-    """Check whether welded triangles form a closed manifold with 0 boundary edges."""
+def check_closed_2_manifold(positions: np.ndarray, faces: np.ndarray, weld_tol: float) -> dict[str, Any]:
+    """Check full closed orientable 2-manifold topology on 3D-welded triangles.
+
+    Rejects:
+      - boundary edges (incident face count == 1)
+      - non-manifold edges (incident face count > 2, e.g. T-junction / 3-fin seams)
+      - orientation conflicts (adjacent faces sharing an undirected edge with identical half-edge direction)
+      - duplicate faces (two triangles spanning the exact same welded vertex triple)
+      - non-manifold / pinch / bowtie vertices (vertex link splits into >= 2 disconnected face fans)
+    """
     _, inv = _weld_vertices_3d(positions, weld_tol)
-    w_tris = inv[np.asarray(faces, dtype=np.int64)]
-    e01 = np.sort(w_tris[:, [0, 1]], axis=1)
-    e12 = np.sort(w_tris[:, [1, 2]], axis=1)
-    e20 = np.sort(w_tris[:, [2, 0]], axis=1)
-    all_e = np.vstack([e01, e12, e20])
-    non_deg = all_e[:, 0] != all_e[:, 1]
-    all_e = all_e[non_deg]
-    if len(all_e) == 0:
-        return False, 0
-    _, counts = np.unique(all_e, axis=0, return_counts=True)
-    open_edges = int(np.sum(counts == 1))
-    return (open_edges == 0), open_edges
+    raw_tris = inv[np.asarray(faces, dtype=np.int64)].reshape(-1, 3)
+    deg_mask = (raw_tris[:, 0] == raw_tris[:, 1]) | (raw_tris[:, 1] == raw_tris[:, 2]) | (raw_tris[:, 2] == raw_tris[:, 0])
+    degenerate_faces = int(np.sum(deg_mask))
+    valid_tris = raw_tris[~deg_mask]
+    n_valid = len(valid_tris)
+    if n_valid == 0:
+        return {
+            "closed_2_manifold": False,
+            "valid_faces": 0,
+            "degenerate_faces": degenerate_faces,
+            "duplicate_faces": 0,
+            "open_boundary_edges": 0,
+            "nonmanifold_edges": 0,
+            "orientation_conflict_edges": 0,
+            "nonmanifold_vertices": 0,
+        }
+
+    sorted_triples = np.sort(valid_tris, axis=1)
+    _, tri_counts = np.unique(sorted_triples, axis=0, return_counts=True)
+    duplicate_faces = int(np.sum(tri_counts[tri_counts > 1] - 1))
+
+    undir_counts: dict[tuple[int, int], int] = {}
+    dir_counts: dict[tuple[int, int], int] = {}
+    v_to_faces: dict[int, list[int]] = {}
+    for fi, (a, b, c) in enumerate(valid_tris.tolist()):
+        v_to_faces.setdefault(a, []).append(fi)
+        v_to_faces.setdefault(b, []).append(fi)
+        v_to_faces.setdefault(c, []).append(fi)
+        for u, v in ((a, b), (b, c), (c, a)):
+            dir_counts[(u, v)] = dir_counts.get((u, v), 0) + 1
+            ek = (u, v) if u < v else (v, u)
+            undir_counts[ek] = undir_counts.get(ek, 0) + 1
+
+    open_edges = 0
+    nonmanifold_edges = 0
+    orient_conflicts = 0
+    for (u, v), cnt in undir_counts.items():
+        if cnt == 1:
+            open_edges += 1
+        elif cnt > 2:
+            nonmanifold_edges += 1
+        else:
+            if dir_counts.get((u, v), 0) != 1 or dir_counts.get((v, u), 0) != 1:
+                orient_conflicts += 1
+
+    # Vertex-link single-fan check: around every welded vertex w, incident faces connected
+    # via edges incident to w must form exactly 1 connected component (catches bowtie/pinch vertices).
+    nonmanifold_vertices = 0
+    for w, flist in v_to_faces.items():
+        if len(flist) <= 1:
+            continue
+        spoke_owner: dict[int, list[int]] = {}
+        for local_i, fi in enumerate(flist):
+            ta, tb, tc = int(valid_tris[fi, 0]), int(valid_tris[fi, 1]), int(valid_tris[fi, 2])
+            for ov in (ta, tb, tc):
+                if ov != w:
+                    spoke_owner.setdefault(ov, []).append(local_i)
+        seen = [False] * len(flist)
+        adj: list[list[int]] = [[] for _ in range(len(flist))]
+        for owners in spoke_owner.values():
+            for idx_a in range(len(owners)):
+                for idx_b in range(idx_a + 1, len(owners)):
+                    la, lb = owners[idx_a], owners[idx_b]
+                    adj[la].append(lb)
+                    adj[lb].append(la)
+        comps = 0
+        for start_i in range(len(flist)):
+            if seen[start_i]:
+                continue
+            comps += 1
+            if comps > 1:
+                break
+            stack = [start_i]
+            seen[start_i] = True
+            while stack:
+                cur = stack.pop()
+                for nxt in adj[cur]:
+                    if not seen[nxt]:
+                        seen[nxt] = True
+                        stack.append(nxt)
+        if comps > 1:
+            nonmanifold_vertices += 1
+
+    is_closed = (
+        n_valid >= 4
+        and duplicate_faces == 0
+        and open_edges == 0
+        and nonmanifold_edges == 0
+        and orient_conflicts == 0
+        and nonmanifold_vertices == 0
+    )
+    return {
+        "closed_2_manifold": bool(is_closed),
+        "valid_faces": int(n_valid),
+        "degenerate_faces": int(degenerate_faces),
+        "duplicate_faces": int(duplicate_faces),
+        "open_boundary_edges": int(open_edges),
+        "nonmanifold_edges": int(nonmanifold_edges),
+        "orientation_conflict_edges": int(orient_conflicts),
+        "nonmanifold_vertices": int(nonmanifold_vertices),
+    }
+
+
+def is_watertight_closed_manifold(positions: np.ndarray, faces: np.ndarray, weld_tol: float) -> tuple[bool, int]:
+    """Check whether welded triangles form a closed orientable 2-manifold."""
+    info = check_closed_2_manifold(positions, faces, weld_tol)
+    return bool(info["closed_2_manifold"]), int(info["open_boundary_edges"])
 
 
 def dilate_uv_gutter_edt(arr: np.ndarray, valid_mask: np.ndarray, max_dist_px: int) -> np.ndarray:
@@ -625,6 +733,7 @@ def _correspondence_and_ao_open3d(
     hop_eps = max(float(l_max) * 2e-4, 1e-5)
 
     hit_face = np.full(n_pts, -1, dtype=np.int32)
+    hit_src = np.zeros(n_pts, dtype=np.int8)
     hit_w0 = np.zeros(n_pts, dtype=np.float32)
     hit_w1 = np.zeros(n_pts, dtype=np.float32)
     hit_w2 = np.zeros(n_pts, dtype=np.float32)
@@ -671,6 +780,7 @@ def _correspondence_and_ao_open3d(
         acc_g = g_idx[front_ok]
         if len(acc_g) > 0:
             hit_face[acc_g] = f_sub[front_ok].astype(np.int32)
+            hit_src[acc_g] = 1
             hit_w0[acc_g] = w0[front_ok]
             hit_w1[acc_g] = w1[front_ok]
             hit_w2[acc_g] = w2[front_ok]
@@ -684,21 +794,25 @@ def _correspondence_and_ao_open3d(
         cur_rem[rej_g] = cur_rem[rej_g] - step
         active = rej_g[cur_rem[rej_g] > hop_eps]
 
-    # Pass 2: Short outward probe on misses
-    miss = np.flatnonzero(hit_face < 0)
-    if len(miss) > 0:
-        orig2 = p_low[miss] - n_cage[miss] * (0.25 * cage_dist_arr[miss, None])
-        dir2 = n_cage[miss]
-        rem2 = 1.25 * cage_dist_arr[miss]
-        rays2 = np.concatenate([orig2, dir2], axis=-1).astype(np.float32)
-        ans2 = scene.cast_rays(o3d.core.Tensor(rays2, dtype=o3d.core.Dtype.Float32))
-        t2 = ans2["t_hit"].numpy()
-        f2 = ans2["primitive_ids"].numpy()
-        uv2 = ans2["primitive_uvs"].numpy()
-        ok2 = np.isfinite(t2) & (f2 != scene.INVALID_ID) & (t2 <= rem2)
-        if np.any(ok2):
+    # Pass 2: Short outward 3-hop probe on misses (structurally identical to Warp GPU Pass 2)
+    act2 = np.flatnonzero(hit_face < 0)
+    if len(act2) > 0:
+        cur_o2 = p_low.copy()
+        cur_o2[act2] = p_low[act2] - n_cage[act2] * (0.25 * cage_dist_arr[act2, None])
+        cur_r2 = 1.25 * cage_dist_arr.copy()
+        for _hop2 in range(3):
+            if len(act2) == 0:
+                break
+            rays2 = np.concatenate([cur_o2[act2], n_cage[act2]], axis=-1).astype(np.float32)
+            ans2 = scene.cast_rays(o3d.core.Tensor(rays2, dtype=o3d.core.Dtype.Float32))
+            t2 = ans2["t_hit"].numpy()
+            f2 = ans2["primitive_ids"].numpy()
+            uv2 = ans2["primitive_uvs"].numpy()
+            ok2 = np.isfinite(t2) & (f2 != scene.INVALID_ID) & (t2 <= cur_r2[act2])
+            if not np.any(ok2):
+                break
             s2 = np.flatnonzero(ok2)
-            g2 = miss[s2]
+            g2 = act2[s2]
             fs2 = f2[s2].astype(np.int64)
             w1_2 = uv2[s2, 0]
             w2_2 = uv2[s2, 1]
@@ -715,30 +829,45 @@ def _correspondence_and_ao_open3d(
                 np.sum(ns2 * n_cage[g2], axis=1) >= cos_shade_min
             )
             ag2 = g2[fok2]
-            hit_face[ag2] = fs2[fok2].astype(np.int32)
-            hit_w0[ag2] = w0_2[fok2]
-            hit_w1[ag2] = w1_2[fok2]
-            hit_w2[ag2] = w2_2[fok2]
+            if len(ag2) > 0:
+                hit_face[ag2] = fs2[fok2].astype(np.int32)
+                hit_src[ag2] = 2
+                hit_w0[ag2] = w0_2[fok2]
+                hit_w1[ag2] = w1_2[fok2]
+                hit_w2[ag2] = w2_2[fok2]
+            rej2 = ~fok2
+            rg2 = g2[rej2]
+            if len(rg2) == 0:
+                break
+            step2 = t2[s2][rej2] + hop_eps
+            cur_o2[rg2] = cur_o2[rg2] + n_cage[rg2] * step2[:, None]
+            cur_r2[rg2] = cur_r2[rg2] - step2
+            act2 = rg2[cur_r2[rg2] > hop_eps]
 
-    # Front-facing closest-triangle centroid KDTree fallback for any residual grazing texels
-    fallback_count = int(np.sum(hit_face < 0))
-    if fallback_count > 0:
-        hit_face, hit_w0, hit_w1, hit_w2 = _resolve_front_facing_fallback(
-            high_pos, high_faces, high_geo_nrm, p_low, n_cage, hit_face, hit_w0, hit_w1, hit_w2
+    # Front-facing closest-triangle centroid KDTree fallback for grazing texels (never selects a backface!)
+    pre_fb_misses = int(np.sum(hit_face < 0))
+    backface_rejected = 0
+    if pre_fb_misses > 0:
+        hit_face, hit_src, hit_w0, hit_w1, hit_w2, backface_rejected = _resolve_front_facing_fallback(
+            high_pos, high_faces, high_geo_nrm, high_shade_nrm, p_low, n_cage, hit_face, hit_src, hit_w0, hit_w1, hit_w2
         )
 
-    tri_m = high_faces[hit_face]
-    p_high = (
-        hit_w0[:, None] * high_pos[tri_m[:, 0]]
-        + hit_w1[:, None] * high_pos[tri_m[:, 1]]
-        + hit_w2[:, None] * high_pos[tri_m[:, 2]]
-    ).astype(np.float32)
-    n_high = (
-        hit_w0[:, None] * high_shade_nrm[tri_m[:, 0]]
-        + hit_w1[:, None] * high_shade_nrm[tri_m[:, 1]]
-        + hit_w2[:, None] * high_shade_nrm[tri_m[:, 2]]
-    ).astype(np.float32)
-    n_high /= np.maximum(np.linalg.norm(n_high, axis=1, keepdims=True), 1e-12)
+    resolved_mask = hit_face >= 0
+    p_high = p_low.copy().astype(np.float32)
+    n_high = n_cage.copy().astype(np.float32)
+    if np.any(resolved_mask):
+        tri_m = high_faces[hit_face[resolved_mask]]
+        rw0 = hit_w0[resolved_mask, None]
+        rw1 = hit_w1[resolved_mask, None]
+        rw2 = hit_w2[resolved_mask, None]
+        p_high[resolved_mask] = (
+            rw0 * high_pos[tri_m[:, 0]] + rw1 * high_pos[tri_m[:, 1]] + rw2 * high_pos[tri_m[:, 2]]
+        ).astype(np.float32)
+        nh_r = (
+            rw0 * high_shade_nrm[tri_m[:, 0]] + rw1 * high_shade_nrm[tri_m[:, 1]] + rw2 * high_shade_nrm[tri_m[:, 2]]
+        ).astype(np.float32)
+        nh_r /= np.maximum(np.linalg.norm(nh_r, axis=1, keepdims=True), 1e-12)
+        n_high[resolved_mask] = nh_r
 
     # Low-discrepancy R2 per-texel azimuth jitter
     jitter = (2.0 * math.pi * np.mod(0.75487766 * rows_s + 0.56984029 * cols_s, 1.0)).astype(np.float32)
@@ -859,9 +988,21 @@ def _correspondence_and_ao_open3d(
                     thick_unresolved[act_t] += 1
         thick_out = np.where(hit_cnt > 0, np.clip((dist_sum / np.maximum(hit_cnt, 1)) / thick_tmax, 0.0, 1.0), 1.0)
 
+    unres_mask = hit_face < 0
+    if np.any(unres_mask):
+        ao_out[unres_mask] = 1.0
+        bent_out[unres_mask] = n_cage[unres_mask]
+        thick_out[unres_mask] = 1.0
+
+    direct_inward = int(np.sum(hit_src == 1))
+    outward_probe = int(np.sum(hit_src == 2))
+    front_fb = int(np.sum(hit_src == 3))
+    unresolved_cnt = int(np.sum(unres_mask))
+
     return {
         "backend_used": "open3d_embree",
         "hit_face": hit_face,
+        "hit_source": hit_src,
         "hit_w0": hit_w0,
         "hit_w1": hit_w1,
         "hit_w2": hit_w2,
@@ -871,7 +1012,12 @@ def _correspondence_and_ao_open3d(
         "bent_world": bent_out,
         "thickness": thick_out,
         "thickness_unresolved_rays": int(np.sum(thick_unresolved)),
-        "fallback_texels": fallback_count,
+        "direct_inward_hits": direct_inward,
+        "outward_probe_hits": outward_probe,
+        "front_fallback_texels": front_fb,
+        "all_backfacing_rejected_texels": int(backface_rejected),
+        "unresolved_texels": unresolved_cnt,
+        "fallback_texels": front_fb,
     }
 
 
@@ -879,40 +1025,53 @@ def _resolve_front_facing_fallback(
     high_pos: np.ndarray,
     high_faces: np.ndarray,
     high_geo_nrm: np.ndarray,
+    high_shade_nrm: np.ndarray,
     p_low: np.ndarray,
     n_cage: np.ndarray,
     hit_face: np.ndarray,
+    hit_src: np.ndarray,
     hit_w0: np.ndarray,
     hit_w1: np.ndarray,
     hit_w2: np.ndarray,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Snap unresolved grazing texels to the nearest front-facing high-poly triangle (never an inner backface)."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+    """Snap unresolved grazing texels ONLY to front-facing high-poly triangles; leave all-backfacing unresolved (-1)."""
     miss = np.flatnonzero(hit_face < 0)
     if len(miss) == 0:
-        return hit_face, hit_w0, hit_w1, hit_w2
+        return hit_face, hit_src, hit_w0, hit_w1, hit_w2, 0
     tri_cent = (high_pos[high_faces[:, 0]] + high_pos[high_faces[:, 1]] + high_pos[high_faces[:, 2]]) / 3.0
     tree = cKDTree(tri_cent)
     k_nn = min(16, len(tri_cent))
     _, nn_idx = tree.query(p_low[miss], k=k_nn)
     if k_nn == 1:
         nn_idx = nn_idx[:, None]
-    cand_n = high_geo_nrm[nn_idx]
-    dots = np.sum(cand_n * n_cage[miss, None, :], axis=-1)
-    # Prefer nearest candidate with dot > 0; fall back to highest dot if all <= 0
-    front_m = dots > 0.0
-    has_any_front = np.any(front_m, axis=1)
-    first_front = np.argmax(front_m, axis=1)
-    best_dot = np.argmax(dots, axis=1)
-    pick_col = np.where(has_any_front, first_front, best_dot)
-    chosen_f = nn_idx[np.arange(len(miss)), pick_col].astype(np.int32)
+    cand_gn = high_geo_nrm[nn_idx]
+    cand_tris = high_faces[nn_idx]
+    cand_sn = (
+        high_shade_nrm[cand_tris[..., 0]] + high_shade_nrm[cand_tris[..., 1]] + high_shade_nrm[cand_tris[..., 2]]
+    )
+    cand_sn /= np.maximum(np.linalg.norm(cand_sn, axis=-1, keepdims=True), 1e-12)
+    dots_geo = np.sum(cand_gn * n_cage[miss, None, :], axis=-1)
+    dots_shd = np.sum(cand_sn * n_cage[miss, None, :], axis=-1)
 
-    # Project p_low onto chosen triangle for smooth barycentric weights
+    # Strictly require BOTH geometric and smooth high-poly normals to be front-facing (dot > 0);
+    # NEVER select a back-facing triangle when all k_nn candidates have dot <= 0!
+    front_m = (dots_geo > 0.0) & (dots_shd > 0.0)
+    has_any_front = np.any(front_m, axis=1)
+    backface_rejected = int(np.sum(~has_any_front))
+    if not np.any(has_any_front):
+        return hit_face, hit_src, hit_w0, hit_w1, hit_w2, backface_rejected
+
+    valid_sub = np.flatnonzero(has_any_front)
+    miss_valid = miss[valid_sub]
+    first_front = np.argmax(front_m[valid_sub], axis=1)
+    chosen_f = nn_idx[valid_sub, first_front].astype(np.int32)
+
     a = high_pos[high_faces[chosen_f, 0]]
     b = high_pos[high_faces[chosen_f, 1]]
     c = high_pos[high_faces[chosen_f, 2]]
     v0 = b - a
     v1 = c - a
-    v2 = p_low[miss] - a
+    v2 = p_low[miss_valid] - a
     d00 = np.sum(v0 * v0, axis=1)
     d01 = np.sum(v0 * v1, axis=1)
     d11 = np.sum(v1 * v1, axis=1)
@@ -929,11 +1088,12 @@ def _resolve_front_facing_fallback(
     bw2 = np.where(over, bw2 / np.maximum(s_12, 1e-12), bw2)
     bw0 = np.clip(1.0 - bw1 - bw2, 0.0, 1.0)
 
-    hit_face[miss] = chosen_f
-    hit_w0[miss] = bw0.astype(np.float32)
-    hit_w1[miss] = bw1.astype(np.float32)
-    hit_w2[miss] = bw2.astype(np.float32)
-    return hit_face, hit_w0, hit_w1, hit_w2
+    hit_face[miss_valid] = chosen_f
+    hit_src[miss_valid] = 3
+    hit_w0[miss_valid] = bw0.astype(np.float32)
+    hit_w1[miss_valid] = bw1.astype(np.float32)
+    hit_w2[miss_valid] = bw2.astype(np.float32)
+    return hit_face, hit_src, hit_w0, hit_w1, hit_w2, backface_rejected
 
 
 def _correspondence_and_ao_warp(
@@ -968,6 +1128,7 @@ def _correspondence_and_ao_warp(
     bvh_mesh = wp.Mesh(points=wp_pts, indices=wp_idx)
 
     out_face_wp = wp.full(n_pts, -1, dtype=int, device=dev)
+    out_src_wp = wp.zeros(n_pts, dtype=int, device=dev)
     out_w0_wp = wp.zeros(n_pts, dtype=float, device=dev)
     out_w1_wp = wp.zeros(n_pts, dtype=float, device=dev)
     out_w2_wp = wp.zeros(n_pts, dtype=float, device=dev)
@@ -988,6 +1149,7 @@ def _correspondence_and_ao_warp(
                 cos_shade_min,
                 hop_eps,
                 out_face_wp,
+                out_src_wp,
                 out_w0_wp,
                 out_w1_wp,
                 out_w2_wp,
@@ -996,28 +1158,34 @@ def _correspondence_and_ao_warp(
         )
 
     hit_face = out_face_wp.numpy().astype(np.int32)
+    hit_src = out_src_wp.numpy().astype(np.int8)
     hit_w0 = out_w0_wp.numpy().astype(np.float32)
     hit_w1 = out_w1_wp.numpy().astype(np.float32)
     hit_w2 = out_w2_wp.numpy().astype(np.float32)
 
-    fallback_count = int(np.sum(hit_face < 0))
-    if fallback_count > 0:
-        hit_face, hit_w0, hit_w1, hit_w2 = _resolve_front_facing_fallback(
-            high_pos, high_faces, high_geo_nrm, p_low, n_cage, hit_face, hit_w0, hit_w1, hit_w2
+    pre_fb_misses = int(np.sum(hit_face < 0))
+    backface_rejected = 0
+    if pre_fb_misses > 0:
+        hit_face, hit_src, hit_w0, hit_w1, hit_w2, backface_rejected = _resolve_front_facing_fallback(
+            high_pos, high_faces, high_geo_nrm, high_shade_nrm, p_low, n_cage, hit_face, hit_src, hit_w0, hit_w1, hit_w2
         )
 
-    tri_m = high_faces[hit_face]
-    p_high = (
-        hit_w0[:, None] * high_pos[tri_m[:, 0]]
-        + hit_w1[:, None] * high_pos[tri_m[:, 1]]
-        + hit_w2[:, None] * high_pos[tri_m[:, 2]]
-    ).astype(np.float32)
-    n_high = (
-        hit_w0[:, None] * high_shade_nrm[tri_m[:, 0]]
-        + hit_w1[:, None] * high_shade_nrm[tri_m[:, 1]]
-        + hit_w2[:, None] * high_shade_nrm[tri_m[:, 2]]
-    ).astype(np.float32)
-    n_high /= np.maximum(np.linalg.norm(n_high, axis=1, keepdims=True), 1e-12)
+    resolved_mask = hit_face >= 0
+    p_high = p_low.copy().astype(np.float32)
+    n_high = n_cage.copy().astype(np.float32)
+    if np.any(resolved_mask):
+        tri_m = high_faces[hit_face[resolved_mask]]
+        rw0 = hit_w0[resolved_mask, None]
+        rw1 = hit_w1[resolved_mask, None]
+        rw2 = hit_w2[resolved_mask, None]
+        p_high[resolved_mask] = (
+            rw0 * high_pos[tri_m[:, 0]] + rw1 * high_pos[tri_m[:, 1]] + rw2 * high_pos[tri_m[:, 2]]
+        ).astype(np.float32)
+        nh_r = (
+            rw0 * high_shade_nrm[tri_m[:, 0]] + rw1 * high_shade_nrm[tri_m[:, 1]] + rw2 * high_shade_nrm[tri_m[:, 2]]
+        ).astype(np.float32)
+        nh_r /= np.maximum(np.linalg.norm(nh_r, axis=1, keepdims=True), 1e-12)
+        n_high[resolved_mask] = nh_r
 
     jitter = (2.0 * math.pi * np.mod(0.75487766 * rows_s + 0.56984029 * cols_s, 1.0)).astype(np.float32)
     hemi = _fibonacci_hemisphere_dirs(max(ao_rays, 1), min_cos_theta=0.06)
@@ -1061,19 +1229,39 @@ def _correspondence_and_ao_warp(
         )
         wp.synchronize_device(dev)
 
+    ao_np = out_ao_wp.numpy().astype(np.float32)
+    bent_np = out_bent_wp.numpy().astype(np.float32) if n_pts > 0 else np.zeros((0, 3), dtype=np.float32)
+    th_np = out_th_wp.numpy().astype(np.float32)
+    unres_mask = hit_face < 0
+    if np.any(unres_mask):
+        ao_np[unres_mask] = 1.0
+        bent_np[unres_mask] = n_cage[unres_mask]
+        th_np[unres_mask] = 1.0
+
+    direct_inward = int(np.sum(hit_src == 1))
+    outward_probe = int(np.sum(hit_src == 2))
+    front_fb = int(np.sum(hit_src == 3))
+    unresolved_cnt = int(np.sum(unres_mask))
+
     return {
         "backend_used": "warp_cuda",
         "hit_face": hit_face,
+        "hit_source": hit_src,
         "hit_w0": hit_w0,
         "hit_w1": hit_w1,
         "hit_w2": hit_w2,
         "p_high": p_high,
         "n_high": n_high,
-        "ao": out_ao_wp.numpy().astype(np.float32),
-        "bent_world": out_bent_wp.numpy().astype(np.float32) if n_pts > 0 else np.zeros((0, 3), dtype=np.float32),
-        "thickness": out_th_wp.numpy().astype(np.float32),
+        "ao": ao_np,
+        "bent_world": bent_np,
+        "thickness": th_np,
         "thickness_unresolved_rays": int(np.sum(out_unres_wp.numpy())),
-        "fallback_texels": fallback_count,
+        "direct_inward_hits": direct_inward,
+        "outward_probe_hits": outward_probe,
+        "front_fallback_texels": front_fb,
+        "all_backfacing_rejected_texels": int(backface_rejected),
+        "unresolved_texels": unresolved_cnt,
+        "fallback_texels": front_fb,
     }
 
 
@@ -1566,7 +1754,9 @@ def bake_high_to_low(
         m_faces = np.vstack(g_faces)
 
         _, m_cage_nrm = compute_welded_smooth_normals(m_pos, m_faces, weld_tol)
-        closed_manifold, open_edges = is_watertight_closed_manifold(m_pos, m_faces, weld_tol)
+        manifold_info = check_closed_2_manifold(m_pos, m_faces, weld_tol)
+        closed_manifold = bool(manifold_info["closed_2_manifold"])
+        open_edges = int(manifold_info["open_boundary_edges"])
 
         rast = rasterize_lowpoly_uv_samples(
             m_pos, m_nrm, m_tan, m_cage_nrm, m_uv, m_faces, resolution=res, ssaa=ssaa
@@ -1626,14 +1816,24 @@ def bake_high_to_low(
 
         n_high_s = solved["n_high"]
         hit_f = solved["hit_face"]
+        res_m = hit_f >= 0
         hw0, hw1, hw2 = solved["hit_w0"], solved["hit_w1"], solved["hit_w2"]
+
+        # Record signed dot(N_high, N_low) BEFORE tangent-Z clamping so any back-facing residuals are observable
+        raw_ndotl = np.sum(n_high_s * n_low_s, axis=1)
+        res_ndotl = raw_ndotl[res_m] if np.any(res_m) else np.array([1.0], dtype=np.float32)
+        pre_clamp_ndotl_min = float(np.min(res_ndotl))
+        pre_clamp_ndotl_p01 = float(np.percentile(res_ndotl, 1.0))
+        pre_clamp_neg_ndotl_cnt = int(np.sum(res_ndotl < 0.0))
 
         # Project N_high into low-poly OpenGL +Y MikkTSpace frame (T_low, B_low, N_low)
         nx = np.sum(n_high_s * t_low_s, axis=1)
         ny = np.sum(n_high_s * b_low_s, axis=1)
-        nz = np.maximum(np.sum(n_high_s * n_low_s, axis=1), 1e-4)
+        nz = np.maximum(raw_ndotl, 1e-4)
         nt_sub = np.stack([nx, ny, nz], axis=-1)
         nt_sub /= np.maximum(np.linalg.norm(nt_sub, axis=1, keepdims=True), 1e-12)
+        if np.any(~res_m):
+            nt_sub[~res_m] = np.array([0.0, 0.0, 1.0], dtype=np.float32)
 
         # Project world bent normal into tangent space too
         bw = solved["bent_world"]
@@ -1642,10 +1842,17 @@ def bake_high_to_low(
         bnz = np.maximum(np.sum(bw * n_low_s, axis=1), 1e-4)
         bt_sub = np.stack([bnx, bny, bnz], axis=-1)
         bt_sub /= np.maximum(np.linalg.norm(bt_sub, axis=1, keepdims=True), 1e-12)
+        if np.any(~res_m):
+            bt_sub[~res_m] = np.array([0.0, 0.0, 1.0], dtype=np.float32)
 
-        # Interpolate high-poly cotangent curvature at matched triangle barycentrics
-        htri = high_faces[hit_f]
-        curv_sub = hw0 * high_curv_v[htri[:, 0]] + hw1 * high_curv_v[htri[:, 1]] + hw2 * high_curv_v[htri[:, 2]]
+        # Interpolate high-poly cotangent curvature at matched triangle barycentrics (0.5 neutral on unresolved)
+        safe_hit_f = np.where(res_m, hit_f, 0)
+        htri = high_faces[safe_hit_f]
+        curv_sub = np.where(
+            res_m,
+            hw0 * high_curv_v[htri[:, 0]] + hw1 * high_curv_v[htri[:, 1]] + hw2 * high_curv_v[htri[:, 2]],
+            0.5,
+        ).astype(np.float32)
 
         nrm_f32, valid_tex = _downsample_ssaa_masked(
             nt_sub, rows_s, cols_s, res, ssaa, (0.0, 0.0, 1.0), normalize_vec3=True
@@ -1670,15 +1877,20 @@ def bake_high_to_low(
         mat_name = str(mat_obj.get("name") or f"mat_{mat_id}")
         pbr_d = mat_obj.setdefault("pbrMetallicRoughness", {})
 
-        # Optional high-poly albedo + roughness/metallic transfer
+        # Optional high-poly albedo (linear-light bilinear + SSAA) + roughness/metallic transfer
         transferred_albedo = False
         high_uv0 = hp["uv0"]
         if transfer_pbr and high_uv0 is not None and hp["albedo_rgba"] is not None:
             uv_hit = hw0[:, None] * high_uv0[htri[:, 0]] + hw1[:, None] * high_uv0[htri[:, 1]] + hw2[:, None] * high_uv0[htri[:, 2]]
-            alb_sub = _sample_bilinear_rgba(hp["albedo_rgba"], uv_hit)
-            alb_ds, _ = _downsample_ssaa_masked(alb_sub, rows_s, cols_s, res, ssaa, (0.5, 0.5, 0.5, 1.0))
+            alb_lin_tex = hp["albedo_rgba"].copy()
+            alb_lin_tex[..., :3] = gc.srgb_to_linear(alb_lin_tex[..., :3]).astype(np.float32)
+            alb_sub_lin = _sample_bilinear_rgba(alb_lin_tex, uv_hit)
+            if np.any(~res_m):
+                alb_sub_lin[~res_m] = np.array([0.214041, 0.214041, 0.214041, 1.0], dtype=np.float32)
+            alb_ds_lin, _ = _downsample_ssaa_masked(alb_sub_lin, rows_s, cols_s, res, ssaa, (0.214041, 0.214041, 0.214041, 1.0))
+            alb_srgb = gc.linear_to_srgb(np.clip(alb_ds_lin[:, :, :3], 0.0, 1.0)).astype(np.float32)
             alb_u8 = dilate_uv_gutter_edt(
-                np.round(np.clip(alb_ds[:, :, :3], 0.0, 1.0) * 255.0).astype(np.uint8), valid_tex, eff_gutter
+                np.round(np.clip(alb_srgb, 0.0, 1.0) * 255.0).astype(np.uint8), valid_tex, eff_gutter
             )
             alb_tx = _embed_png(alb_u8, f"{mat_name}_albedo")
             pbr_d["baseColorTexture"] = {"index": alb_tx}
@@ -1689,6 +1901,8 @@ def bake_high_to_low(
         if transfer_pbr and high_uv0 is not None and hp["orm_rgb"] is not None:
             uv_hit = hw0[:, None] * high_uv0[htri[:, 0]] + hw1[:, None] * high_uv0[htri[:, 1]] + hw2[:, None] * high_uv0[htri[:, 2]]
             orm_sub = _sample_bilinear_rgba(hp["orm_rgb"], uv_hit)
+            if np.any(~res_m):
+                orm_sub[~res_m] = np.array([1.0, 0.78, 0.0], dtype=np.float32)
             orm_ds, _ = _downsample_ssaa_masked(orm_sub, rows_s, cols_s, res, ssaa, (1.0, 0.78, 0.0))
             rough_f32 = orm_ds[:, :, 1]
             metal_f32 = orm_ds[:, :, 2]
@@ -1741,6 +1955,12 @@ def bake_high_to_low(
         cos_ang = np.clip(nrm_f32[valid_tex, 2], -1.0, 1.0) if np.any(valid_tex) else np.array([1.0], dtype=np.float32)
         ang_deg = np.degrees(np.arccos(cos_ang))
 
+        direct_hits = int(solved["direct_inward_hits"])
+        probe_hits = int(solved["outward_probe_hits"])
+        front_fb_hits = int(solved["front_fallback_texels"])
+        backface_rej_hits = int(solved["all_backfacing_rejected_texels"])
+        unres_hits = int(solved["unresolved_texels"])
+
         material_receipts.append(
             {
                 "material_index": int(mat_id),
@@ -1748,8 +1968,17 @@ def bake_high_to_low(
                 "valid_texels": int(np.sum(valid_tex)),
                 "coverage_fraction": round(float(np.mean(valid_tex)), 6),
                 "ssaa_samples": int(len(p_low_s)),
-                "fallback_samples": int(solved["fallback_texels"]),
-                "fallback_fraction": round(float(solved["fallback_texels"]) / float(n_samples), 6),
+                "direct_inward_hits": direct_hits,
+                "outward_probe_hits": probe_hits,
+                "direct_or_probe_hit_fraction": round(float(direct_hits + probe_hits) / float(n_samples), 6),
+                "front_fallback_samples": front_fb_hits,
+                "all_backfacing_rejected_samples": backface_rej_hits,
+                "unresolved_samples": unres_hits,
+                "fallback_samples": front_fb_hits,
+                "fallback_fraction": round(float(front_fb_hits) / float(n_samples), 6),
+                "pre_clamp_ndotl_min": round(pre_clamp_ndotl_min, 6),
+                "pre_clamp_ndotl_p01": round(pre_clamp_ndotl_p01, 6),
+                "pre_clamp_negative_ndotl_samples": pre_clamp_neg_ndotl_cnt,
                 "normal_tilt_p50_deg": round(float(np.percentile(ang_deg, 50.0)), 4),
                 "normal_tilt_p95_deg": round(float(np.percentile(ang_deg, 95.0)), 4),
                 "ao_median": round(float(np.median(ao_f32[valid_tex])) if np.any(valid_tex) else 1.0, 5),
@@ -1757,6 +1986,7 @@ def bake_high_to_low(
                 "curvature_p10": round(float(np.percentile(curv_f32[valid_tex], 10.0)) if np.any(valid_tex) else 0.5, 5),
                 "curvature_p90": round(float(np.percentile(curv_f32[valid_tex], 90.0)) if np.any(valid_tex) else 0.5, 5),
                 "closed_manifold": bool(closed_manifold),
+                "manifold_topology": manifold_info,
                 "open_boundary_edges": int(open_edges),
                 "thickness_baked": bool(do_thick),
                 "thickness_p10": round(float(np.percentile(thick_f32[valid_tex], 10.0)) if (do_thick and np.any(valid_tex)) else 1.0, 5),

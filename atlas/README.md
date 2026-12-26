@@ -1,18 +1,21 @@
 # facet: how it works
 
-Mapped at 2026-12-26 from commit d5e21dc by Atlas 1.29.0.
+Mapped at 2026-12-26 from commit b546e87 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (507 files); code in Python (361), CSS (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (508 files); code in Python (362), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-25 (5090f9f)
+## What changed since 2026-12-26 (d5e21dc)
 
-Nothing structural changed since 2026-12-25; 10 files added and 40 changed content.
+- ci now also checks tools/_blender_lod.py, tools/_glb_pose_check.py, tools/_unirig_bootstrap.py and 94 more.
+- ci no longer checks tools/.
+- docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md is now read by docs/index/facet.db.cert.json.
+- 3 files added and 24 changed content, across 5 parts.
 
 ## What comes in
 
-1. **ci.** On a pull request; on a push to main touching 20 paths; or by hand. Runs docs/handbook/sync_to_site.py, tests/test_t27_packaging_shape.py, tools/pipeline_stack_audit.py and 135 more; checks docs/, fuzz/ and tools/.
+1. **ci.** On a pull request; on a push to main touching 20 paths; or by hand. Runs docs/handbook/sync_to_site.py, tests/test_t27_packaging_shape.py, tools/pipeline_stack_audit.py and 136 more; checks docs/, fuzz/, tools/_blender_lod.py and 221 more.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Checks server.json. On a tag push, it also builds tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
 3. **Deploy site to GitHub Pages.** On a pull request touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 9 * * 5`), Friday at 09:41 UTC; or by hand. Runs no file this map can see.
@@ -23,7 +26,7 @@ Nothing structural changed since 2026-12-25; 10 files added and 40 changed conte
 
 ## What happens through ci
 
-1. The workflow runs docs/handbook/sync_to_site.py in docs, tests/test_t27_packaging_shape.py and tests/ in tests, and tools/pipeline_stack_audit.py in tools; it checks docs/ in docs, fuzz/ in fuzz and tools/ in tools.
+1. The workflow runs docs/handbook/sync_to_site.py in docs, tests/test_t27_packaging_shape.py and tests/ in tests, and tools/pipeline_stack_audit.py in tools; it checks docs/ in docs, fuzz/ in fuzz, and 222 files in tools.
 2. It writes to site/src/content/docs/handbook/.
 
 ## Who reads the results
@@ -54,9 +57,9 @@ Nothing structural changed since 2026-12-25; 10 files added and 40 changed conte
 
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 11 commits, and the tests part imports the tools part.
 - **bin/facet.js** and **tools/record_mcp.py** changed together in 23 of 31 commits, though neither part imports the other.
+- **tools/kit_prepare.py** and **tools/ship_rig.py** changed together in 4 of 6 commits, inside the tools part.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 12 commits, inside the tests part.
 - **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
-- **tests/test_t87_canon_gate.py** and **tools/canon_gate.py** changed together in 7 of 13 commits, and the tests part imports the tools part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
@@ -98,7 +101,7 @@ Read those in order to follow one run of facet-mcp end to end. This path follows
 - 9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.
 - 105 writes and 54 reads use paths built at run time and are not named here.
 - 1 write goes to places this repository does not track, so it is not listed as generated.
-- 534 writes and 185 reads go to a path their caller passes, not to this repository.
+- 534 writes and 187 reads go to a path their caller passes, not to this repository.
 - 6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.
 - 11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.
 - Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
