@@ -416,6 +416,7 @@ def delight_conductor_aware(
     guide_radius = max(2, min(8, int(round(min(h, w) * 0.006))))
     log_guide_rgb = np.log(np.maximum(rgb_lin, 1e-4))
     ensemble_s: list[np.ndarray] = []
+    ensemble_w: list[float] = []
 
     for iters in (14, 34, 72):
         s_coarse = _estimate_edge_stopped_shading_ratio_single_scale(
@@ -427,6 +428,7 @@ def delight_conductor_aware(
         log_s_guided = guided_filter_rgb(log_guide_rgb, log_s_up, radius_px=guide_radius, eps=1e-3)
         s_guided = np.clip(np.exp(log_s_guided), 0.35, 2.85)
         ensemble_s.append(s_guided)
+        ensemble_w.append(1.0)
 
     if ao_01 is not None and eff_ao_w > 0.0:
         ao_arr = np.clip(np.asarray(ao_01, dtype=np.float64), 0.05, 1.0)
@@ -435,10 +437,12 @@ def delight_conductor_aware(
         ao_valid = ao_arr[v_mask & (m_diel >= 0.5)]
         if ao_valid.size >= 16 and float(np.std(ao_valid)) > 1e-3:
             ao_med = max(float(np.median(ao_valid)), 0.15)
-            s_ao = np.clip(np.power(ao_arr / ao_med, eff_ao_w), 0.45, 1.65)
+            # Keep unit exponent (AO / median(AO)) so strong AO-backed cast shadows agree in scale with S_k
+            s_ao = np.clip(ao_arr / ao_med, 0.35, 2.85)
             log_ao_g = guided_filter_rgb(log_guide_rgb, np.log(s_ao), radius_px=max(1, guide_radius // 2), eps=1.5e-3)
-            s_ao_g = np.clip(np.exp(log_ao_g), 0.45, 1.65)
+            s_ao_g = np.clip(np.exp(log_ao_g), 0.35, 2.85)
             ensemble_s.append(s_ao_g)
+            ensemble_w.append(float(eff_ao_w))
 
     if external_shading_01 is not None:
         ext_s = np.asarray(external_shading_01, dtype=np.float64)
@@ -449,10 +453,13 @@ def delight_conductor_aware(
         log_ext_g = guided_filter_rgb(log_guide_rgb, np.log(s_ext_norm), radius_px=guide_radius, eps=1e-3)
         s_ext_g = np.clip(np.exp(log_ext_g), 0.35, 2.85)
         ensemble_s.append(s_ext_g)
+        ensemble_w.append(1.25)
 
     s_stack = np.stack(ensemble_s, axis=0)
-    s_mean = np.mean(s_stack, axis=0)
-    s_var = np.var(s_stack, axis=0)
+    w_arr = np.asarray(ensemble_w, dtype=np.float64)[:, None, None]
+    w_norm = w_arr / np.maximum(np.sum(w_arr), 1e-8)
+    s_mean = np.sum(w_norm * s_stack, axis=0)
+    s_var = np.sum(w_norm * ((s_stack - s_mean[None, ...]) ** 2), axis=0)
     sig0_sq = max(eff_sig0 * eff_sig0, 1e-6)
     w_unc = sig0_sq / (s_var + sig0_sq)
 
@@ -461,25 +468,29 @@ def delight_conductor_aware(
     diel_div = np.power(np.maximum(s_mean, 1e-4), diel_exp)
     rgb_diel = rgb_lin / diel_div[..., None]
 
-    # Strip non-diffuse achromatic specular glare blobs strictly on dielectric texels
+    # Strip non-diffuse achromatic specular glare blobs strictly on dielectric texels (Shafer dichromatic residual)
     y_diel = compute_linear_luma(rgb_diel)
     sat_diel = compute_hsv_saturation(rgb_diel)
     glare_mask = v_mask & (m_diel > 0.5) & (y_diel > eff_knee) & (sat_diel < 0.16)
     glare_count = int(np.count_nonzero(glare_mask))
     if glare_count > 0:
-        # Smoothly roll off glare above knee toward neighborhood non-glare chromaticity & luminance
+        # Normalized neighborhood convolution excluding dilated glare core so large hotspots source true surrounding albedo
+        excl = binary_dilation(glare_mask, iterations=4)
+        keep_w = (v_mask & (~excl)).astype(np.float64)
+        if not np.any(keep_w > 0):
+            keep_w = v_mask.astype(np.float64)
+        w_blur = np.maximum(uniform_filter(keep_w, size=33, mode="nearest"), 1e-6)
         local_med_rgb = np.stack(
-            [uniform_filter(np.where(glare_mask, np.median(rgb_diel[v_mask], axis=0)[c], rgb_diel[..., c]), size=17, mode="nearest") for c in range(3)],
+            [uniform_filter(rgb_diel[..., c] * keep_w, size=33, mode="nearest") / w_blur for c in range(3)],
             axis=-1,
         )
         local_y = np.maximum(compute_linear_luma(local_med_rgb), 1e-4)
         local_chroma = local_med_rgb / local_y[..., None]
-        excess = np.maximum(y_diel - eff_knee, 0.0)
-        headroom = max(0.04, 0.84 - min(eff_knee, 0.80))
-        y_rolled = np.minimum(eff_knee + headroom * (excess / (excess + headroom)), 0.83)
-        sat_w = np.clip((0.16 - sat_diel) / 0.10, 0.0, 1.0)
-        glare_blend = np.where(y_diel > eff_knee, sat_w * m_diel, 0.0)
-        reconstructed = np.clip(local_chroma * y_rolled[..., None], 0.0, 1.0)
+        y_target = np.minimum(eff_knee, local_y * 1.15 + 0.03)
+        sat_w = np.clip((0.18 - sat_diel) / 0.10, 0.0, 1.0)
+        y_w = np.clip((y_diel - eff_knee) / 0.08, 0.0, 1.0)
+        glare_blend = np.where(y_diel > eff_knee, sat_w * y_w * m_diel, 0.0)
+        reconstructed = np.clip(local_chroma * y_target[..., None], 0.0, 1.0)
         rgb_diel = rgb_diel * (1.0 - glare_blend[..., None]) + reconstructed * glare_blend[..., None]
 
     # Conductor path: preserve exact F0 chromaticity vector c_hat = I_lin / Y_in, gently damp only macro drift
