@@ -176,6 +176,8 @@ py-modules = [
     "mikktspace_tangents",
     "bake_high_to_low_warp",
     "dual_glb_pack",
+    "intrinsic_svbrdf_fuse",
+    "segment_3d_materials",
 ]
 packages = ["diagnostics", "verify"]
 
