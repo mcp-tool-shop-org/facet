@@ -425,6 +425,7 @@ def encode_png_to_ktx2_uastc(
 
     mip1_psnr_db: float | None = None
     mip1_gamma_box_psnr_db: float | None = None
+    uastc_rdo_stepdown = False
     with tempfile.TemporaryDirectory(prefix="facet_ktx2_") as tmp_d:
         td = Path(tmp_d)
         in_png = td / "in.png"
@@ -433,73 +434,81 @@ def encode_png_to_ktx2_uastc(
         dec_m1_png = td / "decoded_l1.png"
         Image.fromarray(src_arr, mode=target_mode).save(in_png, format="PNG")
 
-        cmd = [
-            str(ktx_bin),
-            "create",
-            "--format",
-            vk_fmt,
-            "--assign-tf",
-            tf_flag,
-            "--assign-primaries",
-            primaries_flag,
-            "--encode",
-            "uastc",
-            "--uastc-quality",
-            uastc_q,
-            "--uastc-rdo",
-            "--uastc-rdo-l",
-            rdo_l,
-            "--uastc-rdo-m",
-            "--zstd",
-            str(int(zstd_level)),
-        ]
-        if generate_mipmaps and min(w, h) >= 4:
-            cmd.append("--generate-mipmap")
-        cmd.extend([str(in_png), str(out_ktx2)])
+        def _encode_and_extract_l0(q_str: str, rdo_lambda: str | None) -> tuple[bytes, dict[str, Any], np.ndarray]:
+            if out_ktx2.exists():
+                out_ktx2.unlink()
+            if dec_png.exists():
+                dec_png.unlink()
+            cmd_c = [
+                str(ktx_bin),
+                "create",
+                "--format",
+                vk_fmt,
+                "--assign-tf",
+                tf_flag,
+                "--assign-primaries",
+                primaries_flag,
+                "--encode",
+                "uastc",
+                "--uastc-quality",
+                q_str,
+            ]
+            if rdo_lambda is not None:
+                cmd_c.extend(["--uastc-rdo", "--uastc-rdo-l", rdo_lambda, "--uastc-rdo-m"])
+            cmd_c.extend(["--zstd", str(int(zstd_level))])
+            if generate_mipmaps and min(w, h) >= 4:
+                cmd_c.append("--generate-mipmap")
+            cmd_c.extend([str(in_png), str(out_ktx2)])
 
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            timeout=180,
-            check=False,
-        )
-        if proc.returncode != 0 or not out_ktx2.is_file():
-            err = (proc.stderr or proc.stdout).strip()
-            _andon(f"`ktx create` failed (exit {proc.returncode}, role={role}, fmt={vk_fmt}): {err}")
+            proc_c = subprocess.run(
+                cmd_c,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                timeout=180,
+                check=False,
+            )
+            if proc_c.returncode != 0 or not out_ktx2.is_file():
+                err = (proc_c.stderr or proc_c.stdout).strip()
+                _andon(f"`ktx create` failed (exit {proc_c.returncode}, role={role}, fmt={vk_fmt}): {err}")
 
-        ktx2_bytes = out_ktx2.read_bytes()
-        dfd_info = check_ktx2_basisu_dfd(ktx2_bytes, role, image_label=image_label, require_multiple_of_4=True)
+            kb = out_ktx2.read_bytes()
+            d_info = check_ktx2_basisu_dfd(kb, role, image_label=image_label, require_multiple_of_4=True)
 
-        ext_cmd = [
-            str(ktx_bin),
-            "extract",
-            "--transcode",
-            "rgba8",
-            "--level",
-            "0",
-            str(out_ktx2),
-            str(dec_png),
-        ]
-        proc_ext = subprocess.run(
-            ext_cmd,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            stdin=subprocess.DEVNULL,
-            timeout=120,
-            check=False,
-        )
-        if proc_ext.returncode != 0 or not dec_png.is_file():
-            err_e = (proc_ext.stderr or proc_ext.stdout).strip()
-            _andon(f"`ktx extract --transcode rgba8` failed (exit {proc_ext.returncode}): {err_e}")
+            proc_e = subprocess.run(
+                [
+                    str(ktx_bin),
+                    "extract",
+                    "--transcode",
+                    "rgba8",
+                    "--level",
+                    "0",
+                    str(out_ktx2),
+                    str(dec_png),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                timeout=120,
+                check=False,
+            )
+            if proc_e.returncode != 0 or not dec_png.is_file():
+                err_e = (proc_e.stderr or proc_e.stdout).strip()
+                _andon(f"`ktx extract --transcode rgba8` failed (exit {proc_e.returncode}): {err_e}")
 
-        with Image.open(dec_png) as dec_im:
-            dec_arr = np.asarray(dec_im.convert(target_mode), dtype=np.uint8)
+            with Image.open(dec_png) as dec_im_local:
+                d_arr = np.asarray(dec_im_local.convert(target_mode), dtype=np.uint8)
+            return kb, d_info, d_arr
+
+        ktx2_bytes, dfd_info, dec_arr = _encode_and_extract_l0(uastc_q, rdo_l)
+        if compute_psnr_db(src_arr, dec_arr) < 32.5:
+            # High-entropy multi-chart directional/microsurface atlas: disable RDO smoothing while retaining UASTC+Zstd
+            uastc_rdo_stepdown = True
+            ktx2_bytes, dfd_info, dec_arr = _encode_and_extract_l0("3", None)
 
         if dfd_info["level_count"] >= 2 and w >= 8 and h >= 8:
             proc_m1 = subprocess.run(
@@ -568,6 +577,7 @@ def encode_png_to_ktx2_uastc(
         "source_width": int(orig_w),
         "source_height": int(orig_h),
         "padded_to_multiple_of_4": bool(orig_w != w or orig_h != h),
+        "uastc_rdo_stepdown": bool(uastc_rdo_stepdown),
         "dfd": dfd_info,
         "mip1_transcode_psnr_db": mip1_psnr_db,
         "mip1_gamma_box_psnr_db": mip1_gamma_box_psnr_db,

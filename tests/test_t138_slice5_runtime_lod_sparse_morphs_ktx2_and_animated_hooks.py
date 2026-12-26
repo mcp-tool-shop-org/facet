@@ -322,6 +322,38 @@ def test_t138_p1_rotated_uv_3d_reprojection_vs_naive_and_extension_channel_packi
     assert reproj_res["aniso_median_deg"] <= 8.0
     assert reproj_res["ext_mae"] <= 0.03
 
+    # Amendment 1 check: inactive B == 0 anisotropy regions clamp cleanly to neutral +T (255, 128, 0) across UV rotations
+    doc_inact = copy.deepcopy(doc_hi)
+    bin_inact = bytearray(bin_hi)
+    an_zero_hi = np.full((res, res, 3), [255, 128, 0], dtype=np.uint8)
+    tx_an_zero = rlp._embed_png_texture(doc_inact, bin_inact, an_zero_hi, "aniso_b0")  # type: ignore[arg-type]
+    mat_inact = copy.deepcopy(base_mat)
+    mat_inact["extensions"]["KHR_materials_anisotropy"]["anisotropyTexture"] = {"index": tx_an_zero}  # type: ignore[index]
+    doc_inact_out = copy.deepcopy(doc_inact)
+    bin_inact_out = bytearray(bin_inact)
+    rlp.reproject_multi_extension_material_high_to_low(
+        doc_inact,  # type: ignore[arg-type]
+        bin_inact,
+        hi_geom,
+        doc_inact_out,  # type: ignore[arg-type]
+        bin_inact_out,
+        lo_geom,
+        mat_inact,
+        resolution=res,
+        ext_resolution=res,
+        ssaa=2,
+        backend="open3d",
+        ao_rays=4,
+        naive_tangent_copy=False,
+    )
+    an_inact_lo = rlp._decode_gltf_image_f32(
+        doc_inact_out, bin_inact_out, mat_inact["extensions"]["KHR_materials_anisotropy"]["anisotropyTexture"], "RGB"  # type: ignore[arg-type,index]
+    )
+    assert an_inact_lo is not None
+    assert float(np.max(np.abs(an_inact_lo[:, :, 0] - 1.0))) <= 1.5 / 255.0
+    assert float(np.max(np.abs(an_inact_lo[:, :, 1] - (128.0 / 255.0)))) <= 1.5 / 255.0
+    assert float(np.max(an_inact_lo[:, :, 2])) == 0.0
+
 
 def test_t138_p1_p2_selective_decimation_locked_sha256_and_sparse_morph_roundtrip(tmp_path: Path) -> None:
     """P1.2 & P2.1: Zero-morph body decimates cleanly while HeadSkin/Cornea/Groom stay SHA-256 identical and morphs sparsify >= 55%."""

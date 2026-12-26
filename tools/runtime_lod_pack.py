@@ -779,7 +779,26 @@ def reproject_multi_extension_material_high_to_low(
         an_d = exts["KHR_materials_anisotropy"]
         src_an = _decode_gltf_image_f32(doc_hi, bin_hi, an_d.get("anisotropyTexture"), "RGB")
         if src_an is not None:
-            an_sub = bhl._sample_bilinear_rgba(src_an, uv_hit)
+            src_an_work = src_an.copy()
+            act_hi = src_an_work[:, :, 2] > (1.5 / 255.0)
+            if np.any(act_hi) and not np.all(act_hi):
+                h_a, w_a = act_hi.shape
+                # Dilate active (R, G) tangent directions into B==0 pixels so active seam samples never mix with (1.0, 0.5)
+                rg_pad_u8 = np.zeros((h_a, w_a, 3), dtype=np.uint8)
+                rg_pad_u8[:, :, :2] = np.round(np.clip(src_an_work[:, :, :2], 0.0, 1.0) * 255.0).astype(np.uint8)
+                rg_dil_u8 = bhl.dilate_uv_gutter_edt(rg_pad_u8, act_hi, 8)
+                src_an_work[:, :, :2] = rg_dil_u8[:, :, :2].astype(np.float32) / 255.0
+                # If >= 85% of valid surface ray hits land on active B > 0 texels, B==0 in src_an is unrasterized UV gutter
+                if np.any(res_m):
+                    uv_v = uv_hit[res_m]
+                    c_nn = np.clip(np.floor(np.mod(uv_v[:, 0], 1.0) * float(w_a)).astype(np.int32), 0, w_a - 1)
+                    r_nn = np.clip(np.floor(np.mod(uv_v[:, 1], 1.0) * float(h_a)).astype(np.int32), 0, h_a - 1)
+                    if float(np.mean(act_hi[r_nn, c_nn])) >= 0.85:
+                        b_u8 = np.round(np.clip(src_an_work[:, :, 2:3], 0.0, 1.0) * 255.0).astype(np.uint8)
+                        b_dil = bhl.dilate_uv_gutter_edt(b_u8, act_hi, max(16, min(h_a, w_a) // 4))
+                        src_an_work[:, :, 2] = b_dil[:, :, 0].astype(np.float32) / 255.0
+
+            an_sub = bhl._sample_bilinear_rgba(src_an_work, uv_hit)
             rot0 = float(an_d.get("anisotropyRotation", 0.0))
             d_raw_x = an_sub[:, 0] * 2.0 - 1.0
             d_raw_y = an_sub[:, 1] * 2.0 - 1.0
@@ -791,7 +810,7 @@ def reproject_multi_extension_material_high_to_low(
                 dx_hi, dy_hi = d_raw_x, d_raw_y
 
             if naive_tangent_copy:
-                an_lo_sub = np.stack([dx_hi * 0.5 + 0.5, dy_hi * 0.5 + 0.5, an_sub[:, 2]], axis=-1)
+                an_lo_sub = np.stack([dx_hi * 0.5 + 0.5, dy_hi * 0.5 + 0.5, an_sub[:, 2]], axis=-1).astype(np.float32)
             else:
                 d_obj = dx_hi[:, None] * th_interp + dy_hi[:, None] * bh_interp
                 dx_lo = np.sum(d_obj * t_low_s, axis=1)
@@ -801,21 +820,46 @@ def reproject_multi_extension_material_high_to_low(
                 dx_n = np.where(valid_d, dx_lo / np.maximum(d_len, 1.0e-12), 1.0)
                 dy_n = np.where(valid_d, dy_lo / np.maximum(d_len, 1.0e-12), 0.0)
                 an_lo_sub = np.stack([dx_n * 0.5 + 0.5, dy_n * 0.5 + 0.5, an_sub[:, 2]], axis=-1).astype(np.float32)
+                inactive_sub = an_sub[:, 2] <= (1.5 / 255.0)
+                if np.any(inactive_sub):
+                    an_lo_sub[inactive_sub] = np.array([1.0, 0.5, 0.0], dtype=np.float32)
 
             if np.any(~res_m):
                 an_lo_sub[~res_m] = np.array([1.0, 0.5, 0.0], dtype=np.float32)
             an_ds, _ = bhl._downsample_ssaa_masked(an_lo_sub, rows_s, cols_s, res, ssaa, (1.0, 0.5, 0.0))
-            # Re-normalize 2D direction after SSAA box averaging
+            # Re-normalize 2D direction on active B > 0 texels; clamp inactive B == 0 texels to neutral +T (255, 128, 0)
             fx_ds = an_ds[:, :, 0] * 2.0 - 1.0
             fy_ds = an_ds[:, :, 1] * 2.0 - 1.0
             fl_ds = np.hypot(fx_ds, fy_ds)
             ok_ds = fl_ds > 1.0e-4
             an_ds[:, :, 0] = np.where(ok_ds, (fx_ds / np.maximum(fl_ds, 1.0e-12)) * 0.5 + 0.5, 1.0)
             an_ds[:, :, 1] = np.where(ok_ds, (fy_ds / np.maximum(fl_ds, 1.0e-12)) * 0.5 + 0.5, 0.5)
+            inactive_ds = an_ds[:, :, 2] <= (1.5 / 255.0)
+            if np.any(inactive_ds):
+                an_ds[inactive_ds, 0] = 1.0
+                an_ds[inactive_ds, 1] = 0.5
+                an_ds[inactive_ds, 2] = 0.0
             an_u8 = bhl.dilate_uv_gutter_edt(
                 np.round(np.clip(an_ds, 0.0, 1.0) * 255.0).astype(np.uint8), valid_tex, eff_gutter
             )
             an_u8 = _resize_u8_role(an_u8, ext_res, "linear_data")
+            inact_u8 = an_u8[:, :, 2] <= 1
+            act_u8 = ~inact_u8
+            if np.any(act_u8):
+                ax = an_u8[act_u8, 0].astype(np.float32) / 255.0 * 2.0 - 1.0
+                ay = an_u8[act_u8, 1].astype(np.float32) / 255.0 * 2.0 - 1.0
+                al = np.hypot(ax, ay)
+                ok_a = al > 1.0e-4
+                an_u8[act_u8, 0] = np.round(
+                    np.clip(np.where(ok_a, (ax / np.maximum(al, 1.0e-12)) * 0.5 + 0.5, 1.0), 0.0, 1.0) * 255.0
+                ).astype(np.uint8)
+                an_u8[act_u8, 1] = np.round(
+                    np.clip(np.where(ok_a, (ay / np.maximum(al, 1.0e-12)) * 0.5 + 0.5, 0.5), 0.0, 1.0) * 255.0
+                ).astype(np.uint8)
+            if np.any(inact_u8):
+                an_u8[inact_u8, 0] = 255
+                an_u8[inact_u8, 1] = 128
+                an_u8[inact_u8, 2] = 0
             an_tx = _embed_png_texture(doc_out, bin_out, an_u8, f"{mat_name}_lod_aniso")
             an_d["anisotropyTexture"] = {"index": an_tx}
             if not naive_tangent_copy:
@@ -998,6 +1042,8 @@ def _decimate_unwrap_and_tangent_primitive(
     target_tris: int,
     bake_res: int,
     gutter_px: int,
+    *,
+    boundary_weight: float = 2.0,
 ) -> dict[str, Any]:
     """Weld 3D vertices, run Open3D quadric decimation, unwrap xatlas UV0, and lock MikkTSpace tangents."""
     try:
@@ -1025,7 +1071,7 @@ def _decimate_unwrap_and_tangent_primitive(
         dec_m = o3d_m.simplify_quadric_decimation(
             target_number_of_triangles=int(target_tris),
             maximum_error=float("inf"),
-            boundary_weight=2.0,
+            boundary_weight=float(boundary_weight),
         )
     else:
         dec_m = o3d_m
@@ -1118,10 +1164,27 @@ def downsample_glb_textures_role_aware(
         return None
 
     primary_imgs: set[int] = set()
+    beauty_bc_nrm_imgs: set[int] = set()
+    focal_face_beauty_imgs: set[int] = set()
+    aniso_imgs: set[int] = set()
     mat_imgs: dict[int, set[int]] = {}
+    img_mat_names: dict[int, list[str]] = {i: [] for i in range(len(images))}
     for mi, mat in enumerate(mats):
         mset: set[int] = set()
+        mname_l = str(mat.get("name") or f"mat_{mi}").lower()
+        is_focal_face = ("face" in mname_l) and ("backhead" not in mname_l)
         pbr = mat.get("pbrMetallicRoughness") or {}
+        an_ext = (mat.get("extensions") or {}).get("KHR_materials_anisotropy")
+        if isinstance(an_ext, dict):
+            ii_an = _img_idx(an_ext.get("anisotropyTexture"))
+            if ii_an is not None:
+                aniso_imgs.add(ii_an)
+        for p_ti in (pbr.get("baseColorTexture"), mat.get("normalTexture")):
+            ii_b = _img_idx(p_ti)
+            if ii_b is not None:
+                beauty_bc_nrm_imgs.add(ii_b)
+                if is_focal_face:
+                    focal_face_beauty_imgs.add(ii_b)
         for p_ti in (pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"), mat.get("normalTexture"), mat.get("occlusionTexture")):
             ii = _img_idx(p_ti)
             if ii is not None:
@@ -1131,6 +1194,7 @@ def downsample_glb_textures_role_aware(
             ii2 = _img_idx(ti_any)
             if ii2 is not None:
                 mset.add(ii2)
+                img_mat_names.setdefault(ii2, []).append(mname_l)
         mat_imgs[mi] = mset
 
     img_ref_tris: dict[int, int] = {i: 0 for i in range(len(images))}
@@ -1147,6 +1211,9 @@ def downsample_glb_textures_role_aware(
                 n_tri = 0
             for ii in mat_imgs.get(mat_i, set()):
                 img_ref_tris[ii] = img_ref_tris.get(ii, 0) + n_tri
+
+    multi_material_dense = len(images) >= 20
+    aux_tokens = ("gums", "teeth", "tongue", "sclera", "cornea", "lash", "lacrimal", "eye", "backhead", "hair", "groom", "seal")
 
     resized_count = 0
     for im_i, im_d in enumerate(images):
@@ -1165,12 +1232,24 @@ def downsample_glb_textures_role_aware(
         h, w = arr.shape[:2]
 
         ref_t = img_ref_tris.get(im_i, 0)
-        if 0 < ref_t <= int(aux_tri_threshold):
-            cap = int(max_aux_res)
-        elif im_i in primary_imgs:
-            cap = int(max_primary_res)
+        im_name_l = str(im_d.get("name") or "").lower()
+        mat_toks = " ".join(img_mat_names.get(im_i, [])) + " " + im_name_l
+        is_aux_domain = any(tok in mat_toks for tok in aux_tokens)
+
+        if multi_material_dense:
+            if im_i in focal_face_beauty_imgs:
+                cap = int(max_primary_res)
+            elif (im_i in primary_imgs) and (not is_aux_domain):
+                cap = min(int(max_primary_res), 1024)
+            else:
+                cap = min(int(max_extension_res), 512)
         else:
-            cap = int(max_extension_res)
+            if 0 < ref_t <= int(aux_tri_threshold):
+                cap = int(max_aux_res)
+            elif im_i in primary_imgs:
+                cap = int(max_primary_res)
+            else:
+                cap = int(max_extension_res)
 
         scale = min(1.0, float(cap) / float(max(w, h, 1)))
         nw = max(4, int(round((w * scale) / 4.0)) * 4)
@@ -1208,6 +1287,28 @@ def downsample_glb_textures_role_aware(
             )
             out_nf /= np.maximum(np.linalg.norm(out_nf, axis=-1, keepdims=True), 1.0e-12)
             out_u8 = np.round(np.clip(out_nf * 0.5 + 0.5, 0.0, 1.0) * 255.0).astype(np.uint8)
+        elif im_i in aniso_imgs and arr.ndim == 3 and arr.shape[2] >= 3:
+            out_u8 = np.asarray(
+                Image.fromarray(arr, mode=mode).resize((nw, nh), Image.Resampling.BILINEAR),
+                dtype=np.uint8,
+            ).copy()
+            inact_a = out_u8[:, :, 2] <= 1
+            act_a = ~inact_a
+            if np.any(act_a):
+                ax_r = out_u8[act_a, 0].astype(np.float32) / 255.0 * 2.0 - 1.0
+                ay_r = out_u8[act_a, 1].astype(np.float32) / 255.0 * 2.0 - 1.0
+                al_r = np.hypot(ax_r, ay_r)
+                ok_r = al_r > 1.0e-4
+                out_u8[act_a, 0] = np.round(
+                    np.clip(np.where(ok_r, (ax_r / np.maximum(al_r, 1.0e-12)) * 0.5 + 0.5, 1.0), 0.0, 1.0) * 255.0
+                ).astype(np.uint8)
+                out_u8[act_a, 1] = np.round(
+                    np.clip(np.where(ok_r, (ay_r / np.maximum(al_r, 1.0e-12)) * 0.5 + 0.5, 0.5), 0.0, 1.0) * 255.0
+                ).astype(np.uint8)
+            if np.any(inact_a):
+                out_u8[inact_a, 0] = 255
+                out_u8[inact_a, 1] = 128
+                out_u8[inact_a, 2] = 0
         else:
             out_u8 = np.asarray(
                 Image.fromarray(arr, mode=mode).resize((nw, nh), Image.Resampling.BILINEAR),
@@ -1311,10 +1412,15 @@ def pack_runtime_lod_deliverables(
 
         # Proportional triangle budget across eligible high-poly primitives
         share = float(n_tri) / float(max(total_elig_tris, 1))
-        prim_budget = max(32, min(int(max_prim_tris), int(round(share * float(target_total_decimated_tris)))))
         is_hair_sub = "hair" in mname.lower() and len(eligible) > 1
+        if is_hair_sub:
+            share = min(share, 0.22)
+        elif len(eligible) == 2 and any("hair" in str(meshes[omi].get("name") or "").lower() for omi, _, _ in eligible if omi != mi):
+            share = max(share, 0.78)
+        prim_budget = max(32, min(int(max_prim_tris), int(round(share * float(target_total_decimated_tris)))))
         prim_bake_res = int(aux_bake_res) if is_hair_sub else int(bake_res)
-        prim_gutter = 12 if prim_bake_res >= 2048 else 8
+        prim_gutter = 12 if prim_bake_res >= 2048 else (4 if prim_bake_res <= 512 else 6)
+        prim_bweight = 0.25 if is_hair_sub else 2.0
 
         hi_pos = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["POSITION"])).astype(np.float32)
         if prim.get("indices") is not None:
@@ -1373,7 +1479,12 @@ def pack_runtime_lod_deliverables(
             hi_custom[ak] = (mkt.read_accessor_array(doc_hi, bin_hi, int(ai)), acc_meta)
 
         lo_geom = _decimate_unwrap_and_tangent_primitive(
-            hi_pos, hi_faces, target_tris=prim_budget, bake_res=prim_bake_res, gutter_px=prim_gutter
+            hi_pos,
+            hi_faces,
+            target_tris=prim_budget,
+            bake_res=prim_bake_res,
+            gutter_px=prim_gutter,
+            boundary_weight=prim_bweight,
         )
         tr_attrs = transfer_vertex_attributes_3d(
             hi_pos,
