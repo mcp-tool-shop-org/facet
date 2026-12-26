@@ -359,6 +359,8 @@ def delight_conductor_aware(
     ao_01: np.ndarray | None = None,
     valid_mask: np.ndarray | None = None,
     external_shading_01: np.ndarray | None = None,
+    follicle_zone_01: np.ndarray | None = None,
+    facial_follicle_guard: bool = False,
     preset: str = "auto_2027",
     strength: float | None = None,
     conductor_strength: float | None = None,
@@ -473,7 +475,66 @@ def delight_conductor_aware(
 
     # Dielectric path: full uncertainty-weighted shading division + achromatic specular hotspot removal
     diel_exp = eff_str * w_unc
-    diel_div = np.power(np.maximum(s_mean, 1e-4), diel_exp)
+    follicle_protect_mean = 0.0
+    if facial_follicle_guard:
+        # Slice 3 (E77) F3 facial follicle & geometry guard:
+        # 1. Separate fine/meso dark follicular stipple (beard hairs, stubble pores, eyebrow strands)
+        #    from macro illumination so guided-filter shading division never erases hair detail.
+        r_meso = max(4, min(28, int(round(min(h, w) * 0.012))))
+        win_meso = int(2 * r_meso + 1)
+        ell_in = np.log(np.maximum(y_in, 1e-4))
+        w_f = v_mask.astype(np.float64)
+        w_box = np.maximum(uniform_filter(w_f, size=win_meso, mode="nearest"), 1e-6)
+        ell_meso_base = uniform_filter(ell_in * w_f, size=win_meso, mode="nearest") / w_box
+        delta_dark_stipple = np.minimum(0.0, ell_in - ell_meso_base)
+        stipple_rms = np.sqrt(
+            np.maximum(
+                uniform_filter((delta_dark_stipple * delta_dark_stipple) * w_f, size=win_meso, mode="nearest") / w_box,
+                0.0,
+            )
+        )
+        g_tex = np.clip((stipple_rms - 0.016) / 0.048, 0.0, 1.0)
+        g_tex = g_tex * g_tex * (3.0 - 2.0 * g_tex)
+
+        if follicle_zone_01 is not None:
+            fz = np.clip(np.asarray(follicle_zone_01, dtype=np.float64), 0.0, 1.0)
+            if fz.shape != (h, w):
+                fz = _downsample_grid(fz, h, w)
+        else:
+            fz = np.zeros((h, w), dtype=np.float64)
+
+        if ao_01 is not None:
+            ao_f = np.clip(np.asarray(ao_01, dtype=np.float64), 0.05, 1.0)
+            if ao_f.shape != (h, w):
+                ao_f = _downsample_grid(ao_f, h, w)
+            ao_ref = max(float(np.median(ao_f[v_mask])) if np.any(v_mask) else 0.92, 0.20)
+            t_open = np.clip((ao_f - 0.76) / 0.16, 0.0, 1.0)
+            t_open = t_open * t_open * (3.0 - 2.0 * t_open)
+            ao_ratio = ao_f / ao_ref
+            disagree = np.clip((ao_ratio - s_mean) / 0.16, 0.0, 1.0)
+            g_open = t_open * disagree
+            cavity_suppress = np.clip((ao_f - 0.68) / 0.18, 0.0, 1.0)
+        else:
+            g_open = np.where(s_mean < 0.98, 0.65, 0.0)
+            cavity_suppress = np.ones((h, w), dtype=np.float64)
+
+        p_foll = np.clip(
+            g_open * np.maximum(fz, g_tex) + 0.72 * g_tex * cavity_suppress,
+            0.0,
+            0.90,
+        )
+        # Replace s_mean with macro-smoothed shading over protected dark-follicle texels so fine
+        # hair edges never enter the divisor, and damp negative log(S) (dark-pigment bleaching)
+        # while leaving positive log(S) (highlights/glare) and smooth low-AO cast shadows intact.
+        log_s_raw = np.log(np.maximum(s_mean, 1e-4))
+        log_s_macro = uniform_filter(log_s_raw * w_f, size=win_meso, mode="nearest") / w_box
+        blend_macro = np.clip(np.maximum(fz, g_tex) * cavity_suppress, 0.0, 1.0)
+        log_s_eff = (1.0 - blend_macro) * log_s_raw + blend_macro * log_s_macro
+        log_s_guarded = np.where(log_s_eff < 0.0, log_s_eff * (1.0 - p_foll), log_s_eff)
+        diel_div = np.exp(diel_exp * log_s_guarded)
+        follicle_protect_mean = float(np.mean(p_foll[v_mask])) if np.any(v_mask) else 0.0
+    else:
+        diel_div = np.power(np.maximum(s_mean, 1e-4), diel_exp)
     rgb_diel = rgb_lin / diel_div[..., None]
 
     # Strip non-diffuse achromatic specular glare blobs strictly on dielectric texels (Shafer dichromatic residual)
@@ -539,6 +600,8 @@ def delight_conductor_aware(
         "dielectric_luma_median_before": round(float(np.median(y_in[diel_sel])) if np.any(diel_sel) else 0.0, 6),
         "dielectric_luma_median_after": round(float(np.median(y_out[diel_sel])) if np.any(diel_sel) else 0.0, 6),
         "dielectric_glare_texels_repaired": glare_count,
+        "facial_follicle_guard": bool(facial_follicle_guard),
+        "follicle_protection_mean": round(follicle_protect_mean, 6),
     }
     return out_u8, s_mean.astype(np.float32), w_unc.astype(np.float32), stats
 
@@ -744,6 +807,279 @@ def _append_png_image(doc: dict[str, Any], bin_buf: bytearray, pil_im: Image.Ima
     return im_idx
 
 
+def build_facial_follicle_zone_mask_uv(
+    doc: dict[str, Any],
+    bin_bytes: bytes,
+    mat_indices: set[int],
+    h: int,
+    w: int,
+) -> np.ndarray | None:
+    """Rasterize a 478-landmark anatomical follicle-zone UV mask (beard, mustache, brows, lash rims)."""
+    import charter_preflight as cp
+    from scipy.spatial import cKDTree
+
+    bdoc = ((doc.get("asset") or {}).get("extras") or {}).get("semantic_binding_v1")
+    if not isinstance(bdoc, dict):
+        return None
+    pts_tbl = bdoc.get("points") or {}
+    curves_tbl = bdoc.get("curves") or {}
+
+    def _pt(key: str) -> np.ndarray | None:
+        rec = pts_tbl.get(key)
+        if isinstance(rec, dict) and rec.get("presence_state") == "present" and rec.get("position_m") is not None:
+            return np.asarray(rec["position_m"], dtype=np.float64)
+        return None
+
+    def _first_pt(*keys: str) -> np.ndarray | None:
+        for k in keys:
+            val = _pt(k)
+            if val is not None:
+                return val
+        return None
+
+    p_el = _first_pt("eye_center_l", "mp478_468")
+    p_er = _first_pt("eye_center_r", "mp478_473")
+    p_nose = _first_pt("mp478_002")
+    p_up_lip = _first_pt("mp478_013")
+    p_lo_lip = _first_pt("mp478_014")
+    if p_el is None or p_er is None or p_nose is None or p_up_lip is None or p_lo_lip is None:
+        return None
+
+    iod = max(float(np.linalg.norm(p_el - p_er)), 0.030)
+    x_mid = 0.5 * float(p_el[0] + p_er[0])
+    y_nose = float(p_nose[1])
+    y_stom = 0.5 * float(p_up_lip[1] + p_lo_lip[1])
+
+    def _curve_pts(cid: str) -> np.ndarray:
+        pids = (curves_tbl.get(cid) or {}).get("point_ids") or []
+        arr = [p for p in (_pt(pid) for pid in pids) if p is not None]
+        return np.stack(arr, axis=0) if arr else np.zeros((0, 3), dtype=np.float64)
+
+    brow_pts = np.vstack([a for a in (_curve_pts("brow_arch_l"), _curve_pts("brow_arch_r")) if len(a) > 0]) if (
+        len(_curve_pts("brow_arch_l")) + len(_curve_pts("brow_arch_r")) > 0
+    ) else np.zeros((0, 3), dtype=np.float64)
+    lash_pts = np.vstack([a for a in (_curve_pts("eyelid_rim_l"), _curve_pts("eyelid_rim_r")) if len(a) > 0]) if (
+        len(_curve_pts("eyelid_rim_l")) + len(_curve_pts("eyelid_rim_r")) > 0
+    ) else np.zeros((0, 3), dtype=np.float64)
+    lip_outer_pts = _curve_pts("lip_ring_1_outer")
+
+    brow_tree = cKDTree(brow_pts) if len(brow_pts) > 0 else None
+    lash_tree = cKDTree(lash_pts) if len(lash_pts) > 0 else None
+    lip_x_half = 0.42 * iod
+    lip_y_hi = y_stom + 0.16 * iod
+    lip_y_lo = y_stom - 0.18 * iod
+    if len(lip_outer_pts) >= 4:
+        lip_x_half = 0.5 * float(np.max(lip_outer_pts[:, 0]) - np.min(lip_outer_pts[:, 0]))
+        lip_y_hi = float(np.max(lip_outer_pts[:, 1]))
+        lip_y_lo = float(np.min(lip_outer_pts[:, 1]))
+
+    gh = min(h, 512)
+    gw = min(w, 512)
+    canvas = np.zeros((gh, gw), dtype=np.float64)
+    any_drawn = False
+
+    for mesh in doc.get("meshes") or []:
+        for prim in mesh.get("primitives") or []:
+            m_i = prim.get("material")
+            if m_i is None or int(m_i) not in mat_indices:
+                continue
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs or "TEXCOORD_0" not in attrs:
+                continue
+            pos = cp.read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            uv = cp.read_accessor(doc, bin_bytes, int(attrs["TEXCOORD_0"])).astype(np.float64)
+            tris = cp._prim_faces(doc, bin_bytes, prim, len(pos))
+            if len(pos) == 0 or len(tris) == 0:
+                continue
+
+            dx = np.abs(pos[:, 0] - x_mid)
+            # 1. Mandibular / mental / sideburn beard zone
+            sideburn_lift = 0.34 * iod * np.clip((dx - 0.50 * iod) / (0.35 * iod), 0.0, 1.0)
+            y_beard_top = y_nose + 0.02 * iod + sideburn_lift
+            w_beard = np.clip((y_beard_top - pos[:, 1]) / (0.14 * iod), 0.0, 1.0)
+
+            # 2. Upper-lip philtrum / mustache band
+            in_must_x = np.clip(1.0 - (dx - 0.42 * iod) / (0.16 * iod), 0.0, 1.0)
+            in_must_y = np.clip((pos[:, 1] - y_stom) / (0.05 * iod), 0.0, 1.0) * np.clip(
+                (y_nose + 0.03 * iod - pos[:, 1]) / (0.06 * iod), 0.0, 1.0
+            )
+            w_must = in_must_x * in_must_y
+
+            # Exclude dry/wet lip vermilion oval from beard & mustache zones
+            nx_lip = (pos[:, 0] - x_mid) / max(lip_x_half * 0.96, 1e-4)
+            y_lip_c = 0.5 * (lip_y_hi + lip_y_lo)
+            ry_lip = max(0.5 * (lip_y_hi - lip_y_lo) * 0.94, 1e-4)
+            ny_lip = (pos[:, 1] - y_lip_c) / ry_lip
+            r_lip_ell = np.hypot(nx_lip, ny_lip)
+            vermilion_excl = np.clip((r_lip_ell - 0.85) / 0.22, 0.0, 1.0)
+
+            w_v = np.maximum(w_beard, w_must) * vermilion_excl
+
+            # 3. Superciliary brow arches & palpebral lash rims
+            if brow_tree is not None:
+                d_brow, _ = brow_tree.query(pos, k=1)
+                w_brow = np.clip(1.0 - (d_brow - 0.06 * iod) / (0.12 * iod), 0.0, 1.0)
+                w_v = np.maximum(w_v, w_brow)
+            if lash_tree is not None:
+                d_lash, _ = lash_tree.query(pos, k=1)
+                w_lash = np.clip(1.0 - (d_lash - 0.025 * iod) / (0.045 * iod), 0.0, 1.0)
+                w_v = np.maximum(w_v, 0.75 * w_lash)
+
+            # Rasterize vertex weights onto compact UV grid
+            t_uv = uv[tris]
+            tile_shift = np.floor(np.min(t_uv, axis=1, keepdims=True))
+            t_uv = np.clip(t_uv - tile_shift, 0.0, 1.0)
+            tx = t_uv[:, :, 0] * float(gw - 1)
+            ty = t_uv[:, :, 1] * float(gh - 1)
+            tw = w_v[tris]
+            min_xa = np.maximum(0, np.floor(np.min(tx, axis=1)).astype(np.int64))
+            max_xa = np.minimum(gw - 1, np.ceil(np.max(tx, axis=1)).astype(np.int64))
+            min_ya = np.maximum(0, np.floor(np.min(ty, axis=1)).astype(np.int64))
+            max_ya = np.minimum(gh - 1, np.ceil(np.max(ty, axis=1)).astype(np.int64))
+            for ti in range(len(tris)):
+                if float(np.max(tw[ti])) <= 1e-3:
+                    continue
+                any_drawn = True
+                x0, x1, x2 = float(tx[ti, 0]), float(tx[ti, 1]), float(tx[ti, 2])
+                y0, y1, y2 = float(ty[ti, 0]), float(ty[ti, 1]), float(ty[ti, 2])
+                mx0, mx1 = int(min_xa[ti]), int(max_xa[ti])
+                my0, my1 = int(min_ya[ti]), int(max_ya[ti])
+                denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+                if abs(denom) < 1e-8:
+                    canvas[my0 : my1 + 1, mx0 : mx1 + 1] = np.maximum(
+                        canvas[my0 : my1 + 1, mx0 : mx1 + 1], float(np.mean(tw[ti]))
+                    )
+                    continue
+                xs = np.arange(mx0, mx1 + 1, dtype=np.float64)[None, :]
+                ys = np.arange(my0, my1 + 1, dtype=np.float64)[:, None]
+                b0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
+                b1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
+                b2 = 1.0 - b0 - b1
+                inside = (b0 >= -1e-3) & (b1 >= -1e-3) & (b2 >= -1e-3)
+                if np.any(inside):
+                    val = np.clip(b0 * tw[ti, 0] + b1 * tw[ti, 1] + b2 * tw[ti, 2], 0.0, 1.0)
+                    patch = canvas[my0 : my1 + 1, mx0 : mx1 + 1]
+                    patch[inside] = np.maximum(patch[inside], val[inside])
+
+    if not any_drawn:
+        return None
+    canvas = uniform_filter(canvas, size=7, mode="nearest")
+    return _downsample_grid(canvas, h, w) if (gh, gw) != (h, w) else canvas
+
+
+def compute_3d_horizon_ao_uv(
+    doc: dict[str, Any],
+    bin_bytes: bytes,
+    mat_indices: set[int],
+    h: int,
+    w: int,
+) -> np.ndarray | None:
+    """Compute deterministic 3D multi-scale cavity/horizon ambient occlusion in UV space when baked AO is constant."""
+    import charter_preflight as cp
+    from scipy.spatial import cKDTree
+
+    target_chunks: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+    occluder_pts: list[np.ndarray] = []
+    col_meshes = {int(n["mesh"]) for n in (doc.get("nodes") or []) if cp._is_col_node(n) and "mesh" in n}
+
+    for mi, mesh in enumerate(doc.get("meshes") or []):
+        if mi in col_meshes:
+            continue
+        m_low = str(mesh.get("name") or "").lower()
+        if any(tok in m_low for tok in ("eyeocclusion", "lacrimal", "eyelash")):
+            continue
+        for prim in mesh.get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs:
+                continue
+            pos = cp.read_accessor(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float64)
+            if len(pos) == 0:
+                continue
+            occluder_pts.append(pos)
+            m_i = prim.get("material")
+            if m_i is not None and int(m_i) in mat_indices and "TEXCOORD_0" in attrs:
+                uv = cp.read_accessor(doc, bin_bytes, int(attrs["TEXCOORD_0"])).astype(np.float64)
+                tris = cp._prim_faces(doc, bin_bytes, prim, len(pos))
+                if len(tris) > 0:
+                    target_chunks.append((pos, uv, tris))
+
+    if not target_chunks or not occluder_pts:
+        return None
+
+    all_occ = np.vstack(occluder_pts)
+    # Subsample dense full-body occluders outside the target bounding box + 12 cm margin
+    t_all = np.vstack([c[0] for c in target_chunks])
+    lo_b = t_all.min(axis=0) - 0.12
+    hi_b = t_all.max(axis=0) + 0.12
+    near_occ = all_occ[np.all((all_occ >= lo_b) & (all_occ <= hi_b), axis=1)]
+    if len(near_occ) > 35000:
+        step = max(1, len(near_occ) // 35000)
+        near_occ = near_occ[::step]
+    occ_tree = cKDTree(near_occ)
+
+    gh = min(h, 512)
+    gw = min(w, 512)
+    ao_canvas = np.ones((gh, gw), dtype=np.float64)
+    w_canvas = np.zeros((gh, gw), dtype=np.float64)
+
+    for pos, uv, tris in target_chunks:
+        fn = np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]])
+        vn = np.zeros_like(pos)
+        np.add.at(vn, tris[:, 0], fn)
+        np.add.at(vn, tris[:, 1], fn)
+        np.add.at(vn, tris[:, 2], fn)
+        vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
+
+        # Query 24 nearest 3D neighbors + 12 medium-range neighbors to measure hemisphere horizon elevation
+        k_near = min(28, len(near_occ))
+        dists, idxs = occ_tree.query(pos + vn * 0.0015, k=k_near)
+        if k_near <= 1:
+            v_ao = np.ones(len(pos), dtype=np.float64)
+        else:
+            d_vec = near_occ[idxs[:, 1:]] - pos[:, None, :]
+            d_len = np.maximum(np.linalg.norm(d_vec, axis=-1), 1e-6)
+            cos_elev = np.sum(d_vec * vn[:, None, :], axis=-1) / d_len
+            atten = np.exp(-d_len / 0.032) * (d_len > 0.0012)
+            occ_val = np.clip(np.mean(np.clip(cos_elev - 0.08, 0.0, 1.0) * atten, axis=1) * 3.4, 0.0, 0.85)
+            v_ao = np.clip(1.0 - occ_val, 0.15, 1.0)
+
+        t_uv = uv[tris]
+        tile_shift = np.floor(np.min(t_uv, axis=1, keepdims=True))
+        t_uv = np.clip(t_uv - tile_shift, 0.0, 1.0)
+        tx = t_uv[:, :, 0] * float(gw - 1)
+        ty = t_uv[:, :, 1] * float(gh - 1)
+        ta = v_ao[tris]
+        min_xa = np.maximum(0, np.floor(np.min(tx, axis=1)).astype(np.int64))
+        max_xa = np.minimum(gw - 1, np.ceil(np.max(tx, axis=1)).astype(np.int64))
+        min_ya = np.maximum(0, np.floor(np.min(ty, axis=1)).astype(np.int64))
+        max_ya = np.minimum(gh - 1, np.ceil(np.max(ty, axis=1)).astype(np.int64))
+        for ti in range(len(tris)):
+            x0, x1, x2 = float(tx[ti, 0]), float(tx[ti, 1]), float(tx[ti, 2])
+            y0, y1, y2 = float(ty[ti, 0]), float(ty[ti, 1]), float(ty[ti, 2])
+            mx0, mx1 = int(min_xa[ti]), int(max_xa[ti])
+            my0, my1 = int(min_ya[ti]), int(max_ya[ti])
+            denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+            if abs(denom) < 1e-8:
+                continue
+            xs = np.arange(mx0, mx1 + 1, dtype=np.float64)[None, :]
+            ys = np.arange(my0, my1 + 1, dtype=np.float64)[:, None]
+            b0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
+            b1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
+            b2 = 1.0 - b0 - b1
+            inside = (b0 >= -1e-3) & (b1 >= -1e-3) & (b2 >= -1e-3)
+            if np.any(inside):
+                val = np.clip(b0 * ta[ti, 0] + b1 * ta[ti, 1] + b2 * ta[ti, 2], 0.15, 1.0)
+                patch_a = ao_canvas[my0 : my1 + 1, mx0 : mx1 + 1]
+                patch_w = w_canvas[my0 : my1 + 1, mx0 : mx1 + 1]
+                patch_a[inside] = np.where(patch_w[inside] > 0, 0.5 * (patch_a[inside] + val[inside]), val[inside])
+                patch_w[inside] = 1.0
+
+    if not np.any(w_canvas > 0):
+        return None
+    ao_canvas = uniform_filter(ao_canvas, size=5, mode="nearest")
+    return _downsample_grid(ao_canvas, h, w) if (gh, gw) != (h, w) else ao_canvas
+
+
 def fuse_glb_intrinsic_svbrdf(
     in_glb: Path | str,
     out_glb: Path | str | None,
@@ -753,6 +1089,7 @@ def fuse_glb_intrinsic_svbrdf(
     aov_dir: Path | str | None = None,
     subprocess_cmd: str | None = None,
     refine_orm: bool = True,
+    facial_follicle_guard: bool = False,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Run conductor-aware guided delighting and SVBRDF ORM refinement across a GLB asset."""
@@ -836,6 +1173,9 @@ def fuse_glb_intrinsic_svbrdf(
         ).lower()
         is_explicit_cond = any(tok in hint_text for tok in CONDUCTOR_NAME_TOKENS)
         is_ocular_detail = any(tok in hint_text for tok in ("sclera", "iris", "eyeball", "cornea", "lacrimal"))
+        is_facial_skin = any(tok in hint_text for tok in ("face", "head_detail", "headskin", "backhead")) and not any(
+            tok in hint_text for tok in ("mouth", "teeth", "gums", "tongue", "lash", "occlusion", "hair")
+        )
 
         if b_im not in new_bc_img_map:
             pil_bc, _ = _decode_glb_image(doc, orig_bin, b_im)
@@ -882,12 +1222,24 @@ def fuse_glb_intrinsic_svbrdf(
                 occ_rgb = np.asarray(pil_occ.resize((w, h), Image.Resampling.BILINEAR).convert("RGB"), dtype=np.float64) / 255.0
                 ao_01 = occ_rgb[..., 0]
 
+            use_follicle_guard = bool(facial_follicle_guard and is_facial_skin)
+            foll_zone_01: np.ndarray | None = None
+            if use_follicle_guard:
+                mat_set = set(bc_img_to_mats.get(b_im, [mi]))
+                if ao_01 is None or (np.any(v_mask) and float(np.std(ao_01[v_mask])) < 1e-3):
+                    ao_baked = compute_3d_horizon_ao_uv(doc, orig_bin, mat_set, h, w)
+                    if ao_baked is not None:
+                        ao_01 = ao_baked
+                foll_zone_01 = build_facial_follicle_zone_mask_uv(doc, orig_bin, mat_set, h, w)
+
             delit_rgb, _s_field, _w_unc, d_stats = delight_conductor_aware(
                 rgb_u8,
                 metallic_01=metal_01,
                 ao_01=ao_01,
                 valid_mask=v_mask,
                 external_shading_01=ext_shading_global,
+                follicle_zone_01=foll_zone_01,
+                facial_follicle_guard=use_follicle_guard,
                 preset=preset,
                 strength=0.0 if is_ocular_detail else None,
             )
@@ -995,6 +1347,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--aov-dir", default=None, type=Path, help="Directory containing external AOV plates (shading.png).")
     ap.add_argument("--subprocess-cmd", default=None, help="Optional os_subprocess_only external model command.")
     ap.add_argument("--no-refine-orm", action="store_true", help="Leave metallicRoughnessTexture unrefined.")
+    ap.add_argument(
+        "--facial-follicle-guard",
+        action="store_true",
+        help="Slice 3 (E77): preserve dark follicular beard stubble and brow hairs on facial skin via 3D AO + 478-landmark prior.",
+    )
     ap.add_argument("--dry-run", action="store_true", help="Analyze without writing output GLB.")
     ap.add_argument("--json-out", default=None, type=Path, help="Optional JSON receipt output path.")
     return ap
@@ -1010,6 +1367,7 @@ def main(argv: list[str] | None = None) -> int:
         aov_dir=args.aov_dir,
         subprocess_cmd=args.subprocess_cmd,
         refine_orm=not bool(args.no_refine_orm),
+        facial_follicle_guard=bool(args.facial_follicle_guard),
         dry_run=bool(args.dry_run),
     )
     txt = json.dumps(rep, indent=2, sort_keys=True) + "\n"

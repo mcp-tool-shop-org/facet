@@ -178,6 +178,7 @@ py-modules = [
     "dual_glb_pack",
     "intrinsic_svbrdf_fuse",
     "segment_3d_materials",
+    "biophysical_skin_eyes",
 ]
 packages = ["diagnostics", "verify"]
 
