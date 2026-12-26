@@ -221,7 +221,8 @@ plus a blind `1024x1024` `1:1` visual audit (`8/8 PASS`) on an RTX 5090 with Ble
 | `biophysical_skin_eyes.py` | closed-manifold-gated multi-extension glTF 2.0 translucent skin (`KHR_materials_ior`, `KHR_materials_specular`, `KHR_materials_clearcoat`, `KHR_materials_diffuse_transmission`), UV-Jacobian Nyquist 478-landmark RNM pores, and closed two-layer refractive cornea (`IOR = 1.376`) + concave iris bowl (`E77`) |
 | `compile_fur_groom.py` | Connection-Laplacian parallel-transport `90 deg` `KHR_materials_anisotropy` hair/fur comb solver, Gabor fiber RNM micro-normals, and `400-1,300` silhouette-crested breakup cards (`E78`) |
 | `microsurface_presets.py` | domain-masked UV-Jacobian Nyquist woven-cloth, velvet, leather, forged-metal, and iridescent-chitin micro-normal presets, curvature/AO weathering, and RGBA Alpha `KHR_materials_sheen` / `KHR_materials_iridescence` emission (`E78`) |
-| `godot/facet_gltf_pbr_2027_extension.gd` / `unreal/facet_interchange_2027_pipeline.py` | packaged Godot `4.7+` `GLTFDocumentExtension` runtime post-import hook and hermetic Unreal Engine `5.5+` `facet.unreal_interchange.v1` shading-model descriptor compiler (`E78`) |
+| `godot/facet_gltf_pbr_2027_extension.gd` / `unreal/facet_interchange_2027_pipeline.py` | packaged Godot `4.7+` `GLTFDocumentExtension` runtime post-import hook (including opt-in `compensate_ktx2_srgb`) and hermetic Unreal Engine `5.5+` `facet.unreal_interchange.v1` shading-model descriptor compiler (`E78`/`E79`) |
+| `runtime_lod_pack.py` | selective zero-morph runtime retopology (pre-decimation inner-cavity culling + non-overlapping heightfield UV0 charts + `SHA-256` facial/ocular/groom lock), 3D object-space multi-extension normal & anisotropy raycast reprojection, core glTF 2.0 `accessor.sparse` morph compression, and `<25 MB` UASTC+Zstd KTX2 packaging (`E79`) |
 
 ```bash
 python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --archetype hero_face_hands --require-uv
@@ -245,5 +246,5 @@ same way.
 
 ```bash
 uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
-uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1577 hermetic tests CI runs
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1582 hermetic tests CI runs
 ```

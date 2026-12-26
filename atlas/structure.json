@@ -361,7 +361,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "6749ad09d53a84375b72b8f54bdd95030b406409f227a7d10205adb9e97723f8",
+          "hash": "624546c1175a2261f59d33c82e35bd83b98a78ed94fbea844d6f5400fd7db04d",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2267,6 +2267,14 @@
           "path": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md"
         },
         {
+          "hash": "a8d9516b4ec8a02d293506007e8f372d0cbd377d0b4b2473b1f9872de26eb03d",
+          "path": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md"
+        },
+        {
+          "hash": "ed5a1e488b48b849c09e6091cf8017f899b50ff91ae74ae02553a6c056c7e3be",
+          "path": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md"
+        },
+        {
           "hash": "ebac32cda7b41c6ec7d08429f49749290cd0f1789ce7b8206b19330319e3810c",
           "path": "docs/experiments/G7_FULL_sheet.png"
         },
@@ -2275,7 +2283,7 @@
           "path": "docs/experiments/G7_ZOOM_sheet.png"
         },
         {
-          "hash": "92481ab8594169c7dac695394cbae74d3dd6ef00315dda6d6318a0dc4ad38856",
+          "hash": "5b7d931da067da1069807f76d0eadd695bd9ce97495ee1dc18ac11e9d311d0ed",
           "path": "docs/experiments/README.md"
         },
         {
@@ -2434,15 +2442,15 @@
           "sequences": []
         },
         {
-          "hash": "e09a305eb11fe07489415103cef6484917ea900d4110f27f573f2b9b01e0678a",
+          "hash": "8f668ce47e2fe916a9f23078a3df668b42628739802af36058a7975fa0683a5a",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "27946efbe26fda9a8a9db9c70d982410e17ef98acbe805098204a6584de4fce8",
+          "hash": "42a297a8a1e3994caf2fa2192387397c2f0526c6f7d864310845c118d2f038d3",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "c3c625dcdf0d47e0d4f5c1d5a0aa13c24ce10d6aefcb70a0c2c2ea56fb226e3a",
+          "hash": "44bf774611ad1a359d62f53fd04bde28788b03c56be41f05134bcb1e5089775c",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -2755,35 +2763,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "00aca3df7bad5cd95a2ea53fb0b834b9f04c453961544d3a239fb8301c3f7d68",
+          "hash": "031e822874385621b195b92319235191a6988867068a76483183c3439bfbd48a",
           "path": "README.es.md"
         },
         {
-          "hash": "ea2838ef1ede5af0baf00b02d29a1a86ae4807985f96e5dd7b915d6b8564a1a0",
+          "hash": "a16011cea8fdfbe1e9af61b80171be063aae41a898c4eb6d6f7ac9b9c50aa549",
           "path": "README.fr.md"
         },
         {
-          "hash": "d17056028cfb8e92c7a8dcb557534dddc73114c2fa17b5664ddcd3e2b7fdf80a",
+          "hash": "bb5e056a571462029c913f5cb8bed1f1a039b1958b121f93b2196a93002a2375",
           "path": "README.hi.md"
         },
         {
-          "hash": "e5e533f361f4f005523fcc66f9aa88e23dc01db102d8a6e3b9a93dc8190283fb",
+          "hash": "222c2d59380316e9deff19c89a2dd8cc375b5b5461963df93a5a332dff572d52",
           "path": "README.it.md"
         },
         {
-          "hash": "bb42b3f17d4ad76bd8a09a8c126a4ee15bfb9232d6280e4ab6863146f92a269e",
+          "hash": "eabafaac7da2f7da8aa63df310fc171db6d073c677dadd66476917e59c99acb4",
           "path": "README.ja.md"
         },
         {
-          "hash": "106c3aa78163784264e64ec811c5e479999a688da116657b96417b73f79f50a9",
+          "hash": "c40534339dd84228ea320f39410c75fb9f01c1cccf8f9687d84c616caacc640b",
           "path": "README.md"
         },
         {
-          "hash": "30a6aa1a8cc61f09acdab724681fbdada254e681a8da3ff54b13cf9decd4f280",
+          "hash": "3d7cab04034573f8bb283fe17f8789582952135fe1166dfa1a4fc4f90379ad3d",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "a92e8e7243171c1373e1bc51d921581ed166a91c5620dc206fe84aec08c94d1a",
+          "hash": "d70cbdc5c6080de48c56c41a4d8b6c41eee6691b48d819c2bea98968946df5f4",
           "path": "README.zh.md"
         },
         {
@@ -2795,7 +2803,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "1cf3752f4c795d715858125dfe32f51b7ec8dc1b8e6597734debb2b0e33d29db",
+          "hash": "d9f4b8ae02a7fb69ba64b1ff7858e00b16f62a2d890e136a10c86cdb1c56fdb5",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2807,7 +2815,7 @@
           "path": "package.json"
         },
         {
-          "hash": "26e5dbe96eeba1de6240eb9c7072c09fdb1697959715ff07c6943e862d3cd90f",
+          "hash": "4fe944214ff7ed073515643dce11b9ff4fc3ed42b1380dbd633784b0a7b43bc6",
           "path": "pyproject.toml"
         },
         {
@@ -2955,7 +2963,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "87868d47ba5ba1b9c6dd4232dbf88d556595026bc7634e200df10eef8961f47a",
+          "hash": "00d7bf68401770830d26940ca3b536d679be313af01a1846187962882730fe17",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2975,7 +2983,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "b50ab34d62fb753ebc3c5bb240699f21025ef444d05d109833069a77f2e8ca38",
+          "hash": "b093097bca39d411e31ee5f01a8b8ae4cf4073896535a35d0087884a36fac1a2",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3087,7 +3095,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "e11208e1b916474308e00b6c6d233c369cf5d8d8d02053ecfb25efb971d4cf90",
+          "hash": "bdfb98edf4491db3339eba44bbd624b77e8cd07ef1e4daac61ce52fa83fbffa9",
           "importNames": [
             {
               "form": "import",
@@ -4345,6 +4353,29 @@
         },
         {
           "exports": [
+            "test_t138_hygiene_ascii_no_bare_asserts_no_banned_words",
+            "test_t138_p1_p2_selective_decimation_locked_sha256_and_sparse_morph_roundtrip",
+            "test_t138_p1_rotated_uv_3d_reprojection_vs_naive_and_extension_channel_packing",
+            "test_t138_p3_ktx2_binary_dfd_byte_inventory_and_attachment_skin_transfer",
+            "test_t138_p4_godot47_sparse_morph_animation_and_ktx2_srgb_compensation"
+          ],
+          "hash": "c7fb41294756f3444dd63108eb54597e8a011dc744778c91ef7e33e493f54150",
+          "importsFiles": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/dual_glb_pack.py",
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py",
+            "tools/runtime_lod_pack.py"
+          ],
+          "names": [
+            "tools/godot/facet_gltf_pbr_2027_extension.gd"
+          ],
+          "path": "tests/test_t138_slice5_runtime_lod_sparse_morphs_ktx2_and_animated_hooks.py",
+          "pytestStyle": true
+        },
+        {
+          "exports": [
             "test_t13_concurrent_verifies_do_not_collide"
           ],
           "hash": "16b31e0a9454fe06501df3eb9a88b7f86a597bc0311c66a4c381e54853a275e7",
@@ -4447,6 +4478,7 @@
             "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
             "tests/test_t136_slice3_skin_stubble_pores_and_refractive_eyes.py",
             "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py",
+            "tests/test_t138_slice5_runtime_lod_sparse_morphs_ktx2_and_animated_hooks.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -5285,6 +5317,7 @@
             "tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py",
             "tests/test_t136_slice3_skin_stubble_pores_and_refractive_eyes.py",
             "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py",
+            "tests/test_t138_slice5_runtime_lod_sparse_morphs_ktx2_and_animated_hooks.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -11347,10 +11380,10 @@
             },
             {
               "kind": "raise",
-              "line": 1020
+              "line": 1032
             }
           ],
-          "hash": "8a6fd8570c90da0c9a4b0b98bd8c5fc8cf785089c4789ea2a2a51c6e8d4932a4",
+          "hash": "be4db54296088fe1d2540ed4d3dc29d6f8660f2302c682d83d886808936ac8ef",
           "importsFiles": [
             "tools/glb_compact.py",
             "tools/mikktspace_tangents.py"
@@ -12508,7 +12541,7 @@
             "apply_facet_2027_materials",
             "build_sheen_iridescence_shader_material"
           ],
-          "hash": "2e87911bf49b5e07700e680dcdb2da0d880794a326dd03eb95558525a9731c6f",
+          "hash": "615728950faee09099af25e4379ea7ff15435edea34d9c4ea5fb8a6d2e087c05",
           "path": "tools/godot/facet_gltf_pbr_2027_extension.gd"
         },
         {
@@ -16641,6 +16674,54 @@
         },
         {
           "exports": [
+            "build_arg_parser",
+            "downsample_glb_textures_role_aware",
+            "filter_hidden_inner_shells",
+            "is_locked_primitive",
+            "main",
+            "pack_runtime_lod_deliverables",
+            "reproject_multi_extension_material_high_to_low",
+            "sparsify_glb_morph_targets",
+            "transfer_skin_weights_to_attachment_meshes",
+            "transfer_vertex_attributes_3d"
+          ],
+          "failurePaths": [
+            {
+              "in": "_andon",
+              "kind": "raise",
+              "line": 71
+            },
+            {
+              "in": "filter_hidden_inner_shells",
+              "kind": "except",
+              "line": 1310
+            },
+            {
+              "in": "_decimate_unwrap_and_tangent_primitive",
+              "kind": "except",
+              "line": 1479
+            },
+            {
+              "in": "_decimate_unwrap_and_tangent_primitive",
+              "kind": "except",
+              "line": 1539
+            },
+            {
+              "kind": "raise",
+              "line": 2206
+            }
+          ],
+          "hash": "deae0abd02a80ac90d39134aaf9ed2be9ff01153427f2b4ac690fe7b933ff9b4",
+          "importsFiles": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/dual_glb_pack.py",
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tools/runtime_lod_pack.py"
+        },
+        {
+          "exports": [
             "assign_owners",
             "composite_dependent",
             "composite_independent",
@@ -18466,7 +18547,7 @@
           "where": [
             "caller"
           ],
-          "writes": 537
+          "writes": 538
         },
         {
           "reads": 2,
@@ -18563,12 +18644,12 @@
         }
       ],
       "outsideReads": 214,
-      "outsideWrites": 542,
+      "outsideWrites": 543,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 84,
+      "testedBy": 85,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -18586,7 +18667,7 @@
   ],
   "doors": [
     {
-      "checksCount": 105,
+      "checksCount": 106,
       "commands": [
         {
           "dir": "",
@@ -18742,12 +18823,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 139
+          "files": 140
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 229
+          "files": 230
         }
       ],
       "readers": [
@@ -19362,6 +19443,13 @@
         {
           "job": "hermetic",
           "matched": true,
+          "path": "tools/runtime_lod_pack.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
           "path": "tools/s3_composite.py",
           "runKind": "checks",
           "via": "ruff"
@@ -19531,7 +19619,7 @@
           "via": "ruff"
         }
       ],
-      "runsCount": 109,
+      "runsCount": 110,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -19554,7 +19642,7 @@
         },
         {
           "config": "pytest.ini",
-          "files": 139,
+          "files": 140,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -20526,8 +20614,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "c440138a4b0ecd17db4ce58459f57f2d087375b1",
-    "tracked": 1028
+    "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504",
+    "tracked": 1032
   },
   "landings": [
     {
@@ -27011,6 +27099,28 @@
     {
       "readers": [
         {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "docs/index/conventions.json",
           "call": "literal",
           "confidence": "text"
@@ -29761,6 +29871,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 170,
+  "testFiles": 171,
   "unassigned": []
 }

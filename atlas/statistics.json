@@ -165,7 +165,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tests",
-      "qualifyingSourceCommits": 110,
+      "qualifyingSourceCommits": 113,
       "rebaseline": null
     },
     {
@@ -187,7 +187,7 @@
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 248,
+      "qualifyingSourceCommits": 256,
       "rebaseline": null
     }
   ],
@@ -475,8 +475,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 38,
-        "lines": 882,
+        "commits": 39,
+        "lines": 909,
         "path": "atlas/README.md"
       },
       {
@@ -485,18 +485,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 38,
-        "lines": 3130,
+        "commits": 39,
+        "lines": 3219,
         "path": "atlas/page.json"
       },
       {
-        "commits": 38,
-        "lines": 27927,
+        "commits": 39,
+        "lines": 28517,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 38,
-        "lines": 66370,
+        "commits": 39,
+        "lines": 66920,
         "path": "atlas/structure.json"
       },
       {
@@ -2890,6 +2890,11 @@
         "path": "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-spec.md"
       },
       {
+        "commits": 8,
+        "lines": 507,
+        "path": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md"
+      },
+      {
         "commits": 1,
         "lines": 0,
         "path": "docs/experiments/G7_FULL_sheet.png"
@@ -3235,8 +3240,8 @@
         "path": "profiles/ship.json"
       },
       {
-        "commits": 42,
-        "lines": 424,
+        "commits": 43,
+        "lines": 425,
         "path": "pyproject.toml"
       },
       {
@@ -3783,6 +3788,11 @@
         "commits": 1,
         "lines": 722,
         "path": "tests/test_t137_slice4_fur_anisotropy_microsurface_and_runtime_hooks.py"
+      },
+      {
+        "commits": 3,
+        "lines": 901,
+        "path": "tests/test_t138_slice5_runtime_lod_sparse_morphs_ktx2_and_animated_hooks.py"
       },
       {
         "commits": 4,
@@ -4850,8 +4860,8 @@
         "path": "tools/diagnostics/texpass_metrics.py"
       },
       {
-        "commits": 3,
-        "lines": 1746,
+        "commits": 5,
+        "lines": 1890,
         "path": "tools/dual_glb_pack.py"
       },
       {
@@ -4970,8 +4980,8 @@
         "path": "tools/glb_compact.py"
       },
       {
-        "commits": 1,
-        "lines": 595,
+        "commits": 2,
+        "lines": 762,
         "path": "tools/godot/facet_gltf_pbr_2027_extension.gd"
       },
       {
@@ -5133,6 +5143,11 @@
         "commits": 6,
         "lines": 2866,
         "path": "tools/room_compiler.py"
+      },
+      {
+        "commits": 8,
+        "lines": 2380,
+        "path": "tools/runtime_lod_pack.py"
       },
       {
         "commits": 2,
@@ -5380,9 +5395,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-26T11:29:12.825Z",
+  "generatedAt": "2026-12-26T14:42:59.760Z",
   "generatedFrom": {
-    "commit": "c440138a4b0ecd17db4ce58459f57f2d087375b1"
+    "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5774,43 +5789,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 30,
-      "shared": 30,
+      "either": 31,
+      "shared": 31,
       "strength": 1
     },
     {
@@ -5823,9 +5838,9 @@
     {
       "a": "bin/facet.js",
       "b": "pyproject.toml",
-      "either": 36,
+      "either": 37,
       "shared": 22,
-      "strength": 0.611111
+      "strength": 0.594595
     },
     {
       "a": "bin/facet.js",
@@ -5854,6 +5869,13 @@
       "either": 146,
       "shared": 79,
       "strength": 0.541096
+    },
+    {
+      "a": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md",
+      "b": "tools/runtime_lod_pack.py",
+      "either": 9,
+      "shared": 7,
+      "strength": 0.777778
     },
     {
       "a": "docs/index/facet.db",
@@ -5886,9 +5908,9 @@
     {
       "a": "package.json",
       "b": "pyproject.toml",
-      "either": 35,
+      "either": 36,
       "shared": 24,
-      "strength": 0.685714
+      "strength": 0.666667
     },
     {
       "a": "package.json",
@@ -5900,9 +5922,9 @@
     {
       "a": "pyproject.toml",
       "b": "tools/record_mcp.py",
-      "either": 41,
+      "either": 42,
       "shared": 23,
-      "strength": 0.560976
+      "strength": 0.547619
     },
     {
       "a": "server.json",
@@ -5985,16 +6007,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-26T06:26:30-05:00",
-    "inScopeFiles": 1033,
+    "headDate": "2026-12-26T09:27:54-05:00",
+    "inScopeFiles": 1037,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 988,
+    "qualifyingCommits": 998,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-29T11:26:30.000Z",
+    "since": "2026-06-29T14:27:54.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",
