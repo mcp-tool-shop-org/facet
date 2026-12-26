@@ -224,6 +224,28 @@ def test_t135_p1_conductor_f0_preservation_vs_dielectric_shadow_and_glare_remova
     assert std_drop_frac >= 0.35, f"Expected >= 35% dielectric luma std drop, got {std_drop_frac:.3f}"
     assert a1_stats["dielectric_glare_texels_repaired"] > 0
 
+    # E76.1 corrective arm checks:
+    # 1. Selective blackened-steel cuff island (<45% high-M coverage) is preserved, whereas >=45% O-Voxel saturation is damped
+    sel_m = np.zeros((32, 32), dtype=np.float64)
+    sel_m[:8, :12] = 0.92  # 9.375% selective steel cuff island
+    matte_r = np.full((32, 32), 0.86, dtype=np.float64)
+    dark_y = np.full((32, 32), 0.022, dtype=np.float64)
+    kept_sel = isf.debias_ovoxel_pseudo_metallic(sel_m, matte_r, dark_y, valid_mask=np.ones((32, 32), dtype=bool))
+    assert float(np.min(kept_sel[:8, :12])) >= 0.90
+
+    ovox_m = np.full((32, 32), 0.92, dtype=np.float64)
+    ovox_m[28:, :] = 0.0  # 87.5% global O-Voxel pseudo-metallic collapse
+    damped_ovox = isf.debias_ovoxel_pseudo_metallic(ovox_m, matte_r, dark_y, valid_mask=np.ones((32, 32), dtype=bool))
+    assert float(np.median(damped_ovox[:28, :])) < 0.15
+
+    # 2. Non-chalk dielectric roughness floor leaves authored R=0.50 (128) un-lifted while flooring plastic R=0.04 (10) to 0.28 (71)
+    orm_t = np.zeros((16, 16, 3), dtype=np.uint8)
+    orm_t[:, :8, 1] = 10
+    orm_t[:, 8:, 1] = 128
+    orm_ref, _ = isf.refine_svbrdf_orm(orm_t, min_dielectric_roughness=0.28)
+    assert int(np.median(orm_ref[:, :8, 1])) == 71
+    assert int(np.median(orm_ref[:, 8:, 1])) == 128
+
 
 def test_t135_p3_guided_filter_step_boundary_zero_halo_vs_gaussian() -> None:
     """P3 test: 1-px step between dark wool (0.04) and fair skin (0.36) under 0.65 -> 1.35 ramp."""
@@ -376,6 +398,32 @@ def test_t135_p4_13class_segmentation_anatomical_prebinding_double_wall_and_over
     rep_ov = s3m.segment_glb_materials(glb_in, tmp_path / "seg_ov.glb", overrides_json=ov_path)
     by_mesh_ov = {p["mesh_name"]: p for p in rep_ov["primitives"]}
     assert by_mesh_ov["mystery_patch"]["dominant_domain"] == "leather"
+
+    # E76.1 corrective arm checks:
+    # 1. Non-naturalistic Okabe-Ito/Tol colorblind-safe qualitative false-color palette
+    assert s3m.DOMAIN_PALETTE_U8["skin"] == (0, 114, 178)
+    assert s3m.DOMAIN_PALETTE_U8["leather"] == (213, 94, 0)
+    # 2. Warm-brown hide (leather) vs crimson coat (velvet_wool) hue split
+    sample_lin = gc.srgb_to_linear(
+        np.array([[54.0, 34.0, 18.0], [54.0, 34.0, 18.0], [145.0, 28.0, 38.0]], dtype=np.float64) / 255.0
+    )
+    lo_pair = s3m._compute_deterministic_12class_log_odds(
+        sample_lin,
+        np.array([0.46, 0.86, 0.80], dtype=np.float64),
+        np.array([0.0, 0.0, 0.0], dtype=np.float64),
+        np.array([0.12, 0.12, 0.65], dtype=np.float64),
+        "M_HeroBodyOutfit",
+        "HeroBody",
+        "",
+    )
+    assert int(np.argmax(lo_pair[0])) == s3m.DOMAIN_TO_ID["leather"]
+    assert lo_pair[1, s3m.DOMAIN_TO_ID["leather"]] > lo_pair[1, s3m.DOMAIN_TO_ID["velvet_wool"]]
+    assert int(np.argmax(lo_pair[2])) == s3m.DOMAIN_TO_ID["velvet_wool"]
+    # 3. No-underscore `M_MouthCavity` locks deterministically to `mucosa`
+    lk_m, lk_id, _ = s3m._apply_anatomical_prebinding(
+        None, {}, "M_MouthCavity", "HeadSkin", np.zeros((4, 3), dtype=np.float64), np.zeros(4, dtype=np.float64)
+    )
+    assert bool(np.all(lk_m)) and bool(np.all(lk_id == s3m.DOMAIN_TO_ID["mucosa"]))
 
 
 def test_t135_d1_to_d4_diagnostics_clean_vs_seeded_bad_and_dash_o_refusals(tmp_path: Path) -> None:

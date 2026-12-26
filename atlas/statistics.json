@@ -182,12 +182,12 @@
           "fuzz"
         ]
       },
-      "cohesion": 0.201367,
+      "cohesion": 0.386635,
       "cohesionDropped": false,
       "confidence": "full",
       "highWater": null,
       "name": "tools",
-      "qualifyingSourceCommits": 245,
+      "qualifyingSourceCommits": 246,
       "rebaseline": null
     }
   ],
@@ -475,8 +475,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 36,
-        "lines": 860,
+        "commits": 37,
+        "lines": 872,
         "path": "atlas/README.md"
       },
       {
@@ -485,18 +485,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 36,
-        "lines": 3025,
+        "commits": 37,
+        "lines": 3070,
         "path": "atlas/page.json"
       },
       {
-        "commits": 36,
-        "lines": 27389,
+        "commits": 37,
+        "lines": 27842,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 36,
-        "lines": 66316,
+        "commits": 37,
+        "lines": 66360,
         "path": "atlas/structure.json"
       },
       {
@@ -2860,8 +2860,8 @@
         "path": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md"
       },
       {
-        "commits": 1,
-        "lines": 212,
+        "commits": 2,
+        "lines": 242,
         "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md"
       },
       {
@@ -3045,13 +3045,13 @@
         "path": "docs/index/conventions.json"
       },
       {
-        "commits": 169,
+        "commits": 170,
         "lines": 0,
         "path": "docs/index/facet.db"
       },
       {
-        "commits": 140,
-        "lines": 5326,
+        "commits": 141,
+        "lines": 5350,
         "path": "docs/index/facet.db.cert.json"
       },
       {
@@ -4955,8 +4955,8 @@
         "path": "tools/instrument_census.py"
       },
       {
-        "commits": 4,
-        "lines": 1083,
+        "commits": 5,
+        "lines": 1142,
         "path": "tools/intrinsic_svbrdf_fuse.py"
       },
       {
@@ -5105,8 +5105,8 @@
         "path": "tools/s3_sheet_regions.json"
       },
       {
-        "commits": 4,
-        "lines": 1469,
+        "commits": 5,
+        "lines": 1533,
         "path": "tools/segment_3d_materials.py"
       },
       {
@@ -5325,9 +5325,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-26T06:30:17.551Z",
+  "generatedAt": "2026-12-26T06:43:39.803Z",
   "generatedFrom": {
-    "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011"
+    "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -5705,43 +5705,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 28,
-      "shared": 28,
+      "either": 29,
+      "shared": 29,
       "strength": 1
     },
     {
@@ -5796,9 +5796,9 @@
     {
       "a": "docs/index/facet.db",
       "b": "docs/index/facet.db.cert.json",
-      "either": 170,
-      "shared": 123,
-      "strength": 0.723529
+      "either": 171,
+      "shared": 124,
+      "strength": 0.725146
     },
     {
       "a": "docs/instrument-census.json",
@@ -5899,6 +5899,13 @@
       "strength": 0.538462
     },
     {
+      "a": "tools/intrinsic_svbrdf_fuse.py",
+      "b": "tools/segment_3d_materials.py",
+      "either": 5,
+      "shared": 5,
+      "strength": 1
+    },
+    {
       "a": "tools/kit_prepare.py",
       "b": "tools/ship_rig.py",
       "either": 6,
@@ -5916,16 +5923,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-26T00:50:57-05:00",
+    "headDate": "2026-12-26T01:32:08-05:00",
     "inScopeFiles": 1022,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 982,
+    "qualifyingCommits": 983,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-29T05:50:57.000Z",
+    "since": "2026-06-29T06:32:08.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

@@ -2243,7 +2243,7 @@
           "path": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md"
         },
         {
-          "hash": "7e1f7af0cc182ee3f0f0bf78e1dd9500f32467d7f6cc128e3a02117237e21495",
+          "hash": "262cc9c947ac047dfc9117982391337b200b1884c5fa2e410e6683b11665f92a",
           "path": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md"
         },
         {
@@ -2422,11 +2422,11 @@
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "b542e48f533ae202c821f7dced201c955261eed5abfe7c362a4640bfabb2985d",
+          "hash": "114392aa83e2ba2edbe0373d566fbea7065f1de271d3e6853cf86d0a4380f682",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "ed795693714659c63b97d370d5982cfb093d7d7d80918fe64b74762b25f4e1b8",
+          "hash": "aa1896d9a7e1a38d736fcdc56f656450f1e24d05f78cc11d0486863b7ad5628a",
           "path": "docs/index/facet.db.cert.json"
         },
         {
@@ -4270,7 +4270,7 @@
             "test_t135_p3_guided_filter_step_boundary_zero_halo_vs_gaussian",
             "test_t135_p4_13class_segmentation_anatomical_prebinding_double_wall_and_overrides"
           ],
-          "hash": "969528baa53cdf4d8c37a40f0ba42a7318eb535b78ea7b6bebc525151cbe73e9",
+          "hash": "7d3b2d4538a6d63d3fbcc7b52639125952952008c5bb05081455b1d8f4f0fea6",
           "importsFiles": [
             "tools/albedo_delight.py",
             "tools/charter_preflight.py",
@@ -20206,7 +20206,7 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011",
+    "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195",
     "tracked": 1017
   },
   "landings": [
