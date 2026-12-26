@@ -22,50 +22,26 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 1,
       "assigned": 0,
-      "changed": 20,
+      "changed": 22,
       "moved": 0,
-      "parts": 5,
+      "parts": 6,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "ci now also checks tools/runtime_lod_pack.py.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "tools/runtime_lod_pack.py"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md is now read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md is now read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "4 files added and 20 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-26; 1 file added and 22 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "c440138a4b0ecd17db4ce58459f57f2d087375b1",
-      "generatedAt": "2026-12-26T11:29:12.825Z"
+      "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504",
+      "generatedAt": "2026-12-26T14:42:59.760Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
     {
@@ -149,9 +125,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504",
+  "commit": "51fe791bcf1b11a99dc4638715c2092c16ab5ccb",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Python (373 files), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Markdown (517 files); code in Python (373), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -553,7 +529,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T14:42:59.760Z",
+  "generatedAt": "2026-12-26T16:00:25.117Z",
   "limits": [
     "11 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 8 more.",
     "107 writes and 54 reads use paths built at run time and are not named here.",

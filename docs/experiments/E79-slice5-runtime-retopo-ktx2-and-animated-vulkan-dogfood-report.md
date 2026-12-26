@@ -3,7 +3,7 @@
 **Type:** empirical execution report against pre-registered specification
 [E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md](E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md).
 
-**Date:** 2026-12-26 | **Baseline commit:** `cfc65c4` (`PR #47`, `E78`) | **Pre-registration commit:** `8738d43` (committed blind prior to tool code) | **Evaluated implementation commit:** `2ddd9d2` (`feat/facet-2027-slice5`) | **GitHub CI:** `NOT YET RUN` at commit time (real PR and post-merge run IDs attach upon `PR #48` execution) | **Cloud spend:** `$0.00` (100% local single-lane RTX 5090 execution)
+**Date:** 2026-12-26 | **Baseline commit:** `cfc65c4` (`PR #47`, `E78`) | **Pre-registration commit:** `8738d43` (committed blind prior to tool code) | **Evaluated implementation commit:** `2ddd9d2` (rebased onto `main` at `51fe791` via `PR #48`) | **GitHub CI:** `PR #48` hermetic `51964251807`, CodeQL `51964248777`, Pages `51964251726` (`success`); post-merge `main` hermetic `51965527216`, CodeQL `51965525675`, Pages `51965527270` (`success`) | **Cloud spend:** `$0.00` (100% local single-lane RTX 5090 execution)
 
 ---
 

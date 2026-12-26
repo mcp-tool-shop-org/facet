@@ -14,7 +14,7 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.12.4 · 4 clay-route assets · 7 Charter Worlds lanes + 478-pt Face & semantic_binding_v1 · zero credits',
+    badge: 'v0.14.0 · 4 clay-route assets · Facet 2027 PBR & <25 MB KTX2 runtime + 478-pt Face · zero credits',
     headline: 'A styled 2D concept becomes a',
     headlineAccent: 'textured 3D asset.',
     description:
@@ -55,10 +55,10 @@ export const config: SiteConfig = {
     {
       kind: 'data-table',
       id: 'charter-lanes',
-      title: 'Charter Worlds 7-lane & character toolkit (v0.12.4)',
+      title: 'Charter Worlds 7-lane, character & Facet 2027 PBR toolkit (v0.14.0)',
       subtitle:
-        'Seven local asset lanes plus v0.12.0–v0.12.4 license-clean character & semantic facial rigging backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, dominant-shell cleanup, signed DC-wall/LSE geodesic skinning, --check-rig-deformation & --check-face-rig Clauses F1–F6 preflight, semantic_binding_v1, 478-point LiteRT FaceMesh V2, Tier 1–3 FACS/oral rig, JALI FACE_PMBANK_v1, and PIPELINE_STACK.json + pipeline_stack_audit.py), dielectric PBR calibration, albedo delighting, and Blackwell sm_120 CuMesh static preflight — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
-      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.12.4 result'],
+        'Seven local asset lanes plus v0.12.0–v0.14.0 license-clean character, semantic facial rigging, and Facet 2027 PBR + <25 MB runtime packaging backends (Pixal3D + patched-CuMesh TRELLIS.2, --rembg-policy guard, signed DC-wall/LSE geodesic skinning, semantic_binding_v1, 478-point LiteRT FaceMesh V2, Tier 1–3 FACS/oral rig, JALI FACE_PMBANK_v1, conductor-aware SVBRDF delighting, 13-class 3D material segmentation, closed two-layer IOR=1.376 refractive eyes, parallel-transport 90 deg KHR_materials_anisotropy fur/cards, sheen/iridescence micro-surfaces, Godot 4.7 / UE 5.5 hooks, and 3D-reprojected multi-extension accessor.sparse + UASTC+Zstd KTX2 <25 MB runtime LODs) — verified end-to-end on an RTX 5090 with zero nvdiffrast. Cloud spend: $0.00.',
+      columns: ['Lane', 'Archetype', 'Tools', 'Measured v0.11.1–v0.14.0 result'],
       rows: [
         [
           'Architecture kit',
@@ -107,6 +107,12 @@ export const config: SiteConfig = {
           'hero_character / semantic_binding_v1 / facet.room_spec.v1 (v0.12.0–v0.13.0)',
           'character_backends.py, reconstruct_mesh.py, pbr_calibrate.py, albedo_delight.py, rigid_armor_weights.py, semantic_binding.py, face_landmarks_478.py, face_muscle_rig.py, semantic_asset_adapters.py, face_mocap_bake.py, room_compiler.py, assemble_room.py, verify_dual_collision.py, kit_prepare.py, _blender_lod.py, charter_preflight.py, cumesh_preflight.py, pipeline_stack_audit.py',
           'Commercial-clean Pixal3D + patched-CuMesh TRELLIS.2 (--rembg-policy guard); signed DC-wall/LSE geodesic skinning; direct LiteRT 478-pt + 52-ch HUND FaceMesh V2 (0.00000000 submodel delta); Tier 1–3 FACS/oral rig (Clauses F1–F6); 60 Hz JALI + 1,200 B FACE_PMBANK_v1; two-room parametric vertical slice (compound_boxes _COL, 16-cell portal parity, <=0.5mm LOD border lock, ~22mm 36-view ring, 28–53mm p90 Charter Worlds room.collision.glb co-registration)',
+        ],
+        [
+          'Facet 2027 PBR & <25 MB KTX2 runtime',
+          'pbr_2027_slices_1_to_5 / runtime_ktx2 (v0.14.0)',
+          'glb_compact.py, mikktspace_tangents.py, bake_high_to_low_warp.py, dual_glb_pack.py, intrinsic_svbrdf_fuse.py, segment_3d_materials.py, biophysical_skin_eyes.py, compile_fur_groom.py, microsurface_presets.py, runtime_lod_pack.py, godot/facet_gltf_pbr_2027_extension.gd, unreal/facet_interchange_2027_pipeline.py',
+          'C-parity MikkTSpace + binary DFD UASTC+Zstd KTX2 (E75); conductor-aware SVBRDF delighting (1.94 dE gold F0) + 13-class 3D material domains (E76); follicle-guarded skin (96.99% high-pass) + Nyquist RNM pores + closed 799/799 IOR=1.376 2-layer eyes (E77); parallel-transport 90 deg KHR_materials_anisotropy + 400–1,300 breakup cards + Godot 4.7 / UE 5.5 hooks (E78); <25 MB 3D-reprojected multi-extension accessor.sparse (-89.05%) runtime KTX2 across all 4 showcase characters (19.64 / 16.77 / 13.57 / 9.08 MB, 47.57 dB Warden Cycles PSNR, 60 Hz Vulkan MP4, E79)',
         ],
       ],
     },

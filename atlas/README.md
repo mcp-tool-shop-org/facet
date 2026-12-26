@@ -1,17 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-26 from commit 2ddd9d2 by Atlas 1.29.0.
+Mapped at 2026-12-26 from commit 51fe791 by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Python (373 files), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Markdown (517 files); code in Python (373), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-26 (c440138)
+## What changed since 2026-12-26 (2ddd9d2)
 
-- ci now also checks tools/runtime_lod_pack.py.
-- docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-report.md is now read by docs/index/facet.db.cert.json.
-- docs/experiments/E79-slice5-runtime-retopo-ktx2-and-animated-vulkan-dogfood-spec.md is now read by docs/index/facet.db.cert.json.
-- 4 files added and 20 changed content, across 5 parts.
+Nothing structural changed since 2026-12-26; 1 file added and 22 changed content.
 
 ## What comes in
 
