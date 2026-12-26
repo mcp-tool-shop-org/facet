@@ -2304,7 +2304,118 @@ def _check_slice1_2027_structural_gates(
                 checked_prims += 1
         report["tangent_primitives_checked"] = checked_prims
 
+    report["slice4_material_extensions"] = check_slice4_material_extensions(doc, bin_bytes)
     return report
+
+
+_APPEARANCE_ONLY_KHR_EXTENSIONS = (
+    "KHR_materials_anisotropy",
+    "KHR_materials_clearcoat",
+    "KHR_materials_diffuse_transmission",
+    "KHR_materials_ior",
+    "KHR_materials_iridescence",
+    "KHR_materials_sheen",
+    "KHR_materials_specular",
+    "KHR_materials_transmission",
+    "KHR_materials_volume",
+)
+
+
+def check_slice4_material_extensions(doc, bin_bytes):
+    """Check Slice 4 Khronos material extension schema, channel-packing, and extensionsRequired rules."""
+    exts_used = set(doc.get("extensionsUsed") or [])
+    exts_req = set(doc.get("extensionsRequired") or [])
+    bad_req = sorted(ext for ext in _APPEARANCE_ONLY_KHR_EXTENSIONS if ext in exts_req)
+    if bad_req:
+        raise SystemExit(
+            f"ANDON: appearance extension(s) {bad_req} forbidden in extensionsRequired; "
+            "declare material appearance extensions in extensionsUsed only"
+        )
+
+    mats = doc.get("materials") or []
+    textures = doc.get("textures") or []
+    images = doc.get("images") or []
+    bvs = doc.get("bufferViews") or []
+    checked = {"sheen": 0, "anisotropy": 0, "iridescence": 0}
+
+    def _decode_png_mode_and_shape(tex_info, label):
+        from PIL import Image as _PilImage
+
+        if not isinstance(tex_info, dict) or "index" not in tex_info:
+            raise SystemExit(f"ANDON: {label} missing valid texture index")
+        ti = int(tex_info["index"])
+        if ti < 0 or ti >= len(textures):
+            raise SystemExit(f"ANDON: {label} texture index {ti} out of range")
+        tobj = textures[ti]
+        ii = tobj.get("source")
+        if ii is None:
+            return None, None
+        if int(ii) < 0 or int(ii) >= len(images):
+            raise SystemExit(f"ANDON: {label} image source {ii} out of range")
+        im_obj = images[int(ii)]
+        if str(im_obj.get("mimeType") or "") == "image/ktx2":
+            return "KTX2", None
+        bvi = im_obj.get("bufferView")
+        if bvi is None or int(bvi) < 0 or int(bvi) >= len(bvs):
+            raise SystemExit(f"ANDON: {label} bufferView {bvi} out of range")
+        bv = bvs[int(bvi)]
+        off = int(bv.get("byteOffset", 0))
+        ln = int(bv["byteLength"])
+        pil_im = _PilImage.open(io.BytesIO(bytes(bin_bytes[off : off + ln])))
+        return pil_im.mode, pil_im.size
+
+    for mi, mat in enumerate(mats):
+        m_exts = mat.get("extensions") or {}
+        m_label = f"materials[{mi}] ({mat.get('name', mi)!r})"
+        for ek in m_exts:
+            if ek.startswith("KHR_materials_") and ek not in exts_used:
+                raise SystemExit(f"ANDON: {m_label} uses {ek} without declaring it in extensionsUsed")
+
+        if "KHR_materials_sheen" in m_exts:
+            sh = m_exts["KHR_materials_sheen"] or {}
+            scf = sh.get("sheenColorFactor", [0.0, 0.0, 0.0])
+            if not isinstance(scf, list) or len(scf) != 3 or any(not (0.0 <= float(c) <= 1.0) for c in scf):
+                raise SystemExit(f"ANDON: {m_label} KHR_materials_sheen sheenColorFactor out of [0, 1]^3: {scf}")
+            srf = float(sh.get("sheenRoughnessFactor", 0.0))
+            if not (0.0 <= srf <= 1.0):
+                raise SystemExit(f"ANDON: {m_label} KHR_materials_sheen sheenRoughnessFactor out of [0, 1]: {srf}")
+            if "sheenRoughnessTexture" in sh:
+                mode_s, _ = _decode_png_mode_and_shape(sh["sheenRoughnessTexture"], f"{m_label}.sheenRoughnessTexture")
+                if mode_s not in (None, "KTX2", "RGBA", "LA"):
+                    raise SystemExit(
+                        f"ANDON: {m_label} KHR_materials_sheen sheenRoughnessTexture has mode {mode_s!r} "
+                        "(missing Alpha channel; Khronos spec reads sheen roughness from Alpha 'A')"
+                    )
+            checked["sheen"] += 1
+
+        if "KHR_materials_anisotropy" in m_exts:
+            an = m_exts["KHR_materials_anisotropy"] or {}
+            ast_v = float(an.get("anisotropyStrength", 0.0))
+            if not (0.0 <= ast_v <= 1.0):
+                raise SystemExit(f"ANDON: {m_label} KHR_materials_anisotropy strength out of [0, 1]: {ast_v}")
+            checked["anisotropy"] += 1
+
+        if "KHR_materials_iridescence" in m_exts:
+            if "KHR_materials_unlit" in m_exts or "KHR_materials_pbrSpecularGlossiness" in m_exts:
+                raise SystemExit(
+                    f"ANDON: {m_label} KHR_materials_iridescence cannot combine with unlit or pbrSpecularGlossiness"
+                )
+            ir = m_exts["KHR_materials_iridescence"] or {}
+            ir_f = float(ir.get("iridescenceFactor", 0.0))
+            ir_ior = float(ir.get("iridescenceIor", 1.3))
+            t_min = float(ir.get("iridescenceThicknessMinimum", 100.0))
+            t_max = float(ir.get("iridescenceThicknessMaximum", 400.0))
+            if not (0.0 <= ir_f <= 1.0):
+                raise SystemExit(f"ANDON: {m_label} KHR_materials_iridescence factor out of [0, 1]: {ir_f}")
+            if ir_ior < 1.0:
+                raise SystemExit(f"ANDON: {m_label} KHR_materials_iridescence IOR < 1.0: {ir_ior}")
+            if t_min < 0.0 or t_max < t_min:
+                raise SystemExit(
+                    f"ANDON: {m_label} KHR_materials_iridescence invalid thickness bounds [{t_min}, {t_max}]"
+                )
+            checked["iridescence"] += 1
+
+    return checked
 
 
 def _check_pbr_and_materials(

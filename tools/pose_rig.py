@@ -238,6 +238,14 @@ def _apply_world_rotation(arm, pb, rot_mat4):
 
 def _smooth_mesh_weights(obj, passes, k, sigma, radius):
     """Smooth vertex-group skin weights on a Blender mesh object in place."""
+    if obj.get("facet_groom") or "groom" in str(obj.name).lower():
+        return
+    for mat_slot in getattr(obj.data, "materials", ()) or ():
+        if mat_slot is not None and (
+            mat_slot.get("facet_groom")
+            or getattr(mat_slot, "blend_method", "OPAQUE") in ("CLIP", "HASHED", "BLEND")
+        ):
+            return
     n = len(obj.data.vertices)
     groups = list(obj.vertex_groups)
     g = len(groups)
