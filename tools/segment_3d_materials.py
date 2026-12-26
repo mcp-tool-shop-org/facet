@@ -522,8 +522,8 @@ def _compute_deterministic_12class_log_odds(
     chroma = np.hypot(a_s, b_s)
     hue_deg = np.mod(np.degrees(np.arctan2(b_s, a_s)), 360.0)
 
-    mn = (mat_name + " " + mesh_name).lower()
-    is_exo_subject = ("arachnid" in archetype.lower()) or any(
+    mn = (mat_name + " " + mesh_name + " " + archetype).lower()
+    is_exo_subject = any(
         tok in mn for tok in ("spider", "arachnid", "chitin", "carapace", "beetle", "insect")
     )
     has_metal_tok = any(
@@ -574,13 +574,18 @@ def _compute_deterministic_12class_log_odds(
         scores[:, DOMAIN_TO_ID["cloth_matte"]] += 0.55 * diel_gate
         scores[:, DOMAIN_TO_ID["velvet_wool"]] += 0.55 * diel_gate
 
-    # 7: velvet_wool (rich saturated coat/cloak fabric: chroma >= 12 or deep wool tokens, high roughness)
+    # 7: velvet_wool (rich saturated coat/cloak fabric: absolute chroma >= 12 OR dark rich C*/L* >= 0.65, high roughness > 0.42)
+    sat_lab = chroma / np.maximum(l_s, 10.0)
+    velvet_signal = np.maximum(
+        np.clip((chroma - 11.0) / 22.0, 0.0, 1.25),
+        np.clip((sat_lab - 0.55) / 0.55, 0.0, 1.20) * (l_s >= 4.5),
+    )
     scores[:, DOMAIN_TO_ID["velvet_wool"]] = (
-        -1.5
-        + 2.9 * diel_gate * np.clip((chroma - 11.0) / 22.0, 0.0, 1.25) * np.clip((rough - 0.48) / 0.35, 0.0, 1.1)
+        -1.45
+        + 2.95 * diel_gate * velvet_signal * np.clip((rough - 0.48) / 0.35, 0.0, 1.1)
     )
     if any(tok in mn for tok in ("coat", "cloak", "cape", "velvet", "wool", "mantle", "crimson")):
-        scores[:, DOMAIN_TO_ID["velvet_wool"]] += 2.8 * diel_gate
+        scores[:, DOMAIN_TO_ID["velvet_wool"]] += 2.8 * diel_gate * (rough > 0.42)
 
     # 8: silk_anisotropic (smooth low-to-mid roughness <= 0.46 dielectric fabric / inner lining)
     scores[:, DOMAIN_TO_ID["silk_anisotropic"]] = (
@@ -1012,7 +1017,7 @@ def segment_glb_materials(
             h_norm,
             entry["mat_name"],
             entry["mesh_name"],
-            archetype,
+            archetype + " " + in_p.stem,
         ) + add_lo
 
         # Fuse 12-view visibility consensus & optional SigLIP 2 posteriors
