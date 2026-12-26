@@ -128,7 +128,10 @@ five concrete physical and runtime facts that govern Slice 4's design:
    - `arachnid_setae`: posterior sweep away from anterior ocular keep-out curve + proximal-to-distal outward leg cant.
    Across $K = 10$ iterations, neighbor tangent vectors $\mathbf{f}_j^{(k)}$ are parallel-transported
    from $T_j\mathcal{M}$ into $T_i\mathcal{M}$ via the minimal geodesic rotation
-   $R(\mathbf{N}_j \to \mathbf{N}_i)$ before cotangent/uniform-Laplacian blending:
+   $R(\mathbf{N}_j \to \mathbf{N}_i)$ before cotangent/uniform-Laplacian blending
+   *(Amendment 2 clarification: implemented as iterative degree-normalized parallel-transport
+   relaxation with uniform weights $w_{ij} = 1 / \max(|\mathcal{N}(i)|, 1)$, not a global sparse
+   linear eigensolve)*:
    $$\tilde{\mathbf{f}}_i = (1 - \lambda)\,\mathbf{f}_i^{(k)} + \lambda \sum_{j \in \mathcal{N}(i)} w_{ij}\, R(\mathbf{N}_j \to \mathbf{N}_i)\,\mathbf{f}_j^{(k)}, \qquad \mathbf{f}_i^{(k+1)} = \frac{\tilde{\mathbf{f}}_i - (\tilde{\mathbf{f}}_i \cdot \mathbf{N}_i)\mathbf{N}_i}{\max(\|\tilde{\mathbf{f}}_i - (\tilde{\mathbf{f}}_i \cdot \mathbf{N}_i)\mathbf{N}_i\|, 10^{-8})}$$
    Near crown-whorl singularities ($\|\tilde{\mathbf{f}}_i\| < 10^{-2}$ or local geodesic transport
    dispersion $> 0.65$), anisotropy strength channel $B$ attenuates smoothly toward `0.15` over a
@@ -150,7 +153,9 @@ five concrete physical and runtime facts that govern Slice 4's design:
    - Poisson-disk / Farthest-Point crest sampling selects $N_{\text{cards}} \in [400, 1300]$
      anchors weighted by dihedral ridge score $(1 - \mathbf{n}_a \cdot \mathbf{n}_b) + 0.5\,|K_{\text{convex}}|$.
    - Each card emits a 2-segment curved tapered ribbon (`6` vertices, `6` triangles; total added
-     triangles $6 N_{\text{cards}} \in [2400, 7800]$) extruded from emitter triangle $(a, b, c)$
+     triangles $6 N_{\text{cards}} \in [2400, 7800]$) *[Corrected in Amendment 2: 3-segment curved
+     tapered ribbon with `8` vertices and `6` triangles per card; total added triangles
+     $6 N_{\text{cards}} \in [2400, 7800]$ unchanged]* extruded from emitter triangle $(a, b, c)$
      at barycentric root $(u, v, w)$ along $\mathbf{f}_{\text{root}} \cos\theta_{\text{lift}} + \mathbf{N}_{\text{root}} \sin\theta_{\text{lift}}$
      with quadratic gravity droop, blended normals $0.70\,\mathbf{N}_{\text{root}} + 0.30\,\mathbf{N}_{\text{card}}$,
      explicit unit `TANGENT (VEC4)` aligned to card $(U, V)$, and `alphaMode: "MASK"`
@@ -321,3 +326,114 @@ or test code:
      Godot `4.7` Vulkan**, and **False-Color Comb-Field / Micro-Normal Diagnostics** onto
      separate sheets with `24-46 px` non-overlapping headers; visual realism acceptance remains
      exclusively with the Director.
+
+---
+
+## 5. Amendment 1 (mid-benchmark visual-audit corrections, 2026-12-26)
+
+Visual inspection of the initial `Godot 4.7-stable` Vulkan (`P4.1`) and `Blender 5.2.6 LTS` Cycles
+(`P5`) renders exposed four engine-shader and groom-placement defects that passed scalar structural
+gates (`Gates S1-S5` and `0 NaN/Inf`). Following `E77` Amendment 1 discipline, the rejected
+pre-amendment renders are preserved by `SHA-256` in the evidence bundle and pre-amendment `P5.2`
+measurements are retained alongside the post-amendment rerun:
+
+1. **Stock vs Hooked `Godot 4.7` `KHR_materials_transmission` cornea opacity (`M_CorneaLeft` / `M_CorneaRight`):**
+   Stock `Godot 4.7-stable` `GLTFDocument` ignores `KHR_materials_transmission`, importing water-clear
+   `transmissionFactor = 1.0` corneas (`baseColorFactor = [1, 1, 1, 1]`) as opaque white spheres
+   (`TRANSPARENCY_DISABLED`). `FacetGltfPbr2027Extension` now maps `KHR_materials_transmission`
+   (`transmissionFactor >= 0.25`) to `TRANSPARENCY_ALPHA` (`albedo_color.a = clamp(1.0 - 0.96 * T, 0.03, 1.0)`)
+   with `clearcoat_enabled = true` (`clearcoat = 1.0`, `clearcoat_roughness = roughness`), revealing
+   the concave iris while keeping specular corneal catchlights crisp (stock `Godot 4.7` remains
+   unmodified so the comparison honestly records stock `GLTFDocument` behavior).
+2. **`KHR_materials_diffuse_transmission` RGBA Alpha-to-RGB extraction & `facet_sss_v1` meter-kernel scaling in `Godot 4.7`:**
+   Per Khronos `KHR_materials_diffuse_transmission`, `diffuseTransmissionTexture` packs thin-tissue
+   weight (`0.00002` thick skull, `0.93518` thin ear) in **RGBA Alpha (`A`)** with `RGB = [255, 255, 255]`,
+   whereas Godot `StandardMaterial3D.backlight_texture` samples **`RGB`** and ignores `A`, causing
+   `80 mm` thick facial skull regions to glow orange under rear rim lighting. In addition, Godot
+   Forward+ `subsurf_scatter_strength` is parameterized in scene-meter blur radius rather than `[0, 1]`
+   mix weight (`0.35` blurred facial beard detail across `0.35 m`). `FacetGltfPbr2027Extension` now
+   extracts channel `A` (multiplied by optional `diffuseTransmissionColorTexture` RGB) into a dedicated
+   RGB `ImageTexture` for `backlight_texture` and scales `subsurf_scatter_strength` by
+   `subsurface_scale_m * 18.0` (`[0.004, 0.035]`).
+   - Preserved rejected pre-amendment render:
+     `godot47_800_rejected_pre_amend1_warden_orange_backlight_white_cornea.png`
+     (`SHA-256: f23f302f93cb029931d5dfa7fbf555c109bd7e5bae7b0e6387459f0bc51b2591`).
+3. **Godot `StandardMaterial3D.anisotropy_flowmap` channel-`B` mask weighting & double-sided `MASK` card clamp:**
+   Godot `StandardMaterial3D.anisotropy_flowmap` samples `(R, G)` and ignores Khronos channel `B`
+   (per-texel anisotropy strength mask), applying scalar `anisotropy` across `B = 0` non-hair regions
+   on shared atlases and blowing out unflipped back-faces of `doubleSided` `MASK` cards.
+   `FacetGltfPbr2027Extension` now weights `StandardMaterial3D.anisotropy` by the sampled mean `B`
+   coverage of `anisotropyTexture` and caps `doubleSided` `MASK` card `StandardMaterial3D.anisotropy`
+   at `0.28`.
+   - Preserved rejected pre-amendment render:
+     `godot47_800_rejected_pre_amend1_jackal_unmasked_aniso_b_channel.png`
+     (`SHA-256: c4b78e242cc15817315f9ed41a53be44f4767c7676a936e1aad378f4d0740825`).
+4. **Anatomical `quadruped_pelt` paw/muzzle keep-out & keratin card `KHR_materials_diffuse_transmission` (`tools/compile_fur_groom.py`):**
+   On `obsidian_jackal`, unconstrained `y_norm` card placement rooted `36 mm` cards on distal claws/paws
+   (`y_norm < 0.28`, protruding below the floor plane) and snout tips, while `0` diffuse transmission on
+   `M_GroomBreakupCards` caused `180 deg` backlit cards to present unlit dark front silhouettes.
+   `compile_fur_groom.py` now restricts `quadruped_pelt` card roots to dorsal/neck/haunch/tail bands
+   (`0.28 <= y_norm <= 0.86`, excluding extreme anterior muzzle tip), refines quadruped tuft proportions
+   (`len_m = clip(0.015 * diag, 0.008, 0.020)`, `half_width = 0.18 * len_m`, `11 deg` lift), and attaches
+   `KHR_materials_diffuse_transmission` (`diffuseTransmissionFactor = 0.28`) to `M_GroomBreakupCards`.
+   Pre-registered `P1-P5` thresholds remain unchanged, and pre-amendment `P5.2` Cycles measurements are
+   preserved side-by-side in the `E78` report.
+   - Preserved rejected pre-amendment render:
+     `cycles_800_rejected_pre_amend1_jackal_paw_cards__hdri2_grazing_sun_16to1.png`
+     (`SHA-256: a03ef75eaa96be16aa51300b5ed5633695ef7788560c8d75bc2d471d10983e5b`).
+
+---
+
+## 6. Amendment 2 (outside-channel specification & instrumentation audit, 2026-12-26)
+
+Pre-close outside-channel review of `E78` Sections 1-5 and the initial post-Amendment-1 receipt
+identified seven specification and instrumentation items corrected here in place before closing
+the `E78` report (keeping all blind Section 4 `P1-P5` predictions unchanged):
+
+1. **Separate `IOR`-only (`0.347222`) vs `E77` `specularFactor = 0.88` (`0.305556`) on Godot `M_Face` (`P4.1`):**
+   `P4.1` cited `metallic_specular = 0.347` from `IOR = 1.40` alone ($((1.4 - 1)/(1.4 + 1))^2 / 0.08 = 0.347222$),
+   whereas `warden_hero_2027_slice3.glb`'s `M_Face` carries `ior = 1.40` **and** `specularFactor = 0.88`
+   from `E77`, yielding $0.347222 \times 0.88 = 0.305556$. `T137` now tests both fixtures separately,
+   and the `E78` scorecard reports `warden_hero`'s `0.305556` honestly alongside the `0.347222`
+   `IOR`-only fixture rather than claiming `0.347` passed on `warden_hero`.
+2. **Correction of Amendment 1 item 2 (`subsurf_scatter_strength` empirical calibration vs engine property docs):**
+   Godot `4.7` documents `BaseMaterial3D.subsurf_scatter_strength` as a per-material effect strength
+   while global depth scale is governed by `subsurface_scattering_scale`. Amendment 1 item 2's
+   characterization of `subsurf_scatter_strength` as a "scene-meter blur radius" is withdrawn in
+   place: the `subsurface_scale_m * 18.0` (`0.0063`) multiplier is recorded strictly as an empirical
+   per-material strength calibration under default project settings, backed by the preserved
+   before/after renders.
+3. **True per-fragment `anisotropyTexture.b` masking on shared Godot materials (replacing Amendment 1 item 3's scalar mean-`B` approximation):**
+   Averaging `anisotropyTexture.b` into a single `StandardMaterial3D.anisotropy` scalar still applies
+   non-zero anisotropy to `B = 0` domains and weakens `B = 1` domains. `FacetGltfPbr2027Extension`
+   now detects heterogeneous `B`-masked `anisotropyTexture` maps (`_inspect_anisotropy_mask_b`) and
+   promotes those surfaces on `MeshInstance3D` (including skinned meshes, as Godot 4 `shader_type spatial`
+   retains built-in hardware skinning and blend shapes) to a spatial `ShaderMaterial` evaluating
+   `ANISOTROPY = clamp(aniso_strength * tex_aniso.b, 0.0, 1.0)` per fragment, accompanied by
+   headless `ShaderMaterial` promotion assertions in `T137` and a live Godot `4.7` Vulkan 3-arm
+   rendered two-region `B = 1` vs `B = 0` highlight discriminator in the `E78` receipt.
+4. **Card ribbon vertex/segment correction & full 8-vertex morph deformation audit (`compile_fur_groom.py`):**
+   Section 2.1 item 3's stale `"2-segment, 6 vertices, 6 triangles"` text is corrected in place to
+   `3-segment, 8 vertices, 6 triangles` ($6 N_{\text{cards}} \in [2400, 7800]$ unchanged). Morph
+   target propagation now rotates each card's 8-vertex frame by the minimal geodesic rotation
+   $R(\mathbf{n}_t^{(0)} \to \mathbf{n}_t^{(m)})$ of its emitter triangle normal rather than repeating
+   root translation alone, and `audit_card_morph_deformation` measures tip displacement, card
+   rotation, edge-length stretch, and deformed-skin signed outward tip clearance (`skin_penetrating_tips_count`)
+   alongside root drift.
+5. **Exact identity default (`spec_a = 255` -> `1.0`) & per-domain effective extension audit (`microsurface_presets.py`):**
+   `microsurface_presets.py` previously initialized `specularTexture` Alpha to `224` (`0.8784`) on
+   non-cloth/non-leather texels of shared atlases. It now initializes `spec_a = 255` (`1.000000`
+   exact identity), preserves `orig_nrm_u8` and `orm_u8` byte-for-byte outside `TARGET_SURFACE_DOMAINS`,
+   and emits `per_domain_effective_extensions` reporting per-domain base/ORM/normal max `uint8`
+   deltas and effective `sheen`, `specular`, `iridescence`, and `anisotropy` values across all
+   present domains (including `skin`, `metal`, and `unknown`).
+6. **Godot cornea fallback terminology (`Godot transparent-cornea fallback with clearcoat highlight`):**
+   Amendment 1 item 1's `TRANSPARENCY_ALPHA` (`alpha = 0.04`) + `clearcoat = 1.0` mapping is labeled
+   explicitly as **Godot transparent-cornea fallback with clearcoat highlight** (non-refractive),
+   distinguishing it from stock Blender Cycles' refractive `KHR_materials_transmission` path.
+7. **Non-retuned reporting of `P5.2` Warden negative sub-clause:**
+   `warden_hero`'s `180 deg` Backlit Rim `rim_minus_core` decrease (`+0.043105 -> +0.041069` /
+   `-0.002036` pre-Amendment-2; `+0.043105 -> +0.041290` / `-0.001815` after `spec_a = 255`
+   restoration) is reported unaltered as a **FALSIFIED** sub-clause (`P5.2` overall **MIXED**,
+   alongside `obsidian_jackal` `+0.001198` and `arachnid_8leg` iridescence chroma `+0.006039`
+   **CONFIRMED**).

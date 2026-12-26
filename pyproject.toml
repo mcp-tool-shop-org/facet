@@ -179,6 +179,8 @@ py-modules = [
     "intrinsic_svbrdf_fuse",
     "segment_3d_materials",
     "biophysical_skin_eyes",
+    "compile_fur_groom",
+    "microsurface_presets",
 ]
 packages = ["diagnostics", "verify"]
 
