@@ -338,7 +338,7 @@ La discipline est aussi importante que le processus, et elle existe pour une rai
 - **Les corrections sont appliquées en place, à côté de la mesure qui les a invalidées**, et non sous forme de suppressions discrètes. Six affirmations initiales ont été falsifiées lors de la session de lancement, et les six sont toujours lisibles à côté de ce qui les a remplacées.
 - **Les échecs restent dans le dépôt avec leur raison.** [`tools/superseded/`](docs/tools.md) n’est pas une archive — n’importe qui peut exécuter ces outils et observer qu’ils échouent de la même manière.
 - **Un résultat négatif est un succès total**, rapporté et clôturé plutôt que modifié pour atteindre un nombre.
-- **Les tests sont liés au commit qui modifie le code** — 1610 tests collectés sur deux niveaux, avec une intégration continue basée sur des chemins pour les 1553 tests hermétiques.
+- **Les tests sont liés au commit qui modifie le code** — 1619 tests collectés sur deux niveaux, avec une intégration continue basée sur des chemins pour les 1562 tests hermétiques.
 - **Le registre est interrogeable.** Un index SQLite + FTS5 sur l’ensemble du parcours, vérifié sur quatre axes. Il a trouvé une erreur dans le nombre indiqué dans le texte à trois endroits, en comptant les entrées du registre lui-même.
 
 ## Où tout se trouve
@@ -388,7 +388,7 @@ Blender 5.x, Python 3.11+ avec `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, 
 
 **Architecture de l’environnement.** La suite, les outils MCP servis (`facet-mcp` et `facet-measure`, les 8 outils via `open3d>=0.20.0` avec Python 3.11–3.14), et chaque exécution de mesure dans un environnement Python 3.11–3.14 verrouillé (`uv.lock`). Sur les postes de travail exécutant `TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` avec des extensions CUDA (telles que Python 3.13 + `torch` CUDA `sm_120`), l’exécution de la reconstruction se fait dans `$FACET_MODELS/trellis2-env` (ou un chemin explicite `-Python` / `--trellis-repo`).
 
-CI exécute l’ensemble hermétique de la suite sur **ubuntu-latest / Python 3.12** avec des installations fixes (`.github/workflows/ci.yml`) ; la couche des artefacts a besoin des arbres enregistrés sous `E:\AI\training`, qui ne sont pas dans git, de sorte que CI les désélectionne par conception. Localement, `python -m pytest` exécute les **1610** tests et `python -m pytest -m "not artifacts"` exécute les **1553** tests reproduits par CI.
+CI exécute l’ensemble hermétique de la suite sur **ubuntu-latest / Python 3.12** avec des installations fixes (`.github/workflows/ci.yml`) ; la couche des artefacts a besoin des arbres enregistrés sous `E:\AI\training`, qui ne sont pas dans git, de sorte que CI les désélectionne par conception. Localement, `python -m pytest` exécute les **1619** tests et `python -m pytest -m "not artifacts"` exécute les **1562** tests reproduits par CI.
 
 ---
 

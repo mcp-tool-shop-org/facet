@@ -361,7 +361,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "01acca895ed21ebd1c1bcfe7d15455e8c91e25a4639b2be0f8985dafb716fb81",
+          "hash": "af5c5f3a90714def536996effe85f88d1881d25b489926588b3f7688d8293c7a",
           "path": "docs/advisor-kickoff.md"
         },
         {
@@ -2239,6 +2239,10 @@
           "path": "docs/experiments/E74-semantic-face-478-report.md"
         },
         {
+          "hash": "5c6a35225ee38b0e79455b6d611ea3aa28939cfb1236fecd61ff588063964d1f",
+          "path": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md"
+        },
+        {
           "hash": "ebac32cda7b41c6ec7d08429f49749290cd0f1789ce7b8206b19330319e3810c",
           "path": "docs/experiments/G7_FULL_sheet.png"
         },
@@ -2247,7 +2251,7 @@
           "path": "docs/experiments/G7_ZOOM_sheet.png"
         },
         {
-          "hash": "ba11327b6d8429ab824ccb167f4f5c2c08fa7e1236f2a500d3f39e0f227d2133",
+          "hash": "6ca097ba78b358625f3cb1e221fd96af14567c9b6a3d994044fb3502c6a4e6a9",
           "path": "docs/experiments/README.md"
         },
         {
@@ -2406,23 +2410,23 @@
           "sequences": []
         },
         {
-          "hash": "d8a4c0844cfa391177169934900226498642e721d4d465e9bef7ee6b399baf7f",
+          "hash": "09b3478192e59ff9c04b7c9fac81b06f449d0a78b6690150f50ad42c6640e1b9",
           "path": "docs/index/conventions.json"
         },
         {
-          "hash": "dc7d04ceb62dc6a790548dcbe70f7244b7c083dbde956c1b691832480ec8cae2",
+          "hash": "4ccbadffdf67c679c4c670c263a3272a15b0efbdd337fc795b957fb2d6bf3422",
           "path": "docs/index/facet.db"
         },
         {
-          "hash": "412e4edc017284ed6dee944030d6cddc2d5835bde15f51764029a77d11c0f58a",
+          "hash": "a8ce8e196876b26d4c3957c5b13182646da1740d3a3f3f7ef77ff7095094d0b3",
           "path": "docs/index/facet.db.cert.json"
         },
         {
-          "hash": "5a28042ab75d3b879db723fc34537a26291e9d59fc444e41d5d250f1556ac717",
+          "hash": "84ff3d7f8482e8977c5a9bb64b758fca9a310134bf24f8c8ba0a7f03ea2962c8",
           "path": "docs/instrument-census.json"
         },
         {
-          "hash": "a532c0f27fd77762f382962035bd14d40d8ff2a15d0a6ef27794bdfe13d54a36",
+          "hash": "bf39bbd2280ca669600c03c0e448200e16be2acb4ddeda0becdb0f9b32048684",
           "path": "docs/instrument-census.md"
         },
         {
@@ -2727,35 +2731,35 @@
           "path": "PIPELINE_STACK.json"
         },
         {
-          "hash": "96d7c61fef0488d344475ca0f97cf1f1fa53809e278da44460409fdcfaaa16a9",
+          "hash": "e7c29b02c8ac1da2d3abe937cfcd8c9e609cb695cbff5e9dd6b11e4e7d12c616",
           "path": "README.es.md"
         },
         {
-          "hash": "e7423db5fa2f4e4f7e3aa548bf29fb8c524b00e59b9b4d33db1e8e36cdcebc60",
+          "hash": "e926c6854b5f9b88c19904738c5f3df06b5e4c092a1ec8fee09f5e9c51d7f980",
           "path": "README.fr.md"
         },
         {
-          "hash": "4715ce11880b68be7d2b59d8e89a39e2076e988f3a041f808b5be2c4096142b6",
+          "hash": "b16c5adfc7b7742afcf34c488179ade6bf371100fe7242424c6abf3c0c187a92",
           "path": "README.hi.md"
         },
         {
-          "hash": "327c2ccf0177eacd544ba3ec838b65c63e01d3e3522bf3e06914f363b0e4b472",
+          "hash": "c8fa87baa281539f658ca268610a9e51da9e7efbc24733f5f6ed51c931639721",
           "path": "README.it.md"
         },
         {
-          "hash": "ef47339414bc42c4637733cb7d26e688b94ac856242e3ff86b0617427288905a",
+          "hash": "d1ab5e787562b1d0b5ece409b2d65c85f7571b1fe042a64f1565a0fc20b092c0",
           "path": "README.ja.md"
         },
         {
-          "hash": "3ed2568423c2ca0ef7c99f34b561250b99744dfa6ce24a913c2986b1e5c3c865",
+          "hash": "13891cbff4afab6a0543b1df986929454b1d9b14d951000f0e640e6d15c5b555",
           "path": "README.md"
         },
         {
-          "hash": "d1b36c756823d8da248188ed9c5bd8be220c94923856b81bace327342deeba1f",
+          "hash": "dc8e6cf6f1a24cfeb8cee93ee8771a6b7c50a599c4ef23ab902a51fccc9f6f92",
           "path": "README.pt-BR.md"
         },
         {
-          "hash": "953d290ac1310fff2404e9a324bb48b9c71d0808a32fc7ebab09ad63e4cc830d",
+          "hash": "6906594435174213d3ce95736ef98b52e1065141957ffc0b3d25a374a898d107",
           "path": "README.zh.md"
         },
         {
@@ -2767,7 +2771,7 @@
           "path": "SECURITY.md"
         },
         {
-          "hash": "e7aaecb5d5f5610f3173ff3361d279a42efd7c53f28a37b61abd3aa054504d51",
+          "hash": "762aaa506c3b4bf97de04dada4579bb31c36cea64a1ab30f18d3bf9b8b6109c0",
           "path": "SHIP_GATE.md"
         },
         {
@@ -2927,7 +2931,7 @@
           "path": "site/src/content.config.ts"
         },
         {
-          "hash": "29035831c75e8adfcb44a4448d008ae753debffb650275a2c66df63c02780566",
+          "hash": "92ff817fd4c052757e426e8ca99f6b24aa3a7625d9cef7bb5a662949621723bc",
           "path": "site/src/content/docs/handbook/getting-started.md"
         },
         {
@@ -2947,7 +2951,7 @@
           "path": "site/src/content/docs/handbook/props-and-rigs.md"
         },
         {
-          "hash": "69d5b3e34dbc0934205e61705f6327e7d058fc3069c59862e5f110640a90f9da",
+          "hash": "6db920ebdfe0949e38ffe519dc1113d01c472a1546f5cebb30ea2b87a0643ac6",
           "path": "site/src/content/docs/handbook/reference.md"
         },
         {
@@ -3059,7 +3063,7 @@
           "path": "site/src/pages/index.astro"
         },
         {
-          "hash": "9c6f4f92c4afd84b0c566d3d420231929c81fbe3a983ab18bac06d89e62f96f9",
+          "hash": "a4eb8606bfce1a5332813fb48d33f8f4f78ccdacb6a1969e8b2d64976bf631ff",
           "importNames": [
             {
               "form": "import",
@@ -4220,6 +4224,38 @@
         },
         {
           "exports": [
+            "test_t134_baker_all_backfacing_candidates_never_selects_backface",
+            "test_t134_dc_wall_pair_detection_invariant_to_seam_vertex_split",
+            "test_t134_gate_s3_full_2_manifold_rejects_t_junction_bowtie_and_accepts_split_closed_solid",
+            "test_t134_hygiene_ascii_no_bare_asserts_no_banned_words",
+            "test_t134_ktx2_dfd_primaries_multiple_of_4_and_role_metrics",
+            "test_t134_mikktspace_provenance_multi_prim_morph_split_and_reference_corpus",
+            "test_t134_sha256_attribute_and_morph_survival_catches_zero_sum_permutation",
+            "test_t134_srgb_piecewise_knee_and_linear_light_baker_albedo_transfer"
+          ],
+          "hash": "98629d7159b69b22df8e1d89e00a7fae54bb2504a099fdc7a9596ff3de04ebdf",
+          "importOrder": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/dual_glb_pack.py",
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py",
+            "tools/face_muscle_rig.py"
+          ],
+          "importsFiles": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/charter_preflight.py",
+            "tools/dual_glb_pack.py",
+            "tools/face_muscle_rig.py",
+            "tools/glb_compact.py",
+            "tools/mikktspace_tangents.py"
+          ],
+          "path": "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
+          "pytestStyle": true,
+          "testFramework": "pytest"
+        },
+        {
+          "exports": [
             "test_t13_concurrent_verifies_do_not_collide"
           ],
           "hash": "16b31e0a9454fe06501df3eb9a88b7f86a597bc0311c66a4c381e54853a275e7",
@@ -4318,6 +4354,7 @@
             "tests/test_t131_face_mocap_jali_and_pmbank.py",
             "tests/test_t132_two_room_vertical_slice.py",
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
+            "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -5152,6 +5189,7 @@
             "tests/test_t131_face_mocap_jali_and_pmbank.py",
             "tests/test_t132_two_room_vertical_slice.py",
             "tests/test_t133_slice1_2027_normals_tangents_bake_ktx2.py",
+            "tests/test_t134_slice1_hardening_manifold_ktx2_dfd_mikkt.py",
             "tests/test_t13_det_race.py",
             "tests/test_t16_registry_sweep.py",
             "tests/test_t18_interpreter_precheck.py",
@@ -7505,6 +7543,7 @@
           "exports": [
             "bake_high_to_low",
             "build_arg_parser",
+            "check_closed_2_manifold",
             "compute_cotangent_signed_curvature",
             "compute_welded_smooth_normals",
             "dilate_uv_gutter_edt",
@@ -7527,14 +7566,14 @@
             {
               "in": "unwrap_glb_primitives_xatlas",
               "kind": "except",
-              "line": 1266
+              "line": 1454
             },
             {
               "kind": "raise",
-              "line": 1852
+              "line": 2082
             }
           ],
-          "hash": "0e285cb3c3c43580ae6168f604f275ebc25c2db15715ee2896e2b86c16ca3f13",
+          "hash": "51c094c6b9295cd37ab1f722b2dab3e53b605ed254027540ed52575ab4fd2dfc",
           "importsFiles": [
             "tools/glb_compact.py",
             "tools/mikktspace_tangents.py"
@@ -8929,12 +8968,7 @@
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2186
-            },
-            {
-              "in": "_check_slice1_2027_structural_gates",
-              "kind": "raise",
-              "line": 2204
+              "line": 2196
             },
             {
               "in": "_check_slice1_2027_structural_gates",
@@ -8944,57 +8978,47 @@
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2240
-            },
-            {
-              "in": "_check_slice1_2027_structural_gates",
-              "kind": "raise",
               "line": 2246
             },
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2252
+              "line": 2271
             },
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2257
+              "line": 2277
             },
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2263
+              "line": 2283
             },
             {
               "in": "_check_slice1_2027_structural_gates",
               "kind": "raise",
-              "line": 2269
+              "line": 2288
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2294
+            },
+            {
+              "in": "_check_slice1_2027_structural_gates",
+              "kind": "raise",
+              "line": 2300
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2307
+              "line": 2338
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2323
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2328
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2336
-            },
-            {
-              "in": "_check_pbr_and_materials",
-              "kind": "raise",
-              "line": 2352
+              "line": 2354
             },
             {
               "in": "_check_pbr_and_materials",
@@ -9004,77 +9028,42 @@
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2364
+              "line": 2367
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2373
+              "line": 2383
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2396
+              "line": 2390
             },
             {
               "in": "_check_pbr_and_materials",
               "kind": "raise",
-              "line": 2412
+              "line": 2395
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2404
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2427
+            },
+            {
+              "in": "_check_pbr_and_materials",
+              "kind": "raise",
+              "line": 2443
             },
             {
               "in": "_glb_tri_count_and_aabb",
               "kind": "raise",
-              "line": 2440
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2451
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2453
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2462
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2465
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2467
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2469
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
               "line": 2471
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2473
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2475
-            },
-            {
-              "in": "_check_lod_tier",
-              "kind": "raise",
-              "line": 2480
             },
             {
               "in": "_check_lod_tier",
@@ -9082,67 +9071,121 @@
               "line": 2482
             },
             {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2484
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2493
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2496
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2498
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2500
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2502
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2504
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2506
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2511
+            },
+            {
+              "in": "_check_lod_tier",
+              "kind": "raise",
+              "line": 2513
+            },
+            {
               "in": "_rig_def_andon",
               "kind": "raise",
-              "line": 2501
+              "line": 2532
             },
             {
               "in": "_check_rig_deformation",
               "kind": "except",
-              "line": 2720
+              "line": 2751
             },
             {
               "in": "_check_rig_deformation",
               "kind": "raise",
-              "line": 2724
+              "line": 2755
             },
             {
               "in": "_face_rig_andon",
               "kind": "raise",
-              "line": 2987
+              "line": 3018
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3536
+              "line": 3567
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3538
+              "line": 3569
             },
             {
               "in": "run_preflight",
               "kind": "raise",
-              "line": 3550
+              "line": 3581
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3927
+              "line": 3958
             },
             {
               "in": "main",
               "kind": "except",
-              "line": 3931
+              "line": 3962
             },
             {
               "in": "main",
               "kind": "raise",
-              "line": 3933
+              "line": 3964
             },
             {
               "kind": "raise",
-              "line": 3947
+              "line": 3978
             }
           ],
-          "hash": "f8ecce604df4fef58d0ffb86c511a9fc66cf1f69cb24946b62d249d76ce69f0b",
+          "hash": "46d92fc204f17a14d9b657a38af71088829e11e58c2d402de7c69e0255e72ec1",
           "importOrder": [
             "tools/glb_compact.py",
+            "tools/bake_high_to_low_warp.py",
+            "tools/dual_glb_pack.py",
             "tools/rigid_armor_weights.py",
             "tools/face_muscle_rig.py"
           ],
           "importsFiles": [
+            "tools/bake_high_to_low_warp.py",
+            "tools/dual_glb_pack.py",
             "tools/face_muscle_rig.py",
             "tools/glb_compact.py",
             "tools/rigid_armor_weights.py"
@@ -11018,31 +11061,36 @@
         },
         {
           "exports": [
+            "align_image_to_multiple_of_4",
             "build_arg_parser",
+            "check_ktx2_basisu_dfd",
             "classify_image_roles",
+            "compute_glb_byte_inventory",
             "compute_psnr_db",
+            "compute_role_quality_metrics",
             "encode_png_to_ktx2_uastc",
             "find_ktx_binary",
             "main",
-            "pack_dual_deliverable_glbs"
+            "pack_dual_deliverable_glbs",
+            "parse_ktx2_header_and_dfd"
           ],
           "failurePaths": [
             {
               "in": "_andon",
               "kind": "raise",
-              "line": 75
+              "line": 88
             },
             {
               "in": "find_ktx_binary",
               "kind": "raise",
-              "line": 104
+              "line": 117
             },
             {
               "kind": "raise",
-              "line": 608
+              "line": 1020
             }
           ],
-          "hash": "0a24b5524d5d2bdc2702ee5b097e35415e87cd980a30d6b461f09ac04b0cb4e9",
+          "hash": "8a6fd8570c90da0c9a4b0b98bd8c5fc8cf785089c4789ea2a2a51c6e8d4932a4",
           "importsFiles": [
             "tools/glb_compact.py",
             "tools/mikktspace_tangents.py"
@@ -11987,10 +12035,10 @@
             },
             {
               "kind": "raise",
-              "line": 2818
+              "line": 2853
             }
           ],
-          "hash": "ec32a098c6bc369f4e43ab3449431b303f19fd477ec741069e9206a0b8d58a71",
+          "hash": "46b888704b4027401e93fb89e4455977105056a1ff841608f084e125ca546777",
           "importOrder": [
             "tools/face_landmarks_478.py",
             "tools/hand_face_rig.py",
@@ -12193,6 +12241,13 @@
           ],
           "hash": "81c5b58d7c97443a4a4a2a639742eedfeca522c9d5e9842c9baa5960719e3406",
           "path": "tools/glb_compact.py"
+        },
+        {
+          "exports": [
+            "apply_ktx2_srgb_compensation"
+          ],
+          "hash": "2a807d963d8a1cda9a1f407d84260b375695258d28ebd8e3431280c657284b03",
+          "path": "tools/godot/facet_ktx2_srgb_post_import.gd"
         },
         {
           "exports": [
@@ -13489,10 +13544,10 @@
             },
             {
               "kind": "raise",
-              "line": 579
+              "line": 633
             }
           ],
-          "hash": "c6f05f3e9bef16b39d99313bcecee628aa0404fbd9eae900461d7d871ef675a0",
+          "hash": "f4b14dfe9e0609f5356ef3ea7e0725976e243edb475efec13e5bedd68d05af9c",
           "importsFiles": [
             "tools/glb_compact.py"
           ],
@@ -18006,7 +18061,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 184,
+          "reads": 186,
           "where": [
             "caller"
           ],
@@ -18106,13 +18161,13 @@
           "writes": 0
         }
       ],
-      "outsideReads": 206,
+      "outsideReads": 208,
       "outsideWrites": 535,
       "role": "code",
       "testRunners": [
         "pytest"
       ],
-      "testedBy": 80,
+      "testedBy": 81,
       "unresolvedNamed": [
         {
           "path": "tools/emit_view_aovs.py",
@@ -18125,7 +18180,7 @@
   ],
   "doors": [
     {
-      "checksCount": 3,
+      "checksCount": 99,
       "commands": [
         {
           "dir": "",
@@ -18281,7 +18336,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 135
+          "files": 136
         },
         {
           "boundary": "tools",
@@ -18340,10 +18395,430 @@
           "runKind": "executes"
         },
         {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/_blender_lod.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/_glb_pose_check.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/_unirig_bootstrap.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/albedo_delight.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/assemble_room.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/atlas_from_aovs.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/bake_hero_fuse.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/bake_hero_pack.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/bake_hero_prep.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/bake_high_to_low_warp.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/base_pose_check.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/blender_norm_decimate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/boundary_repair.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/brush_cloud_step.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/callieri_border.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/canon_bind.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/canon_compose.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/canon_gate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/canon_worksheet.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/character_backends.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/charter_preflight.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/cull_unseen.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/cumesh_preflight.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
           "directory": true,
           "job": "hermetic",
           "matched": true,
-          "path": "tools/",
+          "path": "tools/diagnostics/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/dual_glb_pack.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_contact_mask.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_layer_export.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_layer_paste.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_layer_seed.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_sea_composite.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_toggle_sheet.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_w1_coverage.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e10_waterline_candidates.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e11_export_turnaround.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e11_manifest.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e13_harmonize.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/e37_fire_repaints.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/emit_view_aovs.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/evidence.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/export_asset_source.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/face_landmarks_478.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/face_mocap_bake.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/face_muscle_rig.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/facet_index.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/flat_trace.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/flow_estimate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/gen_record.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/glb_compact.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/hand_face_rig.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/hero_face_detail.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/ig2mv_licensefree.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/instrument_census.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/kit_prepare.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/mask_geometry.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/measure_mcp.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/mesh_clean.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/mikktspace_tangents.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/normalize_mesh.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/palette_gate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/pbr_calibrate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/pbr_material_pack.py",
           "runKind": "checks",
           "via": "ruff"
         },
@@ -18351,9 +18826,263 @@
           "job": "hermetic",
           "path": "tools/pipeline_stack_audit.py",
           "runKind": "executes"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/pose_rig.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/project_twins.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/prop_mount.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/prop_scale.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/reconstruct_mesh.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/record_mcp.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/region_disagreement.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/render_geomaps.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/resample_atlas.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/restylize_views.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/rgba_turnaround.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/rig_anatomy.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/rigid_armor_weights.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/room_compiler.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/s3_composite.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/s3_run.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/s3_sheet.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/semantic_asset_adapters.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/semantic_binding.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/ship_rig.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/silhouette_masks.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/smart_decimate.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/sr_views.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/subject_profile.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/superseded/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/texpass_brush.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/texpass_finalize.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/texpass_iter.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/twin_despeckle.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/twin_fuse.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/twin_mesh_warp.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/unirig_local.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/unmapped_readout.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "directory": true,
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/verify/",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/verify_dual_collision.py",
+          "runKind": "checks",
+          "via": "ruff"
+        },
+        {
+          "job": "hermetic",
+          "matched": true,
+          "path": "tools/wing_rig_append.py",
+          "runKind": "checks",
+          "via": "ruff"
         }
       ],
-      "runsCount": 7,
+      "runsCount": 103,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -18376,7 +19105,7 @@
         },
         {
           "config": "pytest.ini",
-          "files": 135,
+          "files": 136,
           "job": "hermetic",
           "runner": "pytest",
           "step": "Hermetic set (strict warnings)"
@@ -19348,8 +20077,8 @@
   ],
   "engine": "1.29.0",
   "generatedFrom": {
-    "commit": "d5e21dc9afaecb3e463a3fd8e9e36eb95d865a8c",
-    "tracked": 1009
+    "commit": "b546e87d5b5904264239a27f3ccbacede4d34967",
+    "tracked": 1012
   },
   "landings": [
     {
@@ -25746,6 +26475,17 @@
     {
       "readers": [
         {
+          "by": "docs/index/facet.db.cert.json",
+          "call": "literal",
+          "confidence": "text"
+        }
+      ],
+      "target": "docs/experiments/E75-slice1-normals-tangents-bake-ktx2-report.md",
+      "writers": []
+    },
+    {
+      "readers": [
+        {
           "by": "docs/index/conventions.json",
           "call": "literal",
           "confidence": "text"
@@ -28466,6 +29206,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 166,
+  "testFiles": 167,
   "unassigned": []
 }

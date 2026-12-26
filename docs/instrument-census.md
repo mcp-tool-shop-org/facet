@@ -13,9 +13,9 @@
 | `.py` files in `tools/verify` | **13** |
 | — files of any other extension there | 0 |
 | **total members** | **118** |
-| corpus files read for axis D | 440 |
-| test files read for axis E | 133 |
-| probe interpreter | `E:\AI-Models\facet-env\Scripts\python.exe` (3.12.16) |
+| corpus files read for axis D | 441 |
+| test files read for axis E | 136 |
+| probe interpreter | `E:\AI\_worktrees\facet-2027-slice1-hardening\.venv\Scripts\python.exe` (3.14.10) |
 
 ## Totals
 

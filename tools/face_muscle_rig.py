@@ -281,18 +281,55 @@ def _compute_vertex_normals(vertices: Any, triangles: Any) -> Any:
     return vn / lens
 
 
+def _weld_3d_surface_points(
+    vertices: Any,
+    triangles: Any,
+    *,
+    weld_tol_m: float = 1e-6,
+) -> tuple[Any, Any, Any, Any]:
+    """Return (unique_vertices, first_idx, inv_map, unique_welded_normals) across UV/tangent seam splits."""
+    import numpy as np
+
+    v = np.asarray(vertices, dtype=np.float64)
+    tris = np.asarray(triangles, dtype=np.int64)
+    if len(v) == 0:
+        z = np.zeros((0, 3), dtype=np.float64)
+        zi = np.zeros((0,), dtype=np.int64)
+        return z, zi, zi, z
+    tol = max(float(weld_tol_m), 1e-12)
+    q = np.round(v / tol).astype(np.int64)
+    _, first_idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
+    u_v = v[first_idx]
+    w_vn = np.zeros((len(first_idx), 3), dtype=np.float64)
+    if len(tris) > 0:
+        fn = np.cross(v[tris[:, 1]] - v[tris[:, 0]], v[tris[:, 2]] - v[tris[:, 0]])
+        w_tris = inv[tris]
+        np.add.at(w_vn, w_tris[:, 0], fn)
+        np.add.at(w_vn, w_tris[:, 1], fn)
+        np.add.at(w_vn, w_tris[:, 2], fn)
+        lens = np.maximum(np.linalg.norm(w_vn, axis=1, keepdims=True), 1e-12)
+        w_vn = w_vn / lens
+    return u_v, first_idx.astype(np.int64), inv.astype(np.int64), w_vn
+
+
 def detect_dc_solid_wall_pairs(
     vertices: Any,
     triangles: Any,
     *,
     max_radius_m: float = 0.009,
 ) -> dict[str, Any]:
-    """Detect back-to-back solid Dual-Contouring inner/outer wall vertex pairs without bridging air gaps."""
+    """Detect back-to-back solid Dual-Contouring inner/outer wall vertex pairs without bridging air gaps.
+
+    Operates on 3D-welded unique surface points so UV-seam and mirrored-tangent vertex splits
+    neither alter 3D surface normals nor leave duplicate seam vertices unpaired to steal a
+    secondary greedy partner across an adjacent stomion or palpebral air gap.
+    """
     import numpy as np
     from scipy.spatial import cKDTree
 
     v = np.asarray(vertices, dtype=np.float64)
-    if len(v) < 4:
+    u_v, first_idx, _inv, u_vn = _weld_3d_surface_points(v, triangles)
+    if len(u_v) < 4:
         return {
             "status": "UNMEASURED",
             "pair_count": 0,
@@ -302,8 +339,7 @@ def detect_dc_solid_wall_pairs(
             "distances_m": np.zeros((0,), dtype=np.float64),
         }
 
-    vn = _compute_vertex_normals(v, triangles)
-    tree = cKDTree(v)
+    tree = cKDTree(u_v)
     raw_pairs = tree.query_pairs(r=max_radius_m, output_type="ndarray")
     if len(raw_pairs) == 0:
         return {
@@ -317,7 +353,7 @@ def detect_dc_solid_wall_pairs(
 
     i_idx = raw_pairs[:, 0]
     j_idx = raw_pairs[:, 1]
-    diff = v[j_idx] - v[i_idx]
+    diff = u_v[j_idx] - u_v[i_idx]
     dist = np.linalg.norm(diff, axis=1)
     valid_d = dist > 1e-5
     i_idx, j_idx, diff, dist = i_idx[valid_d], j_idx[valid_d], diff[valid_d], dist[valid_d]
@@ -332,10 +368,10 @@ def detect_dc_solid_wall_pairs(
         }
 
     dir_ij = diff / dist[:, None]
-    ndot = np.sum(vn[i_idx] * vn[j_idx], axis=1)
+    ndot = np.sum(u_vn[i_idx] * u_vn[j_idx], axis=1)
     # Signed solid-flesh test: j lies behind i's outward normal and i lies behind j's outward normal
-    s_i = np.sum(dir_ij * vn[i_idx], axis=1)
-    s_j = np.sum((-dir_ij) * vn[j_idx], axis=1)
+    s_i = np.sum(dir_ij * u_vn[i_idx], axis=1)
+    s_j = np.sum((-dir_ij) * u_vn[j_idx], axis=1)
     solid = (ndot <= -0.55) & (s_i <= -0.35) & (s_j <= -0.35)
 
     sel_i = i_idx[solid]
@@ -351,18 +387,17 @@ def detect_dc_solid_wall_pairs(
             "distances_m": np.zeros((0,), dtype=np.float64),
         }
 
-    # Keep closest back-to-back partner per vertex so pairing is clean 1-to-1 / star-consistent
+    # Keep closest back-to-back partner per unique 3D surface vertex so pairing is 1-to-1 and split-invariant
     order = np.argsort(sel_d)
     used = set()
     kept_pairs = []
     kept_dists = []
     for k in order:
-        a, b = int(sel_i[k]), int(sel_j[k])
-        if a not in used and b not in used:
-            used.add(a)
-            used.add(b)
-            # Order (outer, inner) by larger |Z| or larger Y/outward projection
-            kept_pairs.append((a, b))
+        ua, ub = int(sel_i[k]), int(sel_j[k])
+        if ua not in used and ub not in used:
+            used.add(ua)
+            used.add(ub)
+            kept_pairs.append((int(first_idx[ua]), int(first_idx[ub])))
             kept_dists.append(float(sel_d[k]))
 
     pairs_arr = np.asarray(kept_pairs, dtype=np.int64)
@@ -370,7 +405,7 @@ def detect_dc_solid_wall_pairs(
     return {
         "status": "MEASURED",
         "pair_count": len(kept_pairs),
-        "paired_vertex_fraction": round(float(2 * len(kept_pairs)) / float(len(v)), 6),
+        "paired_vertex_fraction": round(float(2 * len(kept_pairs)) / float(len(u_v)), 6),
         "median_separation_m": round(float(np.median(dists_arr)), 6),
         "pairs": pairs_arr,
         "distances_m": dists_arr,

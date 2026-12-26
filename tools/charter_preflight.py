@@ -2128,7 +2128,6 @@ def _check_slice1_2027_structural_gates(
 ):
     """Enforce Slice 1 2027 Structural ANDONs: S2 (TANGENT VEC4), S3 (closed KHR_materials_volume), S4 (KTX2/BV GC)."""
     import glb_compact as _gc
-    from scipy.spatial import cKDTree as _GateKDTree
 
     mats = doc.get("materials") or []
     meshes = doc.get("meshes") or []
@@ -2139,8 +2138,14 @@ def _check_slice1_2027_structural_gates(
     }
     report = {}
 
-    # Gate S3: Always enforce closed-manifold guard on KHR_materials_volume (thicknessFactor > 0)
-    vol_open_violations = []
+    # Gate S3: Always enforce full closed orientable 2-manifold guard on KHR_materials_volume (thicknessFactor > 0).
+    # Evaluates the welded union of render primitives sharing each volumetric material so a closed solid split
+    # across primitives of the same volumetric material is accepted, while open boundaries, >2-face non-manifold
+    # edges, duplicate faces, orientation inversions, and bowtie/pinch vertices all refuse with exit 4.
+    import bake_high_to_low_warp as _bhlw
+    import dual_glb_pack as _dgp
+
+    vol_mat_geoms: dict[int, tuple[list[np.ndarray], list[np.ndarray], list[str]]] = {}
     for m_idx, mesh in enumerate(meshes):
         if m_idx in col_meshes:
             continue
@@ -2162,35 +2167,41 @@ def _check_slice1_2027_structural_gates(
             faces = _prim_faces(doc, bin_bytes, prim, len(pos))
             if len(faces) == 0:
                 continue
-            tree = _GateKDTree(pos)
-            wmap = np.arange(len(pos), dtype=np.int64)
-            for ia, ib in sorted(tree.query_pairs(r=1e-5)):
-                ra, rb = int(wmap[ia]), int(wmap[ib])
-                if ra != rb:
-                    lo_r, hi_r = min(ra, rb), max(ra, rb)
-                    wmap[wmap == hi_r] = lo_r
-            ecnt = {}
-            for a, b, c in faces:
-                wa, wb, wc = int(wmap[a]), int(wmap[b]), int(wmap[c])
-                if len({wa, wb, wc}) < 3:
-                    continue
-                for ue, ve in ((wa, wb), (wb, wc), (wc, wa)):
-                    ek = (min(ue, ve), max(ue, ve))
-                    ecnt[ek] = ecnt.get(ek, 0) + 1
-            open_e = sum(1 for cnt in ecnt.values() if cnt == 1)
-            if open_e > 0:
-                vol_open_violations.append(
-                    f"mesh {m_idx} prim {p_idx} (mat={mat.get('name', mat_i)!r}, open_edges={open_e})"
-                )
+            entry = vol_mat_geoms.setdefault(int(mat_i), ([], [], []))
+            entry[0].append(pos)
+            entry[1].append(np.asarray(faces, dtype=np.int64))
+            entry[2].append(f"mesh {m_idx} prim {p_idx}")
+
+    vol_open_violations = []
+    for mat_i, (p_list, f_list, labels) in sorted(vol_mat_geoms.items()):
+        mat = mats[mat_i]
+        v_off = 0
+        shifted_f = []
+        for pa, fa in zip(p_list, f_list, strict=True):
+            shifted_f.append(fa + v_off)
+            v_off += len(pa)
+        u_pos = np.vstack(p_list)
+        u_faces = np.vstack(shifted_f)
+        topo = _bhlw.check_closed_2_manifold(u_pos, u_faces, weld_tol=1e-5)
+        if not topo["closed_2_manifold"]:
+            vol_open_violations.append(
+                f"mat={mat.get('name', mat_i)!r} ({'+'.join(labels[:3])}: "
+                f"open_edges={topo['open_boundary_edges']}, "
+                f"nonmanifold_edges={topo['nonmanifold_edges']}, "
+                f"nonmanifold_verts={topo['nonmanifold_vertices']}, "
+                f"orient_conflicts={topo['orientation_conflict_edges']}, "
+                f"dup_faces={topo['duplicate_faces']})"
+            )
     if vol_open_violations:
         raise SystemExit(
-            "ANDON: Gate S3 refused KHR_materials_volume (thicknessFactor > 0) on non-watertight open "
-            f"surface primitive(s): {', '.join(vol_open_violations[:4])}; use KHR_materials_diffuse_transmission "
-            "or close the manifold volume"
+            "ANDON: Gate S3 refused KHR_materials_volume (thicknessFactor > 0) on non-closed or non-manifold "
+            f"surface(s): {', '.join(vol_open_violations[:4])}; use KHR_materials_diffuse_transmission "
+            "or repair to a closed orientable 2-manifold"
         )
 
     # Gate S4 (KTX2 contract): When KHR_texture_basisu is used without fallback texture.source,
-    # KHR_texture_basisu must appear in BOTH extensionsUsed and extensionsRequired.
+    # KHR_texture_basisu must appear in BOTH extensionsUsed and extensionsRequired, and every
+    # embedded image/ktx2 payload must satisfy KHR_texture_basisu multiple-of-4 dimensions and DFD primaries/transfer.
     textures = doc.get("textures") or []
     basisu_only_tex = [
         ti
@@ -2206,6 +2217,26 @@ def _check_slice1_2027_structural_gates(
                 f"extensionsUsed and extensionsRequired (textures={basisu_only_tex[:5]})"
             )
         report["ktx2_basisu_textures"] = len(basisu_only_tex)
+
+    images_list = doc.get("images") or []
+    bvs_list = doc.get("bufferViews") or []
+    ktx2_img_indices = [
+        ii for ii, im in enumerate(images_list) if str(im.get("mimeType") or "") == "image/ktx2" and im.get("bufferView") is not None
+    ]
+    if ktx2_img_indices:
+        ktx2_roles = _dgp.classify_image_roles(doc)
+        for ii in ktx2_img_indices:
+            bv_k = bvs_list[int(images_list[ii]["bufferView"])]
+            off_k = int(bv_k.get("byteOffset", 0))
+            ln_k = int(bv_k["byteLength"])
+            ktx2_raw = bytes(bin_bytes[off_k : off_k + ln_k])
+            _dgp.check_ktx2_basisu_dfd(
+                ktx2_raw,
+                ktx2_roles.get(ii, "srgb_color"),
+                image_label=f"images[{ii}]",
+                require_multiple_of_4=True,
+            )
+        report["ktx2_dfd_checked_images"] = len(ktx2_img_indices)
 
     if forbid_orphaned_bufferviews:
         total_bvs = len(doc.get("bufferViews") or [])

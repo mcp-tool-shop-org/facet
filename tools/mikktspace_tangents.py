@@ -412,21 +412,59 @@ def ensure_glb_tangents(
         )
     }
 
+    blender_hint = any(
+        s in set((doc.get("asset") or {}).get("extras", {}).get("facet_stages") or [])
+        for s in ("blender_norm_decimate", "smart_decimate", "normalize_mesh", "pose_rig")
+    )
+
     prims_updated = 0
     prims_skipped_existing = 0
     mirrored_splits_total = 0
     max_ortho_err = 0.0
+    primitive_provenance: list[dict[str, Any]] = []
 
     for m_idx, mesh in enumerate(meshes):
         if m_idx in col_meshes:
             continue
-        for prim in mesh.get("primitives") or []:
+        for p_idx, prim in enumerate(mesh.get("primitives") or []):
             if int(prim.get("mode", 4)) != 4:
                 continue
             attrs = prim.get("attributes") or {}
             if "POSITION" not in attrs or "TEXCOORD_0" not in attrs:
                 continue
             if "TANGENT" in attrs and not force_recompute:
+                t_acc = doc["accessors"][int(attrs["TANGENT"])]
+                if t_acc.get("type") != "VEC4" or int(t_acc.get("componentType", 0)) != COMP_FLOAT:
+                    _andon(f"existing TANGENT on mesh {m_idx} prim {p_idx} is not FLOAT32 VEC4")
+                tan_ex = read_accessor_array(doc, bin_bytes, int(attrs["TANGENT"])).astype(np.float64)
+                if not np.isfinite(tan_ex).all():
+                    _andon(f"existing TANGENT on mesh {m_idx} prim {p_idx} contains NaN/Inf")
+                t_len_ex = np.linalg.norm(tan_ex[:, :3], axis=1)
+                if len(tan_ex) > 0 and float(np.max(np.abs(t_len_ex - 1.0))) > 5e-3:
+                    _andon(f"existing TANGENT on mesh {m_idx} prim {p_idx} is non-unit")
+                if len(tan_ex) > 0 and float(np.max(np.abs(np.abs(tan_ex[:, 3]) - 1.0))) > 1e-3:
+                    _andon(f"existing TANGENT.w on mesh {m_idx} prim {p_idx} outside {{-1, +1}}")
+                ortho_ex = 0.0
+                if "NORMAL" in attrs and len(tan_ex) > 0:
+                    nrm_ex = read_accessor_array(doc, bin_bytes, int(attrs["NORMAL"])).astype(np.float64)
+                    ortho_ex = float(np.max(np.abs(np.sum(nrm_ex * tan_ex[:, :3], axis=1))))
+                    if ortho_ex > 5e-3:
+                        _andon(
+                            f"existing TANGENT orthogonality violation on mesh {m_idx} prim {p_idx} "
+                            f"(max_|n.t|={ortho_ex:.6f} > 5e-3)"
+                        )
+                    max_ortho_err = max(max_ortho_err, ortho_ex)
+                prov_src = "blender_mikktspace_c" if blender_hint else "preexisting_input_checked"
+                primitive_provenance.append(
+                    {
+                        "mesh": int(m_idx),
+                        "primitive": int(p_idx),
+                        "source": prov_src,
+                        "vertices": int(len(tan_ex)),
+                        "mirrored_splits": 0,
+                        "max_normal_tangent_dot": round(ortho_ex, 8),
+                    }
+                )
                 prims_skipped_existing += 1
                 continue
 
@@ -447,8 +485,9 @@ def ensure_glb_tangents(
                     doc, bin_bytes, nrm, "VEC3", COMP_FLOAT, target=34962, include_minmax=False
                 )
 
-            # Avoid vertex count mismatch across multi-primitive morph targets when targets exist
-            allow_split = bool(split_mirrored_seams and not (len(mesh.get("primitives") or []) > 1 and "targets" in prim))
+            # Each glTF 2.0 primitive owns its own per-primitive targets[*] accessors (remapped in lockstep below),
+            # while mesh.weights depends only on target count, so multi-primitive morph meshes split safely.
+            allow_split = bool(split_mirrored_seams)
             tan_vec4, new_faces, remap = compute_mikktspace_tangents(
                 pos, nrm, uv0, faces, split_mirrored_seams=allow_split
             )
@@ -522,6 +561,16 @@ def ensure_glb_tangents(
             max_ortho_err = max(max_ortho_err, ortho_err)
             if ortho_err > 1e-3:
                 _andon(f"tangent orthogonality violation on mesh {m_idx} (max_|n.t|={ortho_err:.6f} > 1e-3)")
+            primitive_provenance.append(
+                {
+                    "mesh": int(m_idx),
+                    "primitive": int(p_idx),
+                    "source": "python_angle_weighted_tangent",
+                    "vertices": int(len(tan_vec4)),
+                    "mirrored_splits": int(n_added),
+                    "max_normal_tangent_dot": round(ortho_err, 8),
+                }
+            )
             prims_updated += 1
 
     asset_extras = doc.setdefault("asset", {"version": "2.0"}).setdefault("extras", {})
@@ -529,7 +578,10 @@ def ensure_glb_tangents(
     if "mikktspace_tangents" not in stages:
         stages.append("mikktspace_tangents")
     asset_extras["facet_stages"] = stages
+    sources_seen = sorted({rec["source"] for rec in primitive_provenance})
+    basis_label = sources_seen[0] if len(sources_seen) == 1 else ("mixed:" + "+".join(sources_seen) if sources_seen else "mikktspace_opengl_plus_y")
     asset_extras["facet_tangent_basis"] = "mikktspace_opengl_plus_y"
+    asset_extras["facet_tangent_provenance"] = sources_seen
 
     return {
         "primitives_updated": prims_updated,
@@ -537,6 +589,8 @@ def ensure_glb_tangents(
         "mirrored_seam_vertices_split": mirrored_splits_total,
         "max_normal_tangent_dot": round(max_ortho_err, 8),
         "tangent_basis": "mikktspace_opengl_plus_y",
+        "tangent_provenance_summary": basis_label,
+        "primitive_provenance": primitive_provenance,
     }
 
 
