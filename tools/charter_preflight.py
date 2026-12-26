@@ -3574,16 +3574,30 @@ def compute_pbr_diagnostics(doc, bin_bytes):
         t_uv = np.clip(t_uv - tile_shift, 0.0, 1.0)
         tx = t_uv[:, :, 0] * float(gw - 1)
         ty = t_uv[:, :, 1] * float(gh - 1)
-        for ti in range(len(t_uv)):
+        min_xa = np.maximum(0, np.floor(np.min(tx, axis=1)).astype(np.int64))
+        max_xa = np.minimum(gw - 1, np.ceil(np.max(tx, axis=1)).astype(np.int64))
+        min_ya = np.maximum(0, np.floor(np.min(ty, axis=1)).astype(np.int64))
+        max_ya = np.minimum(gh - 1, np.ceil(np.max(ty, axis=1)).astype(np.int64))
+        small = ((max_xa - min_xa) <= 2) & ((max_ya - min_ya) <= 2)
+        if np.any(small):
+            tx_s, ty_s = tx[small], ty[small]
+            for px_v, py_v in (
+                (tx_s[:, 0], ty_s[:, 0]),
+                (tx_s[:, 1], ty_s[:, 1]),
+                (tx_s[:, 2], ty_s[:, 2]),
+                (np.mean(tx_s, axis=1), np.mean(ty_s, axis=1)),
+                (0.5 * (tx_s[:, 0] + tx_s[:, 1]), 0.5 * (ty_s[:, 0] + ty_s[:, 1])),
+                (0.5 * (tx_s[:, 1] + tx_s[:, 2]), 0.5 * (ty_s[:, 1] + ty_s[:, 2])),
+                (0.5 * (tx_s[:, 2] + tx_s[:, 0]), 0.5 * (ty_s[:, 2] + ty_s[:, 0])),
+            ):
+                ix = np.clip(np.round(px_v).astype(np.int64), 0, gw - 1)
+                iy = np.clip(np.round(py_v).astype(np.int64), 0, gh - 1)
+                grid[iy, ix] = True
+        for ti in np.flatnonzero(~small):
             x0, x1, x2 = float(tx[ti, 0]), float(tx[ti, 1]), float(tx[ti, 2])
             y0, y1, y2 = float(ty[ti, 0]), float(ty[ti, 1]), float(ty[ti, 2])
-            min_x = max(0, int(np.floor(min(x0, x1, x2))))
-            max_x = min(gw - 1, int(np.ceil(max(x0, x1, x2))))
-            min_y = max(0, int(np.floor(min(y0, y1, y2))))
-            max_y = min(gh - 1, int(np.ceil(max(y0, y1, y2))))
-            if max_x - min_x <= 1 and max_y - min_y <= 1:
-                grid[min_y : max_y + 1, min_x : max_x + 1] = True
-                continue
+            min_x, max_x = int(min_xa[ti]), int(max_xa[ti])
+            min_y, max_y = int(min_ya[ti]), int(max_ya[ti])
             denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
             if abs(denom) < 1e-8:
                 grid[min_y : max_y + 1, min_x : max_x + 1] = True
