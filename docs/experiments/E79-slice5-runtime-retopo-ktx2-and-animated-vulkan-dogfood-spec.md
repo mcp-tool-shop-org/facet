@@ -411,3 +411,57 @@ visual inspection of the proof sheets and `.mp4` frames identified three defects
 3. **PiP full-head framing & studio exposure calibration (`run_e79_slice5_benchmark.py`):**
    Raises PiP target to `0.895 * height` (`fov = 26.0`, `"Warden 60Hz JALI Speech"`) and balances
    Godot directional studio lights (`1.45` key / `1.35` rim).
+
+---
+
+## 7. Amendment 3 (2026-12-26) -- Pre-decimation inner-cavity culling, non-overlapping heightfield UV chart packing & baked-AO preservation
+
+### 7.1 Post-Amendment-2 visual, frontal-ray & UV-collision audit on `307d618`
+
+Although `Amendment 2` eliminated `100%` of unresolved bake samples (`unresolved_samples == 0`,
+`warden_hero_runtime_ktx2.glb` `23.77 MB` / `33.62 dB`), full-resolution inspection of the `307d618`
+`Godot 4.7` KTX2 sRGB honesty sheet (`1A`/`1C`) and Cycles runtime render (`1B`) revealed chest/lapel
+interpenetration holes and dark charcoal coat blotches on `warden_hero` `HeroBody`. Direct frontal bust
+raycasting (`10,000` `-Z` camera rays), 32-direction hemisphere sky-visibility measurement, and UV
+triangle-overlap lookup isolated three coupled geometric causes:
+
+1. **Hollow double-walled Dual-Contouring inner cavity & thin sub-layer interpenetration (`back_gn = 0.2030` vs `0.0020`):**
+   In Slice 4, `HeroBody` (`433,095` triangles) is a `3-5 mm` hollow TRELLIS Dual-Contouring shell in
+   which `61.5%` of triangles (`56.8%` of surface area) have `0.00` exterior hemisphere sky visibility
+   (sealed interior cavity walls facing inward), plus shirt/skin sub-layers buried `2-6 mm` beneath
+   overlapping coat flaps (`t_fwd < 0.0085 * ext_p`, `< 16%` sky escape); `arachnid_8leg` (`57.18%`)
+   and `obsidian_jackal` (`41.60%`) carry the same hidden interior Dual-Contouring shell. Under `20x`
+   quadric decimation (`433,095 -> 20,066` triangles), `15-25 mm` inner-wall chords poked outward
+   through convex `3-5 mm` outer coat surfaces, raising frontally visible backfacing triangles
+   (`back_gn`) from `0.2%` to `20.3%`.
+2. **Multi-layer `+Z` UV overlap in `_unwrap_box6_charts_fallback` when Python `xatlas` is absent:**
+   In environments without the optional `xatlas` C++ extension (`.venv` and hermetic CI),
+   `_unwrap_box6_charts_fallback` projected all triangles sharing a dominant signed box axis (`0..5`)
+   into a single shared `[3 x 2]` cell, colliding front red-coat faces (`z = +0.1108`), underlying
+   charcoal shirt faces (`z = +0.0783`), leather strap faces, and `+Z`-facing rear folds
+   (`z = -0.1054`) onto identical `UV0` texels (`(0.4285, 0.6467)`).
+3. **`ORM.R` double-darkening & `27 mm` (`cage_frac = 0.015`) strap/undershirt reach:**
+   On Slice 4 masters that already carry `4096x4096` baked `ORM.R` ambient occlusion (`mean = 220.8`),
+   `np.minimum(ao_f32, src_ao)` double-darkened `ORM.R` (`p95` diff `106` u8), while `cage_frac = 0.015`
+   (`27.0 mm` on a `1.80 m` figure) intercepted overhanging straps `12-20 mm` in front of the coat.
+   Both `307d618` pre-Amendment-3 renders are preserved in the evidence bundle with SHA-256 digests:
+   - `rejected_pre_amend3_godot47_ktx2_srgb_honesty_sheet.png` (`a242cd038957cec350e4245c46999c924ffc2fa2198611aea4b09d98bb000e9f`)
+   - `rejected_pre_amend3_cycles_warden_s5_rt_5500k.png` (`78d6fa05df0dc1a6ae35ff01b5f3906410cfbf58cd514479b9daedb83856dd74`)
+
+### 7.2 Corrective implementation (`tools/runtime_lod_pack.py`)
+
+1. **Hemisphere + `+gn` sub-layer visibility filter (`filter_hidden_inner_shells`):**
+   Prior to quadric decimation, attribute transfer, and high-to-low raycast baking on dense primitives
+   (`n_faces >= 25,000`), `filter_hidden_inner_shells` traces `32` Fibonacci hemisphere rays plus a
+   direct `+gn` thickness ray per high-poly triangle, culling `0%`-sky interior cavity walls and thin
+   sub-layers (`t_fwd < 0.0085 * ext_p` with `< 16%` sky escape) while restoring any disconnected
+   unhit exterior pocket `< 120` triangles (`HeroBody` `433,095 -> 155,075` exterior faces,
+   `bake_hit: 0.63408 -> 0.998344`, `fb: 5`).
+2. **Non-overlapping isometric connected-heightfield UV0 chart unwrapper (`_unwrap_box6_charts_fallback`):**
+   Partitions welded same-axis face fans via BFS with an integer 2D occupancy-grid collision split
+   whenever a fold overlaps a non-adjacent triangle in the same chart, then binary-search shelf-packs
+   all disjoint isometric meter-scale charts into `[0, 1]^2` with `gutter_px` mip-safe padding.
+3. **High-poly `ORM.R` preservation & tight `cage_frac = 0.0035` (`6.3 mm`):**
+   Preserves already-baked spatial `src_ao` (`std > 0.015`) without secondary `ao_f32` double-darkening
+   (retaining `np.minimum(ao_f32, src_ao)` when `src_ao` is flat/unbaked) and tightens default
+   `cage_frac` from `0.015` to `0.0035`. All pre-registered `P1`--`P5` thresholds remain unchanged.
