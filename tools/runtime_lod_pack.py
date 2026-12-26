@@ -1,0 +1,1635 @@
+#!/usr/bin/env python3
+"""Selective zero-morph runtime retopology, 3D-reprojected multi-extension bake, sparse morphs & KTX2 packer.
+
+Implements Facet 2027 Slice 5 (E79):
+  1. Preserves all morph-bearing facial primitives (HeadSkin 32 FACS targets), two-layer closed
+     refractive eye spheres (M_CorneaLeft/Right, M_ScleraLeft/Right), oral/lash/seal meshes, and
+     GroomBreakupCards bit-identically (SHA-256 decoded vertex attributes and index buffers).
+  2. Decimates zero-morph high-poly surface primitives (> max_prim_tris) via 3D-welded Open3D
+     quadric decimation, unwraps consolidated low-poly xatlas UV0 charts with mip-safe gutters,
+     locks final-UV OpenGL +Y MikkTSpace TANGENT (VEC4), and transfers 3D surface JOINTS_0 /
+     WEIGHTS_0 (exact partition-of-unity), _CLOTH_PIN, _WIND_WEIGHT, and _MATERIAL_DOMAIN.
+  3. Transfers all PBR and Khronos Slice 2-4 material extension textures onto the new low-poly UV0
+     via Warp CUDA BVH / Open3D Embree 2x2 SSAA double-wall raycast correspondence, reprojecting
+     BOTH normalTexture AND anisotropyTexture (RG) through 3D object space so rotated xatlas charts
+     never corrupt normal polarity or 90-degree Kajiya-Kay anisotropic flow, while preserving RGBA
+     Alpha packing on sheenRoughnessTexture, specularTexture, and diffuseTransmissionTexture.
+  4. Re-encodes zero-dominated morph target delta accessors (||delta||_2 <= eps_m) as core glTF 2.0
+     accessor.sparse (omitting base bufferView and byteOffset) with zero non-standard extensions.
+  5. Applies role-aware linear-light / unit-normal resolution capping, garbage-collects orphaned
+     high-poly atlases and bufferViews, and emits dual *_runtime_master.glb (PNG) and
+     *_runtime_ktx2.glb (UASTC + RDO + Zstd + mipmaps, binary DFD checked) deliverables.
+
+Pure 7-bit ASCII; zero bare assert statements; all runtime refusals exit 4 with ANDON.
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import io
+import json
+import math
+from pathlib import Path
+import sys
+import time
+from typing import Any
+
+import numpy as np
+from PIL import Image
+from scipy.spatial import cKDTree
+
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import bake_high_to_low_warp as bhl  # noqa: E402
+import dual_glb_pack as dgp  # noqa: E402
+import glb_compact as gc  # noqa: E402
+import mikktspace_tangents as mkt  # noqa: E402
+
+LOCKED_NAME_TOKENS: tuple[str, ...] = (
+    "cornea",
+    "sclera",
+    "iris",
+    "eyelash",
+    "lacrimal",
+    "eyeocc",
+    "eye_occ",
+    "teeth",
+    "tooth",
+    "gum",
+    "tongue",
+    "collarlining",
+    "headskin",
+)
+
+
+def _andon(msg: str) -> None:
+    sys.stderr.write(f"ANDON: {msg}\n")
+    raise SystemExit(4)
+
+
+def is_locked_primitive(mesh_name: str, mat_name: str, prim: dict[str, Any]) -> tuple[bool, str]:
+    """Classify whether a primitive must remain untouched (0 vertices decimated)."""
+    targets = prim.get("targets") or []
+    if len(targets) > 0:
+        return True, "has_morph_targets"
+    ml = mesh_name.lower()
+    mtl = mat_name.lower()
+    if "groombreakupcards" in ml or "groombreakupcards" in mtl:
+        return True, "groom_breakup_cards"
+    for tok in LOCKED_NAME_TOKENS:
+        if tok in ml or tok in mtl:
+            return True, f"protected_token:{tok}"
+    return False, "eligible_zero_morph"
+
+
+def sparsify_glb_morph_targets(
+    doc: dict[str, Any],
+    bin_bytes: bytearray,
+    *,
+    eps_m: float = 1.0e-5,
+    max_nnz_ratio: float = 0.60,
+    max_byte_ratio: float = 0.85,
+) -> dict[str, Any]:
+    """Re-encode zero-dominated float32 VEC3 morph target accessors as core glTF 2.0 accessor.sparse."""
+    if eps_m < 0.0:
+        _andon(f"eps_m must be >= 0.0 (got {eps_m})")
+    accs = doc.get("accessors") or []
+    bvs = doc.setdefault("bufferViews", [])
+
+    target_acc_roles: dict[int, str] = {}
+    for mesh in doc.get("meshes") or []:
+        for prim in mesh.get("primitives") or []:
+            for tgt in prim.get("targets") or []:
+                if isinstance(tgt, dict):
+                    for tk, tai in tgt.items():
+                        if tai is not None:
+                            target_acc_roles.setdefault(int(tai), str(tk))
+
+    inspected = 0
+    sparsified = 0
+    dense_bytes_before = 0
+    sparse_bytes_after = 0
+    max_abs_err_m = 0.0
+
+    for acc_idx in sorted(target_acc_roles.keys()):
+        if acc_idx < 0 or acc_idx >= len(accs):
+            continue
+        acc = accs[acc_idx]
+        if int(acc.get("componentType", 0)) != mkt.COMP_FLOAT or str(acc.get("type", "")) != "VEC3":
+            continue
+        role_k = target_acc_roles[acc_idx]
+        arr = mkt.read_accessor_array(doc, bin_bytes, acc_idx).astype(np.float32)
+        n_v = len(arr)
+        dense_b = n_v * 12
+        inspected += 1
+        dense_bytes_before += dense_b
+
+        if n_v < 64:
+            sparse_bytes_after += dense_b
+            continue
+
+        norms = np.linalg.norm(arr.astype(np.float64), axis=1)
+        active_mask = norms > float(eps_m)
+        nnz_idx = np.flatnonzero(active_mask)
+        k_nnz = int(len(nnz_idx))
+        idx_comp = mkt.COMP_USHORT if n_v <= 65535 else mkt.COMP_UINT
+        idx_item_b = 2 if idx_comp == mkt.COMP_USHORT else 4
+        cand_sparse_b = k_nnz * (12 + idx_item_b)
+
+        nnz_ratio = float(k_nnz) / float(max(n_v, 1))
+        if nnz_ratio > float(max_nnz_ratio) or cand_sparse_b >= float(max_byte_ratio) * float(dense_b):
+            sparse_bytes_after += dense_b
+            continue
+
+        if k_nnz < n_v:
+            dropped_abs = float(np.max(np.abs(arr[~active_mask])))
+            if dropped_abs > max_abs_err_m:
+                max_abs_err_m = dropped_abs
+
+        had_minmax = (role_k == "POSITION") or ("min" in acc) or ("max" in acc)
+        acc.pop("bufferView", None)
+        acc.pop("byteOffset", None)
+        acc.pop("sparse", None)
+
+        if k_nnz == 0:
+            if had_minmax:
+                acc["min"] = [0.0, 0.0, 0.0]
+                acc["max"] = [0.0, 0.0, 0.0]
+            sparsified += 1
+            continue
+
+        idx_dtype = np.uint16 if idx_comp == mkt.COMP_USHORT else np.uint32
+        raw_idx = np.ascontiguousarray(nnz_idx, dtype=idx_dtype).tobytes()
+        pad_i = (4 - (len(bin_bytes) % 4)) % 4
+        if pad_i:
+            bin_bytes.extend(b"\x00" * pad_i)
+        off_i = len(bin_bytes)
+        bin_bytes.extend(raw_idx)
+        bv_idx_i = len(bvs)
+        bvs.append({"buffer": 0, "byteOffset": off_i, "byteLength": len(raw_idx)})
+
+        sp_vals = np.ascontiguousarray(arr[nnz_idx], dtype=np.float32)
+        raw_val = sp_vals.tobytes()
+        pad_v = (4 - (len(bin_bytes) % 4)) % 4
+        if pad_v:
+            bin_bytes.extend(b"\x00" * pad_v)
+        off_v = len(bin_bytes)
+        bin_bytes.extend(raw_val)
+        bv_val_i = len(bvs)
+        bvs.append({"buffer": 0, "byteOffset": off_v, "byteLength": len(raw_val)})
+
+        if had_minmax:
+            thresh_full = np.zeros_like(arr)
+            thresh_full[nnz_idx] = sp_vals
+            acc["min"] = [float(v) for v in thresh_full.min(axis=0)]
+            acc["max"] = [float(v) for v in thresh_full.max(axis=0)]
+
+        acc["sparse"] = {
+            "count": int(k_nnz),
+            "indices": {
+                "bufferView": int(bv_idx_i),
+                "byteOffset": 0,
+                "componentType": int(idx_comp),
+            },
+            "values": {
+                "bufferView": int(bv_val_i),
+                "byteOffset": 0,
+            },
+        }
+        sparse_bytes_after += len(raw_idx) + len(raw_val)
+        sparsified += 1
+
+    if doc.get("buffers"):
+        doc["buffers"][0]["byteLength"] = len(bin_bytes)
+
+    red_pct = (
+        round(100.0 * (1.0 - float(sparse_bytes_after) / float(max(dense_bytes_before, 1))), 2)
+        if dense_bytes_before > 0
+        else 0.0
+    )
+    return {
+        "targets_inspected": int(inspected),
+        "targets_sparsified": int(sparsified),
+        "dense_bytes_before": int(dense_bytes_before),
+        "sparse_bytes_after": int(sparse_bytes_after),
+        "reduction_pct": float(red_pct),
+        "max_abs_err_m": round(float(max_abs_err_m), 9),
+    }
+
+
+def transfer_vertex_attributes_3d(
+    hi_pos: np.ndarray,
+    lo_pos: np.ndarray,
+    *,
+    hi_joints: np.ndarray | None = None,
+    hi_weights: np.ndarray | None = None,
+    hi_custom: dict[str, tuple[np.ndarray, dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """Transfer skinning (top-4 normalized) and custom vertex attributes from high-poly to low-poly 3D vertices."""
+    hp = np.asarray(hi_pos, dtype=np.float64)
+    lp = np.asarray(lo_pos, dtype=np.float64)
+    n_lo = len(lp)
+    if len(hp) == 0 or n_lo == 0:
+        _andon("transfer_vertex_attributes_3d requires non-empty high and low vertex arrays")
+
+    k_nn = min(4, len(hp))
+    tree = cKDTree(hp)
+    dists, nn_idx = tree.query(lp, k=k_nn)
+    if k_nn == 1:
+        dists = dists[:, None]
+        nn_idx = nn_idx[:, None]
+
+    exact_m = dists[:, 0] <= 1.0e-6
+    inv_w = 1.0 / np.maximum(dists, 1.0e-6)
+    inv_w /= np.maximum(np.sum(inv_w, axis=1, keepdims=True), 1.0e-12)
+    if np.any(exact_m):
+        inv_w[exact_m] = 0.0
+        inv_w[exact_m, 0] = 1.0
+
+    out_joints: np.ndarray | None = None
+    out_weights: np.ndarray | None = None
+    max_weight_sum_err = 0.0
+
+    if hi_joints is not None and hi_weights is not None:
+        hj = np.asarray(hi_joints, dtype=np.int64)
+        hw = np.asarray(hi_weights, dtype=np.float64)
+        cand_j = hj[nn_idx].reshape(n_lo, k_nn * 4)
+        cand_w = (hw[nn_idx] * inv_w[:, :, None]).reshape(n_lo, k_nn * 4)
+        max_j = max(int(np.max(cand_j)), 3)
+        if max_j < 512:
+            dense_w = np.zeros((n_lo, max_j + 1), dtype=np.float64)
+            rows_rep = np.broadcast_to(np.arange(n_lo, dtype=np.int64)[:, None], cand_j.shape)
+            np.add.at(dense_w, (rows_rep, cand_j), cand_w)
+            top4_j = np.argpartition(dense_w, -4, axis=1)[:, -4:]
+            top4_w = np.take_along_axis(dense_w, top4_j, axis=1)
+            order = np.argsort(-top4_w, axis=1)
+            top4_j = np.take_along_axis(top4_j, order, axis=1)
+            top4_w = np.take_along_axis(top4_w, order, axis=1)
+        else:
+            top4_j = np.zeros((n_lo, 4), dtype=np.int64)
+            top4_w = np.zeros((n_lo, 4), dtype=np.float64)
+            for vi in range(n_lo):
+                acc_d: dict[int, float] = {}
+                for si in range(cand_j.shape[1]):
+                    wv = float(cand_w[vi, si])
+                    if wv > 1.0e-9:
+                        jid = int(cand_j[vi, si])
+                        acc_d[jid] = acc_d.get(jid, 0.0) + wv
+                ranked = sorted(acc_d.items(), key=lambda kv: kv[1], reverse=True)[:4]
+                for slot_i, (jid, wv) in enumerate(ranked):
+                    top4_j[vi, slot_i] = jid
+                    top4_w[vi, slot_i] = wv
+
+        small_m = top4_w < 1.0e-7
+        top4_w[small_m] = 0.0
+        top4_j[small_m] = 0
+        w_sum = np.sum(top4_w, axis=1, keepdims=True)
+        zero_rows = w_sum[:, 0] <= 1.0e-12
+        if np.any(zero_rows):
+            top4_j[zero_rows] = 0
+            top4_w[zero_rows] = 0.0
+            top4_w[zero_rows, 0] = 1.0
+            w_sum = np.sum(top4_w, axis=1, keepdims=True)
+        top4_w /= w_sum
+        out_joints = top4_j.astype(np.uint16 if max_j > 255 else hi_joints.dtype)
+        out_weights = top4_w.astype(np.float32)
+        max_weight_sum_err = float(np.max(np.abs(np.sum(out_weights.astype(np.float64), axis=1) - 1.0)))
+
+    out_custom: dict[str, tuple[np.ndarray, dict[str, Any]]] = {}
+    if hi_custom:
+        for ak, (h_arr, meta) in hi_custom.items():
+            comp_t = int(meta["componentType"])
+            if comp_t == mkt.COMP_FLOAT:
+                gathered = h_arr.astype(np.float64)[nn_idx]
+                if h_arr.ndim == 1:
+                    interp = np.sum(gathered * inv_w, axis=1)
+                else:
+                    interp = np.sum(gathered * inv_w[:, :, None], axis=1)
+                if ak in ("_CLOTH_PIN", "_WIND_WEIGHT"):
+                    interp = np.clip(interp, 0.0, 1.0)
+                out_custom[ak] = (interp.astype(np.float32), meta)
+            else:
+                # Nearest-vertex discrete transfer for integer / domain ID / normalized u8 attributes
+                nearest_vals = h_arr[nn_idx[:, 0]].copy()
+                out_custom[ak] = (nearest_vals, meta)
+
+    return {
+        "joints": out_joints,
+        "weights": out_weights,
+        "max_weight_sum_err": float(max_weight_sum_err),
+        "custom": out_custom,
+    }
+
+
+def transfer_skin_weights_to_attachment_meshes(
+    doc: dict[str, Any],
+    bin_bytes: bytearray,
+    *,
+    mesh_name_substr: str = "GroomBreakupCards",
+) -> dict[str, Any]:
+    """Attach unskinned accessory/groom-card meshes to the character skin via nearest-3D-surface weight transfer."""
+    skins = doc.get("skins") or []
+    if not skins:
+        return {"attached_meshes": 0, "vertices_skinned": 0}
+
+    meshes = doc.get("meshes") or []
+    nodes = doc.get("nodes") or []
+
+    # Locate primary skin index from nodes carrying both "mesh" and "skin"
+    skin_idx = 0
+    for nd in nodes:
+        if nd.get("skin") is not None:
+            skin_idx = int(nd["skin"])
+            break
+
+    donor_pos_l: list[np.ndarray] = []
+    donor_j_l: list[np.ndarray] = []
+    donor_w_l: list[np.ndarray] = []
+    joint_comp = mkt.COMP_USHORT
+
+    for mi, mesh in enumerate(meshes):
+        mname = str(mesh.get("name") or f"mesh_{mi}")
+        if mesh_name_substr.lower() in mname.lower():
+            continue
+        for prim in mesh.get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" in attrs and "JOINTS_0" in attrs and "WEIGHTS_0" in attrs:
+                p_arr = mkt.read_accessor_array(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float32)
+                j_acc_i = int(attrs["JOINTS_0"])
+                joint_comp = int(doc["accessors"][j_acc_i]["componentType"])
+                j_arr = mkt.read_accessor_array(doc, bin_bytes, j_acc_i)
+                w_acc_i = int(attrs["WEIGHTS_0"])
+                w_acc = doc["accessors"][w_acc_i]
+                w_arr = mkt.read_accessor_array(doc, bin_bytes, w_acc_i).astype(np.float32)
+                if bool(w_acc.get("normalized", False)) and int(w_acc["componentType"]) == mkt.COMP_UBYTE:
+                    w_arr = w_arr / 255.0
+                elif bool(w_acc.get("normalized", False)) and int(w_acc["componentType"]) == mkt.COMP_USHORT:
+                    w_arr = w_arr / 65535.0
+                donor_pos_l.append(p_arr)
+                donor_j_l.append(j_arr.astype(np.uint16))
+                donor_w_l.append(w_arr)
+
+    if not donor_pos_l:
+        return {"attached_meshes": 0, "vertices_skinned": 0}
+
+    donor_pos = np.vstack(donor_pos_l)
+    donor_j = np.vstack(donor_j_l)
+    donor_w = np.vstack(donor_w_l)
+
+    attached_mesh_ids: set[int] = set()
+    verts_skinned = 0
+
+    for mi, mesh in enumerate(meshes):
+        mname = str(mesh.get("name") or f"mesh_{mi}")
+        if mesh_name_substr.lower() not in mname.lower():
+            continue
+        touched_m = False
+        for prim in mesh.get("primitives") or []:
+            attrs = prim.get("attributes") or {}
+            if "POSITION" not in attrs or ("JOINTS_0" in attrs and "WEIGHTS_0" in attrs):
+                continue
+            lo_p = mkt.read_accessor_array(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float32)
+            tr = transfer_vertex_attributes_3d(donor_pos, lo_p, hi_joints=donor_j, hi_weights=donor_w)
+            j_out = tr["joints"]
+            w_out = tr["weights"]
+            if j_out is None or w_out is None:
+                continue
+            use_comp = mkt.COMP_UBYTE if (joint_comp == mkt.COMP_UBYTE and int(np.max(j_out)) <= 255) else mkt.COMP_USHORT
+            j_enc = j_out.astype(np.uint8 if use_comp == mkt.COMP_UBYTE else np.uint16)
+            attrs["JOINTS_0"] = mkt.append_accessor_array(doc, bin_bytes, j_enc, "VEC4", use_comp, target=34962)
+            attrs["WEIGHTS_0"] = mkt.append_accessor_array(doc, bin_bytes, w_out, "VEC4", mkt.COMP_FLOAT, target=34962)
+            verts_skinned += len(lo_p)
+            touched_m = True
+        if touched_m:
+            attached_mesh_ids.add(mi)
+
+    for nd in nodes:
+        if "mesh" in nd and int(nd["mesh"]) in attached_mesh_ids:
+            nd["skin"] = int(skin_idx)
+
+    return {
+        "attached_meshes": len(attached_mesh_ids),
+        "vertices_skinned": int(verts_skinned),
+        "skin_index": int(skin_idx),
+    }
+
+
+def _decode_gltf_image_f32(
+    doc: dict[str, Any],
+    bin_bytes: bytes | bytearray,
+    tex_info: Any,
+    mode: str,
+) -> np.ndarray | None:
+    """Decode a glTF textureInfo image into float32 [0, 1] array with shape (H, W, C)."""
+    if not isinstance(tex_info, dict):
+        return None
+    textures = doc.get("textures") or []
+    images = doc.get("images") or []
+    bvs = doc.get("bufferViews") or []
+    ti = tex_info.get("index")
+    if ti is None or not (0 <= int(ti) < len(textures)):
+        return None
+    tx = textures[int(ti)]
+    si = tx.get("source")
+    if si is None:
+        for ext_k in ("EXT_texture_webp", "KHR_texture_basisu"):
+            ed = (tx.get("extensions") or {}).get(ext_k)
+            if isinstance(ed, dict) and ed.get("source") is not None:
+                si = ed["source"]
+                break
+    if si is None or not (0 <= int(si) < len(images)):
+        return None
+    im_d = images[int(si)]
+    if im_d.get("bufferView") is None:
+        return None
+    bv = bvs[int(im_d["bufferView"])]
+    off = int(bv.get("byteOffset", 0))
+    ln = int(bv["byteLength"])
+    with Image.open(io.BytesIO(bytes(bin_bytes[off : off + ln]))) as im:
+        return np.asarray(im.convert(mode), dtype=np.float32) / 255.0
+
+
+def _embed_png_texture(
+    doc: dict[str, Any],
+    bin_bytes: bytearray,
+    arr_u8: np.ndarray,
+    name: str,
+) -> int:
+    """Encode an RGB or RGBA uint8 array as PNG and appendbufferView + image + texture."""
+    raw_png = bhl._encode_png_u8(arr_u8)
+    bvs = doc.setdefault("bufferViews", [])
+    images = doc.setdefault("images", [])
+    textures = doc.setdefault("textures", [])
+    pad = (4 - (len(bin_bytes) % 4)) % 4
+    if pad:
+        bin_bytes.extend(b"\x00" * pad)
+    off = len(bin_bytes)
+    bin_bytes.extend(raw_png)
+    bv_i = len(bvs)
+    bvs.append({"buffer": 0, "byteOffset": off, "byteLength": len(raw_png)})
+    im_i = len(images)
+    images.append({"bufferView": bv_i, "mimeType": "image/png", "name": name})
+    tx_i = len(textures)
+    textures.append({"source": im_i, "name": name})
+    if doc.get("buffers"):
+        doc["buffers"][0]["byteLength"] = len(bin_bytes)
+    return tx_i
+
+
+def reproject_multi_extension_material_high_to_low(
+    doc_hi: dict[str, Any],
+    bin_hi: bytes | bytearray,
+    hi_geom: dict[str, np.ndarray],
+    doc_out: dict[str, Any],
+    bin_out: bytearray,
+    lo_geom: dict[str, np.ndarray],
+    mat_obj: dict[str, Any],
+    *,
+    resolution: int = 2048,
+    ext_resolution: int | None = None,
+    ssaa: int = 2,
+    backend: str = "auto",
+    ao_rays: int = 16,
+    cage_frac: float = 0.015,
+    gutter_px: int | None = None,
+    naive_tangent_copy: bool = False,
+) -> dict[str, Any]:
+    """Transfer all PBR + Slice 2-4 extension maps from high-poly UV0 to low-poly UV0 with 3D vector reprojection."""
+    res = int(resolution)
+    ext_res = int(ext_resolution) if ext_resolution is not None else min(res, 1024)
+    eff_gutter = int(gutter_px) if gutter_px is not None else (16 if res >= 4096 else (12 if res >= 2048 else 8))
+
+    hi_pos = hi_geom["positions"].astype(np.float32)
+    hi_nrm = hi_geom["normals"].astype(np.float32)
+    hi_tan = hi_geom["tangents"].astype(np.float32)
+    hi_uv = hi_geom["uv0"].astype(np.float32)
+    hi_faces = hi_geom["faces"].astype(np.int64)
+
+    lo_pos = lo_geom["positions"].astype(np.float32)
+    lo_nrm = lo_geom["normals"].astype(np.float32)
+    lo_tan = lo_geom["tangents"].astype(np.float32)
+    lo_uv = lo_geom["uv0"].astype(np.float32)
+    lo_faces = lo_geom["faces"].astype(np.int64)
+
+    l_max = float(np.max(hi_pos.max(axis=0) - hi_pos.min(axis=0)))
+    if l_max <= 1.0e-7:
+        _andon("degenerate high-poly primitive bounding box in reproject_multi_extension_material_high_to_low")
+    weld_tol = max(1.0e-7, 1.0e-6 * l_max)
+
+    hi_geo_nrm, hi_shade_nrm = bhl.compute_welded_smooth_normals(hi_pos, hi_faces, weld_tol)
+    lo_geo_nrm, lo_cage_nrm = bhl.compute_welded_smooth_normals(lo_pos, lo_faces, weld_tol)
+    manifold_info = bhl.check_closed_2_manifold(lo_pos, lo_faces, weld_tol)
+
+    rast = bhl.rasterize_lowpoly_uv_samples(
+        lo_pos, lo_nrm, lo_tan, lo_cage_nrm, lo_uv, lo_faces, resolution=res, ssaa=ssaa
+    )
+    p_low_s = rast["p_low"]
+    n_low_s = rast["n_low"]
+    t_low_s = rast["t_low"]
+    b_low_s = rast["b_low"]
+    n_cage_s = rast["n_cage"]
+    rows_s = rast["rows_s"]
+    cols_s = rast["cols_s"]
+
+    import open3d as o3d
+
+    low_scene = o3d.t.geometry.RaycastingScene()
+    low_scene.add_triangles(
+        o3d.core.Tensor(lo_pos, dtype=o3d.core.Dtype.Float32),
+        o3d.core.Tensor(lo_faces.astype(np.uint32), dtype=o3d.core.Dtype.UInt32),
+    )
+    base_cage = max(float(cage_frac) * l_max, 4.0 * weld_tol)
+    cage_d = bhl._compute_adaptive_cage_distances_open3d(
+        low_scene, lo_geo_nrm, p_low_s, n_cage_s, base_cage, max(l_max * 2.0e-4, 1.0e-5)
+    )
+
+    wp_mod = bhl._try_init_warp(require_cuda=(backend == "warp")) if backend in ("auto", "warp") else None
+    if wp_mod is not None:
+        solved = bhl._correspondence_and_ao_warp(
+            wp_mod,
+            hi_pos,
+            hi_faces,
+            hi_geo_nrm,
+            hi_shade_nrm,
+            p_low_s,
+            n_cage_s,
+            cage_d,
+            rows_s,
+            cols_s,
+            l_max,
+            ao_rays,
+            0,
+            0.08,
+            False,
+        )
+    else:
+        solved = bhl._correspondence_and_ao_open3d(
+            hi_pos,
+            hi_faces,
+            hi_geo_nrm,
+            hi_shade_nrm,
+            p_low_s,
+            n_cage_s,
+            cage_d,
+            rows_s,
+            cols_s,
+            l_max,
+            ao_rays,
+            0,
+            0.08,
+            False,
+        )
+
+    hit_f = solved["hit_face"]
+    res_m = hit_f >= 0
+    hw0, hw1, hw2 = solved["hit_w0"], solved["hit_w1"], solved["hit_w2"]
+    safe_f = np.where(res_m, hit_f, 0)
+    htri = hi_faces[safe_f]
+
+    uv_hit = (
+        hw0[:, None] * hi_uv[htri[:, 0]]
+        + hw1[:, None] * hi_uv[htri[:, 1]]
+        + hw2[:, None] * hi_uv[htri[:, 2]]
+    ).astype(np.float32)
+
+    # Interpolate high-poly MikkTSpace frame (T_hi, B_hi, N_hi) at matched barycentrics
+    nh_interp = (
+        hw0[:, None] * hi_nrm[htri[:, 0]]
+        + hw1[:, None] * hi_nrm[htri[:, 1]]
+        + hw2[:, None] * hi_nrm[htri[:, 2]]
+    )
+    nh_interp /= np.maximum(np.linalg.norm(nh_interp, axis=1, keepdims=True), 1.0e-12)
+
+    th_interp = (
+        hw0[:, None] * hi_tan[htri[:, 0], :3]
+        + hw1[:, None] * hi_tan[htri[:, 1], :3]
+        + hw2[:, None] * hi_tan[htri[:, 2], :3]
+    )
+    th_interp = th_interp - np.sum(th_interp * nh_interp, axis=1, keepdims=True) * nh_interp
+    th_len = np.linalg.norm(th_interp, axis=1, keepdims=True)
+    fb_th = mkt._fallback_orthonormal_tangent(nh_interp).astype(np.float32)
+    th_interp = np.where(th_len > 1.0e-8, th_interp / np.maximum(th_len, 1.0e-12), fb_th)
+    sh_vote = (
+        hw0 * hi_tan[htri[:, 0], 3]
+        + hw1 * hi_tan[htri[:, 1], 3]
+        + hw2 * hi_tan[htri[:, 2], 3]
+    )
+    sh_sign = np.where(sh_vote < 0.0, -1.0, 1.0).astype(np.float32)
+    bh_interp = np.cross(nh_interp, th_interp) * sh_sign[:, None]
+
+    mat_name = str(mat_obj.get("name") or "M_RuntimeBaked")
+    pbr_d = mat_obj.setdefault("pbrMetallicRoughness", {})
+    exts = mat_obj.get("extensions") or {}
+
+    def _resize_u8_role(arr_u8: np.ndarray, target_r: int, role: str) -> np.ndarray:
+        if arr_u8.shape[0] == target_r and arr_u8.shape[1] == target_r:
+            return arr_u8
+        if role == "srgb_color":
+            f = arr_u8.astype(np.float32) / 255.0
+            f[..., :3] = gc.srgb_to_linear(f[..., :3]).astype(np.float32)
+            ch = f.shape[2]
+            out_f = np.stack(
+                [
+                    np.asarray(
+                        Image.fromarray(f[:, :, c], mode="F").resize((target_r, target_r), Image.Resampling.BILINEAR),
+                        dtype=np.float32,
+                    )
+                    for c in range(ch)
+                ],
+                axis=-1,
+            )
+            out_f[..., :3] = gc.linear_to_srgb(np.clip(out_f[..., :3], 0.0, 1.0)).astype(np.float32)
+            return np.round(np.clip(out_f, 0.0, 1.0) * 255.0).astype(np.uint8)
+        mode = "RGBA" if arr_u8.shape[2] == 4 else "RGB"
+        ds = np.asarray(
+            Image.fromarray(arr_u8, mode=mode).resize((target_r, target_r), Image.Resampling.BILINEAR),
+            dtype=np.uint8,
+        )
+        if role == "linear_normal":
+            nf = ds.astype(np.float32) / 255.0 * 2.0 - 1.0
+            nf /= np.maximum(np.linalg.norm(nf, axis=-1, keepdims=True), 1.0e-12)
+            ds = np.round(np.clip(nf * 0.5 + 0.5, 0.0, 1.0) * 255.0).astype(np.uint8)
+        return ds
+
+    def _transfer_srgb_tex(tex_info: Any, out_suffix: str, keep_alpha: bool, target_r: int) -> int | None:
+        src = _decode_gltf_image_f32(doc_hi, bin_hi, tex_info, "RGBA" if keep_alpha else "RGB")
+        if src is None:
+            return None
+        lin = src.copy()
+        lin[..., :3] = gc.srgb_to_linear(lin[..., :3]).astype(np.float32)
+        sub = bhl._sample_bilinear_rgba(lin, uv_hit)
+        neutral = (0.214041, 0.214041, 0.214041, 1.0) if keep_alpha else (0.214041, 0.214041, 0.214041)
+        if np.any(~res_m):
+            sub[~res_m] = np.asarray(neutral, dtype=np.float32)
+        ds_lin, vmask = bhl._downsample_ssaa_masked(sub, rows_s, cols_s, res, ssaa, neutral)
+        out_f = ds_lin.copy()
+        out_f[..., :3] = gc.linear_to_srgb(np.clip(ds_lin[..., :3], 0.0, 1.0)).astype(np.float32)
+        u8 = bhl.dilate_uv_gutter_edt(np.round(np.clip(out_f, 0.0, 1.0) * 255.0).astype(np.uint8), vmask, eff_gutter)
+        u8 = _resize_u8_role(u8, target_r, "srgb_color")
+        return _embed_png_texture(doc_out, bin_out, u8, f"{mat_name}_{out_suffix}")
+
+    def _transfer_linear_tex(
+        tex_info: Any,
+        out_suffix: str,
+        mode: str,
+        neutral: tuple[float, ...],
+        target_r: int,
+    ) -> int | None:
+        src = _decode_gltf_image_f32(doc_hi, bin_hi, tex_info, mode)
+        if src is None:
+            return None
+        sub = bhl._sample_bilinear_rgba(src, uv_hit)
+        if np.any(~res_m):
+            sub[~res_m] = np.asarray(neutral, dtype=np.float32)
+        ds, vmask = bhl._downsample_ssaa_masked(sub, rows_s, cols_s, res, ssaa, neutral)
+        u8 = bhl.dilate_uv_gutter_edt(np.round(np.clip(ds, 0.0, 1.0) * 255.0).astype(np.uint8), vmask, eff_gutter)
+        u8 = _resize_u8_role(u8, target_r, "linear_data")
+        return _embed_png_texture(doc_out, bin_out, u8, f"{mat_name}_{out_suffix}")
+
+    def _reproject_normal_tex(tex_info: Any, out_suffix: str, target_r: int) -> tuple[int, np.ndarray]:
+        src_n = _decode_gltf_image_f32(doc_hi, bin_hi, tex_info, "RGB")
+        if src_n is not None:
+            ts_hi = bhl._sample_bilinear_rgba(src_n, uv_hit) * 2.0 - 1.0
+            ts_hi /= np.maximum(np.linalg.norm(ts_hi, axis=1, keepdims=True), 1.0e-12)
+            if naive_tangent_copy:
+                nt_sub = ts_hi.copy()
+            else:
+                n_obj = (
+                    ts_hi[:, 0:1] * th_interp
+                    + ts_hi[:, 1:2] * bh_interp
+                    + ts_hi[:, 2:3] * nh_interp
+                )
+                n_obj /= np.maximum(np.linalg.norm(n_obj, axis=1, keepdims=True), 1.0e-12)
+                nx = np.sum(n_obj * t_low_s, axis=1)
+                ny = np.sum(n_obj * b_low_s, axis=1)
+                nz = np.maximum(np.sum(n_obj * n_low_s, axis=1), 0.05)
+                nt_sub = np.stack([nx, ny, nz], axis=-1)
+                nt_sub /= np.maximum(np.linalg.norm(nt_sub, axis=1, keepdims=True), 1.0e-12)
+        else:
+            n_obj = solved["n_high"]
+            nx = np.sum(n_obj * t_low_s, axis=1)
+            ny = np.sum(n_obj * b_low_s, axis=1)
+            nz = np.maximum(np.sum(n_obj * n_low_s, axis=1), 0.05)
+            nt_sub = np.stack([nx, ny, nz], axis=-1)
+            nt_sub /= np.maximum(np.linalg.norm(nt_sub, axis=1, keepdims=True), 1.0e-12)
+
+        if np.any(~res_m):
+            nt_sub[~res_m] = np.array([0.0, 0.0, 1.0], dtype=np.float32)
+        nrm_f32, vmask = bhl._downsample_ssaa_masked(
+            nt_sub, rows_s, cols_s, res, ssaa, (0.0, 0.0, 1.0), normalize_vec3=True
+        )
+        nrm_u8 = bhl.dilate_uv_gutter_edt(bhl._quantize_normal_u8_dithered(nrm_f32, vmask), vmask, eff_gutter)
+        nrm_u8 = _resize_u8_role(nrm_u8, target_r, "linear_normal")
+        return _embed_png_texture(doc_out, bin_out, nrm_u8, f"{mat_name}_{out_suffix}"), vmask
+
+    transferred_slots: list[str] = []
+
+    # 1. BaseColor (keep alpha on MASK/BLEND materials)
+    keep_bc_alpha = str(mat_obj.get("alphaMode", "OPAQUE")) != "OPAQUE"
+    bc_tx = _transfer_srgb_tex(pbr_d.get("baseColorTexture"), "lod_bc", keep_bc_alpha, res)
+    if bc_tx is not None:
+        pbr_d["baseColorTexture"] = {"index": bc_tx}
+        transferred_slots.append("baseColorTexture")
+
+    # 2. Normal (3D object-space reprojected)
+    nrm_tx, valid_tex = _reproject_normal_tex(mat_obj.get("normalTexture"), "lod_nrm", res)
+    mat_obj["normalTexture"] = {"index": nrm_tx, "scale": 1.0}
+    transferred_slots.append("normalTexture")
+
+    # 3. ORM + baked multi-ray AO fusion
+    ao_f32, _ = bhl._downsample_ssaa_masked(solved["ao"], rows_s, cols_s, res, ssaa, (1.0,))
+    hi_orm = _decode_gltf_image_f32(doc_hi, bin_hi, pbr_d.get("metallicRoughnessTexture"), "RGB")
+    if hi_orm is not None:
+        orm_sub = bhl._sample_bilinear_rgba(hi_orm, uv_hit)
+        if np.any(~res_m):
+            orm_sub[~res_m] = np.array([1.0, 0.75, 0.0], dtype=np.float32)
+        orm_ds, _ = bhl._downsample_ssaa_masked(orm_sub, rows_s, cols_s, res, ssaa, (1.0, 0.75, 0.0))
+        hi_occ = _decode_gltf_image_f32(doc_hi, bin_hi, mat_obj.get("occlusionTexture"), "RGB")
+        if hi_occ is not None and (mat_obj.get("occlusionTexture") or {}).get("index") != (pbr_d.get("metallicRoughnessTexture") or {}).get("index"):
+            occ_sub = bhl._sample_bilinear_rgba(hi_occ, uv_hit)
+            occ_ds, _ = bhl._downsample_ssaa_masked(occ_sub, rows_s, cols_s, res, ssaa, (1.0, 1.0, 1.0))
+            ao_comb = np.minimum(ao_f32, occ_ds[:, :, 0])
+        else:
+            ao_comb = np.minimum(ao_f32, np.where(orm_ds[:, :, 0] > 0.02, orm_ds[:, :, 0], 1.0))
+        orm_comb = np.stack([ao_comb, orm_ds[:, :, 1], orm_ds[:, :, 2]], axis=-1)
+    else:
+        r_f = float(pbr_d.get("roughnessFactor", 0.75))
+        m_f = float(pbr_d.get("metallicFactor", 0.0))
+        orm_comb = np.stack(
+            [ao_f32, np.full((res, res), r_f, dtype=np.float32), np.full((res, res), m_f, dtype=np.float32)],
+            axis=-1,
+        )
+    orm_u8 = bhl.dilate_uv_gutter_edt(np.round(np.clip(orm_comb, 0.0, 1.0) * 255.0).astype(np.uint8), valid_tex, eff_gutter)
+    orm_tx = _embed_png_texture(doc_out, bin_out, orm_u8, f"{mat_name}_lod_orm")
+    pbr_d["metallicRoughnessTexture"] = {"index": orm_tx}
+    mat_obj["occlusionTexture"] = {"index": orm_tx, "strength": 1.0}
+    transferred_slots.append("metallicRoughnessTexture")
+
+    # 4. Emissive
+    em_tx = _transfer_srgb_tex(mat_obj.get("emissiveTexture"), "lod_emissive", False, ext_res)
+    if em_tx is not None:
+        mat_obj["emissiveTexture"] = {"index": em_tx}
+        transferred_slots.append("emissiveTexture")
+
+    # 5. KHR_materials_anisotropy (3D object-space tangent reprojection + channel B mask)
+    if isinstance(exts.get("KHR_materials_anisotropy"), dict):
+        an_d = exts["KHR_materials_anisotropy"]
+        src_an = _decode_gltf_image_f32(doc_hi, bin_hi, an_d.get("anisotropyTexture"), "RGB")
+        if src_an is not None:
+            an_sub = bhl._sample_bilinear_rgba(src_an, uv_hit)
+            rot0 = float(an_d.get("anisotropyRotation", 0.0))
+            d_raw_x = an_sub[:, 0] * 2.0 - 1.0
+            d_raw_y = an_sub[:, 1] * 2.0 - 1.0
+            if abs(rot0) > 1.0e-7:
+                cr, sr = math.cos(rot0), math.sin(rot0)
+                dx_hi = cr * d_raw_x - sr * d_raw_y
+                dy_hi = sr * d_raw_x + cr * d_raw_y
+            else:
+                dx_hi, dy_hi = d_raw_x, d_raw_y
+
+            if naive_tangent_copy:
+                an_lo_sub = np.stack([dx_hi * 0.5 + 0.5, dy_hi * 0.5 + 0.5, an_sub[:, 2]], axis=-1)
+            else:
+                d_obj = dx_hi[:, None] * th_interp + dy_hi[:, None] * bh_interp
+                dx_lo = np.sum(d_obj * t_low_s, axis=1)
+                dy_lo = np.sum(d_obj * b_low_s, axis=1)
+                d_len = np.hypot(dx_lo, dy_lo)
+                valid_d = d_len > 1.0e-4
+                dx_n = np.where(valid_d, dx_lo / np.maximum(d_len, 1.0e-12), 1.0)
+                dy_n = np.where(valid_d, dy_lo / np.maximum(d_len, 1.0e-12), 0.0)
+                an_lo_sub = np.stack([dx_n * 0.5 + 0.5, dy_n * 0.5 + 0.5, an_sub[:, 2]], axis=-1).astype(np.float32)
+
+            if np.any(~res_m):
+                an_lo_sub[~res_m] = np.array([1.0, 0.5, 0.0], dtype=np.float32)
+            an_ds, _ = bhl._downsample_ssaa_masked(an_lo_sub, rows_s, cols_s, res, ssaa, (1.0, 0.5, 0.0))
+            # Re-normalize 2D direction after SSAA box averaging
+            fx_ds = an_ds[:, :, 0] * 2.0 - 1.0
+            fy_ds = an_ds[:, :, 1] * 2.0 - 1.0
+            fl_ds = np.hypot(fx_ds, fy_ds)
+            ok_ds = fl_ds > 1.0e-4
+            an_ds[:, :, 0] = np.where(ok_ds, (fx_ds / np.maximum(fl_ds, 1.0e-12)) * 0.5 + 0.5, 1.0)
+            an_ds[:, :, 1] = np.where(ok_ds, (fy_ds / np.maximum(fl_ds, 1.0e-12)) * 0.5 + 0.5, 0.5)
+            an_u8 = bhl.dilate_uv_gutter_edt(
+                np.round(np.clip(an_ds, 0.0, 1.0) * 255.0).astype(np.uint8), valid_tex, eff_gutter
+            )
+            an_u8 = _resize_u8_role(an_u8, ext_res, "linear_data")
+            an_tx = _embed_png_texture(doc_out, bin_out, an_u8, f"{mat_name}_lod_aniso")
+            an_d["anisotropyTexture"] = {"index": an_tx}
+            if not naive_tangent_copy:
+                an_d["anisotropyRotation"] = 0.0
+            transferred_slots.append("KHR_materials_anisotropy.anisotropyTexture")
+
+    # 6. KHR_materials_sheen (RGB sheenColorTexture + RGBA Alpha sheenRoughnessTexture)
+    if isinstance(exts.get("KHR_materials_sheen"), dict):
+        sh_d = exts["KHR_materials_sheen"]
+        sh_c = _transfer_srgb_tex(sh_d.get("sheenColorTexture"), "lod_sheen_col", False, ext_res)
+        if sh_c is not None:
+            sh_d["sheenColorTexture"] = {"index": sh_c}
+            transferred_slots.append("KHR_materials_sheen.sheenColorTexture")
+        sh_r = _transfer_linear_tex(sh_d.get("sheenRoughnessTexture"), "lod_sheen_rgh", "RGBA", (1.0, 1.0, 1.0, 0.5), ext_res)
+        if sh_r is not None:
+            sh_d["sheenRoughnessTexture"] = {"index": sh_r}
+            transferred_slots.append("KHR_materials_sheen.sheenRoughnessTexture")
+
+    # 7. KHR_materials_specular (RGBA Alpha specularTexture + RGB specularColorTexture)
+    if isinstance(exts.get("KHR_materials_specular"), dict):
+        sp_d = exts["KHR_materials_specular"]
+        sp_f = _transfer_linear_tex(sp_d.get("specularTexture"), "lod_spec", "RGBA", (1.0, 1.0, 1.0, 1.0), ext_res)
+        if sp_f is not None:
+            sp_d["specularTexture"] = {"index": sp_f}
+            transferred_slots.append("KHR_materials_specular.specularTexture")
+        sp_c = _transfer_srgb_tex(sp_d.get("specularColorTexture"), "lod_spec_col", False, ext_res)
+        if sp_c is not None:
+            sp_d["specularColorTexture"] = {"index": sp_c}
+            transferred_slots.append("KHR_materials_specular.specularColorTexture")
+
+    # 8. KHR_materials_iridescence (RG iridescenceTexture + G iridescenceThicknessTexture)
+    if isinstance(exts.get("KHR_materials_iridescence"), dict):
+        ir_d = exts["KHR_materials_iridescence"]
+        ir_t = _transfer_linear_tex(ir_d.get("iridescenceTexture"), "lod_irid", "RGB", (0.0, 0.5, 0.0), ext_res)
+        if ir_t is not None:
+            ir_d["iridescenceTexture"] = {"index": ir_t}
+            transferred_slots.append("KHR_materials_iridescence.iridescenceTexture")
+        ir_th = _transfer_linear_tex(ir_d.get("iridescenceThicknessTexture"), "lod_irid_thick", "RGB", (0.0, 0.5, 0.0), ext_res)
+        if ir_th is not None:
+            ir_d["iridescenceThicknessTexture"] = {"index": ir_th}
+            transferred_slots.append("KHR_materials_iridescence.iridescenceThicknessTexture")
+
+    # 9. KHR_materials_clearcoat
+    if isinstance(exts.get("KHR_materials_clearcoat"), dict):
+        cc_d = exts["KHR_materials_clearcoat"]
+        cc_t = _transfer_linear_tex(cc_d.get("clearcoatTexture"), "lod_cc", "RGB", (1.0, 1.0, 1.0), ext_res)
+        if cc_t is not None:
+            cc_d["clearcoatTexture"] = {"index": cc_t}
+            transferred_slots.append("KHR_materials_clearcoat.clearcoatTexture")
+        cc_r = _transfer_linear_tex(cc_d.get("clearcoatRoughnessTexture"), "lod_cc_rgh", "RGB", (1.0, 0.25, 1.0), ext_res)
+        if cc_r is not None:
+            cc_d["clearcoatRoughnessTexture"] = {"index": cc_r}
+            transferred_slots.append("KHR_materials_clearcoat.clearcoatRoughnessTexture")
+        if cc_d.get("clearcoatNormalTexture") is not None:
+            cc_n, _ = _reproject_normal_tex(cc_d.get("clearcoatNormalTexture"), "lod_cc_nrm", ext_res)
+            cc_d["clearcoatNormalTexture"] = {"index": cc_n, "scale": 1.0}
+            transferred_slots.append("KHR_materials_clearcoat.clearcoatNormalTexture")
+
+    # 10. KHR_materials_diffuse_transmission (RGBA Alpha factor + sRGB color)
+    if isinstance(exts.get("KHR_materials_diffuse_transmission"), dict):
+        dt_d = exts["KHR_materials_diffuse_transmission"]
+        dt_t = _transfer_linear_tex(dt_d.get("diffuseTransmissionTexture"), "lod_dt", "RGBA", (1.0, 1.0, 1.0, 0.0), ext_res)
+        if dt_t is not None:
+            dt_d["diffuseTransmissionTexture"] = {"index": dt_t}
+            transferred_slots.append("KHR_materials_diffuse_transmission.diffuseTransmissionTexture")
+        dt_c = _transfer_srgb_tex(dt_d.get("diffuseTransmissionColorTexture"), "lod_dt_col", False, ext_res)
+        if dt_c is not None:
+            dt_d["diffuseTransmissionColorTexture"] = {"index": dt_c}
+            transferred_slots.append("KHR_materials_diffuse_transmission.diffuseTransmissionColorTexture")
+
+    # 11. KHR_materials_transmission & closed-manifold KHR_materials_volume guard
+    if isinstance(exts.get("KHR_materials_transmission"), dict):
+        tr_d = exts["KHR_materials_transmission"]
+        tr_t = _transfer_linear_tex(tr_d.get("transmissionTexture"), "lod_trans", "RGB", (0.0, 0.0, 0.0), ext_res)
+        if tr_t is not None:
+            tr_d["transmissionTexture"] = {"index": tr_t}
+            transferred_slots.append("KHR_materials_transmission.transmissionTexture")
+
+    if "KHR_materials_volume" in exts:
+        if not bool(manifold_info["closed_2_manifold"]):
+            exts.pop("KHR_materials_volume", None)
+        elif isinstance(exts.get("KHR_materials_volume"), dict):
+            vl_d = exts["KHR_materials_volume"]
+            vl_t = _transfer_linear_tex(vl_d.get("thicknessTexture"), "lod_thick", "RGB", (1.0, 1.0, 1.0), ext_res)
+            if vl_t is not None:
+                vl_d["thicknessTexture"] = {"index": vl_t}
+                transferred_slots.append("KHR_materials_volume.thicknessTexture")
+
+    n_samples = max(len(p_low_s), 1)
+    return {
+        "material_name": mat_name,
+        "backend_used": str(solved["backend_used"]),
+        "resolution": res,
+        "ext_resolution": ext_res,
+        "valid_texels": int(np.sum(valid_tex)),
+        "direct_or_probe_hit_fraction": round(
+            float(int(solved["direct_inward_hits"]) + int(solved["outward_probe_hits"])) / float(n_samples), 6
+        ),
+        "unresolved_samples": int(solved["unresolved_texels"]),
+        "closed_manifold": bool(manifold_info["closed_2_manifold"]),
+        "transferred_slots": transferred_slots,
+    }
+
+
+def _unwrap_box6_charts_fallback(
+    d_pos: np.ndarray,
+    d_faces: np.ndarray,
+    d_nrm: np.ndarray,
+    bake_res: int,
+    gutter_px: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
+    """Deterministic 6-axis non-overlapping [3 x 2] box-chart UV0 fallback when xatlas is absent."""
+    p0 = d_pos[d_faces[:, 0]]
+    p1 = d_pos[d_faces[:, 1]]
+    p2 = d_pos[d_faces[:, 2]]
+    fn = np.cross(p1 - p0, p2 - p0)
+    abs_fn = np.abs(fn)
+    dom_ax = np.argmax(abs_fn, axis=1)
+    dom_sgn = np.take_along_axis(fn, dom_ax[:, None], axis=1)[:, 0] >= 0.0
+    chart_id = dom_ax * 2 + np.where(dom_sgn, 0, 1)  # 0..5
+
+    pad_uv = float(max(gutter_px, 4)) / float(max(bake_res, 64))
+    cell_w = 1.0 / 3.0
+    cell_h = 1.0 / 2.0
+
+    out_pos_l: list[np.ndarray] = []
+    out_nrm_l: list[np.ndarray] = []
+    out_uv_l: list[np.ndarray] = []
+    out_f_l: list[np.ndarray] = []
+    v_off = 0
+    active_charts = 0
+
+    plane_axes = ((1, 2), (1, 2), (0, 2), (0, 2), (0, 1), (0, 1))
+    for cid in range(6):
+        f_mask = chart_id == cid
+        if not np.any(f_mask):
+            continue
+        active_charts += 1
+        c_faces = d_faces[f_mask]
+        used_v, rem_f = np.unique(c_faces.reshape(-1), return_inverse=True)
+        c_pos = d_pos[used_v]
+        c_nrm = d_nrm[used_v]
+        ax_u, ax_v = plane_axes[cid]
+        u_raw = c_pos[:, ax_u].astype(np.float64)
+        v_raw = c_pos[:, ax_v].astype(np.float64)
+        if cid % 2 == 1:
+            u_raw = -u_raw
+        umin, umax = float(u_raw.min()), float(u_raw.max())
+        vmin, vmax = float(v_raw.min()), float(v_raw.max())
+        span = max(umax - umin, vmax - vmin, 1.0e-6)
+        u_norm = (u_raw - umin) / span
+        v_norm = (v_raw - vmin) / span
+
+        col_i = cid % 3
+        row_i = cid // 3
+        u0 = col_i * cell_w + pad_uv
+        v0 = row_i * cell_h + pad_uv
+        avail_w = max(cell_w - 2.0 * pad_uv, 1.0e-3)
+        avail_h = max(cell_h - 2.0 * pad_uv, 1.0e-3)
+        c_uv = np.stack([u0 + u_norm * avail_w, v0 + (1.0 - v_norm) * avail_h], axis=-1).astype(np.float32)
+
+        out_pos_l.append(c_pos)
+        out_nrm_l.append(c_nrm)
+        out_uv_l.append(c_uv)
+        out_f_l.append(rem_f.reshape(-1, 3).astype(np.uint32) + v_off)
+        v_off += len(c_pos)
+
+    return (
+        np.vstack(out_pos_l).astype(np.float32),
+        np.vstack(out_nrm_l).astype(np.float32),
+        np.vstack(out_uv_l).astype(np.float32),
+        np.vstack(out_f_l).astype(np.uint32),
+        active_charts,
+    )
+
+
+def _decimate_unwrap_and_tangent_primitive(
+    hi_pos: np.ndarray,
+    hi_faces: np.ndarray,
+    target_tris: int,
+    bake_res: int,
+    gutter_px: int,
+) -> dict[str, Any]:
+    """Weld 3D vertices, run Open3D quadric decimation, unwrap xatlas UV0, and lock MikkTSpace tangents."""
+    try:
+        import open3d as o3d
+    except ImportError as exc:
+        _andon(f"runtime_lod_pack decimation requires open3d: {exc}")
+
+    ext_p = float(np.max(hi_pos.max(axis=0) - hi_pos.min(axis=0))) if len(hi_pos) > 0 else 1.0
+    wtol = max(1.0e-5, 1.0e-5 * ext_p)
+    u_pos, w_inv = bhl._weld_vertices_3d(hi_pos, wtol)
+    w_faces = w_inv[hi_faces].astype(np.int32)
+    non_deg = (w_faces[:, 0] != w_faces[:, 1]) & (w_faces[:, 1] != w_faces[:, 2]) & (w_faces[:, 2] != w_faces[:, 0])
+    w_faces = w_faces[non_deg]
+
+    o3d_m = o3d.geometry.TriangleMesh(
+        o3d.utility.Vector3dVector(u_pos.astype(np.float64)),
+        o3d.utility.Vector3iVector(w_faces.astype(np.int32)),
+    )
+    o3d_m.remove_duplicated_triangles()
+    o3d_m.remove_degenerate_triangles()
+    o3d_m.remove_non_manifold_edges()
+    o3d_m.remove_unreferenced_vertices()
+
+    if len(o3d_m.triangles) > int(target_tris):
+        dec_m = o3d_m.simplify_quadric_decimation(
+            target_number_of_triangles=int(target_tris),
+            maximum_error=float("inf"),
+            boundary_weight=2.0,
+        )
+    else:
+        dec_m = o3d_m
+    dec_m.remove_degenerate_triangles()
+    dec_m.remove_duplicated_triangles()
+    dec_m.remove_non_manifold_edges()
+    dec_m.remove_unreferenced_vertices()
+
+    d_pos = np.asarray(dec_m.vertices, dtype=np.float32)
+    d_faces = np.asarray(dec_m.triangles, dtype=np.uint32)
+    if len(d_pos) < 3 or len(d_faces) < 1:
+        _andon("quadric decimation collapsed primitive below 1 valid triangle")
+    d_nrm = mkt.compute_smooth_area_weighted_normals(d_pos, d_faces)
+
+    try:
+        import xatlas  # type: ignore[import-not-found]
+
+        atlas = xatlas.Atlas()
+        atlas.add_mesh(d_pos, d_faces, normals=d_nrm)
+        c_opts = xatlas.ChartOptions()
+        p_opts = xatlas.PackOptions()
+        p_opts.resolution = int(bake_res)
+        p_opts.padding = int(gutter_px)
+        p_opts.bilinear = True
+        p_opts.blockAlign = True
+        atlas.generate(c_opts, p_opts)
+        vmapping, xa_indices, xa_uvs = atlas[0]
+        vmap_i = np.asarray(vmapping, dtype=np.int64)
+
+        uv_pos = d_pos[vmap_i]
+        uv_nrm = d_nrm[vmap_i]
+        uv_gltf = np.asarray(xa_uvs, dtype=np.float32).copy()
+        uv_gltf[:, 1] = 1.0 - uv_gltf[:, 1]
+        uv_faces = np.asarray(xa_indices, dtype=np.uint32).reshape(-1, 3)
+        chart_cnt = int(atlas.chart_count)
+        uv_backend = "xatlas"
+    except ImportError:
+        uv_pos, uv_nrm, uv_gltf, uv_faces, chart_cnt = _unwrap_box6_charts_fallback(
+            d_pos, d_faces, d_nrm, int(bake_res), int(gutter_px)
+        )
+        uv_backend = "box6_fallback"
+
+    tan_v4, final_faces, t_remap = mkt.compute_mikktspace_tangents(
+        uv_pos, uv_nrm, uv_gltf, uv_faces, split_mirrored_seams=True
+    )
+    final_pos = uv_pos[t_remap].astype(np.float32)
+    final_nrm = uv_nrm[t_remap].astype(np.float32)
+    final_uv = uv_gltf[t_remap].astype(np.float32)
+
+    return {
+        "positions": final_pos,
+        "normals": final_nrm,
+        "tangents": tan_v4.astype(np.float32),
+        "uv0": final_uv,
+        "faces": final_faces.astype(np.uint32),
+        "chart_count": int(chart_cnt),
+        "uv_backend": uv_backend,
+    }
+
+
+def downsample_glb_textures_role_aware(
+    doc: dict[str, Any],
+    bin_bytes: bytearray,
+    *,
+    max_primary_res: int = 2048,
+    max_extension_res: int = 1024,
+    max_aux_res: int = 1024,
+    aux_tri_threshold: int = 2500,
+) -> dict[str, Any]:
+    """Cap embedded PNG/WebP dimensions by material role and referencing triangle count."""
+    roles = dgp.classify_image_roles(doc)
+    textures = doc.get("textures") or []
+    images = doc.get("images") or []
+    mats = doc.get("materials") or []
+    bvs = doc.setdefault("bufferViews", [])
+
+    def _img_idx(tex_info: Any) -> int | None:
+        if not isinstance(tex_info, dict) or tex_info.get("index") is None:
+            return None
+        ti = int(tex_info["index"])
+        if not (0 <= ti < len(textures)):
+            return None
+        tx = textures[ti]
+        if tx.get("source") is not None:
+            return int(tx["source"])
+        for ek in ("EXT_texture_webp", "KHR_texture_basisu"):
+            ed = (tx.get("extensions") or {}).get(ek)
+            if isinstance(ed, dict) and ed.get("source") is not None:
+                return int(ed["source"])
+        return None
+
+    primary_imgs: set[int] = set()
+    mat_imgs: dict[int, set[int]] = {}
+    for mi, mat in enumerate(mats):
+        mset: set[int] = set()
+        pbr = mat.get("pbrMetallicRoughness") or {}
+        for p_ti in (pbr.get("baseColorTexture"), pbr.get("metallicRoughnessTexture"), mat.get("normalTexture"), mat.get("occlusionTexture")):
+            ii = _img_idx(p_ti)
+            if ii is not None:
+                primary_imgs.add(ii)
+                mset.add(ii)
+        for ti_any in gc._walk_material_texture_infos(mat):
+            ii2 = _img_idx(ti_any)
+            if ii2 is not None:
+                mset.add(ii2)
+        mat_imgs[mi] = mset
+
+    img_ref_tris: dict[int, int] = {i: 0 for i in range(len(images))}
+    for mesh in doc.get("meshes") or []:
+        for prim in mesh.get("primitives") or []:
+            if int(prim.get("mode", 4)) != 4 or prim.get("material") is None:
+                continue
+            mat_i = int(prim["material"])
+            if prim.get("indices") is not None:
+                n_tri = int(doc["accessors"][int(prim["indices"])]["count"]) // 3
+            elif "POSITION" in (prim.get("attributes") or {}):
+                n_tri = int(doc["accessors"][int(prim["attributes"]["POSITION"])]["count"]) // 3
+            else:
+                n_tri = 0
+            for ii in mat_imgs.get(mat_i, set()):
+                img_ref_tris[ii] = img_ref_tris.get(ii, 0) + n_tri
+
+    resized_count = 0
+    for im_i, im_d in enumerate(images):
+        bv_idx = im_d.get("bufferView")
+        mime = str(im_d.get("mimeType") or "")
+        if bv_idx is None or mime == "image/ktx2":
+            continue
+        bv = bvs[int(bv_idx)]
+        off = int(bv.get("byteOffset", 0))
+        ln = int(bv["byteLength"])
+        raw = bytes(bin_bytes[off : off + ln])
+        with Image.open(io.BytesIO(raw)) as pil_im:
+            has_a = pil_im.mode in ("RGBA", "LA") or ("transparency" in pil_im.info)
+            mode = "RGBA" if has_a else "RGB"
+            arr = np.asarray(pil_im.convert(mode), dtype=np.uint8)
+        h, w = arr.shape[:2]
+
+        ref_t = img_ref_tris.get(im_i, 0)
+        if 0 < ref_t <= int(aux_tri_threshold):
+            cap = int(max_aux_res)
+        elif im_i in primary_imgs:
+            cap = int(max_primary_res)
+        else:
+            cap = int(max_extension_res)
+
+        scale = min(1.0, float(cap) / float(max(w, h, 1)))
+        nw = max(4, int(round((w * scale) / 4.0)) * 4)
+        nh = max(4, int(round((h * scale) / 4.0)) * 4)
+        if nw == w and nh == h:
+            continue
+
+        role = roles.get(im_i, "srgb_color")
+        if role == "srgb_color":
+            f = arr.astype(np.float32) / 255.0
+            f[..., :3] = gc.srgb_to_linear(f[..., :3]).astype(np.float32)
+            out_f = np.stack(
+                [
+                    np.asarray(
+                        Image.fromarray(f[:, :, c], mode="F").resize((nw, nh), Image.Resampling.BILINEAR),
+                        dtype=np.float32,
+                    )
+                    for c in range(f.shape[2])
+                ],
+                axis=-1,
+            )
+            out_f[..., :3] = gc.linear_to_srgb(np.clip(out_f[..., :3], 0.0, 1.0)).astype(np.float32)
+            out_u8 = np.round(np.clip(out_f, 0.0, 1.0) * 255.0).astype(np.uint8)
+        elif role == "linear_normal":
+            nf = arr.astype(np.float32) / 255.0 * 2.0 - 1.0
+            out_nf = np.stack(
+                [
+                    np.asarray(
+                        Image.fromarray(nf[:, :, c], mode="F").resize((nw, nh), Image.Resampling.BILINEAR),
+                        dtype=np.float32,
+                    )
+                    for c in range(3)
+                ],
+                axis=-1,
+            )
+            out_nf /= np.maximum(np.linalg.norm(out_nf, axis=-1, keepdims=True), 1.0e-12)
+            out_u8 = np.round(np.clip(out_nf * 0.5 + 0.5, 0.0, 1.0) * 255.0).astype(np.uint8)
+        else:
+            out_u8 = np.asarray(
+                Image.fromarray(arr, mode=mode).resize((nw, nh), Image.Resampling.BILINEAR),
+                dtype=np.uint8,
+            )
+
+        png_blob = bhl._encode_png_u8(out_u8)
+        pad = (4 - (len(bin_bytes) % 4)) % 4
+        if pad:
+            bin_bytes.extend(b"\x00" * pad)
+        noff = len(bin_bytes)
+        bin_bytes.extend(png_blob)
+        nbv = len(bvs)
+        bvs.append({"buffer": 0, "byteOffset": noff, "byteLength": len(png_blob)})
+        im_d["bufferView"] = nbv
+        im_d["mimeType"] = "image/png"
+        resized_count += 1
+
+    if doc.get("buffers"):
+        doc["buffers"][0]["byteLength"] = len(bin_bytes)
+    return {"images_resized": int(resized_count)}
+
+
+def pack_runtime_lod_deliverables(
+    in_glb_path: str | Path,
+    out_runtime_master_path: str | Path,
+    out_runtime_ktx2_path: str | Path | None = None,
+    *,
+    max_prim_tris: int = 32000,
+    target_total_decimated_tris: int = 44000,
+    bake_res: int = 2048,
+    aux_bake_res: int = 1024,
+    max_primary_res: int = 2048,
+    max_extension_res: int = 1024,
+    max_aux_res: int = 1024,
+    ssaa: int = 2,
+    ao_rays: int = 16,
+    backend: str = "auto",
+    sparse_eps_m: float = 1.0e-5,
+    zstd_level: int = 18,
+    min_psnr_db: float = 32.0,
+    ktx_bin: str | Path | None = None,
+) -> dict[str, Any]:
+    """Build <25 MB runtime Master (PNG) and KTX2 (UASTC+Zstd) deliverables from a Slice 4 GLB."""
+    t0 = time.perf_counter()
+    in_p = Path(in_glb_path)
+    if not in_p.is_file():
+        _andon(f"input GLB not found: {in_p}")
+    if max_prim_tris < 32:
+        _andon(f"--max-prim-tris {max_prim_tris} must be >= 32")
+
+    doc_hi, bin_hi = gc.read_glb_raw(in_p)
+    in_bytes = in_p.stat().st_size
+    in_snap = dgp._snapshot_custom_attributes(doc_hi, bin_hi)
+
+    doc_out = copy.deepcopy(doc_hi)
+    bin_out = bytearray(bin_hi)
+    meshes = doc_out.get("meshes") or []
+    mats = doc_out.setdefault("materials", [])
+
+    # 1. Classify locked vs decimation-eligible primitives
+    eligible: list[tuple[int, int, int]] = []
+    locked_keys: dict[str, str] = {}
+    mat_ref_prims: dict[int, list[str]] = {}
+
+    for mi, mesh in enumerate(meshes):
+        mname = str(mesh.get("name") or f"mesh_{mi}")
+        for pi, prim in enumerate(mesh.get("primitives") or []):
+            pk = f"{mi}:{pi}"
+            if int(prim.get("mode", 4)) != 4 or "POSITION" not in (prim.get("attributes") or {}):
+                locked_keys[pk] = "non_triangle_primitive"
+                continue
+            mat_i = int(prim["material"]) if prim.get("material") is not None else -1
+            if mat_i >= 0:
+                mat_ref_prims.setdefault(mat_i, []).append(pk)
+            mat_name = str(mats[mat_i].get("name") or f"mat_{mat_i}") if 0 <= mat_i < len(mats) else ""
+            is_lck, reason = is_locked_primitive(mname, mat_name, prim)
+            if prim.get("indices") is not None:
+                n_tri = int(doc_out["accessors"][int(prim["indices"])]["count"]) // 3
+            else:
+                n_tri = int(doc_out["accessors"][int(prim["attributes"]["POSITION"])]["count"]) // 3
+
+            if is_lck:
+                locked_keys[pk] = reason
+            elif n_tri > int(max_prim_tris):
+                eligible.append((mi, pi, n_tri))
+            else:
+                locked_keys[pk] = f"within_budget:{n_tri}_tris"
+
+    total_elig_tris = sum(nt for _, _, nt in eligible)
+    decimated_receipts: list[dict[str, Any]] = []
+    decimated_pks = {f"{mi}:{pi}" for mi, pi, _ in eligible}
+
+    # 2. Decimate, xatlas-unwrap, MikkTSpace-lock, transfer attributes, and 3D-reproject multi-extension maps
+    for mi, pi, n_tri in eligible:
+        pk = f"{mi}:{pi}"
+        mesh = meshes[mi]
+        mname = str(mesh.get("name") or f"mesh_{mi}")
+        prim = mesh["primitives"][pi]
+        attrs = prim["attributes"]
+
+        # Proportional triangle budget across eligible high-poly primitives
+        share = float(n_tri) / float(max(total_elig_tris, 1))
+        prim_budget = max(32, min(int(max_prim_tris), int(round(share * float(target_total_decimated_tris)))))
+        is_hair_sub = "hair" in mname.lower() and len(eligible) > 1
+        prim_bake_res = int(aux_bake_res) if is_hair_sub else int(bake_res)
+        prim_gutter = 12 if prim_bake_res >= 2048 else 8
+
+        hi_pos = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["POSITION"])).astype(np.float32)
+        if prim.get("indices") is not None:
+            hi_faces = mkt.read_accessor_array(doc_hi, bin_hi, int(prim["indices"])).reshape(-1, 3).astype(np.uint32)
+        else:
+            hi_faces = np.arange(len(hi_pos), dtype=np.uint32).reshape(-1, 3)
+        if "NORMAL" in attrs:
+            hi_nrm = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["NORMAL"])).astype(np.float32)
+        else:
+            hi_nrm = mkt.compute_smooth_area_weighted_normals(hi_pos, hi_faces)
+        if "TEXCOORD_0" in attrs:
+            hi_uv = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["TEXCOORD_0"])).astype(np.float32)
+        else:
+            hi_uv = np.zeros((len(hi_pos), 2), dtype=np.float32)
+        if "TANGENT" in attrs:
+            hi_tan = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["TANGENT"])).astype(np.float32)
+            hi_geom = {
+                "positions": hi_pos,
+                "normals": hi_nrm,
+                "tangents": hi_tan,
+                "uv0": hi_uv,
+                "faces": hi_faces,
+            }
+        else:
+            tan_h, faces_h, remap_h = mkt.compute_mikktspace_tangents(
+                hi_pos, hi_nrm, hi_uv, hi_faces, split_mirrored_seams=True
+            )
+            hi_geom = {
+                "positions": hi_pos[remap_h],
+                "normals": hi_nrm[remap_h],
+                "tangents": tan_h,
+                "uv0": hi_uv[remap_h],
+                "faces": faces_h,
+            }
+
+        hi_joints = None
+        hi_weights = None
+        joint_comp = mkt.COMP_USHORT
+        if "JOINTS_0" in attrs and "WEIGHTS_0" in attrs:
+            j_acc_i = int(attrs["JOINTS_0"])
+            joint_comp = int(doc_hi["accessors"][j_acc_i]["componentType"])
+            hi_joints = mkt.read_accessor_array(doc_hi, bin_hi, j_acc_i)
+            w_acc_i = int(attrs["WEIGHTS_0"])
+            w_acc = doc_hi["accessors"][w_acc_i]
+            hi_weights = mkt.read_accessor_array(doc_hi, bin_hi, w_acc_i).astype(np.float32)
+            if bool(w_acc.get("normalized", False)) and int(w_acc["componentType"]) == mkt.COMP_UBYTE:
+                hi_weights = hi_weights / 255.0
+            elif bool(w_acc.get("normalized", False)) and int(w_acc["componentType"]) == mkt.COMP_USHORT:
+                hi_weights = hi_weights / 65535.0
+
+        hi_custom: dict[str, tuple[np.ndarray, dict[str, Any]]] = {}
+        for ak, ai in attrs.items():
+            if ak in ("POSITION", "NORMAL", "TANGENT", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0") or ak.startswith("TEXCOORD_"):
+                continue
+            acc_meta = copy.deepcopy(doc_hi["accessors"][int(ai)])
+            hi_custom[ak] = (mkt.read_accessor_array(doc_hi, bin_hi, int(ai)), acc_meta)
+
+        lo_geom = _decimate_unwrap_and_tangent_primitive(
+            hi_pos, hi_faces, target_tris=prim_budget, bake_res=prim_bake_res, gutter_px=prim_gutter
+        )
+        tr_attrs = transfer_vertex_attributes_3d(
+            hi_pos,
+            lo_geom["positions"],
+            hi_joints=hi_joints,
+            hi_weights=hi_weights,
+            hi_custom=hi_custom,
+        )
+
+        # Write new low-poly accessors onto primitive
+        new_attrs: dict[str, int] = {
+            "POSITION": mkt.append_accessor_array(
+                doc_out, bin_out, lo_geom["positions"], "VEC3", mkt.COMP_FLOAT, target=34962, include_minmax=True
+            ),
+            "NORMAL": mkt.append_accessor_array(
+                doc_out, bin_out, lo_geom["normals"], "VEC3", mkt.COMP_FLOAT, target=34962
+            ),
+            "TANGENT": mkt.append_accessor_array(
+                doc_out, bin_out, lo_geom["tangents"], "VEC4", mkt.COMP_FLOAT, target=34962
+            ),
+            "TEXCOORD_0": mkt.append_accessor_array(
+                doc_out, bin_out, lo_geom["uv0"], "VEC2", mkt.COMP_FLOAT, target=34962, include_minmax=True
+            ),
+        }
+        if tr_attrs["joints"] is not None and tr_attrs["weights"] is not None:
+            j_arr_lo = tr_attrs["joints"]
+            use_j_comp = (
+                mkt.COMP_UBYTE
+                if (joint_comp == mkt.COMP_UBYTE and int(np.max(j_arr_lo)) <= 255)
+                else mkt.COMP_USHORT
+            )
+            j_enc_lo = j_arr_lo.astype(np.uint8 if use_j_comp == mkt.COMP_UBYTE else np.uint16)
+            new_attrs["JOINTS_0"] = mkt.append_accessor_array(doc_out, bin_out, j_enc_lo, "VEC4", use_j_comp, target=34962)
+            new_attrs["WEIGHTS_0"] = mkt.append_accessor_array(
+                doc_out, bin_out, tr_attrs["weights"], "VEC4", mkt.COMP_FLOAT, target=34962
+            )
+        for ak, (c_arr, c_meta) in tr_attrs["custom"].items():
+            new_attrs[ak] = mkt.append_accessor_array(
+                doc_out,
+                bin_out,
+                c_arr,
+                str(c_meta["type"]),
+                int(c_meta["componentType"]),
+                target=34962,
+                include_minmax=("min" in c_meta),
+                normalized=bool(c_meta.get("normalized", False)),
+            )
+
+        prim["attributes"] = new_attrs
+        use_u32 = len(lo_geom["positions"]) > 65535
+        idx_lo = lo_geom["faces"].reshape(-1).astype(np.uint32 if use_u32 else np.uint16)
+        prim["indices"] = mkt.append_accessor_array(
+            doc_out,
+            bin_out,
+            idx_lo,
+            "SCALAR",
+            mkt.COMP_UINT if use_u32 else mkt.COMP_USHORT,
+            target=34963,
+        )
+
+        # Clone material if shared with any non-decimated primitive or another decimated primitive
+        old_mat_i = int(prim["material"]) if prim.get("material") is not None else -1
+        if 0 <= old_mat_i < len(mats):
+            sharing = [other_pk for other_pk in mat_ref_prims.get(old_mat_i, []) if other_pk != pk]
+            if sharing:
+                cloned_mat = copy.deepcopy(mats[old_mat_i])
+                cloned_mat["name"] = f"{cloned_mat.get('name', f'mat_{old_mat_i}')}_{mname}_lod"
+                new_mat_i = len(mats)
+                mats.append(cloned_mat)
+                prim["material"] = new_mat_i
+                target_mat = cloned_mat
+            else:
+                target_mat = mats[old_mat_i]
+        else:
+            target_mat = {
+                "name": f"{mname}_lod_mat",
+                "alphaMode": "OPAQUE",
+                "pbrMetallicRoughness": {"metallicFactor": 0.0, "roughnessFactor": 0.8},
+            }
+            prim["material"] = len(mats)
+            mats.append(target_mat)
+
+        bake_rec = reproject_multi_extension_material_high_to_low(
+            doc_hi,
+            bin_hi,
+            hi_geom,
+            doc_out,
+            bin_out,
+            lo_geom,
+            target_mat,
+            resolution=prim_bake_res,
+            ext_resolution=min(prim_bake_res, int(max_extension_res)),
+            ssaa=ssaa,
+            backend=backend,
+            ao_rays=ao_rays,
+            gutter_px=prim_gutter,
+        )
+        decimated_receipts.append(
+            {
+                "primitive": pk,
+                "mesh_name": mname,
+                "tris_before": int(n_tri),
+                "tris_after": int(len(lo_geom["faces"])),
+                "verts_after": int(len(lo_geom["positions"])),
+                "xatlas_charts": int(lo_geom["chart_count"]),
+                "max_weight_sum_err": round(float(tr_attrs["max_weight_sum_err"]), 8),
+                "bake": bake_rec,
+            }
+        )
+
+    # 3. Sparsify morph target accessors via core glTF 2.0 accessor.sparse
+    sparse_rec = sparsify_glb_morph_targets(doc_out, bin_out, eps_m=sparse_eps_m)
+
+    # 4. Prune orphaned high-poly textures/accessors/bufferViews BEFORE role-aware texture capping
+    doc_out, bin_out, _ = gc.compact_glb_bin(doc_out, bin_out, prune_unused=True)
+    tex_cap_rec = downsample_glb_textures_role_aware(
+        doc_out,
+        bin_out,
+        max_primary_res=max_primary_res,
+        max_extension_res=max_extension_res,
+        max_aux_res=max_aux_res,
+    )
+    doc_out, bin_out, _ = gc.compact_glb_bin(doc_out, bin_out, prune_unused=True)
+
+    # 5. Enforce cryptographic SHA-256 attribute & index lock on ALL untouched primitives
+    out_snap = dgp._snapshot_custom_attributes(doc_out, bin_out)
+    locked_checked = 0
+    for pk, lck_reason in sorted(locked_keys.items()):
+        if pk in decimated_pks:
+            continue
+        s_in = in_snap[pk]
+        s_out = out_snap[pk]
+        if s_in["indices"] != s_out["indices"]:
+            _andon(f"locked primitive {pk} ({lck_reason}) index buffer SHA-256 drifted")
+        # Locked primitives without TANGENT initially may gain TANGENT during ensure_tangents later,
+        # so compare all input attributes present on s_in
+        for ak, av in s_in["attributes"].items():
+            if s_out["attributes"].get(ak) != av:
+                _andon(f"locked primitive {pk} ({lck_reason}) attribute {ak} SHA-256 drifted")
+        if s_in["target_count"] != s_out["target_count"]:
+            _andon(f"locked primitive {pk} ({lck_reason}) morph target count drifted")
+        locked_checked += 1
+
+    asset_extras = doc_out.setdefault("asset", {"version": "2.0"}).setdefault("extras", {})
+    stages = list(asset_extras.get("facet_stages") or [])
+    if "runtime_lod_pack_slice5" not in stages:
+        stages.append("runtime_lod_pack_slice5")
+    asset_extras["facet_stages"] = stages
+
+    # Write staged master and run dual_glb_pack for MikkTSpace check + binary DFD KTX2 UASTC+Zstd encoding
+    out_m_p = Path(out_runtime_master_path)
+    gc.write_glb_raw(out_m_p, doc_out, bin_out)
+    pack_rec = dgp.pack_dual_deliverable_glbs(
+        out_m_p,
+        out_m_p,
+        out_runtime_ktx2_path,
+        ktx_bin=ktx_bin,
+        zstd_level=zstd_level,
+        min_psnr_db=min_psnr_db,
+        ensure_tangents=True,
+    )
+
+    # Re-count total triangles before vs after
+    tris_before = 0
+    for mesh_h in doc_hi.get("meshes") or []:
+        for pr_h in mesh_h.get("primitives") or []:
+            if int(pr_h.get("mode", 4)) == 4 and pr_h.get("indices") is not None:
+                tris_before += int(doc_hi["accessors"][int(pr_h["indices"])]["count"]) // 3
+    doc_final, _ = gc.read_glb_raw(out_m_p)
+    tris_after = 0
+    for mesh_f in doc_final.get("meshes") or []:
+        for pr_f in mesh_f.get("primitives") or []:
+            if int(pr_f.get("mode", 4)) == 4 and pr_f.get("indices") is not None:
+                tris_after += int(doc_final["accessors"][int(pr_f["indices"])]["count"]) // 3
+
+    elapsed_s = time.perf_counter() - t0
+    return {
+        "input_glb": str(in_p),
+        "input_size_bytes": int(in_bytes),
+        "tris_before": int(tris_before),
+        "tris_after": int(tris_after),
+        "locked_primitives_sha256_checked": int(locked_checked),
+        "locked_primitives": locked_keys,
+        "decimated_primitives": decimated_receipts,
+        "sparse_morphs": sparse_rec,
+        "texture_downsampling": tex_cap_rec,
+        "dual_pack": pack_rec,
+        "elapsed_seconds": round(elapsed_s, 3),
+    }
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        description="Pack Facet 2027 high-poly GLBs into <25 MB runtime Master (PNG) and KTX2 (UASTC+Zstd) deliverables."
+    )
+    ap.add_argument("--glb", required=True, help="Input high-poly Facet 2027 GLB path.")
+    ap.add_argument("--out-master", required=True, help="Output runtime lossless PNG *_runtime_master.glb path.")
+    ap.add_argument("--out-ktx2", default=None, help="Optional output runtime UASTC+Zstd *_runtime_ktx2.glb path.")
+    ap.add_argument("--max-prim-tris", type=int, default=32000, help="Decimate zero-morph primitives above this triangle count.")
+    ap.add_argument("--target-decimated-tris", type=int, default=44000, help="Combined triangle budget for decimated primitives.")
+    ap.add_argument("--bake-res", type=int, default=2048, help="Primary baked atlas resolution (default: 2048).")
+    ap.add_argument("--aux-bake-res", type=int, default=1024, help="Secondary hair/sub-mesh baked atlas resolution (default: 1024).")
+    ap.add_argument("--max-primary-res", type=int, default=2048, help="Max resolution for primary baseColor/normal/ORM maps.")
+    ap.add_argument("--max-extension-res", type=int, default=1024, help="Max resolution for extension maps.")
+    ap.add_argument("--ssaa", type=int, default=2, choices=(1, 2, 4), help="Raycast bake UV supersampling factor.")
+    ap.add_argument("--ao-rays", type=int, default=16, help="Hemisphere AO rays per SSAA sample.")
+    ap.add_argument("--backend", default="auto", choices=("auto", "warp", "open3d"), help="Raycast BVH backend.")
+    ap.add_argument("--sparse-eps-m", type=float, default=1.0e-5, help="Morph delta L2 zero threshold in meters (default: 1e-5).")
+    ap.add_argument("--zstd-level", type=int, default=18, help="KTX2 Zstd supercompression level [1..22].")
+    ap.add_argument("--min-psnr-db", type=float, default=32.0, help="Minimum UASTC transcode PSNR in dB.")
+    ap.add_argument("--ktx-bin", default=None, help="Optional explicit Khronos `ktx` v4+ CLI binary path.")
+    ap.add_argument("--json-out", default=None, help="Optional JSON receipt path.")
+    return ap
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_arg_parser().parse_args(argv)
+    if args.zstd_level < 1 or args.zstd_level > 22:
+        _andon(f"--zstd-level {args.zstd_level} outside [1, 22]")
+    receipt = pack_runtime_lod_deliverables(
+        args.glb,
+        args.out_master,
+        args.out_ktx2,
+        max_prim_tris=args.max_prim_tris,
+        target_total_decimated_tris=args.target_decimated_tris,
+        bake_res=args.bake_res,
+        aux_bake_res=args.aux_bake_res,
+        max_primary_res=args.max_primary_res,
+        max_extension_res=args.max_extension_res,
+        ssaa=args.ssaa,
+        ao_rays=args.ao_rays,
+        backend=args.backend,
+        sparse_eps_m=args.sparse_eps_m,
+        zstd_level=args.zstd_level,
+        min_psnr_db=args.min_psnr_db,
+        ktx_bin=args.ktx_bin,
+    )
+    if args.json_out:
+        jp = Path(args.json_out)
+        jp.parent.mkdir(parents=True, exist_ok=True)
+        jp.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="ascii")
+    ktx_sz = receipt["dual_pack"].get("ktx2_size_bytes")
+    print(
+        "RUNTIME LOD PACK OK: "
+        + json.dumps(
+            {
+                "tris_before": receipt["tris_before"],
+                "tris_after": receipt["tris_after"],
+                "master_bytes": receipt["dual_pack"]["master_size_bytes"],
+                "ktx2_bytes": ktx_sz,
+            },
+            sort_keys=True,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

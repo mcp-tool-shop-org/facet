@@ -16,7 +16,9 @@ extends GLTFDocumentExtension
 ## - Renders produced with this extension registered MUST be labeled as the documented Godot
 ##   post-import extension path, never as stock out-of-the-box Godot import behavior.
 
-var promote_sheen_iridescence_shader: bool = false
+@export var promote_sheen_iridescence_shader: bool = false
+@export var compensate_ktx2_srgb: bool = false
+static var default_compensate_ktx2_srgb: bool = false
 var last_import_receipt: Dictionary = {}
 static var last_global_import_receipt: Dictionary = {}
 
@@ -24,7 +26,8 @@ static var last_global_import_receipt: Dictionary = {}
 func _import_post(state: GLTFState, root: Node) -> Error:
 	if state == null or root == null:
 		return OK
-	last_import_receipt = apply_facet_2027_from_state(root, state, promote_sheen_iridescence_shader)
+	var do_ktx2_comp := compensate_ktx2_srgb or default_compensate_ktx2_srgb
+	last_import_receipt = apply_facet_2027_from_state(root, state, promote_sheen_iridescence_shader, do_ktx2_comp)
 	last_global_import_receipt = last_import_receipt
 	root.set_meta("facet_2027_import_receipt", last_import_receipt)
 	return OK
@@ -277,18 +280,131 @@ static func _apply_extensions_to_bmat(
 	return touched
 
 
+static func _collect_ktx2_srgb_image_indices(gltf_json: Dictionary) -> Dictionary:
+	var textures: Array = gltf_json.get("textures", [])
+	var images: Array = gltf_json.get("images", [])
+	var srgb_imgs := {}
+	var linear_imgs := {}
+
+	var resolve_idx := func(tex_info: Variant) -> Array:
+		if not (tex_info is Dictionary):
+			return [-1, false]
+		var td := tex_info as Dictionary
+		if not td.has("index"):
+			return [-1, false]
+		var ti := int(td["index"])
+		if ti < 0 or ti >= textures.size():
+			return [-1, false]
+		var tobj: Dictionary = textures[ti]
+		var is_ktx := false
+		var ii := int(tobj.get("source", -1))
+		if tobj.has("extensions") and (tobj["extensions"] is Dictionary):
+			var tex_exts: Dictionary = tobj["extensions"]
+			if tex_exts.has("KHR_texture_basisu"):
+				ii = int((tex_exts["KHR_texture_basisu"] as Dictionary).get("source", ii))
+				is_ktx = true
+		if ii >= 0 and ii < images.size():
+			var im_d: Dictionary = images[ii]
+			if String(im_d.get("mimeType", "")) == "image/ktx2":
+				is_ktx = true
+		return [ii, is_ktx]
+
+	for m_item in gltf_json.get("materials", []):
+		if not (m_item is Dictionary):
+			continue
+		var md := m_item as Dictionary
+		var pbr: Dictionary = md.get("pbrMetallicRoughness", {})
+		var exts: Dictionary = md.get("extensions", {})
+
+		for srgb_ti in [
+			pbr.get("baseColorTexture", null),
+			md.get("emissiveTexture", null),
+			(exts.get("KHR_materials_sheen", {}) as Dictionary).get("sheenColorTexture", null),
+			(exts.get("KHR_materials_specular", {}) as Dictionary).get("specularColorTexture", null),
+			(exts.get("KHR_materials_diffuse_transmission", {}) as Dictionary).get("diffuseTransmissionColorTexture", null),
+		]:
+			var r_s: Array = resolve_idx.call(srgb_ti)
+			if int(r_s[0]) >= 0 and bool(r_s[1]):
+				srgb_imgs[int(r_s[0])] = true
+
+		for lin_ti in [
+			pbr.get("metallicRoughnessTexture", null),
+			md.get("normalTexture", null),
+			md.get("occlusionTexture", null),
+			(exts.get("KHR_materials_sheen", {}) as Dictionary).get("sheenRoughnessTexture", null),
+			(exts.get("KHR_materials_specular", {}) as Dictionary).get("specularTexture", null),
+			(exts.get("KHR_materials_clearcoat", {}) as Dictionary).get("clearcoatTexture", null),
+			(exts.get("KHR_materials_clearcoat", {}) as Dictionary).get("clearcoatRoughnessTexture", null),
+			(exts.get("KHR_materials_clearcoat", {}) as Dictionary).get("clearcoatNormalTexture", null),
+			(exts.get("KHR_materials_anisotropy", {}) as Dictionary).get("anisotropyTexture", null),
+			(exts.get("KHR_materials_transmission", {}) as Dictionary).get("transmissionTexture", null),
+			(exts.get("KHR_materials_volume", {}) as Dictionary).get("thicknessTexture", null),
+			(exts.get("KHR_materials_diffuse_transmission", {}) as Dictionary).get("diffuseTransmissionTexture", null),
+			(exts.get("KHR_materials_iridescence", {}) as Dictionary).get("iridescenceTexture", null),
+			(exts.get("KHR_materials_iridescence", {}) as Dictionary).get("iridescenceThicknessTexture", null),
+		]:
+			var r_l: Array = resolve_idx.call(lin_ti)
+			if int(r_l[0]) >= 0:
+				linear_imgs[int(r_l[0])] = true
+
+	var pure_srgb := {}
+	for k_idx in srgb_imgs.keys():
+		if not linear_imgs.has(k_idx):
+			pure_srgb[k_idx] = true
+	return pure_srgb
+
+
+static func _compensate_prelinearized_ktx2_srgb_images(gltf_json: Dictionary, gltf_images: Array) -> Dictionary:
+	var srgb_ktx_indices := _collect_ktx2_srgb_image_indices(gltf_json)
+	var by_img_idx := {}
+	var by_orig_id := {}
+	for k_idx in srgb_ktx_indices.keys():
+		var ii := int(k_idx)
+		if ii < 0 or ii >= gltf_images.size():
+			continue
+		var cand: Variant = gltf_images[ii]
+		if not (cand is Texture2D):
+			continue
+		var orig_tex := cand as Texture2D
+		var im := orig_tex.get_image()
+		if im == null or im.is_empty() or im.is_compressed():
+			continue
+		var fmt := im.get_format()
+		if fmt != Image.FORMAT_RGB8 and fmt != Image.FORMAT_RGBA8:
+			continue
+		var work := im.duplicate() as Image
+		work.linear_to_srgb()
+		work.generate_mipmaps()
+		var comp_tex := ImageTexture.create_from_image(work)
+		by_img_idx[ii] = comp_tex
+		by_orig_id[orig_tex.get_instance_id()] = comp_tex
+		gltf_images[ii] = comp_tex
+	return {"by_img_idx": by_img_idx, "by_orig_id": by_orig_id}
+
+
 static func apply_facet_2027_from_state(
 	scene_root: Node,
 	state: GLTFState,
-	use_custom_sheen_iridescence_shader: bool = false
+	use_custom_sheen_iridescence_shader: bool = false,
+	compensate_ktx2_srgb_opt: bool = false
 ) -> Dictionary:
 	var gltf_json: Dictionary = state.json if state != null else {}
-	var gltf_images: Array = state.get_images() if state != null else []
+	var gltf_images: Array = []
+	if state != null:
+		for im_item in state.get_images():
+			gltf_images.append(im_item)
 	var state_mats: Array = []
 	if state != null:
 		for m_item in state.get_materials():
 			state_mats.append(m_item)
-	var res := apply_facet_2027_materials(scene_root, gltf_json, gltf_images, use_custom_sheen_iridescence_shader, state_mats)
+	var res := apply_facet_2027_materials(
+		scene_root,
+		gltf_json,
+		gltf_images,
+		use_custom_sheen_iridescence_shader,
+		state_mats,
+		compensate_ktx2_srgb_opt
+	)
 	if state != null and state_mats.size() > 0:
 		var typed_mats: Array[Material] = []
 		typed_mats.assign(state_mats)
@@ -301,8 +417,16 @@ static func apply_facet_2027_materials(
 	gltf_json: Dictionary,
 	gltf_images: Array,
 	use_custom_sheen_iridescence_shader: bool = false,
-	state_materials: Array = []
+	state_materials: Array = [],
+	compensate_ktx2_srgb_opt: bool = false
 ) -> Dictionary:
+	var ktx2_comp_by_img := {}
+	var ktx2_comp_by_orig_id := {}
+	if compensate_ktx2_srgb_opt:
+		var comp_maps := _compensate_prelinearized_ktx2_srgb_images(gltf_json, gltf_images)
+		ktx2_comp_by_img = comp_maps["by_img_idx"]
+		ktx2_comp_by_orig_id = comp_maps["by_orig_id"]
+
 	var mats_json: Array = gltf_json.get("materials", [])
 	var meshes_json: Array = gltf_json.get("meshes", [])
 	var mat_by_name := {}
@@ -324,6 +448,8 @@ static func apply_facet_2027_materials(
 		"sheen_rim_or_shader_activated": 0,
 		"iridescence_activated": 0,
 		"shader_materials_promoted": 0,
+		"ktx2_srgb_compensation_enabled": compensate_ktx2_srgb_opt,
+		"ktx2_srgb_compensated_textures": ktx2_comp_by_img.size(),
 	}
 	var visited := {}
 	var promoted_by_bmat := {}
@@ -340,6 +466,15 @@ static func apply_facet_2027_materials(
 			md_by_bmat[mk] = md_d
 			if not visited.has(mk):
 				visited[mk] = true
+				if compensate_ktx2_srgb_opt:
+					var pbr_d0: Dictionary = md_d.get("pbrMetallicRoughness", {})
+					var bc_comp0 := _resolve_gltf_texture(gltf_json, gltf_images, pbr_d0.get("baseColorTexture", null))
+					if bc_comp0 != null and (bmat_d.albedo_texture == null or ktx2_comp_by_orig_id.has(bmat_d.albedo_texture.get_instance_id()) or ktx2_comp_by_img.size() > 0):
+						if pbr_d0.has("baseColorTexture"):
+							bmat_d.albedo_texture = bc_comp0
+					var em_comp0 := _resolve_gltf_texture(gltf_json, gltf_images, md_d.get("emissiveTexture", null))
+					if em_comp0 != null and md_d.has("emissiveTexture"):
+						bmat_d.emission_texture = em_comp0
 				_apply_extensions_to_bmat(bmat_d, md_d, gltf_json, gltf_images, counts)
 			if bmat_d.has_meta("facet_partial_anisotropy_b_mask") and bool(bmat_d.get_meta("facet_partial_anisotropy_b_mask")):
 				var smat_d := build_sheen_iridescence_shader_material(bmat_d, md_d.get("extensions", {}) as Dictionary, gltf_json, gltf_images)
@@ -397,6 +532,16 @@ static func apply_facet_2027_materials(
 					continue
 				if not visited.has(mat_key):
 					visited[mat_key] = true
+					if compensate_ktx2_srgb_opt:
+						var pbr_dm: Dictionary = md.get("pbrMetallicRoughness", {})
+						if pbr_dm.has("baseColorTexture"):
+							var bc_cm := _resolve_gltf_texture(gltf_json, gltf_images, pbr_dm.get("baseColorTexture", null))
+							if bc_cm != null:
+								bmat.albedo_texture = bc_cm
+						if md.has("emissiveTexture"):
+							var em_cm := _resolve_gltf_texture(gltf_json, gltf_images, md.get("emissiveTexture", null))
+							if em_cm != null:
+								bmat.emission_texture = em_cm
 					_apply_extensions_to_bmat(bmat, md, gltf_json, gltf_images, counts)
 				var exts: Dictionary = md.get("extensions", {})
 				var needs_partial_aniso := bmat.has_meta("facet_partial_anisotropy_b_mask") and bool(bmat.get_meta("facet_partial_anisotropy_b_mask"))
@@ -428,6 +573,16 @@ static func apply_facet_2027_materials(
 						if not md_i.is_empty():
 							if not visited.has(mk_i):
 								visited[mk_i] = true
+								if compensate_ktx2_srgb_opt:
+									var pbr_di: Dictionary = md_i.get("pbrMetallicRoughness", {})
+									if pbr_di.has("baseColorTexture"):
+										var bc_ci := _resolve_gltf_texture(gltf_json, gltf_images, pbr_di.get("baseColorTexture", null))
+										if bc_ci != null:
+											bmat_i.albedo_texture = bc_ci
+									if md_i.has("emissiveTexture"):
+										var em_ci := _resolve_gltf_texture(gltf_json, gltf_images, md_i.get("emissiveTexture", null))
+										if em_ci != null:
+											bmat_i.emission_texture = em_ci
 								_apply_extensions_to_bmat(bmat_i, md_i, gltf_json, gltf_images, counts)
 							if bmat_i.has_meta("facet_partial_anisotropy_b_mask") and bool(bmat_i.get_meta("facet_partial_anisotropy_b_mask")) and im_mesh.has_method("set_surface_material"):
 								var smat_i := build_sheen_iridescence_shader_material(bmat_i, md_i.get("extensions", {}) as Dictionary, gltf_json, gltf_images)

@@ -181,6 +181,7 @@ py-modules = [
     "biophysical_skin_eyes",
     "compile_fur_groom",
     "microsurface_presets",
+    "runtime_lod_pack",
 ]
 packages = ["diagnostics", "verify"]
 
