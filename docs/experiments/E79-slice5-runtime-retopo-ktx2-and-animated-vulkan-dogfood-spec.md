@@ -1,0 +1,303 @@
+# E79 - 2027 Slice 5 Spec: Selective Zero-Morph Runtime Retopology, 3D-Reprojected Multi-Extension Raycast Bake, Core Sparse Morphs, Under-25-MB KTX2 Packaging, and Live Godot 4.7 Vulkan Animated Multi-Morphology Dogfood
+
+**Type:** pre-registered build and benchmark specification (**PRE-REGISTERED BEFORE TOOL CODE**).
+Per `CLAUDE.md` and [E78 Section 7](E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md),
+this specification is written and committed to `docs/experiments/` on branch `feat/facet-2027-slice5`
+as its own initial commit before any Slice 5 tool code (`tools/runtime_lod_pack.py` or opt-in KTX2
+sRGB compensation in `tools/godot/facet_gltf_pbr_2027_extension.gd`) or test suite
+(`tests/test_t138_slice5_runtime_lod_sparse_morphs_ktx2_and_animated_hooks.py`) is authored or executed.
+
+**Date:** 2026-12-26 | **Baseline commit:** `cfc65c4` (`PR #47`, `E78`) | **Package version:** `0.13.0`
+
+---
+
+## 1. Question, empirical baseline byte inventories, and architectural scope
+
+Slices 1.1 (`E75`, `c22a26e`), 2 (`E76`/`E76.1`, `98811dc`), 3 (`E77`, `1d55c3b`), and 4 (`E78`,
+`cfc65c4`) constructed the uncompressed high-poly Facet 2027 PBR + extension master stack:
+conductor-aware SVBRDF delighting, 13-class 3D material segmentation, closed-manifold-guarded skin
+subsurface hooks, Nyquist-clamped facial pores, two-layer `799`-vertex closed refractive eyes,
+parallel-transport $90^\circ$ `KHR_materials_anisotropy` fur/hair flow + `400--1,300` silhouette
+breakup cards, domain-masked `KHR_materials_{sheen,iridescence}` micro-surface presets, and
+`Godot 4.7` / `UE 5.5` post-import hooks.
+
+However, as explicitly scoped out in `E75` Section 3.5, `E77` Section 3.5, and `E78` Section 1,
+the Slice 4 uncompressed PNG master assets remain un-decimated high-poly archival masters that far
+exceed the `< 25,000,000` byte (`< 25.0 MB`) runtime character budget on dense hero and monster
+meshes. Direct pre-spec byte, primitive, morph, and UV-seam inspection of the four Slice 4
+showcase assets (`warden_hero`, `arachnid_8leg`, `obsidian_jackal`, `drell_knight`) established
+five empirical facts that govern Slice 5:
+
+1. **Exact measured baseline byte & primitive breakdown of the four Slice 4 assets:**
+   - `warden_hero_2027_slice4.glb` (`161,811,564 B` = `161.81 MB`):
+     - `textures_bytes`: `92.08 MB` (`42` lossless PNG images, led by `IMG[31] M_HeroBodyOutfit_micro2027_orm`
+       `4096x4096` `23.53 MB`, `IMG[30] M_HeroBodyOutfit_micro2027_bc` `4096x4096` `22.37 MB`,
+       `IMG[7] bust_outfit_albedo_delit2027` `4096x4096` `17.62 MB`, `IMG[32] M_HeroBodyOutfit_micro2027_nrm`
+       `4096x4096` `4.54 MB`, and `IMG[16..21] M_Face_skin2027_*` `2048x2048` `15.31 MB`);
+     - `geometry_pos_nrm_tan_uv_idx_bytes` + `skin_joints_weights_ibm_bytes`: `43.94 MB + 13.33 MB = 57.27 MB`,
+       **96.1% of which resides in exactly two zero-morph (`targets = 0`) skinned primitives**:
+       `MESH[2.0] HeroBody` (`365,577` vertices, `208,644` unique 3D positions, `69.2%` UV-seam-split,
+       `433,095` triangles) and `MESH[3.0] HeroHair` (`264,608` vertices, `125,000` unique 3D
+       positions, `83.8%` UV-seam-split, `244,221` triangles);
+     - **All 12 remaining meshes combined** (`HeadSkin` `14,425` verts / `27,840` tris across `3`
+       primitives carrying `32` FACS targets; `M_CorneaLeft` and `M_CorneaRight` `799` verts /
+       `1,536` tris each; `M_ScleraLeft` and `M_ScleraRight` `799` verts each; `M_GumsTongue`
+       `3,368` verts; `M_Teeth` `5,362` verts; `M_EyeLashes` `1,368` verts; `M_LacrimalFluid`
+       `408` verts; `M_EyeOcclusion` `304` verts; `CollarLiningSeal` `250` verts; and
+       `GroomBreakupCards` `5,760` verts / `4,320` tris) total **only `33,587` vertices
+       (`50,380` triangles, `~2.7 MB` geometry + skin)** -- meaning every facial, ocular, oral,
+       and groom-card primitive can remain **100% untouched and `SHA-256` byte-identical**;
+     - `morph_targets_bytes`: `11,213,520 B` (`11.21 MB` across `42` dense float32 `VEC3` morph
+       target accessors, the vast majority of whose per-vertex deltas equal zero outside local
+       brow, lid, cheek, or lip zones);
+     - `animations_bytes`: `0.788 MB`.
+   - `arachnid_8leg_2027_slice4.glb` (`103,813,540 B` = `103.81 MB`):
+     - `geometry_0`: `702,322` vertices (`53.4%` UV-seam-split), `994,419` triangles, `targets = 0`,
+       `30`-joint skin (`48.70 MB` geometry + `14.15 MB` skinning);
+     - `GroomBreakupCards`: `4,320` vertices / `3,240` triangles (`540` cards, unskinned in Slice 4);
+     - `textures_bytes`: `40.86 MB` (`3` `4096x4096` maps + `8` `<= 1024x1024` extension maps);
+     - `animations_bytes`: `0.077 MB` (`arachnid_tetrapod_walk`).
+   - `obsidian_jackal_2027_slice4.glb` (`20,842,400 B` = `20.84 MB`):
+     - `geometry_0`: `143,104` vertices, `176,864` triangles (`9.97 MB` geometry, `skins = 0`);
+     - `GroomBreakupCards`: `7,040` vertices / `5,280` triangles (`880` pelt cards);
+     - `textures_bytes`: `10.87 MB`.
+   - `drell_knight_2027_slice4.glb` (`9,639,308 B` = `9.64 MB`):
+     - `geometry`: `23,999` triangles (`1.15 MB` geometry, `_CLOTH_PIN` + `_WIND_WEIGHT`, `skins = 0`);
+     - `textures_bytes`: `8.48 MB` (`3` `2048x2048` + `1` `1024x1024`).
+2. **Why UV-seam-locked decimation fails and why 3D-welded quadric decimation + `xatlas` +
+   3D-reprojected multi-extension raycast transfer is required:**
+   Because `53.4%`--`83.8%` of vertices on `HeroBody`, `HeroHair`, and `arachnid_8leg` lie on UV
+   chart boundaries from `35,000`-island Dual-Contouring `xatlas` unwraps, seam-preserving quadric
+   decimation (`delimit={'UV'}`) stalls before reaching `10x--25x` reduction. Welding 3D positions
+   (`1e-5 m`), running quadric decimation in 3D, unwrapping consolidated low-poly `xatlas` UV0
+   (`island_margin = 0.002`), and computing final-UV `MikkTSpace` `TANGENT (VEC4)` solves the
+   polygon budget cleanly -- **provided** tangent-space vector maps (`normalTexture` and
+   `anisotropyTexture` `RG`) are **reprojected through 3D object space** rather than copied as raw
+   `(R, G, B)` texels across rotated `xatlas` charts.
+3. **Core glTF 2.0 `accessor.sparse` avoids non-standard `extensionsRequired` blockers:**
+   Unlike `KHR_mesh_quantization` or `EXT_meshopt_compression` (which require `extensionsRequired`
+   entries and drop or alter unquantized float32 attribute hashes), core glTF 2.0 Section 3.6.2.3
+   `accessor.sparse` with omitted base `bufferView` and `byteOffset` is part of baseline glTF 2.0,
+   requires **zero** extension declarations, and is already decoded natively by `tools/glb_compact.py`,
+   `tools/mikktspace_tangents.py`, `tools/dual_glb_pack.py`, `tools/charter_preflight.py`,
+   `Blender 5.2.6 LTS`, and `Godot 4.7-stable`.
+4. **Stock `Godot 4.7-stable` KTX2 sRGB pre-linearization boundary (`E75`):**
+   As measured in `E75`, stock `Godot 4.7-stable` (`modules/ktx`) pre-linearizes
+   `KHR_DF_TRANSFER_SRGB` UASTC KTX2 textures into `8-bit` `FORMAT_RGBA8` (`256 -> 182` distinct
+   code values), causing double-sRGB darkening when bound to `source_color` shader inputs.
+   `FacetGltfPbr2027Extension` must keep `compensate_ktx2_srgb: bool = false` off by default, and
+   when explicitly opted into for `Godot 4.7` KTX2 runtime scenes, apply inverse sRGB compensation
+   to `KHR_texture_basisu` color textures across both `StandardMaterial3D` and promoted
+   `ShaderMaterial` uniforms while labeling compensated renders explicitly alongside lossless
+   `*_runtime_master.glb` (PNG) and stock uncompensated KTX2.
+5. **End-to-end animated Vulkan dogfood (`Facet 2027` + `Armature v0.12.0`):**
+   Static T-pose / rest-pose renders do not exercise skeletal skinning, `GroomBreakupCards`
+   attachment under joint articulation, `accessor.sparse` facial blendshape playback, or animated
+   `ShaderMaterial` / `StandardMaterial3D` shading in Vulkan. Slice 5 therefore pairs `< 25 MB`
+   runtime packaging with live `60 Hz` multi-morphology + `60 Hz` JALI `FACE_PMBANK_v1` facial
+   animation playback inside `Godot 4.7-stable` Vulkan (`30 fps` H.264 `.mp4` + temporal contact
+   sheet + Cycles high-poly vs runtime comparison sheet).
+
+---
+
+## 2. Mathematical & algorithmic specification
+
+### 2.1 Selective zero-morph 3D decimation, attribute transfer & 3D-reprojected multi-extension raycast bake (`tools/runtime_lod_pack.py`)
+
+1. **Primitive selection & untouched-mesh cryptographic lock:**
+   - Every primitive carrying `targets` (`len(prim.get("targets") or []) > 0`), every ocular /
+     oral / lash / seal primitive (`M_Cornea*`, `M_Sclera*`, `M_Eye*`, `M_Lacrimal*`, `M_Teeth*`,
+     `M_Gums*`, `CollarLiningSeal`), and every `GroomBreakupCards` mesh is marked **LOCKED** (`0`
+     vertices decimated; decoded vertex attributes and index buffers preserved bit-identically).
+   - Zero-morph surface primitives exceeding `max_prim_tris` (default `32,000` triangles, e.g.
+     `HeroBody`, `HeroHair`, `arachnid_8leg` `geometry_0`, `obsidian_jackal` `geometry_0`) are
+     selected for 3D-welded quadric decimation to per-primitive target budgets (`target_tris`).
+2. **3D-welded quadric decimation, `xatlas` UV0, MikkTSpace tangents & surface attribute transfer:**
+   - Positions on selected high-poly primitive $\mathcal{M}_{\text{hi}}$ are welded within
+     `1e-5 m` and decimated via `Open3D` `simplify_quadric_decimation` (`boundary_weight = 2.0`),
+     removing degenerate and non-manifold triangles.
+   - Consolidated low-poly `xatlas` UV0 (`margin` scaled to `>= 4 px` at target bake resolution) is
+     generated on $\mathcal{M}_{\text{lo}}$, area-weighted smooth vertex normals are computed from
+     3D-welded faces, and `mikktspace_tangents.compute_mikktspace_tangents` locks OpenGL `+Y`
+     `TANGENT (VEC4)` frames $(\mathbf{T}_{\text{lo}}, \mathbf{B}_{\text{lo}}, \mathbf{N}_{\text{lo}})$
+     with $\mathbf{B} = (\mathbf{N} \times \mathbf{T})\, T_w$.
+   - Vertex-level attributes (`JOINTS_0`, `WEIGHTS_0`, `_CLOTH_PIN`, `_WIND_WEIGHT`,
+     `_MATERIAL_DOMAIN`) transfer from $\mathcal{M}_{\text{hi}}$ onto each low-poly vertex via
+     `cKDTree` nearest-surface / `k = 4` inverse-distance surface consensus on 3D positions:
+     - Top-4 joint influences are accumulated across the `k = 4` nearest high-poly vertices, sorted
+       descending, truncated to 4 slots, and normalized to exact partition of unity
+       ($\sum_{s=0}^{3} w_s = 1.0$, residual $\le 10^{-6}$);
+     - Continuous scalar attributes (`_CLOTH_PIN`, `_WIND_WEIGHT`) use inverse-distance weighted
+       averaging clamped to `[0.0, 1.0]`; discrete `_MATERIAL_DOMAIN` uses majority vote (`uint8`).
+3. **3D object-space reprojection of `normalTexture` and `anisotropyTexture` across rotated UV charts:**
+   Using `bake_high_to_low_warp`'s `2x2` SSAA double-wall correspondence (`Warp` CUDA BVH or
+   `Open3D` Embree fallback) mapping each covered low-poly UV texel $(u, v)$ with interpolated
+   frame $(\mathbf{T}_{\text{lo}}, \mathbf{B}_{\text{lo}}, \mathbf{N}_{\text{lo}})$ to high-poly
+   triangle $f_{\text{hi}}$ at barycentrics $(w_0, w_1, w_2)$ with high-poly UV $(u_{\text{hi}}, v_{\text{hi}})$
+   and high-poly MikkTSpace frame $(\mathbf{T}_{\text{hi}}, \mathbf{B}_{\text{hi}}, \mathbf{N}_{\text{hi}})$:
+   - **Normal map 3D reprojection:** If $\mathcal{M}_{\text{hi}}$ carries a `normalTexture`, its
+     decoded tangent normal $\mathbf{n}_{\text{ts,hi}} = (2 c_R - 1,\, 2 c_G - 1,\, 2 c_B - 1)$
+      lifts into 3D object space and projects onto the low-poly MikkTSpace basis:
+     $$\mathbf{n}_{\text{obj}} = \text{normalize}\!\left(n_x \mathbf{T}_{\text{hi}} + n_y \mathbf{B}_{\text{hi}} + n_z \mathbf{N}_{\text{hi}}\right), \qquad \mathbf{n}_{\text{ts,lo}} = \text{normalize}\!\left(\mathbf{n}_{\text{obj}} \cdot \mathbf{T}_{\text{lo}},\, \mathbf{n}_{\text{obj}} \cdot \mathbf{B}_{\text{lo}},\, \max(\mathbf{n}_{\text{obj}} \cdot \mathbf{N}_{\text{lo}},\, 0.05)\right)$$
+     (falling back to $\mathbf{n}_{\text{obj}} = \mathbf{N}_{\text{hi}}$ when no high-poly
+     `normalTexture` exists).
+   - **Anisotropy flow map 3D reprojection (`KHR_materials_anisotropy`):** Given high-poly
+     `anisotropyTexture` sample $(a_R, a_G, a_B) \in [0, 1]^3$, the encoded $90^\circ$-rotated
+     highlight tangent $\mathbf{d}_{\text{ts,hi}} = (2 a_R - 1,\, 2 a_G - 1)$ lifts into 3D object
+     space, projects onto the low-poly tangent plane, and re-normalizes while preserving mask
+     channel $B = a_B$:
+     $$\mathbf{d}_{\text{obj}} = d_x \mathbf{T}_{\text{hi}} + d_y \mathbf{B}_{\text{hi}}, \qquad \tilde{\mathbf{d}}_{\text{lo}} = \left(\mathbf{d}_{\text{obj}} \cdot \mathbf{T}_{\text{lo}},\, \mathbf{d}_{\text{obj}} \cdot \mathbf{B}_{\text{lo}}\right), \qquad \mathbf{d}_{\text{ts,lo}} = \begin{cases} \tilde{\mathbf{d}}_{\text{lo}} / \|\tilde{\mathbf{d}}_{\text{lo}}\|_2 & \|\tilde{\mathbf{d}}_{\text{lo}}\|_2 > 10^{-4} \\ (1, 0) & \text{otherwise} \end{cases}$$
+   - **Color & scalar extension texture transfer:**
+     - sRGB color textures (`baseColorTexture`, `emissiveTexture`, `sheenColorTexture`,
+       `specularColorTexture`, `diffuseTransmissionColorTexture`) filter in **IEC 61966-2-1 linear
+       light** (`srgb_to_linear` -> bilinear + `2x2` SSAA -> `linear_to_srgb`), preserving alpha
+       linearly;
+     - Linear data textures (`metallicRoughnessTexture`, RGBA `sheenRoughnessTexture` with roughness
+       in `A`, RGBA `specularTexture` with factor in `A`, `iridescenceTexture` `RG`, RGBA
+       `diffuseTransmissionTexture` with factor in `A`) filter linearly across all active channels;
+     - Uncovered UV gutter texels fill via lockstep non-wrapping Euclidean Distance Transform (EDT)
+       nearest-valid-texel dilation so mip chains never bleed background values across seams.
+
+### 2.2 Core glTF 2.0 `accessor.sparse` morph-target encoding (`sparsify_glb_morph_targets`)
+
+For every float32 `VEC3` morph target accessor (`POSITION`, `NORMAL`, `TANGENT` deltas) with vertex
+count $V \ge 64$:
+1. Compute per-vertex Euclidean norm $\|\boldsymbol{\delta}_i\|_2$. Select active indices
+   $I = \{i \in [0, V) : \|\boldsymbol{\delta}_i\|_2 > \epsilon_{\text{morph}}\}$ with default
+   $\epsilon_{\text{morph}} = 1.0 \times 10^{-5}\text{ m}$ (`0.01 mm`).
+2. Compare dense byte cost $12 V$ against sparse byte cost $K (12 + s_{\text{idx}})$, where
+   $K = |I|$ and $s_{\text{idx}} = 2$ (`UNSIGNED_SHORT`, `5123`) if $V \le 65535$ else $4$
+   (`UNSIGNED_INT`, `5125`).
+3. Whenever $K / V \le 0.60$ and $K (12 + s_{\text{idx}}) < 0.85 \cdot (12 V)$:
+   - Append 4-byte-aligned `indices` and `values` `bufferView`s (with `min` / `max` recomputed on
+     the thresholded array where zeroed sub-`0.01 mm` entries become exact `0.0`);
+   - Emit a core glTF 2.0 zero-initialized sparse accessor (`"sparse": {"count": K, "indices": ..., "values": ...}`),
+     omitting `"bufferView"` and `"byteOffset"` on the base accessor per glTF 2.0 JSON Schema.
+
+### 2.3 Role-aware atlas budget & KTX2 UASTC + Zstd packaging
+
+1. Unreferenced images, textures, accessors, and `bufferView`s left behind after replacing
+   high-poly body/hair maps or shared-material cleanup are pruned via
+   `glb_compact.compact_glb_bin(prune_unused=True)`.
+2. Role-aware resolution capping (`downsample_glb_textures_role_aware`) enforces configurable maximum
+   dimensions (`max_primary_res = 2048` on primary body/face `baseColor`/`normal`/`ORM` maps,
+   `max_extension_res = 1024` on secondary extension maps, preserving `width % 4 == 0` and
+   `height % 4 == 0`, using IEC 61966-2-1 linear-light box/Lanczos downsampling on sRGB color maps
+   and unit-renormalization on normal maps).
+3. `dual_glb_pack.pack_dual_deliverable_glbs` emits paired `*_runtime_master.glb` (lossless PNG)
+   and `*_runtime_ktx2.glb` (Khronos `ktx create --encode uastc --uastc-rdo --uastc-rdo-m --zstd 18 --generate-mipmap`)
+   with binary DFD checks (`TF=2/BT.709` on sRGB maps; `TF=1/UNSPECIFIED` on linear maps) and
+   SHA-256 decoded attribute + sparse-morph survival checks.
+
+### 2.4 Multi-morphology & `60 Hz` facial animation compilation + Godot `4.7` Vulkan showcase
+
+1. **Runtime skeletal & facial compilation (`Armature v0.12.0` + `face_mocap_bake.py`):**
+   - `warden_hero`: replace legacy test clips with `60 Hz` `sprint86_pose_compiler` `patrol_walk`
+     skeletal locomotion + `60 Hz` `face_mocap_bake.py` JALI speech/blink (`FACE_PMBANK_v1`,
+     `1,200 B`, `profile="warden"`) driving the `32` sparse FACS morph targets on `HeadSkin` and
+     head/jaw/eye joints simultaneously;
+   - `obsidian_jackal`: compile `25`-joint quadruped geodesic skeleton (`multimorph_mocap.compile_multimorph_rig(..., "quadruped")`),
+     transfer nearest-surface `JOINTS_0`/`WEIGHTS_0` onto `GroomBreakupCards` so all `880` pelt
+     cards deform coherently with the body, and bake `60 Hz` `quadruped_trot` (`QUADRUPED_PMBANK_v1`,
+     `1,280 B`);
+   - `arachnid_8leg`: transfer nearest-surface `JOINTS_0`/`WEIGHTS_0` from the `30`-joint arachnid
+     body onto `GroomBreakupCards` (`540` setae cards) and drive `60 Hz` `arachnid_tetrapod_walk`
+     (`ARACHNID_PMBANK_v1`, `1,052 B`);
+   - `drell_knight`: compile `armature` humanoid skeleton + `60 Hz` `heavy_plate_march` clip while
+     retaining `_CLOTH_PIN` and `_WIND_WEIGHT` custom vertex attributes.
+2. **Godot `4.7` opt-in KTX2 sRGB compensation (`FacetGltfPbr2027Extension.compensate_ktx2_srgb`):**
+   - Default `compensate_ktx2_srgb = false` preserves stock texture loading.
+   - When `compensate_ktx2_srgb = true` and `gltf_json` binds an sRGB texture role
+     (`baseColorTexture`, `emissiveTexture`, `sheenColorTexture`, `specularColorTexture`,
+     `diffuseTransmissionColorTexture`) through `KHR_texture_basisu` whose imported Godot `Image`
+     was uncompressed/pre-linearized into `FORMAT_RGB8` / `FORMAT_RGBA8`, apply exact IEC 61966-2-1
+     `linear_to_srgb` LUT re-encoding once per `image_index` (cached across materials), update both
+     `StandardMaterial3D` (`albedo_texture`, `emission_texture`, `rim_texture`) and promoted
+     `ShaderMaterial` uniforms (`tex_albedo`, `tex_sheen_col`), and record
+     `ktx2_srgb_compensated_textures` in `last_import_receipt`.
+
+---
+
+## 3. Five falsifiable pre-registered predictions (`P1`--`P5`)
+
+### `P1` -- 3D-reprojected multi-extension raycast bake & untouched facial/ocular/groom lock
+- **`P1.1` (Rotated-UV 3D normal & anisotropy reprojection discriminator):**
+  On a curved analytical multi-extension fixture where the low-poly UV0 chart is rotated `90 deg`
+  relative to the high-poly UV0 chart, naive byte-copy transfer of `normalTexture` and
+  `anisotropyTexture` incurs **`median 3D object-space angular error >= 45.0 deg`**, whereas
+  `runtime_lod_pack.py`'s 3D object-space reprojection achieves **`median 3D normal angular error <= 8.0 deg`**
+  and **`median 3D anisotropy highlight-axis angular error <= 8.0 deg`**, while preserving RGBA
+  Alpha `sheenRoughnessTexture`, RGBA `specularTexture`, `iridescenceTexture` `(R, G)`, and RGBA
+  Alpha `diffuseTransmissionTexture` within `MAE <= 0.03`.
+- **`P1.2` (Selective zero-morph decimation & `SHA-256` facial/ocular/groom preservation):**
+  On `warden_hero`, all `12` facial, ocular, oral, and groom-card meshes (`HeadSkin`,
+  `M_CorneaLeft`, `M_CorneaRight`, `M_ScleraLeft`, `M_ScleraRight`, `M_GumsTongue`, `M_Teeth`,
+  `M_EyeLashes`, `M_LacrimalFluid`, `M_EyeOcclusion`, `CollarLiningSeal`, `GroomBreakupCards`)
+  retain **`100%` `SHA-256` decoded vertex-attribute and index byte identity** (`FACE_RIG:F5 == 0.0 m`
+  and `799/799` winding-number eye containment intact), while `HeroBody + HeroHair` decimate from
+  `677,316 -> <= 55,000` combined triangles, `arachnid_8leg` `geometry_0` decimates from
+  `994,419 -> <= 45,000` triangles (`GroomBreakupCards` untouched), and `obsidian_jackal`
+  `geometry_0` decimates from `176,864 -> <= 30,000` triangles (`GroomBreakupCards` untouched), with
+  `WEIGHTS_0` partition-of-unity residual `<= 1.0e-5` and `0` `charter_preflight` `Gate S2/S3/S4`
+  failures.
+
+### `P2` -- Core glTF 2.0 `accessor.sparse` morph-target re-encoding
+- **`P2.1`:** Re-encoding zero-dominated morph target delta accessors (`||delta||_2 <= 1.0e-5 m`
+  and `nnz_ratio <= 0.60`) as core glTF 2.0 `accessor.sparse` reduces `warden_hero`
+  `morph_targets_bytes` (`11,213,520 B`) by **`>= 55.0%`** (`<= 5,046,084 B`) with
+  **`max_abs_err_m <= 1.0e-5` (`0.01 mm`)** across all `42` morph target accessors and **`0`**
+  non-standard geometry or morph extensions added to `extensionsRequired`.
+
+### `P3` -- `< 25 MB` runtime KTX2 byte budget, binary DFD compliance & byte-inventory reconciliation
+- **`P3.1`:** Across all four showcase assets (`warden_hero`, `arachnid_8leg`, `obsidian_jackal`,
+  `drell_knight`), `*_runtime_ktx2.glb` measures **`< 25,000,000` bytes (`< 25.0 MB`)** on disk,
+  with `min_transcode_psnr_db >= 32.0 dB`, `100%` binary KTX2 DFD compliance (`TF=2, Primaries=1`
+  on sRGB maps; `TF=1, Primaries=0` on linear maps; `width % 4 == 0`, `height % 4 == 0`), `0`
+  orphaned `bufferViews`, and exact arithmetic reconciliation of `compute_glb_byte_inventory`
+  categories to `total_file_bytes`. Any asset exceeding `25,000,000` bytes fails `P3.1` and is
+  reported without retuning the budget threshold.
+
+### `P4` -- Multi-morphology & `60 Hz` facial animation compilation across runtime assets
+- **`P4.1`:** Compiling `60 Hz` `LINEAR` skeletal and facial animations onto the `< 25 MB` runtime
+  assets (`warden_hero` skeletal `patrol_walk` + `60 Hz` JALI `FACE_PMBANK_v1` `1,200 B` facial
+  clip; `obsidian_jackal` `25`-joint quadruped rig + `QUADRUPED_PMBANK_v1` `1,280 B`
+  `quadruped_trot` with skinned `GroomBreakupCards`; `arachnid_8leg` `30`-joint
+  `arachnid_tetrapod_walk` with skinned `GroomBreakupCards`; `drell_knight` humanoid rig +
+  `heavy_plate_march`) loads cleanly in `Godot 4.7-stable` with valid `AnimationPlayer` clips
+  (`clip_count >= 1`, `duration_s >= 1.0`), `0` `NaN`/`Inf` deformed vertices across sampled frames,
+  and `max_deformed_edge_stretch <= 3.50` across body and groom-card primitives.
+
+### `P5` -- Live `Godot 4.7-stable` Vulkan animated showcase MP4 & Cycles high-poly vs runtime comparison
+- **`P5.1` (Live Vulkan animated 4-character game-scene showcase):**
+  Live `Godot 4.7-stable` Vulkan renders a `30 fps` H.264 `.mp4` (`>= 1280x720`, `>= 90` frames /
+  `>= 3.0 s`) + a `4 x 4` temporal phase contact sheet (`u = 0.00, 0.25, 0.50, 0.75`) driving all
+  four animated runtime characters simultaneously under `FacetGltfPbr2027Extension` (`0` Vulkan or
+  GDScript compile errors; compensated KTX2 sRGB mode vs lossless PNG runtime master explicitly
+  labeled).
+- **`P5.2` (Cycles 32-bit OpenEXR high-poly vs runtime comparison & strict `[24, 46] px` typography):**
+  Blender `5.2.6 LTS` Cycles (`32-bit` float OpenEXR, `0 NaN / 0 Inf`) renders a side-by-side
+  photoreal PBR comparison sheet contrasting Slice 4 High-Poly Master (`161.81 MB` / `103.81 MB`)
+  against Slice 5 `< 25 MB` Runtime Master & KTX2 across all four showcase assets, with **100% of
+  rendered text elements** (banner titles, banner sub-headers, panel titles, AND secondary card
+  subtitles) strictly inside **`[24, 46] px`** (`0` `< 24 px` captions, `0` text overlaps, and `0`
+  false-color diagnostic panels mixed into photoreal PBR sheets).
+
+---
+
+## 4. Compensators, stopping rules, and scientific discipline
+
+1. **Read-only baseline protection:** Slice 4 input GLBs in scratch storage are opened strictly
+   read-only (`SHA-256` recorded before and after `E79`); all runtime masters, KTX2 deliverables,
+   `.pmbank` binaries, OpenEXR frames, MP4 video, and PNG sheets write to an isolated `slice5`
+   output directory.
+2. **Pre-registration integrity:** Thresholds in `P1`--`P5` are locked in this initial commit prior
+   to writing tool or benchmark code. Any mid-run physical discovery or corrective change must be
+   appended as a dated `Amendment` preserving original baseline measurements alongside corrective
+   re-runs, and any failed or mixed clause must be scored `FALSIFIED` or `MIXED` without editing
+   the pre-registered threshold.
+3. **Single-lane GPU discipline:** All `Warp` CUDA bakes, Cycles `32-bit` OpenEXR renders, and
+   `Godot 4.7` Vulkan captures execute sequentially (`1` GPU process at a time on RTX 5090).
+4. **Director visual & motion ruling:** Passing numerical gates `P1`--`P5` establishes technical
+   delivery only; visual fidelity of the `< 25 MB` runtime assets and motion quality of the animated
+   Vulkan showcase remain strictly reserved for the Director's inspection of the `.mp4` and
+   full-resolution comparison sheets.
