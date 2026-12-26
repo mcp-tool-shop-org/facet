@@ -22,32 +22,73 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 11,
       "assigned": 0,
-      "changed": 4,
+      "changed": 24,
       "moved": 0,
-      "parts": 2,
+      "parts": 5,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "door",
+        "sentence": "ci now also checks tools/biophysical_skin_eyes.py, tools/compile_fur_groom.py, tools/microsurface_presets.py and 1 more.",
+        "subjects": [
+          ".github/workflows/ci.yml",
+          "tools/biophysical_skin_eyes.py",
+          "tools/compile_fur_groom.py",
+          "tools/microsurface_presets.py",
+          "tools/unreal/"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "PIPELINE_STACK.json is now also read by docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md and docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md.",
+        "subjects": [
+          "PIPELINE_STACK.json",
+          "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md",
+          "docs/experiments/E78-slice4-fur-anisotropy-microsurface-runtime-hooks-report.md"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md is now read by docs/index/facet.db.cert.json.",
+        "subjects": [
+          "docs/experiments/E77-slice3-skin-stubble-pores-eyes-report.md",
+          "docs/index/facet.db.cert.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "docs/experiments/E77-slice3-skin-stubble-pores-eyes-spec.md is now read by docs/index/facet.db.cert.json.",
+        "subjects": [
+          "docs/experiments/E77-slice3-skin-stubble-pores-eyes-spec.md",
+          "docs/index/facet.db.cert.json"
+        ]
+      },
+      {
+        "kind": "landing",
+        "sentence": "And 2 more new writers and readers of places.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-26; 4 files changed content.",
+        "sentence": "11 files added and 24 changed content, across 5 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011",
-      "generatedAt": "2026-12-26T06:30:17.551Z"
+      "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195",
+      "generatedAt": "2026-12-26T06:43:39.803Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [
     {
       "a": "tools/intrinsic_svbrdf_fuse.py",
       "b": "tools/segment_3d_materials.py",
-      "either": 5,
+      "either": 6,
       "partLabels": [
         "tools",
         "tools"
@@ -125,9 +166,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195",
+  "commit": "c440138a4b0ecd17db4ce58459f57f2d087375b1",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (510 files); code in Python (365), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Python (371 files), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -144,6 +185,7 @@
         "tools/bake_hero_prep.py",
         "tools/bake_high_to_low_warp.py",
         "tools/base_pose_check.py",
+        "tools/biophysical_skin_eyes.py",
         "tools/blender_norm_decimate.py",
         "tools/boundary_repair.py",
         "tools/brush_cloud_step.py",
@@ -154,6 +196,7 @@
         "tools/canon_worksheet.py",
         "tools/character_backends.py",
         "tools/charter_preflight.py",
+        "tools/compile_fur_groom.py",
         "tools/cull_unseen.py",
         "tools/cumesh_preflight.py",
         "tools/diagnostics/",
@@ -190,6 +233,7 @@
         "tools/mask_geometry.py",
         "tools/measure_mcp.py",
         "tools/mesh_clean.py",
+        "tools/microsurface_presets.py",
         "tools/mikktspace_tangents.py",
         "tools/normalize_mesh.py",
         "tools/palette_gate.py",
@@ -229,12 +273,13 @@
         "tools/twin_mesh_warp.py",
         "tools/unirig_local.py",
         "tools/unmapped_readout.py",
+        "tools/unreal/",
         "tools/verify/",
         "tools/verify_dual_collision.py",
         "tools/wing_rig_append.py"
       ],
-      "checksCount": 101,
-      "checksMore": 223,
+      "checksCount": 105,
+      "checksMore": 227,
       "file": ".github/workflows/ci.yml",
       "id": ".github/workflows/ci.yml",
       "landings": [
@@ -256,12 +301,12 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 137
+          "files": 139
         },
         {
           "boundary": "tools",
           "depth": 0,
-          "files": 225
+          "files": 229
         }
       ],
       "runs": [
@@ -271,7 +316,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 137,
+      "runsMore": 139,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -524,12 +569,12 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T06:43:39.803Z",
+  "generatedAt": "2026-12-26T11:29:12.825Z",
   "limits": [
-    "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
-    "106 writes and 54 reads use paths built at run time and are not named here.",
+    "11 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 8 more.",
+    "107 writes and 54 reads use paths built at run time and are not named here.",
     "1 write goes to places this repository does not track, so it is not listed as generated.",
-    "537 writes and 189 reads go to a path their caller passes, not to this repository.",
+    "541 writes and 193 reads go to a path their caller passes, not to this repository.",
     "6 writes and 12 reads go to the directory the command is run in or a path their caller passes, not to this repository.",
     "11 reads go to the directory the command is run in (docs/ and tools/), not to this repository.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -568,13 +613,13 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 168,
+  "testFiles": 170,
   "testedBy": {
     "bin": 0,
-    "tools": 82
+    "tools": 84
   },
   "testedCodeParts": 2,
-  "unnamedWrites": 106,
+  "unnamedWrites": 107,
   "unread": [
     {
       "place": "docs/brand/four-accepted-assets.png",
