@@ -65,21 +65,29 @@ def debias_ovoxel_pseudo_metallic(
     y_lin: np.ndarray | None,
     *,
     explicit_conductor_hint: bool = False,
+    valid_mask: np.ndarray | None = None,
 ) -> np.ndarray:
     """Suppress generator diffuse-absorption metallic degeneracy on ultra-rough dark dielectrics.
 
-    Neural 3D appearance heads (e.g. O-Voxel) frequently drive `metallic -> 0.7..1.0` alongside
+    Neural 3D appearance heads (e.g. O-Voxel) frequently drive `metallic -> 0.7..1.0` across
+    the majority of a single-material atlas (`>= 45%` of valid texels) alongside matte
     `roughness -> 0.8..1.0` on dark cloth, fur, stone, or chitin (`Y_lin < 0.09`), killing
-    `c_diff = baseColor * (1 - metallic)` under glTF 2.0 relighting. Genuine conductors either
-    carry specular reflectance `F0 >= 0.12`, lower roughness (`<= 0.74`), or explicit metallic
-    domain/material semantics.
+    `c_diff = baseColor * (1 - metallic)` under glTF 2.0 relighting. Multi-part assets whose
+    metallic mask is already selective (`< 45%` high-metallic coverage, e.g. blackened steel
+    pauldrons/cuffs/buckles on a dielectric outfit) keep their authored metallic islands intact.
     """
     m = np.clip(np.asarray(metallic_01, dtype=np.float64), 0.0, 1.0)
     if explicit_conductor_hint or roughness_01 is None or y_lin is None:
         return m
     r = np.clip(np.asarray(roughness_01, dtype=np.float64), 0.0, 1.0)
     y = np.clip(np.asarray(y_lin, dtype=np.float64), 0.0, 1.0)
-    # Smoothly damp pseudo-metallic where BOTH roughness > 0.74 AND linear F0 luma < 0.10
+    vm = np.ones(m.shape, dtype=bool) if valid_mask is None else np.asarray(valid_mask, dtype=bool)
+    if np.any(vm):
+        hi_m_frac = float(np.mean(m[vm] >= 0.45))
+        med_r = float(np.median(r[vm]))
+        if hi_m_frac < 0.45 or med_r < 0.68:
+            return m
+    # Smoothly damp global O-Voxel pseudo-metallic where BOTH roughness > 0.74 AND linear F0 luma < 0.10
     r_gate = np.clip((r - 0.74) / 0.12, 0.0, 1.0)
     y_gate = np.clip((0.10 - y) / 0.05, 0.0, 1.0)
     pseudo = r_gate * y_gate
@@ -92,7 +100,7 @@ PRESETS: dict[str, dict[str, float]] = {
         "ao_prior_weight": 0.40,
         "specular_knee": 0.78,
         "uncertainty_sigma0": 0.14,
-        "dielectric_min_roughness": 0.42,
+        "dielectric_min_roughness": 0.28,
         "metallic_sharpen_gain": 24.0,
     },
     "gentle_2027": {
@@ -101,7 +109,7 @@ PRESETS: dict[str, dict[str, float]] = {
         "ao_prior_weight": 0.25,
         "specular_knee": 0.86,
         "uncertainty_sigma0": 0.12,
-        "dielectric_min_roughness": 0.36,
+        "dielectric_min_roughness": 0.22,
         "metallic_sharpen_gain": 16.0,
     },
     "aggressive_2027": {
@@ -110,7 +118,7 @@ PRESETS: dict[str, dict[str, float]] = {
         "ao_prior_weight": 0.55,
         "specular_knee": 0.72,
         "uncertainty_sigma0": 0.18,
-        "dielectric_min_roughness": 0.48,
+        "dielectric_min_roughness": 0.36,
         "metallic_sharpen_gain": 30.0,
     },
 }
@@ -245,18 +253,21 @@ def _estimate_edge_stopped_shading_ratio_single_scale(
     valid_coarse: np.ndarray,
     *,
     n_iters: int,
+    data_anchor: float = 0.006,
     sigma_log_y: float = 0.22,
     sigma_chroma: float = 0.085,
     plateau_log_thresh: float = 0.30,
     plateau_chroma_thresh: float = 0.10,
 ) -> np.ndarray:
-    """Estimate dimensionless shading ratio S(x) on a coarse grid without crossing albedo steps.
+    """Estimate macro dimensionless shading ratio S(x) on a coarse grid without crossing albedo steps.
 
     1. Extracts log-luminance ell = log(max(Y, 1e-4)) and normalized chromaticity c = I / max(Y, 1e-4).
     2. Segments coherent albedo plateaus via 4-neighbor weak-edge connected components so each
-       material plateau normalizes against its own median base reflectance ell_bar_m.
-    3. Smooths ell strictly across smooth intra-plateau links (edge-stopping bilateral weights W_pq),
-       yielding S(x) = exp(ell_smooth(x) - ell_bar_m) in [0.35, 2.85].
+       material plateau normalizes against its own mean base reflectance ell_bar_m.
+    3. Solves screened-Poisson Jacobi relaxation across smooth intra-plateau links (with small
+       `data_anchor` so screening length lambda = 1/sqrt(data_anchor) spans macro illumination
+       ramps rather than meso-scale beard stubble, eyebrows, or fabric patina), yielding
+       S(x) = exp(u_macro(x) - ell_bar_m) in [0.35, 2.85].
     """
     y = np.maximum(compute_linear_luma(rgb_coarse), 1e-4)
     ell = np.log(y)
@@ -291,11 +302,12 @@ def _estimate_edge_stopped_shading_ratio_single_scale(
     lbl_lattice, n_comp = cc_label(bond)
     comp_ids = lbl_lattice[0::2, 0::2]
 
-    # Vectorized edge-stopped Jacobi relaxation for smooth log-illumination
+    # Vectorized edge-stopped Jacobi relaxation for smooth macro log-illumination
+    anch = float(max(data_anchor, 1e-4))
     u = ell.copy()
     for _ in range(int(n_iters)):
-        acc = ell * 0.04
-        w_sum = np.full_like(ell, 0.04)
+        acc = ell * anch
+        w_sum = np.full_like(ell, anch)
 
         acc[:, 1:] += w_h * u[:, :-1]
         w_sum[:, 1:] += w_h
@@ -317,15 +329,10 @@ def _estimate_edge_stopped_shading_ratio_single_scale(
         counts = np.bincount(flat_c, minlength=n_comp + 1)
         sums = np.bincount(flat_c, weights=flat_u, minlength=n_comp + 1)
         means = sums / np.maximum(counts, 1)
-        # Small isolated micro-speckles (< 6 coarse cells) keep their own u so noise isn't amplified
-        ref_per_comp = means
-        comp_means = ref_per_comp[comp_ids]
+        comp_means = means[comp_ids]
         comp_sizes = counts[comp_ids]
         ell_ref = np.where((comp_ids > 0) & (comp_sizes >= 6), comp_means, u)
 
-    # Notice: within plateau m, ell(x) = ell_0 + log(L(x)). As n_iters -> large, u(x) approaches
-    # the plateau mean ell_0 + mean(log L), so the local illumination deviation at x is
-    # (u_local(x) - ell_ref_plateau), where u_local smooths pixel micro-texture while tracking macro shading!
     u_micro = ell.copy()
     micro_iters = max(2, min(8, n_iters // 6))
     for _ in range(micro_iters):
@@ -423,6 +430,7 @@ def delight_conductor_aware(
             rgb_c,
             val_c,
             n_iters=iters,
+            data_anchor=0.04,
         )
         log_s_up = _downsample_grid(np.log(np.maximum(s_coarse, 1e-4)), h, w)
         log_s_guided = guided_filter_rgb(log_guide_rgb, log_s_up, radius_px=guide_radius, eps=1e-3)
@@ -562,6 +570,7 @@ def refine_svbrdf_orm(
         rough,
         y_aligned,
         explicit_conductor_hint=explicit_conductor_hint,
+        valid_mask=v_mask,
     )
 
     # Identify 2px boundary transition rim around conductor boundary (midpoint 0.425 of [0.30, 0.55])
@@ -579,10 +588,9 @@ def refine_svbrdf_orm(
     sharp_m = np.clip((sharp_m - s0) / max(s1 - s0, 1e-8), 0.0, 1.0)
     metal_out = np.where(v_mask & (~transition_rim), sharp_m, metal)
 
-    # Anchor dielectric roughness above overly plastic floors while tempering 0.99 O-Voxel roughness saturation on conductors
+    # Floor only unphysically plastic near-zero dielectric roughness (< min_dielectric_roughness) without chalk-lifting authored skin/leather/cloth
     m_cond = provisional_conductor_weight(metal_out)
-    r_lifted = min_dielectric_roughness + (1.0 - min_dielectric_roughness) * np.power(rough, 0.88)
-    r_diel_target = np.maximum(rough, r_lifted)
+    r_diel_target = np.maximum(rough, float(min_dielectric_roughness))
     r_cond_target = np.where(rough > 0.82, 0.38 + 0.35 * (rough - 0.82) / 0.18, rough)
     rough_out = (1.0 - m_cond) * r_diel_target + m_cond * r_cond_target
     # Guarantee non-zero micro-variation if input was flat constant
@@ -827,6 +835,7 @@ def fuse_glb_intrinsic_svbrdf(
             + str(doc["images"][b_im].get("name") or "")
         ).lower()
         is_explicit_cond = any(tok in hint_text for tok in CONDUCTOR_NAME_TOKENS)
+        is_ocular_detail = any(tok in hint_text for tok in ("sclera", "iris", "eyeball", "cornea", "lacrimal"))
 
         if b_im not in new_bc_img_map:
             pil_bc, _ = _decode_glb_image(doc, orig_bin, b_im)
@@ -861,6 +870,7 @@ def fuse_glb_intrinsic_svbrdf(
                     mr_rgb[..., 1] * float(pbr.get("roughnessFactor", 1.0)),
                     bc_y_lin,
                     explicit_conductor_hint=is_explicit_cond,
+                    valid_mask=v_mask,
                 )
                 if occ_im == mr_im:
                     ao_01 = mr_rgb[..., 0]
@@ -879,6 +889,7 @@ def fuse_glb_intrinsic_svbrdf(
                 valid_mask=v_mask,
                 external_shading_01=ext_shading_global,
                 preset=preset,
+                strength=0.0 if is_ocular_detail else None,
             )
             if has_alpha and alpha_u8 is not None:
                 out_pil = Image.fromarray(np.dstack([delit_rgb, alpha_u8]), mode="RGBA")

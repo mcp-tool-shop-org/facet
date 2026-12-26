@@ -1,18 +1,16 @@
 # facet: how it works
 
-Mapped at 2026-12-26 from commit 1f8a922 by Atlas 1.29.0.
+Mapped at 2026-12-26 from commit e2334b0 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (510 files); code in Python (365), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-26 (b546e87)
+## What changed since 2026-12-26 (1f8a922)
 
-- ci now also checks tools/intrinsic_svbrdf_fuse.py and tools/segment_3d_materials.py.
-- tools/charter_preflight.py is now also read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.
-- tools/intrinsic_svbrdf_fuse.py is now read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.
-- tools/segment_3d_materials.py is now read by tests/test_t135_slice2_delighting_svbrdf_and_13class_segmentation.py.
-- 5 files added and 20 changed content, across 5 parts.
+- docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md is now read by docs/index/facet.db.cert.json.
+- docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md is now read by docs/index/facet.db.cert.json.
+- 5 files changed content, across 2 parts.
 
 ## What comes in
 

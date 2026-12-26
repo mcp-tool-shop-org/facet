@@ -77,8 +77,8 @@ scored directly against `e76_slice2_benchmark_receipt.json`:
 | **P1** | Gold conductor `Delta E_ab > 4.5 dE` on `A0` vs `<= 2.0 dE` on `A1`, and fixed-mask dielectric `Y_lin` std drop `>= 35%` on `A1`. | `A0` gold shift = **`22.1640 dE`** (`> 4.5`); `A1` gold shift = **`1.9434 dE`** (`<= 2.0`); fixed-mask dielectric `Y_lin` std dropped **`91.37%`** (`0.097072 -> 0.008375`, vs `A0` `0.058695`); `441` glare texels repaired (`p1_conductor_vs_dielectric_strip.png`). | **CONFIRMED** |
 | **P2** | Fixed pre-intervention `AO` + fixed mask `|r(AO, Y_lin)|` reduced on `>= 5 of 7` assets; `>= 50%` `D2` hotspot cut on every asset with `>= 100` raw hotspots; `arachnid_8leg` median `Y_lin <= 0.12`. | `|r(AO, Y_lin)|` reduced on **`6 of 7`** assets (`bronze_wyrm` had only `66` non-conductor texels -> `r = null`); `arachnid_8leg` `A1` median `Y_lin` = **`0.007951`** (`<= 0.12`). Once unmapped `(0, 0, 0)` UV gutters were excluded, `0` corpus assets had `>= 100` raw `D2` hotspots (`warden_hero` had `30` raw -> `29` `A0` -> **`0` `A1`, `100.0%` cut**), making the `>= 100`-hotspot corpus sub-clause **vacuously satisfied** (tested non-vacuously on `P1` `441` hotspots and `T135` seeded-bad control). | **CONFIRMED** *(1 sub-clause vacuous on corpus; disclosed)* |
 | **P3** | `1 px` step edge (`0.04` dark wool vs `0.36` fair skin under `0.65x -> 1.35x` gradient): `A0` Gaussian seam overshoot `> 0.045` vs `A1` guided filter `<= 0.012` within `8 px`. | `A0` Gaussian seam overshoot = **`0.09004`** linear luminance (`> 0.045`); `A1` log-RGB guided filter seam overshoot = **`0.00538`** (`<= 0.012`, `16.7x` reduction; `p3_step_edge_halo_strip.png`). | **CONFIRMED** |
-| **P4** | `warden_hero` `>= 5` active physical classes with `< 15%` `unknown` area; `5 mm` double-wall coat outer/inner purity `>= 95.0%` after Potts smoothing. | `warden_hero` active physical classes = **`10`** (`velvet_wool`, `cloth_matte`, `hair_fur`, `metal`, `skin`, `mucosa`, `enamel`, `eye_iris_sclera`, `leather`, `eye_cornea`); `unknown` area = **`1.095%`** deterministic / **`1.278%`** `SigLIP 2` (`99.891%` vertex agreement); `5 mm` double-wall (`256` DC pairs) outer `velvet_wool` = **`100.0%`** (`128/128`), inner `silk_anisotropic` = **`100.0%`** (`128/128`). | **CONFIRMED** |
-| **P5** | Across all 3-HDRI Blender `5.2.0` Cycles `32-bit` OpenEXR renders, `0` `NaN`/`Inf` pixels and cross-HDRI figure chromaticity spread on `A1 <= A0`; visual quality reserved for the Director's eye. | Across all **`43`** `800x800` `32-bit` float OpenEXR renders (`70.77 s` Cycles GPU batch), **`0` `NaN`** and **`0` `Inf`** pixels; cross-HDRI `(r, g)` RMS chromaticity spread is lower on `A1` than `A0` and `Raw` on all three 3-HDRI subjects (`warden_hero` `0.060524` vs `0.061908`, `mage_trellis2` `0.049712` vs `0.051181`, `drell_knight` `0.034239` vs `0.036715`). Visual acceptance awaits the Director's eye on `slice2_2027_3hdri_comparison_sheet.png`. | **CONFIRMED** *(numeric; visual acceptance is the Director's)* |
+| **P4** | `warden_hero` `>= 5` active physical classes with `< 15%` `unknown` area; `5 mm` double-wall coat outer/inner purity `>= 95.0%` after Potts smoothing. | `warden_hero` active physical classes = **`11`** (`cloth_matte`, `velvet_wool`, `hair_fur`, `metal`, `skin`, `leather`, `silk_anisotropic`, `mucosa`, `enamel`, `eye_iris_sclera`, `eye_cornea`); `unknown` area = **`1.933%`** deterministic / **`2.019%`** `SigLIP 2` (`99.733%` vertex agreement); `5 mm` double-wall (`256` DC pairs) outer `velvet_wool` = **`100.0%`** (`128/128`), inner `silk_anisotropic` = **`100.0%`** (`128/128`). | **CONFIRMED** |
+| **P5** | Across all 3-HDRI Blender `5.2.0` Cycles `32-bit` OpenEXR renders, `0` `NaN`/`Inf` pixels and cross-HDRI figure chromaticity spread on `A1 <= A0`; visual quality reserved for the Director's eye. | Across all **`43`** `800x800` `32-bit` float OpenEXR renders (`27.52M` `RGBA32F` pixels), **`0` `NaN`** and **`0` `Inf`** pixels; cross-HDRI `(r, g)` RMS chromaticity spread is lower on `A1` than `A0` and `Raw` on all three 3-HDRI subjects (`warden_hero` `0.059661` vs `0.061908`, `mage_trellis2` `0.049712` vs `0.051181`, `drell_knight` `0.034239` vs `0.036715`). Photoreal `Raw | A0 | A1` sheet (`slice2_2027_3hdri_comparison_sheet.png`) is strictly separated from the unlit colorblind-safe Okabe-Ito/Tol false-color domain sheet (`slice2_2027_13class_false_color_domains_sheet.png`). | **CONFIRMED** *(numeric; visual acceptance is the Director's)* |
 
 ---
 
@@ -158,10 +158,10 @@ that `A0` leaves untouched:
 
 | Asset | Triangles | Isolated DC wall pairs | Active physical classes (deterministic) | Area distribution (top domains) | `unknown` area | `SigLIP 2` (`so400m-384`) vertex agreement | Det / `SigLIP 2` time (s) |
 |---|---:|---:|---|---|---:|---:|---:|
-| `warden_hero` | `726,440` | `105,959` | **`10`**: `velvet_wool`, `cloth_matte`, `hair_fur`, `metal`, `skin`, `mucosa`, `enamel`, `eye_iris_sclera`, `leather`, `eye_cornea` | `velvet_wool 44.24%`, `cloth_matte 36.32%`, `hair_fur 6.80%`, `metal 6.42%`, `skin 4.69%`, `mucosa 0.21%`, `enamel 0.16%`, `eye_iris_sclera 0.055%`, `leather 0.010%`, `eye_cornea 0.002%` | **`1.095%`** (`1.278%` `SigLIP 2`) | **`99.891%`** | `14.73` / `26.48` |
-| `drell_knight` | `23,999` | `60` | **`1`**: `metal` | `metal 100.00%` | **`0.000%`** | **`100.000%`** | `1.75` / `13.40` |
-| `mage_trellis2` | `27,996` | `7,162` | **`2`** det / **`3`** `SigLIP 2` (`+skin 1.31%`) | `cloth_matte 66.52%` (`65.54%` `SigLIP 2`), `metal 33.13%` (`32.38%` `SigLIP 2`), `skin 0.0% -> 1.31%` (`SigLIP 2`) | **`0.350%`** (`0.783%` `SigLIP 2`) | **`99.227%`** | `2.30` / `13.47` |
-| `arachnid_8leg` | `994,419` | `72,405` | **`4`**: `cloth_matte`, `chitin_iridescent`, `metal`, `hair_fur` | `cloth_matte 67.27%`, `chitin_iridescent 16.33%`, `metal 8.83%`, `hair_fur 7.32%` | **`0.247%`** (`0.257%` `SigLIP 2`) | **`99.985%`** | `14.92` / `27.10` |
+| `warden_hero` | `726,440` | `105,959` | **`11`**: `cloth_matte`, `velvet_wool`, `hair_fur`, `metal`, `skin`, `leather`, `silk_anisotropic`, `mucosa`, `enamel`, `eye_iris_sclera`, `eye_cornea` | `cloth_matte 55.44%`, `velvet_wool 21.60%`, `hair_fur 6.80%`, `metal 6.42%`, `skin 5.43%`, `leather 1.25%`, `silk_anisotropic 0.46%`, `mucosa 0.44%`, `enamel 0.16%`, `eye_iris_sclera 0.055%`, `eye_cornea 0.002%` | **`1.933%`** (`2.019%` `SigLIP 2`) | **`99.733%`** | `14.51` / `26.40` |
+| `drell_knight` | `23,999` | `60` | **`1`**: `metal` | `metal 100.00%` | **`0.000%`** | **`100.000%`** | `1.53` / `12.51` |
+| `mage_trellis2` | `27,996` | `7,162` | **`2`** det / **`3`** `SigLIP 2` (`+skin 0.87%`) | `cloth_matte 65.82%` (`64.99%` `SigLIP 2`), `metal 33.93%` (`33.42%` `SigLIP 2`), `skin 0.0% -> 0.87%` (`SigLIP 2`) | **`0.258%`** (`0.721%` `SigLIP 2`) | **`99.341%`** | `1.91` / `12.65` |
+| `arachnid_8leg` | `994,419` | `72,405` | **`4`**: `cloth_matte`, `chitin_iridescent`, `metal`, `hair_fur` | `cloth_matte 66.31%`, `chitin_iridescent 15.96%`, `metal 10.35%`, `hair_fur 7.15%` | **`0.233%`** (`0.245%` `SigLIP 2`) | **`99.982%`** | `14.02` / `25.82` |
 | `obsidian_jackal` | `176,864` | `72,472` | **`2`**: `hair_fur`, `metal` | `hair_fur 80.46%`, `metal 19.08%` | **`0.454%`** | *(not run)* | `5.91` / `--` |
 | `bronze_wyrm` | `168,739` | `74,336` | **`1`**: `metal` | `metal 100.00%` | **`0.0002%`** | *(not run)* | `3.41` / `--` |
 | `ash_gargoyle` | `174,345` | `86,548` | **`4`**: `metal`, `cloth_matte`, `velvet_wool`, `hair_fur` | `metal 66.28%`, `cloth_matte 32.69%` | **`1.021%`** | *(not run)* | `3.89` / `--` |
@@ -186,9 +186,23 @@ Blender `sunrise.exr` `16:1` Grazing Sun at `65 deg`, and Blender `sunset.exr` W
 - **Cross-HDRI figure `(r, g)` chromaticity RMS spread (`32-bit` Linear OpenEXR, figure-only `alpha > 0.5`):**
   - `drell_knight` (`90,543` figure px): `Raw 0.036710` | `A0 0.036715` | **`A1 0.034239`**
   - `mage_trellis2` (`101,390` figure px): `Raw 0.051196` | `A0 0.051181` | **`A1 0.049712`**
-  - `warden_hero` (`296,460` figure px): `Raw 0.062040` | `A0 0.061908` | **`A1 0.060524`**
+  - `warden_hero` (`296,460` figure px): `Raw 0.062040` | `A0 0.061908` | **`A1 0.059661`**
+- **Visual presentation & painted-stubble disclosure (`E76.1` polish):**
+  - Mixing a lit pastel domain-ID render directly into a photoreal `Raw | A0 | A1` row looks like a
+    gamma-washed-out PBR render at overview zoom. The photoreal PBR sheet
+    (`slice2_2027_3hdri_comparison_sheet.png`, `SHA-256: 625f36cd5e62a36ea082b9b56c2e0e5b2c0c27f76ce9338704a46883795dbc16`)
+    is now strictly separated from the standalone unlit (`Emission 1.0`, `Closest` LUT, `Standard`
+    view transform) colorblind-safe Okabe-Ito/Tol false-color domain sheet
+    (`slice2_2027_13class_false_color_domains_sheet.png`, `SHA-256: c3c920eb80dda99591356dae3d5a6313d9eb5abee9c2538c581c6438764e9401`)
+    with non-overlapping TrueType headers and a 13-class swatch legend.
+  - On `warden_hero` `M_Face` (which lacks an `occlusionTexture` `AO` prior), `auto_2027` (`strength = 0.94`)
+    softens painted 5-o'clock beard stubble (`Y_std: 0.0491 -> 0.0168`) while selective-metal guarding
+    (`mean(M >= 0.45) < 0.45`) preserves blackened steel bracer cuffs/pauldrons and `dielectric_min_roughness = 0.28`
+    avoids chalk-lifting dark wool and leather. Separating follicular/stubble pigment from skin shading
+    belongs in **Slice 3 (`E77`)** alongside 478-landmark skin zones.
 - **Packaged standalone evidence artifacts (off-git evidence bundle, `SHA-256` pinned):**
-  - `slice2_2027_3hdri_comparison_sheet.png` (`3200x3288`, `SHA-256: 6a25b3b8f876e063f4d227a10e96664f714d7bf90ee480559e81cb7527d24d04`)
+  - `slice2_2027_3hdri_comparison_sheet.png` (`2416x3820`, `SHA-256: 625f36cd5e62a36ea082b9b56c2e0e5b2c0c27f76ce9338704a46883795dbc16`)
+  - `slice2_2027_13class_false_color_domains_sheet.png` (`1608x2602`, `SHA-256: c3c920eb80dda99591356dae3d5a6313d9eb5abee9c2538c581c6438764e9401`)
   - `e76_slice2_benchmark_receipt.json` (full per-asset, per-panel SHA-256 + `D1-D4` + `P1-P5` JSON receipt)
   - `p1_conductor_vs_dielectric_strip.png`, `p3_step_edge_halo_strip.png`
   - `closeup_2p5x_warden_hero_raw_vs_a0_vs_a1.png`, `closeup_2p5x_mage_trellis2_raw_vs_a0_vs_a1.png`, `closeup_2p5x_drell_knight_raw_vs_a0_vs_a1.png`
