@@ -224,6 +224,8 @@ def transfer_vertex_attributes_3d(
     hi_pos: np.ndarray,
     lo_pos: np.ndarray,
     *,
+    hi_nrm: np.ndarray | None = None,
+    lo_nrm: np.ndarray | None = None,
     hi_joints: np.ndarray | None = None,
     hi_weights: np.ndarray | None = None,
     hi_custom: dict[str, tuple[np.ndarray, dict[str, Any]]] | None = None,
@@ -235,7 +237,13 @@ def transfer_vertex_attributes_3d(
     if len(hp) == 0 or n_lo == 0:
         _andon("transfer_vertex_attributes_3d requires non-empty high and low vertex arrays")
 
-    k_nn = min(4, len(hp))
+    use_nrm = (
+        hi_nrm is not None
+        and lo_nrm is not None
+        and len(hi_nrm) == len(hp)
+        and len(lo_nrm) == n_lo
+    )
+    k_nn = min(12 if use_nrm else 4, len(hp))
     tree = cKDTree(hp)
     dists, nn_idx = tree.query(lp, k=k_nn)
     if k_nn == 1:
@@ -244,6 +252,13 @@ def transfer_vertex_attributes_3d(
 
     exact_m = dists[:, 0] <= 1.0e-6
     inv_w = 1.0 / np.maximum(dists, 1.0e-6)
+    if use_nrm:
+        hn_f = np.asarray(hi_nrm, dtype=np.float64)
+        ln_f = np.asarray(lo_nrm, dtype=np.float64)
+        dots_n = np.einsum("mki,mi->mk", hn_f[nn_idx], ln_f)
+        nrm_gate = np.where(dots_n > 0.0, 0.25 + 0.75 * dots_n, 1.0e-4)
+        inv_w = inv_w * nrm_gate
+        exact_m = exact_m & (dots_n[:, 0] >= 0.25)
     inv_w /= np.maximum(np.sum(inv_w, axis=1, keepdims=True), 1.0e-12)
     if np.any(exact_m):
         inv_w[exact_m] = 0.0
@@ -392,9 +407,16 @@ def transfer_skin_weights_to_attachment_meshes(
             if "POSITION" not in attrs or ("JOINTS_0" in attrs and "WEIGHTS_0" in attrs):
                 continue
             lo_p = mkt.read_accessor_array(doc, bin_bytes, int(attrs["POSITION"])).astype(np.float32)
-            tr = transfer_vertex_attributes_3d(donor_pos, lo_p, hi_joints=donor_j, hi_weights=donor_w)
-            j_out = tr["joints"]
-            w_out = tr["weights"]
+            if "groombreakupcards" in mname.lower() and len(lo_p) >= 8 and (len(lo_p) % 8) == 0:
+                # Lock all 8 vertices of each 3-segment groom card to its card-root midpoint so cards never stretch
+                card_roots = (0.5 * (lo_p[0::8] + lo_p[1::8])).astype(np.float32)
+                tr_r = transfer_vertex_attributes_3d(donor_pos, card_roots, hi_joints=donor_j, hi_weights=donor_w)
+                j_out = np.repeat(tr_r["joints"], 8, axis=0) if tr_r["joints"] is not None else None
+                w_out = np.repeat(tr_r["weights"], 8, axis=0) if tr_r["weights"] is not None else None
+            else:
+                tr = transfer_vertex_attributes_3d(donor_pos, lo_p, hi_joints=donor_j, hi_weights=donor_w)
+                j_out = tr["joints"]
+                w_out = tr["weights"]
             if j_out is None or w_out is None:
                 continue
             use_comp = mkt.COMP_UBYTE if (joint_comp == mkt.COMP_UBYTE and int(np.max(j_out)) <= 255) else mkt.COMP_USHORT
@@ -583,9 +605,69 @@ def reproject_multi_extension_material_high_to_low(
             False,
         )
 
-    hit_f = solved["hit_face"]
+    hit_f = solved["hit_face"].copy()
     res_m = hit_f >= 0
-    hw0, hw1, hw2 = solved["hit_w0"], solved["hit_w1"], solved["hit_w2"]
+    hw0 = solved["hit_w0"].copy()
+    hw1 = solved["hit_w1"].copy()
+    hw2 = solved["hit_w2"].copy()
+    unresolved_ray_samples = int(solved["unresolved_texels"])
+    front_kdtree_fallback_samples = 0
+
+    if np.any(~res_m) and len(hi_faces) > 0:
+        # Thin double-walled shells (e.g. 3-5 mm DC garment coats) can straddle decimated chords;
+        # recover misses via front-facing normal-filtered cKDTree nearest high-poly triangle projection
+        miss_idx = np.flatnonzero(~res_m)
+        hi_tri_cent = (
+            (hi_pos[hi_faces[:, 0]] + hi_pos[hi_faces[:, 1]] + hi_pos[hi_faces[:, 2]]) / 3.0
+        ).astype(np.float64)
+        tri_tree = cKDTree(hi_tri_cent)
+        k_cand = min(24, len(hi_faces))
+        d_cand, f_cand = tri_tree.query(p_low_s[miss_idx].astype(np.float64), k=k_cand)
+        if k_cand == 1:
+            d_cand = d_cand[:, None]
+            f_cand = f_cand[:, None]
+        dots_fb = np.einsum("mki,mi->mk", hi_geo_nrm[f_cand], n_low_s[miss_idx])
+        max_fb_dist = max(0.08 * l_max, 0.02)
+        front_ok = (dots_fb > 0.05) & (d_cand <= max_fb_dist)
+        score_fb = np.where(
+            front_ok,
+            d_cand,
+            np.where(d_cand <= max_fb_dist, d_cand + 0.25 * l_max * (1.0 - dots_fb), 1.0e9),
+        )
+        best_slot = np.argmin(score_fb, axis=1)
+        best_score = score_fb[np.arange(len(miss_idx)), best_slot]
+        accept_fb = best_score < 1.0e8
+        if np.any(accept_fb):
+            acc_m = miss_idx[accept_fb]
+            chosen_f = f_cand[accept_fb, best_slot[accept_fb]].astype(np.int32)
+            pa = hi_pos[hi_faces[chosen_f, 0]].astype(np.float64)
+            pb = hi_pos[hi_faces[chosen_f, 1]].astype(np.float64)
+            pc = hi_pos[hi_faces[chosen_f, 2]].astype(np.float64)
+            pp = p_low_s[acc_m].astype(np.float64)
+            v0 = pb - pa
+            v1 = pc - pa
+            v2 = pp - pa
+            d00 = np.sum(v0 * v0, axis=1)
+            d01 = np.sum(v0 * v1, axis=1)
+            d11 = np.sum(v1 * v1, axis=1)
+            d20 = np.sum(v2 * v0, axis=1)
+            d21 = np.sum(v2 * v1, axis=1)
+            denom = np.maximum(d00 * d11 - d01 * d01, 1.0e-18)
+            bw1 = np.clip((d11 * d20 - d01 * d21) / denom, 0.0, 1.0)
+            bw2 = np.clip((d00 * d21 - d01 * d20) / denom, 0.0, 1.0)
+            over = (bw1 + bw2) > 1.0
+            if np.any(over):
+                s_ov = bw1[over] + bw2[over]
+                bw1[over] /= s_ov
+                bw2[over] /= s_ov
+            bw0 = 1.0 - bw1 - bw2
+            hit_f[acc_m] = chosen_f
+            hw0[acc_m] = bw0.astype(np.float32)
+            hw1[acc_m] = bw1.astype(np.float32)
+            hw2[acc_m] = bw2.astype(np.float32)
+            res_m[acc_m] = True
+            front_kdtree_fallback_samples = int(len(acc_m))
+
     safe_f = np.where(res_m, hit_f, 0)
     htri = hi_faces[safe_f]
 
@@ -957,7 +1039,9 @@ def reproject_multi_extension_material_high_to_low(
         "direct_or_probe_hit_fraction": round(
             float(int(solved["direct_inward_hits"]) + int(solved["outward_probe_hits"])) / float(n_samples), 6
         ),
-        "unresolved_samples": int(solved["unresolved_texels"]),
+        "unresolved_ray_samples": int(unresolved_ray_samples),
+        "front_kdtree_fallback_samples": int(front_kdtree_fallback_samples),
+        "unresolved_samples": int(np.sum(~res_m)),
         "closed_manifold": bool(manifold_info["closed_2_manifold"]),
         "transferred_slots": transferred_slots,
     }
@@ -1498,6 +1582,8 @@ def pack_runtime_lod_deliverables(
         tr_attrs = transfer_vertex_attributes_3d(
             hi_pos,
             lo_geom["positions"],
+            hi_nrm=hi_nrm,
+            lo_nrm=lo_geom["normals"],
             hi_joints=hi_joints,
             hi_weights=hi_weights,
             hi_custom=hi_custom,
