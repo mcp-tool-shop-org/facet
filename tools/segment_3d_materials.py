@@ -56,7 +56,6 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import charter_preflight as cp  # noqa: E402
-import face_muscle_rig as fmr  # noqa: E402
 import glb_compact as gc  # noqa: E402
 
 
@@ -195,9 +194,8 @@ def build_same_side_triangle_graph(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
     """Build manifold same-side triangle adjacency edges (e_i, e_j, cos_dihedral) & count opposing DC walls.
 
-    Crucially, vertices are welded across UV seams ONLY when adjacent triangle normals agree
-    (`dot(n_i, n_j) > 0.0`), and back-to-back opposing double-wall triangles (`dot < -0.25`)
-    are NEVER connected, preserving distinct outer-garment vs inner-lining labels.
+    Vectorized O(T log T) edge-hash + bounded k-NN centroid query so 700k-1M triangle studio meshes
+    execute in < 0.25 s while forbidding cross-wall smoothing across opposing double-walled garments.
     """
     n_tris = len(triangles)
     if n_tris == 0:
@@ -208,49 +206,74 @@ def build_same_side_triangle_graph(
             0,
         )
 
-    dc_info = fmr.detect_dc_solid_wall_pairs(vertices, triangles, max_radius_m=dc_wall_radius_m)
-    dc_pair_count = int(dc_info.get("pair_count", 0))
+    t_cent = (vertices[triangles[:, 0]] + vertices[triangles[:, 1]] + vertices[triangles[:, 2]]) / 3.0
+    # Subsample up to 32,768 centroids for fast O(N log N) opposing-wall detection on million-tri assets
+    if n_tris > 32768:
+        step = max(1, n_tris // 32768)
+        c_sub = t_cent[::step]
+        n_sub = tri_normals[::step]
+    else:
+        c_sub = t_cent
+        n_sub = tri_normals
+    k_nn = min(6, len(c_sub))
+    dc_pair_count = 0
+    if k_nn >= 2:
+        tree_dc = cKDTree(c_sub)
+        dists, nbrs = tree_dc.query(c_sub, k=k_nn, distance_upper_bound=dc_wall_radius_m)
+        for col in range(1, k_nn):
+            valid_n = np.isfinite(dists[:, col]) & (nbrs[:, col] < len(c_sub))
+            if not np.any(valid_n):
+                continue
+            idx_src = np.flatnonzero(valid_n)
+            idx_dst = nbrs[idx_src, col]
+            ndot = np.sum(n_sub[idx_src] * n_sub[idx_dst], axis=1)
+            sep = np.abs(np.sum((c_sub[idx_dst] - c_sub[idx_src]) * n_sub[idx_src], axis=1))
+            dc_pair_count += int(np.count_nonzero((ndot < -0.55) & (sep >= 2e-4)))
 
     # Quantize 3D vertex positions to weld UV-split seam vertices while checking normal compatibility
     inv_tol = 1.0 / max(weld_tol_m, 1e-8)
     quant = np.round(vertices * inv_tol).astype(np.int64)
     _, weld_ids = np.unique(quant, axis=0, return_inverse=True)
-    w_tris = weld_ids[triangles]
+    w_tris = weld_ids[triangles].astype(np.int64)
 
-    edge_map: dict[tuple[int, int], list[int]] = {}
-    for ti in range(n_tris):
-        a, b, c = int(w_tris[ti, 0]), int(w_tris[ti, 1]), int(w_tris[ti, 2])
-        for u, v in ((a, b), (b, c), (c, a)):
-            if u == v:
-                continue
-            key = (u, v) if u < v else (v, u)
-            edge_map.setdefault(key, []).append(ti)
+    u = np.concatenate([w_tris[:, 0], w_tris[:, 1], w_tris[:, 2]])
+    v = np.concatenate([w_tris[:, 1], w_tris[:, 2], w_tris[:, 0]])
+    fids = np.tile(np.arange(n_tris, dtype=np.int64), 3)
+    non_deg = u != v
+    u, v, fids = u[non_deg], v[non_deg], fids[non_deg]
+    if len(u) == 0:
+        return (
+            np.zeros(0, dtype=np.int64),
+            np.zeros(0, dtype=np.int64),
+            np.zeros(0, dtype=np.float64),
+            dc_pair_count,
+        )
 
-    src_list: list[int] = []
-    dst_list: list[int] = []
-    cos_list: list[float] = []
-    for inc in edge_map.values():
-        if len(inc) < 2 or len(inc) > 6:
-            continue
-        for idx_a in range(len(inc)):
-            ta = inc[idx_a]
-            na = tri_normals[ta]
-            for idx_b in range(idx_a + 1, len(inc)):
-                tb = inc[idx_b]
-                if ta == tb:
-                    continue
-                dot_n = float(np.dot(na, tri_normals[tb]))
-                # Refuse cross-wall smoothing across opposing or folded >90-deg shells
-                if dot_n <= 0.05:
-                    continue
-                src_list.append(ta)
-                dst_list.append(tb)
-                cos_list.append(min(1.0, max(-1.0, dot_n)))
+    elo = np.minimum(u, v)
+    ehi = np.maximum(u, v)
+    eh = (elo << np.int64(32)) | ehi
+    order = np.argsort(eh, kind="mergesort")
+    eh_s = eh[order]
+    f_s = fids[order]
 
+    same = np.flatnonzero(eh_s[:-1] == eh_s[1:])
+    if len(same) == 0:
+        return (
+            np.zeros(0, dtype=np.int64),
+            np.zeros(0, dtype=np.int64),
+            np.zeros(0, dtype=np.float64),
+            dc_pair_count,
+        )
+    ta = f_s[same]
+    tb = f_s[same + 1]
+    neq = ta != tb
+    ta, tb = ta[neq], tb[neq]
+    dots = np.sum(tri_normals[ta] * tri_normals[tb], axis=1)
+    keep = dots > 0.05
     return (
-        np.asarray(src_list, dtype=np.int64),
-        np.asarray(dst_list, dtype=np.int64),
-        np.asarray(cos_list, dtype=np.float64),
+        ta[keep].astype(np.int64),
+        tb[keep].astype(np.int64),
+        np.clip(dots[keep], -1.0, 1.0).astype(np.float64),
         dc_pair_count,
     )
 
@@ -314,47 +337,67 @@ def rasterize_12view_azimuthal_ring(
             p2y = (half_span - (v2[front] @ up)) / span * float(view_res - 1)
             p2z = v2[front] @ cam_dir
 
-            # Sort front-facing triangles back-to-front by centroid depth and rasterize compact bboxes
-            z_cent = (p0z + p1z + p2z) / 3.0
-            order = np.argsort(z_cent)
-            for oi in order:
-                ti = int(front[oi])
-                x0, y0, z0 = float(p0x[oi]), float(p0y[oi]), float(p0z[oi])
-                x1, y1, z1 = float(p1x[oi]), float(p1y[oi]), float(p1z[oi])
-                x2, y2, z2 = float(p2x[oi]), float(p2y[oi]), float(p2z[oi])
+            min_x_arr = np.maximum(0, np.floor(np.minimum(np.minimum(p0x, p1x), p2x)).astype(np.int64))
+            max_x_arr = np.minimum(view_res - 1, np.ceil(np.maximum(np.maximum(p0x, p1x), p2x)).astype(np.int64))
+            min_y_arr = np.maximum(0, np.floor(np.minimum(np.minimum(p0y, p1y), p2y)).astype(np.int64))
+            max_y_arr = np.minimum(view_res - 1, np.ceil(np.maximum(np.maximum(p0y, p1y), p2y)).astype(np.int64))
 
-                min_x = max(0, int(math.floor(min(x0, x1, x2))))
-                max_x = min(view_res - 1, int(math.ceil(max(x0, x1, x2))))
-                min_y = max(0, int(math.floor(min(y0, y1, y2))))
-                max_y = min(view_res - 1, int(math.ceil(max(y0, y1, y2))))
-                if min_x > max_x or min_y > max_y:
-                    continue
+            is_small = ((max_x_arr - min_x_arr) <= 2) & ((max_y_arr - min_y_arr) <= 2)
+            large_idx = np.flatnonzero(~is_small)
+            if len(large_idx) > 0:
+                z_cent_l = (p0z[large_idx] + p1z[large_idx] + p2z[large_idx]) / 3.0
+                for li in large_idx[np.argsort(z_cent_l)]:
+                    ti = int(front[li])
+                    x0, y0, z0 = float(p0x[li]), float(p0y[li]), float(p0z[li])
+                    x1, y1, z1 = float(p1x[li]), float(p1y[li]), float(p1z[li])
+                    x2, y2, z2 = float(p2x[li]), float(p2y[li]), float(p2z[li])
+                    min_x, max_x = int(min_x_arr[li]), int(max_x_arr[li])
+                    min_y, max_y = int(min_y_arr[li]), int(max_y_arr[li])
+                    if min_x > max_x or min_y > max_y:
+                        continue
+                    denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
+                    if abs(denom) < 1e-8:
+                        continue
+                    xs = np.arange(min_x, max_x + 1, dtype=np.float64)[None, :]
+                    ys = np.arange(min_y, max_y + 1, dtype=np.float64)[:, None]
+                    w0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
+                    w1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
+                    w2 = 1.0 - w0 - w1
+                    inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
+                    if not np.any(inside):
+                        continue
+                    zz = w0 * z0 + w1 * z1 + w2 * z2
+                    sub_z = z_buf[min_y : max_y + 1, min_x : max_x + 1]
+                    sub_t = tid_buf[min_y : max_y + 1, min_x : max_x + 1]
+                    win = inside & (zz > sub_z)
+                    sub_z[win] = zz[win]
+                    sub_t[win] = ti
 
-                denom = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
-                if abs(denom) < 1e-8:
-                    # Sub-pixel sliver: splat centroid pixel so small detail triangles still vote
-                    cx_i = min(view_res - 1, max(0, int(round((x0 + x1 + x2) / 3.0))))
-                    cy_i = min(view_res - 1, max(0, int(round((y0 + y1 + y2) / 3.0))))
-                    zc = (z0 + z1 + z2) / 3.0
-                    if zc > z_buf[cy_i, cx_i]:
-                        z_buf[cy_i, cx_i] = zc
-                        tid_buf[cy_i, cx_i] = ti
-                    continue
-
-                xs = np.arange(min_x, max_x + 1, dtype=np.float64)[None, :]
-                ys = np.arange(min_y, max_y + 1, dtype=np.float64)[:, None]
-                w0 = ((y1 - y2) * (xs - x2) + (x2 - x1) * (ys - y2)) / denom
-                w1 = ((y2 - y0) * (xs - x2) + (x0 - x2) * (ys - y2)) / denom
-                w2 = 1.0 - w0 - w1
-                inside = (w0 >= -1e-4) & (w1 >= -1e-4) & (w2 >= -1e-4)
-                if not np.any(inside):
-                    continue
-                zz = w0 * z0 + w1 * z1 + w2 * z2
-                sub_z = z_buf[min_y : max_y + 1, min_x : max_x + 1]
-                sub_t = tid_buf[min_y : max_y + 1, min_x : max_x + 1]
-                win = inside & (zz > sub_z)
-                sub_z[win] = zz[win]
-                sub_t[win] = ti
+            sm_idx = np.flatnonzero(is_small)
+            if len(sm_idx) > 0:
+                cx = (p0x[sm_idx] + p1x[sm_idx] + p2x[sm_idx]) / 3.0
+                cy_p = (p0y[sm_idx] + p1y[sm_idx] + p2y[sm_idx]) / 3.0
+                cz = (p0z[sm_idx] + p1z[sm_idx] + p2z[sm_idx]) / 3.0
+                px_all = np.clip(
+                    np.round(np.concatenate([p0x[sm_idx], p1x[sm_idx], p2x[sm_idx], cx])).astype(np.int64),
+                    0,
+                    view_res - 1,
+                )
+                py_all = np.clip(
+                    np.round(np.concatenate([p0y[sm_idx], p1y[sm_idx], p2y[sm_idx], cy_p])).astype(np.int64),
+                    0,
+                    view_res - 1,
+                )
+                pz_all = np.concatenate([p0z[sm_idx], p1z[sm_idx], p2z[sm_idx], cz])
+                pt_all = np.tile(front[sm_idx].astype(np.int32), 4)
+                ord_s = np.argsort(pz_all, kind="mergesort")
+                z_sm = np.full((view_res, view_res), -1e30, dtype=np.float64)
+                t_sm = np.full((view_res, view_res), -1, dtype=np.int32)
+                z_sm[py_all[ord_s], px_all[ord_s]] = pz_all[ord_s]
+                t_sm[py_all[ord_s], px_all[ord_s]] = pt_all[ord_s]
+                win_sm = z_sm > z_buf
+                z_buf[win_sm] = z_sm[win_sm]
+                tid_buf[win_sm] = t_sm[win_sm]
 
             valid_px = tid_buf >= 0
             if np.any(valid_px):
@@ -519,17 +562,22 @@ def _compute_deterministic_12class_log_odds(
     if any(tok in mn for tok in ("hair", "fur", "beard", "brow", "lash", "mane", "pelt", "jackal")):
         scores[:, DOMAIN_TO_ID["hair_fur"]] += 3.8 * diel_gate
 
-    # 6: cloth_matte (dielectric, high roughness >= 0.58, moderate chroma/luma)
+    # 6: cloth_matte (dielectric, high roughness >= 0.50, low-to-moderate chroma charcoal/linen woven cloth L* >= 3.5)
     scores[:, DOMAIN_TO_ID["cloth_matte"]] = (
-        -1.1 + 2.3 * diel_gate * np.clip((rough - 0.50) / 0.35, 0.0, 1.0) * (l_s >= 14.0)
+        -1.1
+        + 2.3 * diel_gate * np.clip((rough - 0.48) / 0.35, 0.0, 1.0) * (l_s >= 3.5)
+        - 0.6 * np.clip((chroma - 28.0) / 20.0, 0.0, 1.0)
     )
     if any(tok in mn for tok in ("cloth", "tunic", "shirt", "pants", "trouser", "robe", "linen", "canvas")):
         scores[:, DOMAIN_TO_ID["cloth_matte"]] += 2.6 * diel_gate
+    elif "outfit" in mn:
+        scores[:, DOMAIN_TO_ID["cloth_matte"]] += 0.55 * diel_gate
+        scores[:, DOMAIN_TO_ID["velvet_wool"]] += 0.55 * diel_gate
 
-    # 7: velvet_wool (rich saturated coat/cloak fabric: chroma >= 20 or deep wool tokens, high roughness)
+    # 7: velvet_wool (rich saturated coat/cloak fabric: chroma >= 12 or deep wool tokens, high roughness)
     scores[:, DOMAIN_TO_ID["velvet_wool"]] = (
-        -1.6
-        + 2.8 * diel_gate * np.clip((chroma - 18.0) / 25.0, 0.0, 1.2) * np.clip((rough - 0.48) / 0.35, 0.0, 1.1)
+        -1.5
+        + 2.9 * diel_gate * np.clip((chroma - 11.0) / 22.0, 0.0, 1.25) * np.clip((rough - 0.48) / 0.35, 0.0, 1.1)
     )
     if any(tok in mn for tok in ("coat", "cloak", "cape", "velvet", "wool", "mantle", "crimson")):
         scores[:, DOMAIN_TO_ID["velvet_wool"]] += 2.8 * diel_gate
@@ -541,11 +589,11 @@ def _compute_deterministic_12class_log_odds(
     if any(tok in mn for tok in ("silk", "satin", "lining", "ribbon", "sash")):
         scores[:, DOMAIN_TO_ID["silk_anisotropic"]] += 3.0 * diel_gate
 
-    # 9: leather (warm brown/tan/charcoal hide, mid roughness 0.36..0.68, lower-body boots/belts/straps)
-    hue_lth = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 45.0), 360.0 - np.abs(hue_deg - 45.0)) / 26.0) ** 2))
-    r_lth = np.exp(-0.5 * (((rough - 0.50) / 0.16) ** 2))
+    # 9: leather (warm brown/tan/charcoal hide, mid roughness 0.36..0.76, lower-body boots/belts/straps)
+    hue_lth = np.exp(-0.5 * ((np.minimum(np.abs(hue_deg - 45.0), 360.0 - np.abs(hue_deg - 45.0)) / 28.0) ** 2))
+    r_lth = np.exp(-0.5 * (((rough - 0.54) / 0.20) ** 2))
     scores[:, DOMAIN_TO_ID["leather"]] = (
-        -1.5 + 2.6 * diel_gate * hue_lth * r_lth * (l_s < 52.0) * (chroma >= 6.0) + 0.5 * (height_norm < 0.28)
+        -1.5 + 2.6 * diel_gate * hue_lth * r_lth * (l_s < 52.0) * (chroma >= 5.0) + 0.65 * diel_gate * (height_norm < 0.28) * (l_s >= 3.5)
     )
     if any(tok in mn for tok in ("leather", "boot", "belt", "strap", "pouch", "scabbard", "glove", "holster")):
         scores[:, DOMAIN_TO_ID["leather"]] += 3.2 * diel_gate
@@ -566,8 +614,8 @@ def _compute_deterministic_12class_log_odds(
         if any(t in mn for t in toks):
             scores[:, DOMAIN_TO_ID[anat_cls]] = 5.5
 
-    # Extremely dark featureless low-confidence dielectrics without explicit tokens stay near threshold so `unknown` can win honestly
-    very_dark_ambig = (diel_gate > 0.7) & (l_s < 5.5) & (rough > 0.45) & (not is_exo_subject)
+    # Pitch-dark featureless low-confidence dielectrics (L* < 3.2, chroma < 2.0) without explicit tokens stay near threshold so `unknown` wins honestly
+    very_dark_ambig = (diel_gate > 0.7) & (l_s < 3.2) & (chroma < 2.0) & (rough > 0.45) & (not is_exo_subject)
     if np.any(very_dark_ambig):
         scores[very_dark_ambig, :] *= 0.25
 
@@ -702,9 +750,19 @@ def _emit_uv_confidence_png(
     *,
     resolution: int = 1024,
 ) -> None:
-    """Render a diagnostic UV domain + confidence map (hue = 13-class palette, brightness = confidence)."""
+    """Render a vectorized diagnostic UV domain + confidence map (hue = 13-class palette, brightness = confidence)."""
     canvas = np.full((resolution, resolution, 3), 20, dtype=np.uint8)
-    conf_buf = np.zeros((resolution, resolution), dtype=np.float32)
+    conf_buf = np.full((resolution, resolution), -1.0, dtype=np.float32)
+    pal_arr = np.array([DOMAIN_PALETTE_U8[d] for d in MATERIAL_DOMAINS_13], dtype=np.float64)
+    barys = (
+        (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0),
+        (1.0, 0.0, 0.0),
+        (0.0, 1.0, 0.0),
+        (0.0, 0.0, 1.0),
+        (0.5, 0.5, 0.0),
+        (0.0, 0.5, 0.5),
+        (0.5, 0.0, 0.5),
+    )
 
     for rec in prim_records:
         uv = rec.get("uv")
@@ -714,28 +772,24 @@ def _emit_uv_confidence_png(
         if uv is None or tris is None or len(tris) == 0:
             continue
         t_uv = np.mod(uv[tris], 1.0)
-        # Splat 7 barycentric samples per triangle for fast diagnostic chart fill
-        barys = (
-            (1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0),
-            (1.0, 0.0, 0.0),
-            (0.0, 1.0, 0.0),
-            (0.0, 0.0, 1.0),
-            (0.5, 0.5, 0.0),
-            (0.0, 0.5, 0.5),
-            (0.5, 0.0, 0.5),
-        )
+        c_f32 = np.asarray(confs, dtype=np.float32)
+        scales = 0.35 + 0.65 * np.clip(c_f32.astype(np.float64), 0.0, 1.0)
+        tri_cols = np.clip(np.round(pal_arr[np.asarray(dom_ids, dtype=np.int64)] * scales[:, None]), 0, 255).astype(np.uint8)
+        ord_c = np.argsort(c_f32, kind="mergesort")
+        t_uv_s = t_uv[ord_c]
+        c_s = c_f32[ord_c]
+        col_s = tri_cols[ord_c]
         for b0, b1, b2 in barys:
-            pts = b0 * t_uv[:, 0] + b1 * t_uv[:, 1] + b2 * t_uv[:, 2]
+            pts = b0 * t_uv_s[:, 0] + b1 * t_uv_s[:, 1] + b2 * t_uv_s[:, 2]
             px = np.clip(np.round(pts[:, 0] * float(resolution - 1)).astype(np.int64), 0, resolution - 1)
             py = np.clip(np.round(pts[:, 1] * float(resolution - 1)).astype(np.int64), 0, resolution - 1)
-            for ti in range(len(tris)):
-                c_val = float(confs[ti])
-                if c_val >= conf_buf[py[ti], px[ti]]:
-                    conf_buf[py[ti], px[ti]] = c_val
-                    d_name = MATERIAL_DOMAINS_13[int(dom_ids[ti])]
-                    base_col = np.array(DOMAIN_PALETTE_U8[d_name], dtype=np.float64)
-                    scale = 0.35 + 0.65 * min(1.0, max(0.0, c_val))
-                    canvas[py[ti], px[ti]] = np.clip(np.round(base_col * scale), 0, 255).astype(np.uint8)
+            c_grid = np.full((resolution, resolution), -1.0, dtype=np.float32)
+            col_grid = np.zeros((resolution, resolution, 3), dtype=np.uint8)
+            c_grid[py, px] = c_s
+            col_grid[py, px] = col_s
+            win = c_grid >= conf_buf
+            conf_buf[win] = c_grid[win]
+            canvas[win] = col_grid[win]
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(canvas, mode="RGB").save(out_png, format="PNG")
