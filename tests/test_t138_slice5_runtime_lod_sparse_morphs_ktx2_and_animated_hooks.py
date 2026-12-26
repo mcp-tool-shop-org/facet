@@ -581,6 +581,37 @@ def test_t138_p1_p2_selective_decimation_locked_sha256_and_sparse_morph_roundtri
         cp_dec = cp.read_accessor(doc_m, bin_m, int(tgt_d["POSITION"]))
         assert float(np.max(np.abs(cp_dec - orig_targets[ti]))) <= 1.0e-5
 
+    # Amendment 3 check: sealed concentric inner cavity shell culls cleanly while outer shell stays 100% intact
+    def _uv_sphere(rad: float, n_lat: int = 16, n_lon: int = 24, flip: bool = False) -> tuple[np.ndarray, np.ndarray]:
+        pts = []
+        for il in range(n_lat + 1):
+            th = math.pi * float(il) / float(n_lat)
+            for jl in range(n_lon):
+                ph = 2.0 * math.pi * float(jl) / float(n_lon)
+                pts.append([rad * math.sin(th) * math.cos(ph), rad * math.cos(th), rad * math.sin(th) * math.sin(ph)])
+        f_list = []
+        for il in range(n_lat):
+            for jl in range(n_lon):
+                jn = (jl + 1) % n_lon
+                a0 = il * n_lon + jl
+                a1 = il * n_lon + jn
+                b0 = (il + 1) * n_lon + jl
+                b1 = (il + 1) * n_lon + jn
+                if il > 0:
+                    f_list.append([a0, b0, a1] if flip else [a0, a1, b0])
+                if il < n_lat - 1:
+                    f_list.append([a1, b0, b1] if flip else [a1, b1, b0])
+        return np.asarray(pts, dtype=np.float32), np.asarray(f_list, dtype=np.uint32)
+
+    p_out, f_out = _uv_sphere(0.20, flip=False)
+    p_in, f_in = _uv_sphere(0.196, flip=True)
+    p_both = np.vstack([p_out, p_in])
+    f_both = np.vstack([f_out, f_in + np.uint32(len(p_out))])
+    keep_sh, sh_info = rlp.filter_hidden_inner_shells(p_both, f_both, min_faces=100, min_cull_tris=50)
+    assert sh_info["applied"] is True
+    assert int(np.sum(keep_sh[: len(f_out)])) == len(f_out)
+    assert int(np.sum(keep_sh[len(f_out) :])) == 0
+
 
 def test_t138_p3_ktx2_binary_dfd_byte_inventory_and_attachment_skin_transfer(tmp_path: Path) -> None:
     """P3: Attachment groom-card skinning, exact byte-inventory arithmetic reconciliation, and KTX2 DFD check."""

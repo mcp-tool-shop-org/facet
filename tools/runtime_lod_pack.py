@@ -26,6 +26,7 @@ Pure 7-bit ASCII; zero bare assert statements; all runtime refusals exit 4 with 
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import copy
 import io
 import json
@@ -515,7 +516,7 @@ def reproject_multi_extension_material_high_to_low(
     ssaa: int = 2,
     backend: str = "auto",
     ao_rays: int = 16,
-    cage_frac: float = 0.015,
+    cage_frac: float = 0.0035,
     gutter_px: int | None = None,
     naive_tangent_copy: bool = False,
 ) -> dict[str, Any]:
@@ -627,7 +628,7 @@ def reproject_multi_extension_material_high_to_low(
             d_cand = d_cand[:, None]
             f_cand = f_cand[:, None]
         dots_fb = np.einsum("mki,mi->mk", hi_geo_nrm[f_cand], n_low_s[miss_idx])
-        max_fb_dist = max(0.08 * l_max, 0.02)
+        max_fb_dist = max(0.015 * l_max, 0.006)
         front_ok = (dots_fb > 0.05) & (d_cand <= max_fb_dist)
         score_fb = np.where(
             front_ok,
@@ -833,9 +834,11 @@ def reproject_multi_extension_material_high_to_low(
         if hi_occ is not None and (mat_obj.get("occlusionTexture") or {}).get("index") != (pbr_d.get("metallicRoughnessTexture") or {}).get("index"):
             occ_sub = bhl._sample_bilinear_rgba(hi_occ, uv_hit)
             occ_ds, _ = bhl._downsample_ssaa_masked(occ_sub, rows_s, cols_s, res, ssaa, (1.0, 1.0, 1.0))
-            ao_comb = np.minimum(ao_f32, occ_ds[:, :, 0])
+            src_ao = occ_ds[:, :, 0]
         else:
-            ao_comb = np.minimum(ao_f32, np.where(orm_ds[:, :, 0] > 0.02, orm_ds[:, :, 0], 1.0))
+            src_ao = orm_ds[:, :, 0]
+        has_baked_hi_ao = bool(np.any(valid_tex) and float(np.std(src_ao[valid_tex])) > 0.015)
+        ao_comb = src_ao if has_baked_hi_ao else np.minimum(ao_f32, np.where(src_ao > 0.02, src_ao, 1.0))
         orm_comb = np.stack([ao_comb, orm_ds[:, :, 1], orm_ds[:, :, 2]], axis=-1)
     else:
         r_f = float(pbr_d.get("roughnessFactor", 0.75))
@@ -1054,7 +1057,7 @@ def _unwrap_box6_charts_fallback(
     bake_res: int,
     gutter_px: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, int]:
-    """Deterministic 6-axis non-overlapping [3 x 2] box-chart UV0 fallback when xatlas is absent."""
+    """Deterministic isometric non-overlapping connected-heightfield chart UV0 unwrapper when xatlas is absent."""
     p0 = d_pos[d_faces[:, 0]]
     p1 = d_pos[d_faces[:, 1]]
     p2 = d_pos[d_faces[:, 2]]
@@ -1062,26 +1065,189 @@ def _unwrap_box6_charts_fallback(
     abs_fn = np.abs(fn)
     dom_ax = np.argmax(abs_fn, axis=1)
     dom_sgn = np.take_along_axis(fn, dom_ax[:, None], axis=1)[:, 0] >= 0.0
-    chart_id = dom_ax * 2 + np.where(dom_sgn, 0, 1)  # 0..5
+    ax_id = (dom_ax * 2 + np.where(dom_sgn, 0, 1)).astype(np.int32)  # 0..5
+
+    n_f = len(d_faces)
+    ext_p = float(np.max(d_pos.max(axis=0) - d_pos.min(axis=0))) if len(d_pos) > 0 else 1.0
+    wtol = max(1.0e-5, 1.0e-5 * ext_p)
+    _, w_inv = bhl._weld_vertices_3d(d_pos, wtol)
+    wf = w_inv[d_faces]
+
+    # Build welded-edge adjacency among faces sharing the same dominant signed projection axis
+    edge_owners: dict[tuple[int, int], list[int]] = {}
+    for fi in range(n_f):
+        a, b, c = int(wf[fi, 0]), int(wf[fi, 1]), int(wf[fi, 2])
+        for u_e, v_e in ((a, b), (b, c), (c, a)):
+            ek = (u_e, v_e) if u_e < v_e else (v_e, u_e)
+            edge_owners.setdefault(ek, []).append(fi)
+
+    face_adj: list[list[int]] = [[] for _ in range(n_f)]
+    for owners in edge_owners.values():
+        if len(owners) < 2:
+            continue
+        for i_o in range(len(owners)):
+            fa = owners[i_o]
+            axa = int(ax_id[fa])
+            for j_o in range(i_o + 1, len(owners)):
+                fb = owners[j_o]
+                if int(ax_id[fb]) == axa:
+                    face_adj[fa].append(fb)
+                    face_adj[fb].append(fa)
+
+    # Precompute 2D planar triangle coordinates (F, 3, 2) in meters and integer occupancy-grid bounds
+    plane_axes = ((1, 2), (1, 2), (0, 2), (0, 2), (0, 1), (0, 1))
+    tri_uv_m = np.zeros((n_f, 3, 2), dtype=np.float64)
+    tri_pos = d_pos[d_faces].astype(np.float64)
+    for cid in range(6):
+        cm = ax_id == cid
+        if not np.any(cm):
+            continue
+        ax_u, ax_v = plane_axes[cid]
+        u_c = tri_pos[cm, :, ax_u]
+        v_c = tri_pos[cm, :, ax_v]
+        if cid % 2 == 1:
+            u_c = -u_c
+        tri_uv_m[cm, :, 0] = u_c
+        tri_uv_m[cm, :, 1] = v_c
+
+    g_min = tri_uv_m.reshape(-1, 2).min(axis=0)
+    cell_m = max(ext_p / 160.0, 1.0e-4)
+    iu0_a = np.floor((tri_uv_m[:, :, 0].min(axis=1) - g_min[0]) / cell_m).astype(np.int32)
+    iu1_a = np.floor((tri_uv_m[:, :, 0].max(axis=1) - g_min[0]) / cell_m).astype(np.int32)
+    iv0_a = np.floor((tri_uv_m[:, :, 1].min(axis=1) - g_min[1]) / cell_m).astype(np.int32)
+    iv1_a = np.floor((tri_uv_m[:, :, 1].max(axis=1) - g_min[1]) / cell_m).astype(np.int32)
+    wf_list = wf.tolist()
+
+    # Grow connected smooth heightfield charts, splitting whenever an overlapping fold collides with a non-neighbor face
+    visited = [False] * n_f
+    charts: list[list[int]] = []
+    for seed in range(n_f):
+        if visited[seed]:
+            continue
+        visited[seed] = True
+        comp = [seed]
+        occ: dict[tuple[int, int], int] = {}
+        for cu in range(int(iu0_a[seed]), min(int(iu1_a[seed]), int(iu0_a[seed]) + 16) + 1):
+            for cv in range(int(iv0_a[seed]), min(int(iv1_a[seed]), int(iv0_a[seed]) + 16) + 1):
+                occ[(cu, cv)] = seed
+        q = deque([seed])
+        while q:
+            cur = q.popleft()
+            for nb in face_adj[cur]:
+                if visited[nb]:
+                    continue
+                nb_v0, nb_v1, nb_v2 = wf_list[nb]
+                u0_i, u1_i = int(iu0_a[nb]), min(int(iu1_a[nb]), int(iu0_a[nb]) + 16)
+                v0_i, v1_i = int(iv0_a[nb]), min(int(iv1_a[nb]), int(iv0_a[nb]) + 16)
+                collides = False
+                for cu in range(u0_i, u1_i + 1):
+                    for cv in range(v0_i, v1_i + 1):
+                        prev_f = occ.get((cu, cv), -1)
+                        if prev_f >= 0:
+                            pv0, pv1, pv2 = wf_list[prev_f]
+                            if (
+                                nb_v0 != pv0 and nb_v0 != pv1 and nb_v0 != pv2
+                                and nb_v1 != pv0 and nb_v1 != pv1 and nb_v1 != pv2
+                                and nb_v2 != pv0 and nb_v2 != pv1 and nb_v2 != pv2
+                            ):
+                                collides = True
+                                break
+                    if collides:
+                        break
+                if collides:
+                    continue
+                visited[nb] = True
+                comp.append(nb)
+                for cu in range(u0_i, u1_i + 1):
+                    for cv in range(v0_i, v1_i + 1):
+                        if (cu, cv) not in occ:
+                            occ[(cu, cv)] = nb
+                q.append(nb)
+        charts.append(comp)
 
     pad_uv = float(max(gutter_px, 4)) / float(max(bake_res, 64))
-    cell_w = 1.0 / 3.0
-    cell_h = 1.0 / 2.0
+    min_dim_m = max(1.0e-4 * ext_p, 1.0e-6)
+    chart_records: list[tuple[float, float, float, float, int, list[int]]] = []
+    for ci_idx, comp in enumerate(charts):
+        f_arr = np.asarray(comp, dtype=np.int64)
+        pts2 = tri_uv_m[f_arr].reshape(-1, 2)
+        umin, vmin = float(pts2[:, 0].min()), float(pts2[:, 1].min())
+        umax, vmax = float(pts2[:, 0].max()), float(pts2[:, 1].max())
+        wm = max(umax - umin, min_dim_m)
+        hm = max(vmax - vmin, min_dim_m)
+        chart_records.append((hm, wm, umin, vmin, int(ax_id[comp[0]]), comp))
+
+    chart_records.sort(key=lambda r: (r[0], r[1]), reverse=True)
+    max_w_m = max(r[1] for r in chart_records)
+    tot_area_m2 = sum(r[0] * r[1] for r in chart_records)
+    avail_span = max(1.0 - 2.0 * pad_uv, 0.25)
+
+    def _try_shelf_pack(scale_s: float) -> list[tuple[float, float]] | None:
+        cur_u = pad_uv
+        cur_v = pad_uv
+        row_h = 0.0
+        placements: list[tuple[float, float]] = []
+        limit_u = 1.0 - pad_uv
+        limit_v = 1.0 - pad_uv
+        for hm, wm, _, _, _, _ in chart_records:
+            bw = wm * scale_s
+            bh = hm * scale_s
+            if bw > (limit_u - pad_uv + 1.0e-9):
+                return None
+            if cur_u + bw > limit_u and cur_u > pad_uv + 1.0e-9:
+                cur_u = pad_uv
+                cur_v += row_h + pad_uv
+                row_h = 0.0
+            if cur_v + bh > limit_v:
+                return None
+            placements.append((cur_u, cur_v))
+            cur_u += bw + pad_uv
+            if bh > row_h:
+                row_h = bh
+        return placements
+
+    hi_s = min(avail_span / max(max_w_m, 1.0e-9), math.sqrt(max(avail_span * avail_span, 1.0e-6) / max(tot_area_m2, 1.0e-12)) * 1.15)
+    lo_s = 1.0e-6
+    best_s = lo_s
+    best_pl = _try_shelf_pack(lo_s)
+    for _ in range(30):
+        mid_s = 0.5 * (lo_s + hi_s)
+        pl = _try_shelf_pack(mid_s)
+        if pl is not None:
+            best_s = mid_s
+            best_pl = pl
+            lo_s = mid_s
+        else:
+            hi_s = mid_s
+
+    if best_pl is None:
+        # Ultra-dense chart count fallback: shrink inter-chart gutter proportionally so all charts pack cleanly
+        eff_pad = min(pad_uv, 0.25 / float(max(int(math.ceil(math.sqrt(len(chart_records)))) + 1, 2)))
+        pad_uv = eff_pad
+        lo_s = 1.0e-6
+        hi_s = (1.0 - 2.0 * pad_uv) / max(max_w_m, 1.0e-9)
+        for _ in range(30):
+            mid_s = 0.5 * (lo_s + hi_s)
+            pl = _try_shelf_pack(mid_s)
+            if pl is not None:
+                best_s = mid_s
+                best_pl = pl
+                lo_s = mid_s
+            else:
+                hi_s = mid_s
+
+    if best_pl is None:
+        _andon("shelf UV chart packer failed to fit charts into [0, 1]^2")
 
     out_pos_l: list[np.ndarray] = []
     out_nrm_l: list[np.ndarray] = []
     out_uv_l: list[np.ndarray] = []
     out_f_l: list[np.ndarray] = []
     v_off = 0
-    active_charts = 0
 
-    plane_axes = ((1, 2), (1, 2), (0, 2), (0, 2), (0, 1), (0, 1))
-    for cid in range(6):
-        f_mask = chart_id == cid
-        if not np.any(f_mask):
-            continue
-        active_charts += 1
-        c_faces = d_faces[f_mask]
+    for (hm, _wm, umin, vmin, cid, comp), (u0, v0) in zip(chart_records, best_pl):
+        f_arr = np.asarray(comp, dtype=np.int64)
+        c_faces = d_faces[f_arr]
         used_v, rem_f = np.unique(c_faces.reshape(-1), return_inverse=True)
         c_pos = d_pos[used_v]
         c_nrm = d_nrm[used_v]
@@ -1090,19 +1256,9 @@ def _unwrap_box6_charts_fallback(
         v_raw = c_pos[:, ax_v].astype(np.float64)
         if cid % 2 == 1:
             u_raw = -u_raw
-        umin, umax = float(u_raw.min()), float(u_raw.max())
-        vmin, vmax = float(v_raw.min()), float(v_raw.max())
-        span = max(umax - umin, vmax - vmin, 1.0e-6)
-        u_norm = (u_raw - umin) / span
-        v_norm = (v_raw - vmin) / span
-
-        col_i = cid % 3
-        row_i = cid // 3
-        u0 = col_i * cell_w + pad_uv
-        v0 = row_i * cell_h + pad_uv
-        avail_w = max(cell_w - 2.0 * pad_uv, 1.0e-3)
-        avail_h = max(cell_h - 2.0 * pad_uv, 1.0e-3)
-        c_uv = np.stack([u0 + u_norm * avail_w, v0 + (1.0 - v_norm) * avail_h], axis=-1).astype(np.float32)
+        u_p = u0 + (u_raw - umin) * best_s
+        v_p = v0 + (hm - (v_raw - vmin)) * best_s
+        c_uv = np.clip(np.stack([u_p, v_p], axis=-1), 0.0, 1.0).astype(np.float32)
 
         out_pos_l.append(c_pos)
         out_nrm_l.append(c_nrm)
@@ -1115,8 +1271,197 @@ def _unwrap_box6_charts_fallback(
         np.vstack(out_nrm_l).astype(np.float32),
         np.vstack(out_uv_l).astype(np.float32),
         np.vstack(out_f_l).astype(np.uint32),
-        active_charts,
+        len(chart_records),
     )
+
+
+def filter_hidden_inner_shells(
+    hi_pos: np.ndarray,
+    hi_faces: np.ndarray,
+    *,
+    min_faces: int = 25000,
+    n_hemi: int = 32,
+    dilate_rings: int = 0,
+    min_cull_tris: int = 120,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Cull sealed 0%-sky-visible interior Dual-Contouring cavity walls prior to decimation and baking.
+
+    Hollow 3-5 mm double-walled TRELLIS Dual-Contouring shells carry ~40-57% sealed interior cavity
+    triangles facing inward. Under 15-25x quadric decimation, coarse inner-wall chords poke outward
+    through convex outer garments (interpenetration) and trap hemisphere AO rays at 0.0 occlusion.
+    This filter traces `n_hemi` Fibonacci hemisphere rays per triangle along +gn, keeps every face
+    with >= 1 escaping sky ray, dilates across `dilate_rings` welded 3D topological neighbor rings
+    guarded against 180-deg razor-rim inversions (`dot(gn_cand, gn_vis) > -0.10`), and restores any
+    disconnected unhit exterior crease pocket smaller than `min_cull_tris` triangles.
+    """
+    n_f = int(len(hi_faces))
+    if n_f < int(min_faces) or len(hi_pos) < 3:
+        return np.ones(n_f, dtype=bool), {
+            "applied": False,
+            "total_faces": n_f,
+            "kept_faces": n_f,
+            "culled_faces": 0,
+            "culled_pct": 0.0,
+            "restored_pocket_faces": 0,
+        }
+
+    try:
+        import open3d as o3d
+    except ImportError:
+        return np.ones(n_f, dtype=bool), {
+            "applied": False,
+            "total_faces": n_f,
+            "kept_faces": n_f,
+            "culled_faces": 0,
+            "culled_pct": 0.0,
+            "restored_pocket_faces": 0,
+        }
+
+    pos = np.asarray(hi_pos, dtype=np.float32)
+    faces = np.asarray(hi_faces, dtype=np.uint32)
+    ext_p = float(np.max(pos.max(axis=0) - pos.min(axis=0)))
+    if ext_p <= 1.0e-7:
+        return np.ones(n_f, dtype=bool), {
+            "applied": False,
+            "total_faces": n_f,
+            "kept_faces": n_f,
+            "culled_faces": 0,
+            "culled_pct": 0.0,
+            "restored_pocket_faces": 0,
+        }
+    eps = max(1.5e-4 * ext_p, 1.0e-4)
+
+    p0, p1, p2 = pos[faces[:, 0]], pos[faces[:, 1]], pos[faces[:, 2]]
+    cent = (p0 + p1 + p2) * (1.0 / 3.0)
+    gn = np.cross(p1 - p0, p2 - p0)
+    gn /= np.maximum(np.linalg.norm(gn, axis=1, keepdims=True), 1.0e-12)
+
+    scene = o3d.t.geometry.RaycastingScene()
+    scene.add_triangles(
+        o3d.core.Tensor(pos, dtype=o3d.core.Dtype.Float32),
+        o3d.core.Tensor(faces, dtype=o3d.core.Dtype.UInt32),
+    )
+
+    idx_h = np.arange(int(n_hemi), dtype=np.float32)
+    phi = float(math.pi * (3.0 - math.sqrt(5.0))) * idx_h
+    cos_t = 1.0 - (idx_h + 0.5) / (float(n_hemi) * 1.06)
+    sin_t = np.sqrt(np.maximum(0.0, 1.0 - cos_t * cos_t))
+    lx = np.cos(phi) * sin_t
+    ly = np.sin(phi) * sin_t
+    lz = cos_t
+
+    up = np.where(
+        np.abs(gn[:, 1:2]) < 0.9,
+        np.array([[0.0, 1.0, 0.0]], dtype=np.float32),
+        np.array([[1.0, 0.0, 0.0]], dtype=np.float32),
+    )
+    t1 = np.cross(up, gn)
+    t1 /= np.maximum(np.linalg.norm(t1, axis=1, keepdims=True), 1.0e-12)
+    t2 = np.cross(gn, t1)
+
+    vis = np.zeros(n_f, dtype=bool)
+    esc_cnt = np.zeros(n_f, dtype=np.int32)
+    origins = (cent + eps * gn).astype(np.float32)
+    # Direct normal ray (+gn) measures immediate sub-layer occlusion thickness t_fwd
+    rays_n = np.hstack([origins, gn.astype(np.float32)])
+    t_fwd = scene.cast_rays(o3d.core.Tensor(rays_n, dtype=o3d.core.Dtype.Float32))["t_hit"].numpy()
+
+    for hi in range(int(n_hemi)):
+        d = (lx[hi] * t1 + ly[hi] * t2 + lz[hi] * gn).astype(np.float32)
+        rays_h = np.hstack([origins, d])
+        th = scene.cast_rays(o3d.core.Tensor(rays_h, dtype=o3d.core.Dtype.Float32))["t_hit"].numpy()
+        esc_cnt += np.isinf(th).astype(np.int32)
+
+    sky_frac = esc_cnt.astype(np.float32) / float(max(int(n_hemi), 1))
+    thin_sublayer = np.isfinite(t_fwd) & (t_fwd < (0.0085 * ext_p)) & (sky_frac < 0.16)
+    vis = (esc_cnt >= 1) & (~thin_sublayer)
+
+    if float(np.mean(vis)) < 0.15:
+        return np.ones(n_f, dtype=bool), {
+            "applied": False,
+            "total_faces": n_f,
+            "kept_faces": n_f,
+            "culled_faces": 0,
+            "culled_pct": 0.0,
+            "restored_pocket_faces": 0,
+        }
+
+    wtol = max(1.0e-5, 1.0e-5 * ext_p)
+    _, w_inv = bhl._weld_vertices_3d(pos, wtol)
+    wf = w_inv[faces]
+    n_wv = int(np.max(wf)) + 1
+
+    keep = vis.copy()
+    for _ in range(int(dilate_rings)):
+        vis_idx = np.flatnonzero(keep)
+        if len(vis_idx) == 0:
+            break
+        v_nsum = np.zeros((n_wv, 3), dtype=np.float32)
+        for c_i in range(3):
+            np.add.at(v_nsum, wf[vis_idx, c_i], gn[vis_idx])
+        v_nlen = np.linalg.norm(v_nsum, axis=1, keepdims=True)
+        v_has = v_nlen[:, 0] > 1.0e-6
+        v_nrm = np.where(v_nlen > 1.0e-6, v_nsum / np.maximum(v_nlen, 1.0e-12), 0.0)
+
+        cand = np.flatnonzero(~keep)
+        if len(cand) == 0:
+            break
+        promote = np.zeros(len(cand), dtype=bool)
+        for c_i in range(3):
+            vv = wf[cand, c_i]
+            ok_v = v_has[vv] & (np.sum(gn[cand] * v_nrm[vv], axis=1) > -0.10)
+            promote |= ok_v
+        keep[cand[promote]] = True
+
+    cand_cull = np.flatnonzero(~keep)
+    restored_pockets = 0
+    if len(cand_cull) > 0 and int(min_cull_tris) > 1:
+        v_to_cf: list[list[int]] = [[] for _ in range(n_wv)]
+        for fi in cand_cull:
+            a, b, c = int(wf[fi, 0]), int(wf[fi, 1]), int(wf[fi, 2])
+            v_to_cf[a].append(int(fi))
+            v_to_cf[b].append(int(fi))
+            v_to_cf[c].append(int(fi))
+        visited = np.ones(n_f, dtype=bool)
+        visited[cand_cull] = False
+        for seed in cand_cull:
+            s_i = int(seed)
+            if visited[s_i]:
+                continue
+            comp = [s_i]
+            visited[s_i] = True
+            q = deque([s_i])
+            while q:
+                cur = q.popleft()
+                for vv in (int(wf[cur, 0]), int(wf[cur, 1]), int(wf[cur, 2])):
+                    for nb in v_to_cf[vv]:
+                        if not visited[nb]:
+                            visited[nb] = True
+                            comp.append(nb)
+                            q.append(nb)
+            if len(comp) < int(min_cull_tris):
+                keep[np.asarray(comp, dtype=np.int64)] = True
+                restored_pockets += len(comp)
+
+    if int(np.sum(keep)) < max(64, int(0.15 * n_f)):
+        return np.ones(n_f, dtype=bool), {
+            "applied": False,
+            "total_faces": n_f,
+            "kept_faces": n_f,
+            "culled_faces": 0,
+            "culled_pct": 0.0,
+            "restored_pocket_faces": 0,
+        }
+
+    culled_cnt = int(np.sum(~keep))
+    return keep, {
+        "applied": culled_cnt > 0,
+        "total_faces": n_f,
+        "kept_faces": int(np.sum(keep)),
+        "culled_faces": culled_cnt,
+        "culled_pct": round(100.0 * float(culled_cnt) / float(max(n_f, 1)), 2),
+        "restored_pocket_faces": int(restored_pockets),
+    }
 
 
 def _decimate_unwrap_and_tangent_primitive(
@@ -1528,26 +1873,9 @@ def pack_runtime_lod_deliverables(
             hi_uv = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["TEXCOORD_0"])).astype(np.float32)
         else:
             hi_uv = np.zeros((len(hi_pos), 2), dtype=np.float32)
+        hi_tan_raw: np.ndarray | None = None
         if "TANGENT" in attrs:
-            hi_tan = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["TANGENT"])).astype(np.float32)
-            hi_geom = {
-                "positions": hi_pos,
-                "normals": hi_nrm,
-                "tangents": hi_tan,
-                "uv0": hi_uv,
-                "faces": hi_faces,
-            }
-        else:
-            tan_h, faces_h, remap_h = mkt.compute_mikktspace_tangents(
-                hi_pos, hi_nrm, hi_uv, hi_faces, split_mirrored_seams=True
-            )
-            hi_geom = {
-                "positions": hi_pos[remap_h],
-                "normals": hi_nrm[remap_h],
-                "tangents": tan_h,
-                "uv0": hi_uv[remap_h],
-                "faces": faces_h,
-            }
+            hi_tan_raw = mkt.read_accessor_array(doc_hi, bin_hi, int(attrs["TANGENT"])).astype(np.float32)
 
         hi_joints = None
         hi_weights = None
@@ -1570,6 +1898,42 @@ def pack_runtime_lod_deliverables(
                 continue
             acc_meta = copy.deepcopy(doc_hi["accessors"][int(ai)])
             hi_custom[ak] = (mkt.read_accessor_array(doc_hi, bin_hi, int(ai)), acc_meta)
+
+        keep_shell, shell_rec = filter_hidden_inner_shells(hi_pos, hi_faces)
+        if int(shell_rec.get("culled_faces", 0)) > 0:
+            kept_f = hi_faces[keep_shell]
+            used_hv, rem_hf = np.unique(kept_f.reshape(-1), return_inverse=True)
+            hi_pos = hi_pos[used_hv]
+            hi_nrm = hi_nrm[used_hv]
+            hi_uv = hi_uv[used_hv]
+            if hi_tan_raw is not None:
+                hi_tan_raw = hi_tan_raw[used_hv]
+            if hi_joints is not None:
+                hi_joints = hi_joints[used_hv]
+            if hi_weights is not None:
+                hi_weights = hi_weights[used_hv]
+            hi_custom = {ak: (arr[used_hv], meta) for ak, (arr, meta) in hi_custom.items()}
+            hi_faces = rem_hf.reshape(-1, 3).astype(np.uint32)
+
+        if hi_tan_raw is not None:
+            hi_geom = {
+                "positions": hi_pos,
+                "normals": hi_nrm,
+                "tangents": hi_tan_raw,
+                "uv0": hi_uv,
+                "faces": hi_faces,
+            }
+        else:
+            tan_h, faces_h, remap_h = mkt.compute_mikktspace_tangents(
+                hi_pos, hi_nrm, hi_uv, hi_faces, split_mirrored_seams=True
+            )
+            hi_geom = {
+                "positions": hi_pos[remap_h],
+                "normals": hi_nrm[remap_h],
+                "tangents": tan_h,
+                "uv0": hi_uv[remap_h],
+                "faces": faces_h,
+            }
 
         lo_geom = _decimate_unwrap_and_tangent_primitive(
             hi_pos,
@@ -1682,6 +2046,7 @@ def pack_runtime_lod_deliverables(
                 "primitive": pk,
                 "mesh_name": mname,
                 "tris_before": int(n_tri),
+                "inner_shell_filter": shell_rec,
                 "tris_after": int(len(lo_geom["faces"])),
                 "verts_after": int(len(lo_geom["positions"])),
                 "xatlas_charts": int(lo_geom["chart_count"]),
