@@ -793,14 +793,9 @@ def reproject_multi_extension_material_high_to_low(
                     uv_v = uv_hit[res_m]
                     c_nn = np.clip(np.floor(np.mod(uv_v[:, 0], 1.0) * float(w_a)).astype(np.int32), 0, w_a - 1)
                     r_nn = np.clip(np.floor(np.mod(uv_v[:, 1], 1.0) * float(h_a)).astype(np.int32), 0, h_a - 1)
-                    if ("hair" in mat_name.lower()) or (float(np.mean(act_hi[r_nn, c_nn])) >= 0.85):
-                        if "hair" in mat_name.lower():
-                            b_plateau = float(np.median(src_an_work[:, :, 2][act_hi]))
-                            src_an_work[:, :, 2] = b_plateau
-                        else:
-                            b_u8 = np.round(np.clip(src_an_work[:, :, 2:3], 0.0, 1.0) * 255.0).astype(np.uint8)
-                            b_dil = bhl.dilate_uv_gutter_edt(b_u8, act_hi, max(16, min(h_a, w_a) // 4))
-                            src_an_work[:, :, 2] = b_dil[:, :, 0].astype(np.float32) / 255.0
+                    if ("hair" in mat_name.lower()) or (float(np.mean(act_hi[r_nn, c_nn])) >= 0.40):
+                        b_plateau = float(np.median(src_an_work[:, :, 2][act_hi]))
+                        src_an_work[:, :, 2] = b_plateau
 
             an_sub = bhl._sample_bilinear_rgba(src_an_work, uv_hit)
             rot0 = float(an_d.get("anisotropyRotation", 0.0))

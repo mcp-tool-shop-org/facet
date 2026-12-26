@@ -335,13 +335,13 @@ During initial execution against commit `1ab0aae`, `P1.1` and `warden_hero` high
 
 1. **High-poly `anisotropyTexture` UV gutter de-contamination & `B == 0` neutral clamp (`tools/runtime_lod_pack.py`):**
    Active `B > 0` `(R, G)` tangent directions in `src_an` dilate `8 px` into `B == 0` neighbors prior
-   to bilinear sampling; on dedicated solid-hair materials (`M_HeroHair`, whose inner Dual-Contouring
-   skull wall and high-poly UV gutters carried `B == 0` across `41.5%` of vertex UVs, causing a
-   `26.44 dB` `512x512` `B`-oscillation halt on `dd8cdfc`), `src_an` channel `B` normalizes to its
-   active exterior-strand median plateau and bakes/caps `anisotropyTexture` at `1024x1024`; when
-   `>= 85%` of valid surface ray hits land on active `B > 0` texels, `src_an` channel `B` dilates
-   across empty high-poly UV gutters; on multi-domain outfits, inactive `B <= 1.5 / 255.0` texels
-   clamp cleanly to neutral `+T` `(255, 128, 0)`.
+   to bilinear sampling; on predominantly hair/fur-pelt materials (`"hair"` or `>= 40%` of valid
+   surface ray hits landing on active `B > 0` texels, covering `M_HeroHair` at `58.5%` and
+   `obsidian_jackal` pelt body at `~52%`, which scored `31.74 dB` on `2f21b47` before normalizing
+   inner Dual-Contouring wall / UV gutter `B == 0` seam oscillation -> `34.65 dB`), `src_an` channel
+   `B` normalizes to its active exterior-strand median plateau; on sparse multi-domain outfits
+   (`M_HeroBodyOutfit` `3.8%`, `arachnid_8leg` `< 10%`), inactive `B <= 1.5 / 255.0` texels clamp
+   cleanly to neutral `+T` `(255, 128, 0)`.
 2. **Deterministic UASTC RDO step-down (`tools/dual_glb_pack.py`):**
    If a dense multi-chart directional or microsurface atlas scores `< 32.5 dB` under default RDO
    smoothing, `encode_png_to_ktx2_uastc` re-encodes that image without RDO at `--uastc-quality 3`
