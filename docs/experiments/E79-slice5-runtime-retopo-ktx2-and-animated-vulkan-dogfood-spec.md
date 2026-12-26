@@ -301,3 +301,54 @@ count $V \ge 64$:
    delivery only; visual fidelity of the `< 25 MB` runtime assets and motion quality of the animated
    Vulkan showcase remain strictly reserved for the Director's inspection of the `.mp4` and
    full-resolution comparison sheets.
+
+---
+
+## 5. Amendment 1 (2026-12-26) -- High-poly anisotropy gutter de-contamination, UASTC RDO step-down & multi-material atlas tiering
+
+### 5.1 Initial Gate S5 ANDON & 43-texture byte-inventory observations on `warden_hero`
+
+During initial execution against commit `1ab0aae`, `P1.1` and `warden_hero` high-to-low retopology,
+`xatlas` UV0 unwrap, multi-extension raycast reprojection, and `accessor.sparse` morph re-encoding
+(`11,213,520 B -> 1,473,952 B`, `-86.86%`) completed cleanly, surfacing three diagnostic findings on
+`warden_hero` (`16` materials, `43` embedded textures):
+
+1. **`M_HeroBodyOutfit_lod_aniso` (`image 35`, `31.75 dB < 32.00 dB`):**
+   Over `96%` of `M_HeroBodyOutfit` carries Khronos anisotropy strength mask `B == 0` (non-anisotropic
+   coat, leather, and steel), where `(R, G)` carries zero shading weight (`anisotropyStrength * B == 0`).
+   Projecting neutral `(1.0, 0.0)` into randomly rotated `xatlas` low-poly UV charts painted `[0, 255]`
+   `(R, G)` steps across `B == 0` seams, scoring `31.75 dB` under `linear_data` RDO (`--uastc-rdo-l 0.75`).
+2. **`M_HeroHair_lod_aniso` (`image 42`, `29.83 dB < 32.00 dB` before gutter de-contamination -> `34.88 dB` after):**
+   In Slice 4 (`E78`), `M_HeroHair`'s high-poly `anisotropyTexture` (`img 37`) left `75.75%` empty
+   UV gutter at `(255, 128, 0)` (`B = 0`). Raycast hits near high-poly UV seams bilinearly blended
+   active hair texels (`B = 255`) with empty `B = 0` gutter, injecting `B`-channel seam noise
+   (`MSE = 80.3`, `grad = 52.08`). Also, `boundary_weight = 2.0` on `HeroHair`'s `34,020` open
+   strand edges stalled quadric decimation at `22,081` triangles (`41,134` UV-split vertices).
+3. **Uncalibrated 43-texture `warden_hero` KTX2 byte total (`42,535,384 B` / `42.54 MB`):**
+   Once all `43` textures passed Gate S5 (`min_transcode_psnr_db = 34.88 dB`), uniform
+   `2048` primary / `1024` extension caps across `43` mipmapped UASTC+Zstd textures totaled
+   `30,907,397 B` of textures (`18.51 MB` across six `2048x2048` maps + `12.40 MB` across thirty-four
+   `1024x1024` oral/ocular/backhead/hair/extension maps) plus `11.63 MB` of geometry, skin, sparse
+   morphs, and JSON (`42.54 MB > 25.00 MB`).
+
+### 5.2 Corrective implementation (all pre-registered thresholds unchanged)
+
+1. **High-poly `anisotropyTexture` UV gutter de-contamination & `B == 0` neutral clamp (`tools/runtime_lod_pack.py`):**
+   Active `B > 0` `(R, G)` tangent directions in `src_an` dilate `8 px` into `B == 0` neighbors prior
+   to bilinear sampling; when `>= 85%` of valid surface ray hits land on active `B > 0` texels
+   (homogeneous hair/fur/setae primitive), `src_an` channel `B` also dilates across empty high-poly
+   UV gutters; on multi-domain outfits, inactive `B <= 1.5 / 255.0` texels clamp cleanly to neutral
+   `+T` `(255, 128, 0)`.
+2. **Deterministic UASTC RDO step-down (`tools/dual_glb_pack.py`):**
+   If a dense multi-chart directional or microsurface atlas scores `< 32.5 dB` under default RDO
+   smoothing, `encode_png_to_ktx2_uastc` re-encodes that image once with un-smoothed
+   `--uastc-quality 3 --zstd 18` (`uastc_rdo_stepdown = true`).
+3. **Open-strand hair decimation & `20+`-image multi-material runtime tiering (`tools/runtime_lod_pack.py`):**
+   Multi-primitive hair submeshes cap share at `22%` of `target_total_decimated_tris` with
+   `boundary_weight = 0.25`. On dense multi-material assets (`len(images) >= 20`), focal `M_Face`
+   `baseColorTexture` and `normalTexture` retain full `max_primary_res` (`2048x2048`), primary body
+   `baseColor`/`normal`/`ORM` + face `ORM` cap at `1024x1024`, and auxiliary oral, ocular, backhead,
+   solid-hair, and secondary extension maps cap at `512x512`.
+4. **Unchanged pre-registered thresholds:**
+   Both `min_transcode_psnr_db >= 32.0 dB` (Gate S5) and `< 25,000,000` bytes (`P3.1`) remain
+   strictly unchanged.
