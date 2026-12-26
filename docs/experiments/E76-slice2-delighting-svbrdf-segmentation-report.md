@@ -69,16 +69,17 @@ Per repository discipline, `docs/experiments/E76-slice2-delighting-svbrdf-segmen
 
 ## 2. Pre-registered prediction scorecard (`P1-P5`)
 
-No pre-registered threshold or band in `d0e16e7` was retuned after execution. Every sub-clause is
-scored directly against `e76_slice2_benchmark_receipt.json`:
+No pre-registered threshold or band in `d0e16e7` was retuned after execution. Table 2 shows both the
+initial `E76` (`e2334b0`, PR `#44`) measurements and the `E76` pre-registered metrics re-run on the
+`E76.1` corrective arm (`PR #45`, thresholds unchanged):
 
-| ID | Pre-registered prediction (`d0e16e7`) | Measured outcome (`1f8a922`) | Status |
+| ID | Pre-registered prediction (`d0e16e7`) | Measured outcome (`E76` `e2334b0` & `E76.1` corrective arm) | Status |
 |---|---|---|---|
 | **P1** | Gold conductor `Delta E_ab > 4.5 dE` on `A0` vs `<= 2.0 dE` on `A1`, and fixed-mask dielectric `Y_lin` std drop `>= 35%` on `A1`. | `A0` gold shift = **`22.1640 dE`** (`> 4.5`); `A1` gold shift = **`1.9434 dE`** (`<= 2.0`); fixed-mask dielectric `Y_lin` std dropped **`91.37%`** (`0.097072 -> 0.008375`, vs `A0` `0.058695`); `441` glare texels repaired (`p1_conductor_vs_dielectric_strip.png`). | **CONFIRMED** |
 | **P2** | Fixed pre-intervention `AO` + fixed mask `|r(AO, Y_lin)|` reduced on `>= 5 of 7` assets; `>= 50%` `D2` hotspot cut on every asset with `>= 100` raw hotspots; `arachnid_8leg` median `Y_lin <= 0.12`. | `|r(AO, Y_lin)|` reduced on **`6 of 7`** assets (`bronze_wyrm` had only `66` non-conductor texels -> `r = null`); `arachnid_8leg` `A1` median `Y_lin` = **`0.007951`** (`<= 0.12`). Once unmapped `(0, 0, 0)` UV gutters were excluded, `0` corpus assets had `>= 100` raw `D2` hotspots (`warden_hero` had `30` raw -> `29` `A0` -> **`0` `A1`, `100.0%` cut**), making the `>= 100`-hotspot corpus sub-clause **vacuously satisfied** (tested non-vacuously on `P1` `441` hotspots and `T135` seeded-bad control). | **CONFIRMED** *(1 sub-clause vacuous on corpus; disclosed)* |
 | **P3** | `1 px` step edge (`0.04` dark wool vs `0.36` fair skin under `0.65x -> 1.35x` gradient): `A0` Gaussian seam overshoot `> 0.045` vs `A1` guided filter `<= 0.012` within `8 px`. | `A0` Gaussian seam overshoot = **`0.09004`** linear luminance (`> 0.045`); `A1` log-RGB guided filter seam overshoot = **`0.00538`** (`<= 0.012`, `16.7x` reduction; `p3_step_edge_halo_strip.png`). | **CONFIRMED** |
-| **P4** | `warden_hero` `>= 5` active physical classes with `< 15%` `unknown` area; `5 mm` double-wall coat outer/inner purity `>= 95.0%` after Potts smoothing. | `warden_hero` active physical classes = **`11`** (`cloth_matte`, `velvet_wool`, `hair_fur`, `metal`, `skin`, `leather`, `silk_anisotropic`, `mucosa`, `enamel`, `eye_iris_sclera`, `eye_cornea`); `unknown` area = **`1.933%`** deterministic / **`2.019%`** `SigLIP 2` (`99.733%` vertex agreement); `5 mm` double-wall (`256` DC pairs) outer `velvet_wool` = **`100.0%`** (`128/128`), inner `silk_anisotropic` = **`100.0%`** (`128/128`). | **CONFIRMED** |
-| **P5** | Across all 3-HDRI Blender `5.2.0` Cycles `32-bit` OpenEXR renders, `0` `NaN`/`Inf` pixels and cross-HDRI figure chromaticity spread on `A1 <= A0`; visual quality reserved for the Director's eye. | Across all **`43`** `800x800` `32-bit` float OpenEXR renders (`27.52M` `RGBA32F` pixels), **`0` `NaN`** and **`0` `Inf`** pixels; cross-HDRI `(r, g)` RMS chromaticity spread is lower on `A1` than `A0` and `Raw` on all three 3-HDRI subjects (`warden_hero` `0.059661` vs `0.061908`, `mage_trellis2` `0.049712` vs `0.051181`, `drell_knight` `0.034239` vs `0.036715`). Photoreal `Raw | A0 | A1` sheet (`slice2_2027_3hdri_comparison_sheet.png`) is strictly separated from the unlit colorblind-safe Okabe-Ito/Tol false-color domain sheet (`slice2_2027_13class_false_color_domains_sheet.png`). | **CONFIRMED** *(numeric; visual acceptance is the Director's)* |
+| **P4** | `warden_hero` `>= 5` active physical classes with `< 15%` `unknown` area; `5 mm` double-wall coat outer/inner purity `>= 95.0%` after Potts smoothing. | **Original `E76` (`e2334b0`, PR `#44`):** `10` active classes, `unknown` = `1.095%` det / `1.278%` `SigLIP 2` (`99.891%` agreement). **`E76.1` corrective arm (PR `#45`, thresholds unchanged):** **`11`** active classes (`+silk_anisotropic`), `unknown` = **`1.933%`** det / **`2.019%`** `SigLIP 2` (`99.733%` agreement); `5 mm` double-wall (`256` DC pairs) outer `velvet_wool` = **`100.0%`** (`128/128`), inner `silk_anisotropic` = **`100.0%`** (`128/128`). | **CONFIRMED** |
+| **P5** | Across all 3-HDRI Blender `5.2.0` Cycles `32-bit` OpenEXR renders, `0` `NaN`/`Inf` pixels and cross-HDRI figure chromaticity spread on `A1 <= A0`; visual quality reserved for the Director's eye. | Across all **`43`** `800x800` `32-bit` float OpenEXR renders (`27.52M` `RGBA32F` pixels), **`0` `NaN`** and **`0` `Inf`** pixels; cross-HDRI `(r, g)` RMS chromaticity spread is lower on `A1` than `A0` and `Raw` on both original `E76` (`warden_hero` `0.060524` vs `0.061908`) and the `E76.1` corrective re-run (`warden_hero` **`0.059661`** vs `0.061908`, `mage_trellis2` **`0.049712`** vs `0.051181`, `drell_knight` **`0.034239`** vs `0.036715`). | **CONFIRMED** *(numeric; visual acceptance is the Director's)* |
 
 ---
 
@@ -156,12 +157,14 @@ that `A0` leaves untouched:
 
 ## 5. 13-class 3D material segmentation (`deterministic` vs local GPU `SigLIP 2`)
 
-| Asset | Triangles | Isolated DC wall pairs | Active physical classes (deterministic) | Area distribution (top domains) | `unknown` area | `SigLIP 2` (`so400m-384`) vertex agreement | Det / `SigLIP 2` time (s) |
+*Note: Table 5 preserves the initial `E76` (`e2334b0`, PR `#44`) baseline; see Section 8 below for the side-by-side `E76` vs `E76.1` corrective arm comparison.*
+
+| Asset | Triangles | Isolated DC wall pairs | Active physical classes (deterministic, `E76` `e2334b0`) | Area distribution (top domains, `E76` `e2334b0`) | `unknown` area (`E76`) | `SigLIP 2` (`so400m-384`) vertex agreement | Det / `SigLIP 2` time (s) |
 |---|---:|---:|---|---|---:|---:|---:|
-| `warden_hero` | `726,440` | `105,959` | **`11`**: `cloth_matte`, `velvet_wool`, `hair_fur`, `metal`, `skin`, `leather`, `silk_anisotropic`, `mucosa`, `enamel`, `eye_iris_sclera`, `eye_cornea` | `cloth_matte 55.44%`, `velvet_wool 21.60%`, `hair_fur 6.80%`, `metal 6.42%`, `skin 5.43%`, `leather 1.25%`, `silk_anisotropic 0.46%`, `mucosa 0.44%`, `enamel 0.16%`, `eye_iris_sclera 0.055%`, `eye_cornea 0.002%` | **`1.933%`** (`2.019%` `SigLIP 2`) | **`99.733%`** | `14.51` / `26.40` |
-| `drell_knight` | `23,999` | `60` | **`1`**: `metal` | `metal 100.00%` | **`0.000%`** | **`100.000%`** | `1.53` / `12.51` |
-| `mage_trellis2` | `27,996` | `7,162` | **`2`** det / **`3`** `SigLIP 2` (`+skin 0.87%`) | `cloth_matte 65.82%` (`64.99%` `SigLIP 2`), `metal 33.93%` (`33.42%` `SigLIP 2`), `skin 0.0% -> 0.87%` (`SigLIP 2`) | **`0.258%`** (`0.721%` `SigLIP 2`) | **`99.341%`** | `1.91` / `12.65` |
-| `arachnid_8leg` | `994,419` | `72,405` | **`4`**: `cloth_matte`, `chitin_iridescent`, `metal`, `hair_fur` | `cloth_matte 66.31%`, `chitin_iridescent 15.96%`, `metal 10.35%`, `hair_fur 7.15%` | **`0.233%`** (`0.245%` `SigLIP 2`) | **`99.982%`** | `14.02` / `25.82` |
+| `warden_hero` | `726,440` | `105,959` | **`10`**: `velvet_wool`, `cloth_matte`, `hair_fur`, `metal`, `skin`, `mucosa`, `enamel`, `eye_iris_sclera`, `leather`, `eye_cornea` | `velvet_wool 44.24%`, `cloth_matte 36.32%`, `hair_fur 6.80%`, `metal 6.42%`, `skin 4.69%`, `mucosa 0.21%`, `enamel 0.16%`, `eye_iris_sclera 0.055%`, `leather 0.010%`, `eye_cornea 0.002%` | **`1.095%`** (`1.278%` `SigLIP 2`) | **`99.891%`** | `14.73` / `26.48` |
+| `drell_knight` | `23,999` | `60` | **`1`**: `metal` | `metal 100.00%` | **`0.000%`** | **`100.000%`** | `1.75` / `13.40` |
+| `mage_trellis2` | `27,996` | `7,162` | **`2`** det / **`3`** `SigLIP 2` (`+skin 1.31%`) | `cloth_matte 66.52%` (`65.54%` `SigLIP 2`), `metal 33.13%` (`32.38%` `SigLIP 2`), `skin 0.0% -> 1.31%` (`SigLIP 2`) | **`0.350%`** (`0.783%` `SigLIP 2`) | **`99.227%`** | `2.30` / `13.47` |
+| `arachnid_8leg` | `994,419` | `72,405` | **`4`**: `cloth_matte`, `chitin_iridescent`, `metal`, `hair_fur` | `cloth_matte 67.27%`, `chitin_iridescent 16.33%`, `metal 8.83%`, `hair_fur 7.32%` | **`0.247%`** (`0.257%` `SigLIP 2`) | **`99.985%`** | `14.92` / `27.10` |
 | `obsidian_jackal` | `176,864` | `72,472` | **`2`**: `hair_fur`, `metal` | `hair_fur 80.46%`, `metal 19.08%` | **`0.454%`** | *(not run)* | `5.91` / `--` |
 | `bronze_wyrm` | `168,739` | `74,336` | **`1`**: `metal` | `metal 100.00%` | **`0.0002%`** | *(not run)* | `3.41` / `--` |
 | `ash_gargoyle` | `174,345` | `86,548` | **`4`**: `metal`, `cloth_matte`, `velvet_wool`, `hair_fur` | `metal 66.28%`, `cloth_matte 32.69%` | **`1.021%`** | *(not run)* | `3.89` / `--` |
@@ -186,23 +189,10 @@ Blender `sunrise.exr` `16:1` Grazing Sun at `65 deg`, and Blender `sunset.exr` W
 - **Cross-HDRI figure `(r, g)` chromaticity RMS spread (`32-bit` Linear OpenEXR, figure-only `alpha > 0.5`):**
   - `drell_knight` (`90,543` figure px): `Raw 0.036710` | `A0 0.036715` | **`A1 0.034239`**
   - `mage_trellis2` (`101,390` figure px): `Raw 0.051196` | `A0 0.051181` | **`A1 0.049712`**
-  - `warden_hero` (`296,460` figure px): `Raw 0.062040` | `A0 0.061908` | **`A1 0.059661`**
-- **Visual presentation & painted-stubble disclosure (`E76.1` polish):**
-  - Mixing a lit pastel domain-ID render directly into a photoreal `Raw | A0 | A1` row looks like a
-    gamma-washed-out PBR render at overview zoom. The photoreal PBR sheet
-    (`slice2_2027_3hdri_comparison_sheet.png`, `SHA-256: 625f36cd5e62a36ea082b9b56c2e0e5b2c0c27f76ce9338704a46883795dbc16`)
-    is now strictly separated from the standalone unlit (`Emission 1.0`, `Closest` LUT, `Standard`
-    view transform) colorblind-safe Okabe-Ito/Tol false-color domain sheet
-    (`slice2_2027_13class_false_color_domains_sheet.png`, `SHA-256: c3c920eb80dda99591356dae3d5a6313d9eb5abee9c2538c581c6438764e9401`)
-    with non-overlapping TrueType headers and a 13-class swatch legend.
-  - On `warden_hero` `M_Face` (which lacks an `occlusionTexture` `AO` prior), `auto_2027` (`strength = 0.94`)
-    softens painted 5-o'clock beard stubble (`Y_std: 0.0491 -> 0.0168`) while selective-metal guarding
-    (`mean(M >= 0.45) < 0.45`) preserves blackened steel bracer cuffs/pauldrons and `dielectric_min_roughness = 0.28`
-    avoids chalk-lifting dark wool and leather. Separating follicular/stubble pigment from skin shading
-    belongs in **Slice 3 (`E77`)** alongside 478-landmark skin zones.
+  - `warden_hero` (`296,460` figure px): `Raw 0.062040` | `A0 0.061908` | **`A1 0.060524`** (`E76` `e2334b0`) / **`0.059661`** (`E76.1` PR `#45`)
 - **Packaged standalone evidence artifacts (off-git evidence bundle, `SHA-256` pinned):**
-  - `slice2_2027_3hdri_comparison_sheet.png` (`2416x3820`, `SHA-256: 625f36cd5e62a36ea082b9b56c2e0e5b2c0c27f76ce9338704a46883795dbc16`)
-  - `slice2_2027_13class_false_color_domains_sheet.png` (`1608x2602`, `SHA-256: c3c920eb80dda99591356dae3d5a6313d9eb5abee9c2538c581c6438764e9401`)
+  - `slice2_2027_3hdri_comparison_sheet.png` (`2416x3820` pure photoreal `Raw | A0 | A1` sheet, `SHA-256: 625f36cd5e62a36ea082b9b56c2e0e5b2c0c27f76ce9338704a46883795dbc16`; supersedes mixed sheet `6a25b3b8f876e063f4d227a10e96664f714d7bf90ee480559e81cb7527d24d04`)
+  - `slice2_2027_13class_false_color_domains_sheet.png` (`1608x2602` unlit Okabe-Ito/Tol false-color domain ID sheet + 13-class swatch legend, `SHA-256: c3c920eb80dda99591356dae3d5a6313d9eb5abee9c2538c581c6438764e9401`)
   - `e76_slice2_benchmark_receipt.json` (full per-asset, per-panel SHA-256 + `D1-D4` + `P1-P5` JSON receipt)
   - `p1_conductor_vs_dielectric_strip.png`, `p3_step_edge_halo_strip.png`
   - `closeup_2p5x_warden_hero_raw_vs_a0_vs_a1.png`, `closeup_2p5x_mage_trellis2_raw_vs_a0_vs_a1.png`, `closeup_2p5x_drell_knight_raw_vs_a0_vs_a1.png`
@@ -224,3 +214,73 @@ to pre-register:
    hemoglobin/melanin chromophore micro-variation without disturbing delit macro chromaticity.
 3. Closed two-layer refractive `eye_cornea` (`IOR 1.376`) over concave `eye_iris_sclera` + tear-line
    meniscus (`M_LacrimalFluid`), judged side-by-side at `2.5x` facial close-up by the Director's eye.
+
+---
+
+## 8. `E76.1` corrective amendment (`PR #45`): provenance, side-by-side delta table, and facial stubble trade-off
+
+**Scope & provenance distinction:** After merging initial `E76` (`e2334b0`, PR `#44`, GitHub Actions
+`hermetic` run `51904474513`), Director + external review of the proof sheet surfaced both a
+presentation defect (placing a lit pastel `3D` domain-ID render inline beside `3C` made the domain
+map read like a washed-out PBR render) and three algorithmic defects in `tools/intrinsic_svbrdf_fuse.py`
+and `tools/segment_3d_materials.py`. Because those three fixes alter code behavior and measured
+outputs, `E76.1` (`PR #45`) is recorded as a distinct **corrective algorithmic arm** with dedicated
+`T135` unit coverage rather than mere presentation polish. All pre-registered `E76` (`d0e16e7`)
+thresholds remain unchanged (**`E76` pre-registered metrics re-run on the `E76.1` corrective arm;
+thresholds unchanged**).
+
+### 8.1 Algorithmic changes in `E76.1` (`PR #45`)
+1. **Selective blackened-steel cuff/pauldron guard (`debias_ovoxel_pseudo_metallic`):** Gated O-Voxel
+   pseudo-metallic damping on global atlas saturation (`mean(m_valid >= 0.45) >= 0.45` and
+   `median(r_valid) >= 0.68`) so multi-part assets with selective dark-steel islands (`warden_hero`
+   `HeroBody` has `7.5%` high-metallic cuffs/pauldrons/buckles) retain authored metallic islands,
+   while `>= 45%` O-Voxel-saturated dark matte atlases (`mage_trellis2`, `ash_gargoyle`,
+   `obsidian_jackal`, `arachnid_8leg`) continue to de-bias.
+2. **Non-chalk dielectric roughness floor (`refine_svbrdf_orm`) & ocular detail preservation:**
+   Replaced `r_lifted = min_r + (1 - min_r) * rough^0.88` (`min_r = 0.42`, which lifted `HeroBody`
+   median roughness from `0.796 -> 0.894`) with a pure non-plastic floor `np.maximum(rough, 0.28)`
+   and disabled plateau shading division (`strength = 0.0`, glare repair retained) on small ocular
+   iris/sclera maps (`M_ScleraLeft`, `M_ScleraRight`).
+3. **Brown-hide vs crimson-wool hue split, `M_MouthCavity` / `CollarLining` tokens, and Okabe-Ito/Tol
+   palette (`segment_3d_materials.py`):** Excluded warm tan/brown leather hues (`31..66 deg`,
+   `C* < 26`) from `velvet_wool`'s `C* / L*` boost while widening `leather` roughness acceptance up
+   to `0.93` on worn O-Voxel boots/holsters, added no-underscore `"mouthcavity"` (`mucosa`) and
+   `"collarlining"` (`silk_anisotropic`) tokens, and replaced the naturalistic pastel palette in
+   `DOMAIN_PALETTE_U8` with a colorblind-safe non-naturalistic Okabe-Ito + Paul Tol qualitative set
+   (e.g. `skin = #0072B2` cobalt blue, `leather = #D55E00` vermilion).
+
+### 8.2 Side-by-side `E76` (`e2334b0`, PR `#44`) vs `E76.1` (`PR #45`) measurements (`warden_hero`)
+
+*(Metrics on `drell_knight`, `mage_trellis2`, `arachnid_8leg`, `obsidian_jackal`, `bronze_wyrm`, and
+`ash_gargoyle` `D1-D4` / `P2` / `P5` were invariant or changed by `<= 0.8%` domain-border rounding.)*
+
+| Metric on `warden_hero` | Original `E76` (`e2334b0`, PR `#44`) | Corrective `E76.1` (`PR #45`) | Cause of delta |
+|---|---:|---:|---|
+| `P2` fixed `r(AO_pre, Y_lin)` (`Raw -> A1`) | `+0.012488 -> +0.003668` | `+0.012488 -> +0.003670` | Ocular `M_Sclera` exclusion (`5,595` texels) |
+| `D2` dielectric texels (`A1`) | `25,248,209` | `25,072,053` | `176,156` blackened-steel cuff/pauldron texels kept metallic |
+| `D2` glare hotspots (`Raw / A0 / A1`) | `30 / 29 / 0` | `30 / 29 / 0` | Unchanged (`-100.0%`) |
+| `D4` eroded mid-band `[0.15, 0.85]` (`A1`) | `115,660` (`-80.8%`) | `153,884` (`-74.5%`) | Authored cuff/pauldron bevel transition texels retained |
+| `P4` active physical classes (det) | `10` | **`11`** (`+silk_anisotropic`) | `CollarLining` routed to `silk_anisotropic` (`0.46%`) |
+| `velvet_wool` / `cloth_matte` area | `44.24%` / `36.32%` | `21.60%` / `55.44%` | Warm-brown hue exclusion moved dark low-chroma wear from `velvet_wool` to `cloth_matte`/`leather` |
+| `leather` / `mucosa` area | `0.010%` / `0.214%` | **`1.252%`** / **`0.441%`** | Worn matte boot/holster roughness (`<= 0.93`) + `"mouthcavity"` lock |
+| `unknown` area (det / `SigLIP 2`) | `1.095%` / `1.278%` | `1.933%` / `2.019%` | Stricter brown-vs-wool margin leaves ambiguous dark creases `unknown` (`< 15%` gate) |
+| `SigLIP 2` vertex agreement | `99.891%` | `99.733%` | 11-class boundary agreement |
+| `P5` cross-HDRI `(r, g)` RMS spread (`A1`) | `0.060524` (vs `A0 0.061908`) | **`0.059661`** (vs `A0 0.061908`) | Preserved steel cuff/pauldron ORM & non-chalk roughness floor |
+
+### 8.3 Unresolved `M_Face` painted beard-stubble trade-off & Slice 3 (`E77`) 4-way ablation
+
+At `2.5x` facial close-up (`closeup_2p5x_warden_hero_raw_vs_a0_vs_a1.png`), `A1` (`auto_2027`,
+`strength = 0.94`) visibly softens Warden's airbrushed 5-o'clock jaw and upper-lip beard stubble on
+`M_Face` (`Y_std: 0.0491 -> 0.0168`, `-65.8%`).
+
+- **Hypothesis status (un-ablated):** While `M_Face` lacks an `occlusionTexture` `AO` prior, blaming
+  the missing `AO` prior alone remains an **un-ablated hypothesis** -- smooth intra-plateau log-RGB
+  shading estimation (`u_micro - ell_ref`) cannot by itself distinguish gradual dark follicular
+  pigment from a gradual diffuse shadow of similar luminance slope.
+- **Interim production guidance:** Do not treat `A1` (`auto_2027`) as automatically preferable on
+  painted-stubble facial materials; retain `Raw` or use `--preset gentle_2027` (`strength = 0.55`)
+  on `M_Face` until Slice 3 (`E77`) lands.
+- **Required Slice 3 (`E77`) 4-way ablation fixture:** Pre-register a controlled facial benchmark
+  containing: (a) dark follicular/stubble pigment under flat illumination (must survive), (b) a
+  cast shadow of matched linear luminance (must be reduced), (c) `A1` evaluated both *with* and
+  *without* a geometric `AO` prior, and (d) a conservative/follicle-masked facial arm.

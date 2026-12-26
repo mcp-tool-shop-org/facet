@@ -24,7 +24,7 @@
     "fileCounts": {
       "added": 0,
       "assigned": 0,
-      "changed": 5,
+      "changed": 4,
       "moved": 0,
       "parts": 2,
       "removed": 0,
@@ -32,34 +32,33 @@
     },
     "items": [
       {
-        "kind": "landing",
-        "sentence": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md is now read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md is now read by docs/index/facet.db.cert.json.",
-        "subjects": [
-          "docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md",
-          "docs/index/facet.db.cert.json"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "5 files changed content, across 2 parts.",
+        "sentence": "Nothing structural changed since 2026-12-26; 4 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "1f8a922f2eae8f027a6273ab23dffc270da93aa4",
-      "generatedAt": "2026-12-26T05:39:23.704Z"
+      "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011",
+      "generatedAt": "2026-12-26T06:30:17.551Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [
+    {
+      "a": "tools/intrinsic_svbrdf_fuse.py",
+      "b": "tools/segment_3d_materials.py",
+      "either": 5,
+      "partLabels": [
+        "tools",
+        "tools"
+      ],
+      "parts": [
+        "tools",
+        "tools"
+      ],
+      "relation": "inside",
+      "shared": 5
+    },
     {
       "a": "tests/test_t41_instrument_census.py",
       "b": "tools/instrument_census.py",
@@ -119,21 +118,6 @@
       ],
       "relation": "inside",
       "shared": 7
-    },
-    {
-      "a": "tests/test_t62_recorded_invocation_form.py",
-      "b": "tools/instrument_census.py",
-      "either": 11,
-      "partLabels": [
-        "tests",
-        "tools"
-      ],
-      "parts": [
-        "tests",
-        "tools"
-      ],
-      "relation": "a-imports-b",
-      "shared": 6
     }
   ],
   "changesTogetherNote": [
@@ -141,7 +125,7 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "e2334b083d3f0f8414f5f2f8da9efa76966df011",
+  "commit": "55a4631d69a59fc0ed606ad50b207bd9b6828195",
   "defaultBranch": "main",
   "derived": "11 parts, mostly Markdown (510 files); code in Python (365), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
@@ -540,7 +524,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T06:30:17.551Z",
+  "generatedAt": "2026-12-26T06:43:39.803Z",
   "limits": [
     "9 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 6 more.",
     "106 writes and 54 reads use paths built at run time and are not named here.",

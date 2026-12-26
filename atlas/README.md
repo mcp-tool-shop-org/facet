@@ -1,16 +1,14 @@
 # facet: how it works
 
-Mapped at 2026-12-26 from commit e2334b0 by Atlas 1.29.0.
+Mapped at 2026-12-26 from commit 55a4631 by Atlas 1.29.0.
 
 ## What this is
 
 11 parts, mostly Markdown (510 files); code in Python (365), CSS (2), JavaScript (2), TypeScript (2), Astro (1), GDScript (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-26 (1f8a922)
+## What changed since 2026-12-26 (e2334b0)
 
-- docs/experiments/E76-slice2-delighting-svbrdf-segmentation-report.md is now read by docs/index/facet.db.cert.json.
-- docs/experiments/E76-slice2-delighting-svbrdf-segmentation-spec.md is now read by docs/index/facet.db.cert.json.
-- 5 files changed content, across 2 parts.
+Nothing structural changed since 2026-12-26; 4 files changed content.
 
 ## What comes in
 
@@ -54,11 +52,11 @@ Mapped at 2026-12-26 from commit e2334b0 by Atlas 1.29.0.
 
 ## What tends to change together
 
+- **tools/intrinsic_svbrdf_fuse.py** and **tools/segment_3d_materials.py** changed together in 5 of 5 commits, inside the tools part.
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 11 commits, and the tests part imports the tools part.
 - **bin/facet.js** and **tools/record_mcp.py** changed together in 23 of 31 commits, though neither part imports the other.
 - **tools/kit_prepare.py** and **tools/ship_rig.py** changed together in 4 of 6 commits, inside the tools part.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 12 commits, inside the tests part.
-- **tests/test_t62_recorded_invocation_form.py** and **tools/instrument_census.py** changed together in 6 of 11 commits, and the tests part imports the tools part.
 
 Confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
