@@ -509,6 +509,8 @@ def encode_png_to_ktx2_uastc(
             # High-entropy multi-chart directional/microsurface atlas: disable RDO smoothing while retaining UASTC+Zstd
             uastc_rdo_stepdown = True
             ktx2_bytes, dfd_info, dec_arr = _encode_and_extract_l0("3", None)
+            if compute_psnr_db(src_arr, dec_arr) < 32.5:
+                ktx2_bytes, dfd_info, dec_arr = _encode_and_extract_l0("4", None)
 
         if dfd_info["level_count"] >= 2 and w >= 8 and h >= 8:
             proc_m1 = subprocess.run(

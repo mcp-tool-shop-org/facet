@@ -793,10 +793,14 @@ def reproject_multi_extension_material_high_to_low(
                     uv_v = uv_hit[res_m]
                     c_nn = np.clip(np.floor(np.mod(uv_v[:, 0], 1.0) * float(w_a)).astype(np.int32), 0, w_a - 1)
                     r_nn = np.clip(np.floor(np.mod(uv_v[:, 1], 1.0) * float(h_a)).astype(np.int32), 0, h_a - 1)
-                    if float(np.mean(act_hi[r_nn, c_nn])) >= 0.85:
-                        b_u8 = np.round(np.clip(src_an_work[:, :, 2:3], 0.0, 1.0) * 255.0).astype(np.uint8)
-                        b_dil = bhl.dilate_uv_gutter_edt(b_u8, act_hi, max(16, min(h_a, w_a) // 4))
-                        src_an_work[:, :, 2] = b_dil[:, :, 0].astype(np.float32) / 255.0
+                    if ("hair" in mat_name.lower()) or (float(np.mean(act_hi[r_nn, c_nn])) >= 0.85):
+                        if "hair" in mat_name.lower():
+                            b_plateau = float(np.median(src_an_work[:, :, 2][act_hi]))
+                            src_an_work[:, :, 2] = b_plateau
+                        else:
+                            b_u8 = np.round(np.clip(src_an_work[:, :, 2:3], 0.0, 1.0) * 255.0).astype(np.uint8)
+                            b_dil = bhl.dilate_uv_gutter_edt(b_u8, act_hi, max(16, min(h_a, w_a) // 4))
+                            src_an_work[:, :, 2] = b_dil[:, :, 0].astype(np.float32) / 255.0
 
             an_sub = bhl._sample_bilinear_rgba(src_an_work, uv_hit)
             rot0 = float(an_d.get("anisotropyRotation", 0.0))
@@ -1239,6 +1243,8 @@ def downsample_glb_textures_role_aware(
         if multi_material_dense:
             if im_i in focal_face_beauty_imgs:
                 cap = int(max_primary_res)
+            elif im_i in aniso_imgs:
+                cap = min(int(max_extension_res), 1024)
             elif (im_i in primary_imgs) and (not is_aux_domain):
                 cap = min(int(max_primary_res), 1024)
             else:
@@ -1418,7 +1424,12 @@ def pack_runtime_lod_deliverables(
         elif len(eligible) == 2 and any("hair" in str(meshes[omi].get("name") or "").lower() for omi, _, _ in eligible if omi != mi):
             share = max(share, 0.78)
         prim_budget = max(32, min(int(max_prim_tris), int(round(share * float(target_total_decimated_tris)))))
-        prim_bake_res = int(aux_bake_res) if is_hair_sub else int(bake_res)
+        mat_i_pre = int(prim["material"]) if prim.get("material") is not None else -1
+        has_aniso_pre = (
+            0 <= mat_i_pre < len(mats)
+            and isinstance((mats[mat_i_pre].get("extensions") or {}).get("KHR_materials_anisotropy"), dict)
+        )
+        prim_bake_res = (max(int(aux_bake_res), 1024) if has_aniso_pre else int(aux_bake_res)) if is_hair_sub else int(bake_res)
         prim_gutter = 12 if prim_bake_res >= 2048 else (4 if prim_bake_res <= 512 else 6)
         prim_bweight = 0.25 if is_hair_sub else 2.0
 
