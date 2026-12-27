@@ -7,23 +7,11 @@ import FeatureGrid from '@mcptoolshop/site-theme/components/FeatureGrid.astro';
 import DataTable from '@mcptoolshop/site-theme/components/DataTable.astro';
 import CodeCardGrid from '@mcptoolshop/site-theme/components/CodeCardGrid.astro';
 import ApiList from '@mcptoolshop/site-theme/components/ApiList.astro';
-import { config } from '../site-config';
+import { config, licenceComparison } from '../site-config';
 
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const ogImage = 'https://mcp-tool-shop-org.github.io/facet/og-card.png';
 const ogAlt = 'facet — styled 2D concept to textured 3D asset across Galleon, Dragon, Character (W3), and Garnet Longsword';
-const navLabels: Record<string, string> = {
-  assets: 'Assets',
-  'charter-lanes': 'Lanes',
-  why: 'Findings',
-  method: 'Method',
-  honest: 'Open Defects',
-  licence: 'Licence',
-};
-const navItems = [
-  ...config.sections.map((s) => ({ href: `#${s.id}`, label: navLabels[s.id] ?? s.title })),
-  { href: `${base}handbook/`, label: 'Handbook' },
-];
 ---
 
 <BaseLayout
@@ -31,10 +19,18 @@ const navItems = [
   description={config.description}
   logoBadge={config.logoBadge}
   brandName={config.brandName}
+  handbookUrl={config.handbookUrl}
+  handbookLabel={config.handbookLabel}
   repoUrl={config.repoUrl}
-  packageUrl="https://pypi.org/project/facet-mcp/"
+  packageUrl={config.packageUrl}
+  packageLabel={config.packageLabel}
   footerText={config.footerText}
-  nav={navItems}
+  nav={[
+    { href: '#assets', label: 'Assets' },
+    { href: '#charter-lanes', label: 'Lanes' },
+    { href: '#why', label: 'Findings' },
+    { href: '#honest', label: 'Open Defects' },
+  ]}
 >
   <Fragment slot="head">
     <meta property="og:image" content={ogImage} />
@@ -73,4 +69,52 @@ const navItems = [
       {s.kind === 'api' && <ApiList apis={s.apis} />}
     </Section>
   ))}
+
+  <Section
+    id="licence"
+    title="Licence position"
+    subtitle="Every stage runs local-first and commercially clean. The exclusions are deliberate and each has its reason."
+  >
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="overflow-hidden rounded-2xl border border-edge bg-surface-raised p-5">
+        <h3 class="text-sm font-semibold text-heading">In the chain</h3>
+        <table class="mt-4 w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-edge text-xs text-dim">
+              <th class="pb-2 pr-4 font-medium">Component</th>
+              <th class="pb-2 font-medium">Licence</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-edge/60">
+            {licenceComparison.included.map((row) => (
+              <tr>
+                <td class="py-2 pr-4 font-mono text-xs text-heading">{row.component}</td>
+                <td class="py-2 text-xs text-muted">{row.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-edge bg-surface-raised p-5">
+        <h3 class="text-sm font-semibold text-heading">Deliberately excluded</h3>
+        <table class="mt-4 w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-edge text-xs text-dim">
+              <th class="pb-2 pr-4 font-medium">Component</th>
+              <th class="pb-2 font-medium">Reason</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-edge/60">
+            {licenceComparison.excluded.map((row) => (
+              <tr>
+                <td class="py-2 pr-4 font-mono text-xs text-heading">{row.component}</td>
+                <td class="py-2 text-xs text-muted">{row.detail}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </Section>
 </BaseLayout>

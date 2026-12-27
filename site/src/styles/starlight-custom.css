@@ -1,12 +1,159 @@
+/* Dark theme Forged Amber accents + Carbon Raised Expressive Code parity (WCAG 2.1 AA >= 4.5:1) */
 :root,
 :root[data-theme='dark'] {
   --sl-color-accent-low: #451a03;
   --sl-color-accent: #d97706;
   --sl-color-accent-high: #fbbf24;
+  --fa-surface-raised: #18181b;
+  --fa-border-subtle: #27272a;
+  --fa-border-interactive: #71717a;
+  --fa-heading: #fafafa;
+  --fa-muted: #d4d4d8;
+  --ec-codeBg: #18181b;
+  --ec-brdCol: #27272a;
+  --ec-brdRad: 12px;
+  --ec-frm-edBg: #18181b;
+  --ec-frm-edActTabBg: #18181b;
+  --ec-frm-edTabBarBg: #111113;
+  --ec-frm-edTabBarBrdBtmCol: #27272a;
+  --ec-frm-trmBg: #18181b;
+  --ec-frm-trmTtbBg: #111113;
+  --ec-frm-trmTtbBrdBtmCol: #27272a;
+  --ec-frm-frameBoxShdCssVal: none;
 }
 
+/* Light theme Burnished Umber accents + crisp neutral Expressive Code parity (WCAG 2.1 AA >= 7.0:1) */
 :root[data-theme='light'] {
   --sl-color-accent-low: #fef3c7;
-  --sl-color-accent: #b45309;
+  --sl-color-accent: #9a3412;
   --sl-color-accent-high: #78350f;
+  --fa-surface-raised: #f4f4f5;
+  --fa-border-subtle: #d4d4d8;
+  --fa-border-interactive: #52525b;
+  --fa-heading: #09090b;
+  --fa-muted: #3f3f46;
+  --ec-codeBg: #f4f4f5;
+  --ec-brdCol: #d4d4d8;
+  --ec-brdRad: 12px;
+  --ec-frm-edBg: #f4f4f5;
+  --ec-frm-edActTabBg: #f4f4f5;
+  --ec-frm-edTabBarBg: #e4e4e7;
+  --ec-frm-edTabBarBrdBtmCol: #d4d4d8;
+  --ec-frm-trmBg: #f4f4f5;
+  --ec-frm-trmTtbBg: #e4e4e7;
+  --ec-frm-trmTtbBrdBtmCol: #d4d4d8;
+  --ec-frm-frameBoxShdCssVal: none;
+}
+
+/* WCAG 1.4.11 >= 3.0:1 non-text border contrast on Starlight Search trigger and Expressive Code Copy controls */
+site-search button[data-open-modal],
+.expressive-code .copy button {
+  border-color: var(--fa-border-interactive) !important;
+}
+
+/* Wrap long Expressive Code lines cleanly so zero unfocusable horizontal scrollbars occur */
+.expressive-code pre > code,
+.expressive-code .ec-line .code {
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+
+/* Keep dense technical tables readable inside Starlight's column without mid-word th breaks on desktop */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  overflow-x: visible;
+}
+
+.sl-markdown-content th {
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: 0.65rem 0.8rem;
+}
+
+.sl-markdown-content td {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding: 0.65rem 0.8rem;
+  vertical-align: top;
+}
+
+@media (max-width: 640px) {
+  .sl-markdown-content th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+/* Subtle home backlink row in Getting Started */
+.fa-backlink-row {
+  margin: 0 0 1.25rem;
+}
+
+.sl-markdown-content a.fa-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--sl-color-accent-high);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Verification habit cards (Getting Started) */
+.fa-habit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.fa-habit-card {
+  margin: 0 !important;
+  padding: 1rem 1.1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--fa-border-subtle);
+  background: var(--fa-surface-raised);
+}
+
+.fa-habit-card h3 {
+  margin: 0 0 0.45rem !important;
+  font-size: 0.95rem !important;
+  color: var(--fa-heading);
+}
+
+.fa-habit-card p {
+  margin: 0 !important;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--fa-muted);
+}
+
+/* Historical / deprecation callout banner above Superseded tools */
+.fa-callout-historical {
+  margin: 1rem 0 1.25rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--sl-color-accent);
+  border-left: 4px solid var(--sl-color-accent);
+  background: var(--sl-color-accent-low);
+  color: var(--fa-heading);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.fa-callout-historical strong {
+  color: var(--sl-color-accent-high);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
