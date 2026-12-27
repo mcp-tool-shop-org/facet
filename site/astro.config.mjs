@@ -68,12 +68,16 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mcp-tool-shop-org/facet' },
       ],
       sidebar: [
+        { label: '← facet Home', link: '/' },
         {
           label: 'Handbook',
           items: [{ autogenerate: { directory: 'handbook' } }],
         },
       ],
       customCss: ['./src/styles/starlight-custom.css'],
+      components: {
+        Search: './src/components/Search.astro',
+      },
     }),
   ],
   vite: {
