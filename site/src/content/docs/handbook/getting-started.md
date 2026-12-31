@@ -13,7 +13,9 @@ Every tool in facet is a script you invoke directly against explicit paths. Inst
 published MCP servers and CLI first to query the decision record or measure assets, or
 set up the full local repository checkout to run the pipeline stages yourself.
 
-## Install & Charter Worlds lanes (v0.14.0)
+[Inspect a character in motion](../crossing/) before choosing a rig and a target scale.
+
+## Install & Charter Worlds lanes (v0.14.1)
 
 Install the published MCP servers and CLI directly from PyPI or npm:
 

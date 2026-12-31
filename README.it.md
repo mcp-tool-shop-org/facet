@@ -26,6 +26,8 @@
 
 ---
 
+[Guarda un personaggio ricostruito mentre cammina e corre](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Esamina il passaggio del modello](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 Lo stile viene applicato **sull'asset**, nello spazio della texture, e non viene applicato per ogni vista e poi assemblato successivamente. Fornisci alla pipeline un modello in argilla con forme esagerate e questa restituirà una mesh con texture, il cui colore deriva da un riferimento stilizzato di *quella* mesh, con tutto ciò che il riferimento non poteva vedere riempito da un pennello di ritocco mascherato e una dilatazione consapevole della superficie.
 
 Prende il nome da entrambe le metà del problema: i poligoni e la superficie che devono rappresentare.

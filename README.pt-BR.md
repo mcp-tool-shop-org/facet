@@ -26,6 +26,8 @@
 
 ---
 
+[Assista a uma recriação de um personagem a caminhar e correr](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Examine a transferência do modelo](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 O estilo é aplicado **no ativo**, no espaço da textura — não é aplicado por visualização e, em seguida, combinado. Forneça à ferramenta um conceito de argila com formas exageradas e ela retornará uma malha texturizada cuja cor foi obtida de uma referência estilizada *dessa* malha, com tudo o que a referência não podia ver preenchido por um pincel de preenchimento com máscara e uma dilatação que considera a superfície.
 
 Nomeado para ambos os lados do problema: os polígonos e a face que eles devem conter.

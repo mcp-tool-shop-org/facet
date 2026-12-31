@@ -26,6 +26,8 @@
 
 ---
 
+[Observez un personnage reconstitué marcher et courir](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Examinez le transfert du modèle](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 Le style est appliqué **sur l’actif**, dans l’espace de texture, et non pas peint pour chaque vue, puis assemblé par la suite. Si vous fournissez une forme exagérée en argile comme entrée, il renvoie un maillage texturé dont la couleur provient d’une référence stylisée de ce maillage, et tout ce que la référence ne pouvait pas voir est rempli par un pinceau de retouche masqué et une dilatation tenant compte de la surface.
 
 Nommé d’après les deux aspects du problème : les polygones et la surface qu’ils doivent couvrir.

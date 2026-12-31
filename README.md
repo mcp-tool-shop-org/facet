@@ -26,6 +26,8 @@
 
 ---
 
+[Watch a reconstructed character walk and sprint](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Inspect the model handoff](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 The style is applied **on the asset**, in texture space — not painted per view and
 stitched together afterwards. Feed the route a form-exaggerated clay concept and it
 returns a textured mesh whose color came from a styled reference of *that* mesh,

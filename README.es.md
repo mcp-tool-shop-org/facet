@@ -26,6 +26,8 @@
 
 ---
 
+[Observe cómo se reproduce el movimiento de un personaje reconstruido, tanto al caminar como al correr](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Examina el proceso de transferencia del modelo](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 El estilo se aplica **al activo**, en el espacio de la textura, y no se pinta por vista ni se une posteriormente. Si se le proporciona a la herramienta una forma exagerada en 3D, devolverá una malla texturizada cuyo color proviene de una referencia estilizada de *esa* malla, y todo lo que la referencia no pueda ver se rellenará con un pincel de retoque con máscara y una dilatación consciente de la superficie.
 
 Recibe su nombre de las dos partes del problema: los polígonos y la cara que deben mantener.
