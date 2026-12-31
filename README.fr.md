@@ -26,6 +26,8 @@
 
 ---
 
+[Observez un personnage reconstitué marcher et courir](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Examinez le transfert du modèle](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 Le style est appliqué **sur l’actif**, dans l’espace de texture, et non pas peint pour chaque vue, puis assemblé par la suite. Si vous fournissez une forme exagérée en argile comme entrée, il renvoie un maillage texturé dont la couleur provient d’une référence stylisée de ce maillage, et tout ce que la référence ne pouvait pas voir est rempli par un pinceau de retouche masqué et une dilatation tenant compte de la surface.
 
 Nommé d’après les deux aspects du problème : les polygones et la surface qu’ils doivent couvrir.
@@ -336,7 +338,7 @@ La rigueur est aussi importante que le processus, et elle existe pour une raison
 - **Les corrections sont appliquées en place, à côté de la mesure qui les a invalidées**, et non sous forme de suppressions discrètes. Six affirmations initiales ont été falsifiées lors de la première session, et les six sont toujours lisibles à côté de ce qui les a remplacées.
 - **Les échecs restent dans le dépôt avec leur raison.** [`tools/superseded/`](docs/tools.md) n’est pas une archive — n’importe qui peut exécuter ces outils et observer qu’ils échouent de la même manière.
 - **Un résultat négatif est un succès total**, rapporté et clôturé plutôt que modifié pour atteindre un objectif numérique.
-- **Les tests sont liés au commit qui modifie le code** — 1 639 tests collectés sur deux niveaux, avec une intégration continue basée sur les chemins pour les 1 582 tests hermétiques.
+- **Les tests sont liés au commit qui modifie le code** — 1 641 tests collectés sur deux niveaux, avec une intégration continue basée sur les chemins pour les 1 584 tests hermétiques.
 - **Le registre est consultable.** Un index SQLite + FTS5 sur l’ensemble de la série, vérifié sur quatre axes. Il a trouvé une erreur dans le nombre de décisions que le texte avait mal indiqué à trois endroits, en comptant le registre lui-même.
 
 ## Où tout se trouve
@@ -399,7 +401,7 @@ Blender 5.x, Python 3.11+ avec `numpy`, `scipy`, `trimesh`, `open3d`, `Pillow`, 
 **Architecture de l’environnement.** La suite, les outils MCP servis (`facet-mcp` et `facet-measure`, les 8 outils via `open3d>=0.20.0` avec Python 3.11–3.14) et chaque exécution de mesure dans un environnement Python 3.11–3.14 verrouillé (`uv.lock`). Sur les stations de travail exécutant `TRELLIS.2` + `CuMesh` / `FlexGEMM` / `o_voxel` avec des extensions CUDA (telles que Python 3.13 + `torch` CUDA `sm_120`), la reconstruction s’effectue dans `$FACET_MODELS/trellis2-env` (ou un chemin explicite `-Python` / `--trellis-repo`).
 
 CI exécute l’ensemble hermétique de la suite sur **ubuntu-latest / Python 3.12** avec des installations fixes (`.github/workflows/ci.yml`) ; la couche des artefacts a besoin des arbres enregistrés sous `E:\AI\training`, qui ne sont pas dans git, de sorte que CI les désélectionne par conception.
-Localement, `python -m pytest` exécute les **1639** tests et `python -m pytest -m "not artifacts"` exécute les **1582** tests reproduits par CI.
+Localement, `python -m pytest` exécute les **1641** tests et `python -m pytest -m "not artifacts"` exécute les **1584** tests reproduits par CI.
 
 ---
 

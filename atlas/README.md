@@ -1,18 +1,18 @@
 # facet: how it works
 
-Mapped at 2026-12-26 from commit 51fe791 by Atlas 1.29.0.
+Mapped at 2026-12-31 from commit 940c5cb by Atlas 1.29.0.
 
 ## What this is
 
-11 parts, mostly Markdown (517 files); code in Python (373), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
+11 parts, mostly Python (374 files), Astro (3), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.
 
-## What changed since 2026-12-26 (2ddd9d2)
+## What changed since 2026-12-26 (51fe791)
 
-Nothing structural changed since 2026-12-26; 1 file added and 22 changed content.
+Nothing structural changed since 2026-12-26; 7 files added and 28 changed content.
 
 ## What comes in
 
-1. **ci.** On a pull request; on a push to main touching 20 paths; or by hand. Runs docs/handbook/sync_to_site.py, tests/test_t27_packaging_shape.py, tools/pipeline_stack_audit.py and 140 more; checks docs/, fuzz/, tools/_blender_lod.py and 228 more.
+1. **ci.** On a pull request; on a push to main touching 20 paths; or by hand. Runs docs/handbook/sync_to_site.py, tests/test_t27_packaging_shape.py, tools/pipeline_stack_audit.py and 141 more; checks docs/, fuzz/, tools/_blender_lod.py and 228 more.
 2. **Release.** When a tag matching `v*` is pushed; or by hand. Checks server.json. On a tag push, it also builds tools/record_mcp.py; checks tools/diagnostics/ and tools/verify/.
 3. **Deploy site to GitHub Pages.** On a pull request touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/astro.config.mjs and site/src/.
 4. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`41 9 * * 5`), Friday at 09:41 UTC; or by hand. Runs no file this map can see.
@@ -54,7 +54,7 @@ Nothing structural changed since 2026-12-26; 1 file added and 22 changed content
 
 - **tools/intrinsic_svbrdf_fuse.py** and **tools/segment_3d_materials.py** changed together in 5 of 6 commits, inside the tools part.
 - **tests/test_t41_instrument_census.py** and **tools/instrument_census.py** changed together in 9 of 11 commits, and the tests part imports the tools part.
-- **bin/facet.js** and **tools/record_mcp.py** changed together in 23 of 31 commits, though neither part imports the other.
+- **bin/facet.js** and **tools/record_mcp.py** changed together in 24 of 32 commits, though neither part imports the other.
 - **tools/kit_prepare.py** and **tools/ship_rig.py** changed together in 4 of 6 commits, inside the tools part.
 - **tests/test_t41_instrument_census.py** and **tests/test_t62_recorded_invocation_form.py** changed together in 7 of 12 commits, inside the tests part.
 

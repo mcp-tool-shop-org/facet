@@ -13,7 +13,9 @@ Every tool in facet is a script you invoke directly against explicit paths. Inst
 published MCP servers and CLI first to query the decision record or measure assets, or
 set up the full local repository checkout to run the pipeline stages yourself.
 
-## Install & Charter Worlds lanes (v0.14.0)
+[Inspect a character in motion](../crossing/) before choosing a rig and a target scale.
+
+## Install & Charter Worlds lanes (v0.14.1)
 
 Install the published MCP servers and CLI directly from PyPI or npm:
 
@@ -70,10 +72,10 @@ cd facet
 # On Linux, install Open3D 0.20.0 headless runtime libraries first:
 # sudo apt-get install -y --no-install-recommends libusb-1.0-0 libgl1 libegl1 libx11-6 libidn2-0 libudev1
 uv sync --frozen --all-extras --dev
-uv run --frozen --all-extras pytest -m "not artifacts"   # the 1582 hermetic tests CI reproduces.
+uv run --frozen --all-extras pytest -m "not artifacts"   # the 1584 hermetic tests CI reproduces.
 ```
 
-The full suite is 1639 tests. The 57 it deselects are the *artifacts* tier — they replay
+The full suite is 1641 tests. The 57 it deselects are the *artifacts* tier — they replay
 recorded trees that are not in git, so they pass locally and are skipped in CI by
 design.
 

@@ -22,24 +22,24 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 1,
+      "added": 7,
       "assigned": 0,
-      "changed": 22,
+      "changed": 28,
       "moved": 0,
-      "parts": 6,
+      "parts": 7,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-26; 1 file added and 22 changed content.",
+        "sentence": "Nothing structural changed since 2026-12-26; 7 files added and 28 changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "2ddd9d2b015324bca5849bd32263fc5324a6e504",
-      "generatedAt": "2026-12-26T14:42:59.760Z"
+      "commit": "51fe791bcf1b11a99dc4638715c2092c16ab5ccb",
+      "generatedAt": "2026-12-26T16:00:25.117Z"
     },
     "unchanged": true
   },
@@ -77,7 +77,7 @@
     {
       "a": "bin/facet.js",
       "b": "tools/record_mcp.py",
-      "either": 31,
+      "either": 32,
       "partLabels": [
         "bin",
         "tools"
@@ -87,7 +87,7 @@
         "tools"
       ],
       "relation": "none",
-      "shared": 23
+      "shared": 24
     },
     {
       "a": "tools/kit_prepare.py",
@@ -125,9 +125,9 @@
     "Window: 180 days; a pair counts from 3 shared commits, since 13 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "51fe791bcf1b11a99dc4638715c2092c16ab5ccb",
+  "commit": "940c5cb99c9753c9d487bca9fcd80a514ab6ed3d",
   "defaultBranch": "main",
-  "derived": "11 parts, mostly Markdown (517 files); code in Python (373), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), Astro (1), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
+  "derived": "11 parts, mostly Python (374 files), Astro (3), CSS (2), GDScript (2), JavaScript (2), TypeScript (2), PowerShell (1) and shell (1). Work enters through 8 doors; the busiest is ci, which reaches 4 parts. It publishes to npm and PyPI. It deploys a site to GitHub Pages. People run facet, facet-index, facet-mcp and facet-measure.",
   "doors": [
     {
       "checks": [
@@ -261,7 +261,7 @@
         {
           "boundary": "tests",
           "depth": 0,
-          "files": 140
+          "files": 141
         },
         {
           "boundary": "tools",
@@ -276,7 +276,7 @@
         "tests/"
       ],
       "runsCount": 4,
-      "runsMore": 140,
+      "runsMore": 141,
       "sends": [],
       "stages": [],
       "triggers": [
@@ -349,7 +349,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 5
+          "files": 7
         }
       ],
       "runs": [
@@ -529,7 +529,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-26T16:00:25.117Z",
+  "generatedAt": "2026-12-31T03:54:40.442Z",
   "limits": [
     "11 imports could not be resolved: `tests/conftest.py` imports a path built at run time; `tests/test_fuzz_corpus.py` imports `fuzz_facet`, which is no module on its import path and no declared dependency; `tests/test_t103_mcp_field_descriptions.py` imports a path built at run time; and 8 more.",
     "107 writes and 54 reads use paths built at run time and are not named here.",
@@ -573,7 +573,7 @@
   "startReason": "This path follows facet-mcp (a command people run) from its entry, since ci runs only tests, scripts that import no code here and checks.",
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 171,
+  "testFiles": 172,
   "testedBy": {
     "bin": 0,
     "tools": 85

@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import BaseLayout from '@mcptoolshop/site-theme/components/BaseLayout.astro';
-import Hero from '@mcptoolshop/site-theme/components/Hero.astro';
+import Crossing from '../components/Crossing.astro';
 import Section from '@mcptoolshop/site-theme/components/Section.astro';
 import FeatureGrid from '@mcptoolshop/site-theme/components/FeatureGrid.astro';
 import DataTable from '@mcptoolshop/site-theme/components/DataTable.astro';
@@ -42,7 +42,10 @@ const ogAlt = 'facet — styled 2D concept to textured 3D asset across Galleon, 
     <meta name="twitter:image:alt" content={ogAlt} />
   </Fragment>
 
-  <Hero {...config.hero} />
+  <Crossing />
+  <section aria-label="Install and verify" class="mb-10">
+    <CodeCardGrid cards={(config.hero.previews ?? []).map(({ label, code }) => ({ title: label, code }))} />
+  </section>
 
   <section aria-label="Accepted asset showcase" class="mx-auto mt-4 mb-12 max-w-4xl">
     <figure class="overflow-hidden rounded-2xl border border-edge bg-surface-raised p-3 shadow-lg">

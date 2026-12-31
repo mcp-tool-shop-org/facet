@@ -59,26 +59,26 @@ export const config: SiteConfig = {
     'MIT Licensed — built by <a href="https://github.com/mcp-tool-shop-org" style="color:var(--color-muted);text-decoration:underline">mcp-tool-shop-org</a>. Every number on this page is measured and links to the ruling that established it.',
 
   hero: {
-    badge: 'v0.14.0 · MIT · local-first · zero credits',
-    headline: 'A styled 2D concept becomes a',
-    headlineAccent: 'textured 3D asset.',
-    description:
-      'Style is applied <strong>on the asset</strong> in texture space — not painted per view and stitched. Runs local-first on your own GPU with a metered cloud step only where 31 GiB restylize graphs exceed local VRAM, and zero non-commercial dependencies anywhere in the chain.',
-    primaryCta: { href: 'handbook/', label: 'Read the Handbook' },
-    secondaryCta: { href: `${REPO}/tree/main/docs/experiments`, label: 'Read the record' },
+    badge: 'Facet · v0.14.1',
+    headline: 'From concept',
+    headlineAccent: 'to character.',
+    description: 'Give a 2D design a textured 3D form. Inspect its geometry, materials and rig before the first frame of animation.',
+    primaryCta: { href: 'handbook/crossing/', label: 'Inspect the model' },
+    secondaryCta: { href: 'handbook/', label: 'Handbook' },
     previews: [
       {
         label: 'Zero-Python MCP record index',
         code: 'npx -y @mcptoolshop/facet --self-check --json',
       },
       {
-        label: 'Install all 8 3D measurement MCP tools',
+        label: 'Install the 3D measurement tools',
         code: 'pip install "facet-mcp[measure-full]" && facet-measure --self-check',
       },
       {
         label: 'Preflight geometry, UVs & rig weights',
         code: 'python tools/charter_preflight.py --glb asset.glb --archetype hero_face_hands --require-uv --check-rig-deformation',
       },
+      { label: 'Install the Python record index', code: 'pip install facet-mcp' },
     ],
   },
 
@@ -222,7 +222,7 @@ export const config: SiteConfig = {
         },
         {
           title: 'Tests ride the commit',
-          desc: '1639 tests collected across two tiers, with paths-gated CI on the 1582 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
+          desc: '1641 tests collected across two tiers, with paths-gated CI on the 1584 hermetic ones. A commit that changes tool code carries tests for that code in the same commit; recorded anchors are ported into the harness rather than left in reports.',
         },
       ],
     },

@@ -26,6 +26,8 @@
 
 ---
 
+[Watch a reconstructed character walk and sprint](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Inspect the model handoff](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 The style is applied **on the asset**, in texture space — not painted per view and
 stitched together afterwards. Feed the route a form-exaggerated clay concept and it
 returns a textured mesh whose color came from a styled reference of *that* mesh,
@@ -492,8 +494,8 @@ next session read as established fact. Nothing in that loop was checkable.
   is not an archive — anyone can run those tools and watch them fail the same way.
 - **A negative result is a full success**, reported and closed rather than tuned toward a
   number.
-- **Tests ride the commit that touches the code** — 1639 collected across two tiers, with
-  paths-gated CI on the 1582 hermetic ones.
+- **Tests ride the commit that touches the code** — 1641 collected across two tiers, with
+  paths-gated CI on the 1584 hermetic ones.
 - **The record is queryable.** A SQLite + FTS5 index over the whole trail, verified on
   four legs. It found a ruling count the prose had wrong at three sites, by counting the
   record itself.
@@ -641,8 +643,8 @@ explicit `-Python` / `--trellis-repo` path).
 CI runs the hermetic subset of the suite on **ubuntu-latest / Python 3.12** with
 pinned installs (`.github/workflows/ci.yml`); the artifacts tier needs the recorded
 trees under `E:\AI\training`, which are not in git, so CI deselects them by design.
-Locally, `python -m pytest` runs all **1639** tests and `python -m pytest -m "not artifacts"`
-runs the **1582** CI reproduces.
+Locally, `python -m pytest` runs all **1641** tests and `python -m pytest -m "not artifacts"`
+runs the **1584** CI reproduces.
 
 ---
 

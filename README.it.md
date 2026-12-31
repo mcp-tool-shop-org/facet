@@ -26,6 +26,8 @@
 
 ---
 
+[Guarda un personaggio ricostruito mentre cammina e corre](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Esamina il passaggio del modello](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 Lo stile viene applicato **sull'asset**, nello spazio della texture, e non viene applicato per ogni vista e poi assemblato successivamente. Fornisci alla pipeline un modello in argilla con forme esagerate e questa restituirà una mesh con texture, il cui colore deriva da un riferimento stilizzato di *quella* mesh, con tutto ciò che il riferimento non poteva vedere riempito da un pennello di ritocco mascherato e una dilatazione consapevole della superficie.
 
 Prende il nome da entrambe le metà del problema: i poligoni e la superficie che devono rappresentare.
@@ -359,7 +361,7 @@ La disciplina è tanto importante quanto il processo, ed esiste per un motivo: u
 - **Le correzioni vengono applicate al loro posto, accanto alla misurazione che le ha confutate**, mai come semplici eliminazioni. Sei affermazioni ereditate sono state falsificate nella sessione iniziale, e tutte e sei sono ancora leggibili accanto a ciò che le ha sostituite.
 - **I fallimenti rimangono nel repository con la loro motivazione.** [`tools/superseded/`](docs/tools.md) non è un archivio: chiunque può eseguire questi strumenti e osservare il loro fallimento nello stesso modo.
 - **Un risultato negativo è un successo completo**, segnalato e chiuso piuttosto che modificato per raggiungere un valore specifico.
-- **I test sono associati al commit che modifica il codice** — 1639 raccolti su due livelli, con CI basato su percorsi per i 1582 elementi ermetici.
+- **I test sono associati al commit che modifica il codice** — 1641 raccolti su due livelli, con CI basato su percorsi per i 1584 elementi ermetici.
 - **Il registro è consultabile.** Un indice SQLite + FTS5 sull'intero percorso, verificato su quattro livelli. Ha trovato un numero di decisioni che il testo aveva indicato in modo errato in tre siti, contando il registro stesso.
 
 ## Dove si trova tutto
@@ -447,8 +449,8 @@ percorso esplicito `-Python` / `--trellis-repo`).
 
 Il CI esegue il sottoinsieme ermetico della suite su **ubuntu-latest / Python 3.12** con
 installazioni bloccate (`.github/workflows/ci.yml`); il livello degli artefatti richiede gli alberi registrati sotto `E:\AI\training`, che non sono in git, quindi il CI li esclude intenzionalmente.
-Localmente, `python -m pytest` esegue tutti i **1639** test e `python -m pytest -m "not artifacts"`
-esegue i **1582** test riprodotti dal CI.
+Localmente, `python -m pytest` esegue tutti i **1641** test e `python -m pytest -m "not artifacts"`
+esegue i **1584** test riprodotti dal CI.
 
 ---
 

@@ -26,6 +26,8 @@
 
 ---
 
+[Assista a uma recriação de um personagem a caminhar e correr](https://mcp-tool-shop-org.github.io/facet/#crossing) · [Examine a transferência do modelo](https://mcp-tool-shop-org.github.io/facet/handbook/crossing/)
+
 O estilo é aplicado **no ativo**, no espaço da textura — não é aplicado por visualização e, em seguida, combinado. Forneça à ferramenta um conceito de argila com formas exageradas e ela retornará uma malha texturizada cuja cor foi obtida de uma referência estilizada *dessa* malha, com tudo o que a referência não podia ver preenchido por um pincel de preenchimento com máscara e uma dilatação que considera a superfície.
 
 Nomeado para ambos os lados do problema: os polígonos e a face que eles devem conter.
@@ -355,8 +357,8 @@ todas as seis ainda podem ser lidas ao lado do que as substituiu.
 não é um arquivo — qualquer pessoa pode executar essas ferramentas e observar que elas falham da mesma forma.
 - **Um resultado negativo é um sucesso total**, relatado e encerrado, em vez de ajustado para um
 número.
-- **Os testes acompanham o commit que toca o código** — 1639 coletados em duas camadas, com
-CI com restrições de caminho nos 1582 herméticos.
+- **Os testes acompanham o commit que toca o código** — 1641 coletados em duas camadas, com
+CI com restrições de caminho nos 1584 herméticos.
 - **O registro pode ser consultado.** Um índice SQLite + FTS5 em todo o histórico, verificado em
 quatro etapas. Ele encontrou uma contagem de decisões que o texto havia errado em três locais, contando
 o próprio registro.
@@ -490,8 +492,8 @@ caminho explícito `-Python` / `--trellis-repo`).
 
 O CI executa o subconjunto hermético do conjunto em **ubuntu-latest / Python 3.12** com
 instalações fixas (`.github/workflows/ci.yml`); a camada de artefatos precisa das árvores registradas em `E:\AI\training`, que não estão no git, então o CI as exclui por design.
-Localmente, `python -m pytest` executa todos os **1639** testes e `python -m pytest -m "not artifacts"`
-executa os **1582** que o CI reproduz.
+Localmente, `python -m pytest` executa todos os **1641** testes e `python -m pytest -m "not artifacts"`
+executa os **1584** que o CI reproduz.
 
 ---
 
