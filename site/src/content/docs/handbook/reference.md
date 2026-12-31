@@ -265,5 +265,5 @@ python tools/charter_preflight.py --glb final/lane11_hero_face_hands.glb --arche
 
 ```bash
 uv run --frozen --all-extras python tools/facet_index.py q "<anything>"   # ask the record
-uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1582 hermetic tests CI runs
+uv run --frozen --all-extras pytest -m "not artifacts"                    # the 1584 hermetic tests CI runs
 ```
